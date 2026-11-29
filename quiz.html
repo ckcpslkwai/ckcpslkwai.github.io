@@ -479,7 +479,7 @@
                     </div>
                 </div>
 
-                <!-- 即時總積分排行榜 (Top 10 預覽) -->
+                <!-- 即時總積分排行榜 -->
                 <div class="mb-6">
                     <div class="flex items-center justify-between mb-2">
                         <h4 class="text-sm font-black uppercase tracking-wider text-amber-300">🏆 即時積分排行榜</h4>
@@ -605,23 +605,25 @@
                     if (AudioCtx) this.ctx = new AudioCtx();
                 }
                 if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
+                    this.ctx.resume().catch(() => {});
                 }
             }
             playTone(freq, type, duration, vol = 0.15, delay = 0) {
                 if (!this.enabled) return;
-                this.init();
-                if (!this.ctx) return;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
-                gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
-                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(this.ctx.currentTime + delay);
-                osc.stop(this.ctx.currentTime + delay + duration);
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + delay);
+                    osc.stop(this.ctx.currentTime + delay + duration);
+                } catch (e) {}
             }
             click() { this.playTone(520, 'sine', 0.08, 0.12); }
             tick() { this.playTone(880, 'triangle', 0.05, 0.08); }
@@ -642,26 +644,70 @@
         }
         const sfx = new SoundEffects();
 
-        // ==================== 2. 豐富多領域備用題庫 (涵蓋9大範疇，確保隨時流暢遊玩) ====================
+        // ==================== 2. 豐富多領域備用題庫 (45題涵蓋9大範疇，開局隨機均衡抽15題) ====================
         const FALLBACK_QUESTION_BANK = [
+            // --- 中文文學 (5題) ---
             { category: "中文文學", question: "《紅樓夢》中，「木石前盟」指的是哪兩位人物的前世緣分？", options: ["賈寶玉與林黛玉", "賈寶玉與薛寶釵", "賈璉與王熙鳳", "甄士隱與賈雨村"], answer: 0, explanation: "「木石前盟」指神瑛侍者（賈寶玉）與絳珠仙草（林黛玉）的灌溉之恩與眼淚之約。" },
-            { category: "英文單字", question: "英文單字「Ephemeral」最貼近下列哪一個中文意思？", options: ["永恆不變的", "短暫的、朝生暮死的", "極度憤怒的", "神秘莫測的"], answer: 1, explanation: "Ephemeral 源自希臘文，意指只持續很短時間的、朝生暮死的。" },
-            { category: "趣味數學", question: "一個圓的半徑增加為原來的 2 倍，則它的面積會變為原來的幾倍？", options: ["2 倍", "3 倍", "4 倍", "8 倍"], answer: 2, explanation: "圓面積公式為 πr²，當半徑 r 變為 2r 時，面積為 π(2r)² = 4πr²，即 4 倍。" },
-            { category: "自然科學", question: "在標準大氣壓下，聲音在下列哪一種介質中傳播速度最快？", options: ["空氣", "純水", "鋼鐵", "真空"], answer: 2, explanation: "聲音在固體中傳播最快（鋼鐵約 5000 m/s），液體次之，氣體最慢，真空無法傳聲。" },
-            { category: "世界地理", question: "世界上流經國家最多（共流經 10 個國家）的國際性河流是哪一條？", options: ["尼羅河", "亞馬遜河", "多瑙河", "萊茵河"], answer: 2, explanation: "多瑙河發源於德國黑森林，流經 10 個歐洲國家後注入黑海，是世界流經國家最多的河流。" },
-            { category: "世界神話", question: "北歐神話中，諸神黃昏來臨時吹響號角警告眾神的守護神是誰？", options: ["海姆達爾", "洛基", "提爾", "巴德爾"], answer: 0, explanation: "海姆達爾（Heimdallr）是彩虹橋的守護神，擁有極佳的視力與聽力，負責吹響加拉爾號角。" },
-            { category: "經典動漫", question: "動漫《進擊的巨人》中，艾連·葉卡最初所屬的兵團徽章圖案是什麼？", options: ["玫瑰花", "獨角獸", "自由之翼（雙翼）", "雙劍交叉"], answer: 2, explanation: "調查兵團的徽章為藍白相間的「自由之翼」，象徵人類對牆外自由的渴望。" },
-            { category: "音樂殿堂", question: "被後世尊稱為「交響曲之父」的奧地利古典樂派作曲家是誰？", options: ["莫札特", "貝多芬", "海頓", "舒伯特"], answer: 2, explanation: "法蘭茲·約瑟夫·海頓（Joseph Haydn）一生創作了超過 100 首交響曲，確立了現代交響曲形式。" },
-            { category: "藝術鑑賞", question: "世界名畫《星夜》（The Starry Night）是哪一位後印象派畫家的代表作？", options: ["克勞德·莫內", "文森·梵谷", "保羅·高更", "巴勃羅·畢卡索"], answer: 1, explanation: "《星夜》由荷蘭後印象派畫家梵谷於 1889 年在法國聖雷米療養院創作。" },
-            { category: "自然科學", question: "人體中負責分泌「胰島素」以調節血糖濃度的器官是哪一個？", options: ["肝臟", "膽囊", "胰臟", "脾臟"], answer: 2, explanation: "胰臟中的胰島 β 細胞負責分泌胰島素，幫助細胞吸收葡萄糖以降低血糖。" },
-            { category: "世界地理", question: "著名的「馬里亞納海溝」位於哪一個大洋之中？", options: ["大西洋", "印度洋", "太平洋", "北冰洋"], answer: 2, explanation: "馬里亞納海溝位於西太平洋，最深處「挑戰者深淵」超過 10,900 公尺。" },
-            { category: "經典動漫", question: "在《精靈寶可夢》系列中，皮卡丘的寶可夢全國圖鑑編號是多少？", options: ["001", "007", "025", "150"], answer: 2, explanation: "妙蛙種子是 001，傑尼龜是 007，皮卡丘是 025，超夢則是 150。" },
             { category: "中文文學", question: "成語「洛陽紙貴」最初是為了形容哪一位文學家的作品大受歡迎？", options: ["左思《三都賦》", "司馬相如《子虛賦》", "曹植《洛神賦》", "王勃《滕王閣序》"], answer: 0, explanation: "西晉左思耗時十年寫成《三都賦》，豪貴之家競相傳抄，導致洛陽紙價上漲。" },
-            { category: "藝術鑑賞", question: "達文西的名作《最後的晚餐》目前保存於義大利哪一座城市的教堂修道院？", options: ["羅馬", "佛羅倫斯", "米蘭", "威尼斯"], answer: 2, explanation: "《最後的晚餐》繪於義大利米蘭恩寵聖母多明我會院的食堂牆壁上。" },
-            { category: "世界神話", question: "希臘神話中，因為過於迷戀自己水中倒影而最終化為水仙花的美少年是誰？", options: ["納西瑟斯", "阿波羅", "伊卡洛斯", "奧菲斯"], answer: 0, explanation: "納西瑟斯（Narcissus）愛上自己在水中的倒影，日夜守候終至憔悴化為水仙花，也是自戀一詞的由來。" },
+            { category: "中文文學", question: "唐代詩人中，哪一位被後世尊稱為「詩聖」？", options: ["李白", "杜甫", "白居易", "王維"], answer: 1, explanation: "杜甫的詩作深刻反映社會動盪與民生疾苦，被譽為「詩史」，本人尊稱「詩聖」。" },
+            { category: "中文文學", question: "古典名著《三國演義》中，「草船借箭」這計策是誰設計執行的？", options: ["周瑜", "諸葛亮", "司馬懿", "郭嘉"], answer: 1, explanation: "諸葛亮利用大霧天氣，駕駛綁滿草人的船隻接近曹營，巧妙借得十萬餘支箭。" },
+            { category: "中文文學", question: "「先天下之憂而憂，後天下之樂而樂」出自哪一篇宋代名作？", options: ["《醉翁亭記》", "《岳陽樓記》", "《赤壁賦》", "《出師表》"], answer: 1, explanation: "此千古名句出自北宋范仲淹的《岳陽樓記》，展現士大夫的胸襟與抱負。" },
+
+            // --- 英文單字 (5題) ---
+            { category: "英文單字", question: "英文單字「Ephemeral」最貼近下列哪一個中文意思？", options: ["永恆不變的", "短暫的、朝生暮死的", "極度憤怒的", "神秘莫測的"], answer: 1, explanation: "Ephemeral 源自希臘文，意指只持續很短時間的、朝生暮死的。" },
+            { category: "英文單字", question: "下列哪一個英文諺語的意思是「一石二鳥／一舉兩得」？", options: ["Break a leg", "Kill two birds with one stone", "Piece of cake", "Bite the bullet"], answer: 1, explanation: "Kill two birds with one stone 字面意為用一顆石頭打兩隻鳥，即一舉兩得。" },
+            { category: "英文單字", question: "英文中形容「無所不在的、到處都是的」高級形容詞是哪一個？", options: ["Ubiquitous", "Ambiguous", "Meticulous", "Spontaneous"], answer: 0, explanation: "Ubiquitous 意為無處不在的；Ambiguous 為模稜兩可的；Meticulous 是一絲不苟的。" },
+            { category: "英文單字", question: "英文片語「Once in a blue moon」用來形容事情發生的頻率是？", options: ["每天都發生", "每個月一次", "千載難逢、極少發生", "從未發生過"], answer: 2, explanation: "Once in a blue moon 指「藍月」般罕見，用來形容非常難得、很少發生的事情。" },
+            { category: "英文單字", question: "英文單字「Serendipity」最常被用來形容哪一種美好體驗？", options: ["刻苦努力的成功", "意外發現珍貴事物的機緣", "深沉的思鄉情緒", "令人窒息的恐懼"], answer: 1, explanation: "Serendipity 意指不期而遇的好運或意外的驚喜發現。" },
+
+            // --- 趣味數學 (5題) ---
+            { category: "趣味數學", question: "一個圓的半徑增加為原來的 2 倍，則它的面積會變為原來的幾倍？", options: ["2 倍", "3 倍", "4 倍", "8 倍"], answer: 2, explanation: "圓面積公式為 πr²，當半徑 r 變為 2r 時，面積為 π(2r)² = 4πr²，即 4 倍。" },
             { category: "趣味數學", question: "質數（素數）中，唯一一個偶數是哪一個數字？", options: ["0", "1", "2", "4"], answer: 2, explanation: "2 只能被 1 和 2 整除，是最小的質數，也是所有質數中唯一的偶數。" },
+            { category: "趣味數學", question: "費氏數列 1, 1, 2, 3, 5, 8, 13, 21... 的下一個數字是多少？", options: ["29", "32", "34", "36"], answer: 2, explanation: "費氏數列每一項都是前兩項之和，13 + 21 = 34。" },
+            { category: "趣味數學", question: "一個正六邊形的六個內角總和是多少度？", options: ["540 度", "720 度", "900 度", "1080 度"], answer: 1, explanation: "n 邊形內角和為 (n - 2) × 180°，正六邊形為 (6 - 2) × 180° = 720°。" },
+            { category: "趣味數學", question: "若 2 的 x 次方等於 32（即 2ˣ = 32），請問 x 等於多少？", options: ["4", "5", "6", "8"], answer: 1, explanation: "2×2×2×2×2 = 32，因此 2⁵ = 32，x = 5。" },
+
+            // --- 自然科學 (5題) ---
+            { category: "自然科學", question: "在標準大氣壓下，聲音在下列哪一種介質中傳播速度最快？", options: ["空氣", "純水", "鋼鐵", "真空"], answer: 2, explanation: "聲音在固體中傳播最快（鋼鐵約 5000 m/s），液體次之，氣體最慢，真空無法傳聲。" },
+            { category: "自然科學", question: "人體中負責分泌「胰島素」以調節血糖濃度的器官是哪一個？", options: ["肝臟", "膽囊", "胰臟", "脾臟"], answer: 2, explanation: "胰臟中的胰島 β 細胞負責分泌胰島素，幫助細胞吸收葡萄糖以降低血糖。" },
+            { category: "自然科學", question: "化學元素週期表中，原子序數為 79、元素符號為「Au」的是哪種金屬？", options: ["銀", "金", "銅", "鋁"], answer: 1, explanation: "Au 來自拉丁文 Aurum（燦爛的黎明），代表黃金。" },
+            { category: "自然科學", question: "太陽系八大行星中，哪一顆行星的自轉方向與絕大多數行星相反（太陽從西邊升起）？", options: ["火星", "金星", "木星", "水星"], answer: 1, explanation: "金星是逆向自轉（由東向西），因此在金星上會看到太陽從西邊升起、東邊落下。" },
+            { category: "自然科學", question: "光在真空中傳播的速度大約是每秒多少公里？", options: ["3 萬公里", "15 萬公里", "30 萬公里", "300 萬公里"], answer: 2, explanation: "真空光速約為每秒 299,792 公里，通常簡記為每秒 30 萬公里。" },
+
+            // --- 世界地理 (5題) ---
+            { category: "世界地理", question: "世界上流經國家最多（共流經 10 個國家）的國際性河流是哪一條？", options: ["尼羅河", "亞馬遜河", "多瑙河", "萊茵河"], answer: 2, explanation: "多瑙河發源於德國黑森林，流經 10 個歐洲國家後注入黑海，是世界流經國家最多的河流。" },
+            { category: "世界地理", question: "著名的「馬里亞納海溝」位於哪一個大洋之中？", options: ["大西洋", "印度洋", "太平洋", "北冰洋"], answer: 2, explanation: "馬里亞納海溝位於西太平洋，最深處「挑戰者深淵」超過 10,900 公尺。" },
+            { category: "世界地理", question: "世界上陸地面積最小的獨立主權國家是哪一個？", options: ["摩納哥", "梵蒂岡", "聖馬利諾", "列支敦斯登"], answer: 1, explanation: "梵蒂岡城國位於義大利羅馬市內，國土面積僅約 0.44 平方公里。" },
+            { category: "世界地理", question: "澳洲的正式首都是哪一座城市？", options: ["雪梨（悉尼）", "墨爾本", "坎培拉（堪培拉）", "布里斯本"], answer: 2, explanation: "為解決雪梨與墨爾本的首都之爭，澳洲於 1913 年在兩城之間新建坎培拉作為首都。" },
+            { category: "世界地理", question: "南美洲的「馬丘比丘」古蹟遺址位於現今哪一個國家境內？", options: ["墨西哥", "智利", "秘魯", "巴西"], answer: 2, explanation: "馬丘比丘是 15 世紀印加帝國的著名遺跡，位於秘魯安地斯山脈海拔約 2,430 公尺處。" },
+
+            // --- 世界神話 (5題) ---
+            { category: "世界神話", question: "北歐神話中，諸神黃昏來臨時吹響號角警告眾神的守護神是誰？", options: ["海姆達爾", "洛基", "提爾", "巴德爾"], answer: 0, explanation: "海姆達爾（Heimdallr）是彩虹橋的守護神，擁有極佳的視力與聽力，負責吹響加拉爾號角。" },
+            { category: "世界神話", question: "希臘神話中，因為過於迷戀自己水中倒影而最終化為水仙花的美少年是誰？", options: ["納西瑟斯", "阿波羅", "伊卡洛斯", "奧菲斯"], answer: 0, explanation: "納西瑟斯（Narcissus）愛上自己在水中的倒影，日夜守候終至憔悴化為水仙花。" },
+            { category: "世界神話", question: "古埃及神話中，擁有胡狼頭形象、負責引導亡靈與秤量心臟的死神是誰？", options: ["拉（Ra）", "阿努比斯（Anubis）", "荷魯斯（Horus）", "歐西里斯（Osiris）"], answer: 1, explanation: "阿努比斯是古埃及神話中木乃伊製作與亡靈審判的守護神，形象為黑胡狼頭人身。" },
+            { category: "世界神話", question: "日本神話《古事記》中，太陽女神「天照大神」曾經躲進哪裡導致世界陷入黑暗？", options: ["高天原", "黃泉比良坂", "天岩戶", "出雲大社"], answer: 2, explanation: "天照大神因須佐之男命的惡作劇而躲進「天岩戶」洞窟，直到眾神歌舞引出才重見光明。" },
+            { category: "世界神話", question: "希臘神話中，從奧林匹斯山盜取火種贈與人類，因而受罰被鎖在高加索山上的泰坦神是？", options: ["阿特拉斯", "普羅米修斯", "克洛諾斯", "赫菲斯托斯"], answer: 1, explanation: "普羅米修斯因憐憫人類而盜火，被宙斯鎖在懸崖上受老鷹啄食肝臟之苦。" },
+
+            // --- 經典動漫 (5題) ---
+            { category: "經典動漫", question: "動漫《進擊的巨人》中，艾連·葉卡最初所屬的兵團徽章圖案是什麼？", options: ["玫瑰花", "獨角獸", "自由之翼（雙翼）", "雙劍交叉"], answer: 2, explanation: "調查兵團的徽章為藍白相間的「自由之翼」，象徵人類對牆外自由的渴望。" },
+            { category: "經典動漫", question: "在《精靈寶可夢》系列中，皮卡丘的寶可夢全國圖鑑編號是多少？", options: ["001", "007", "025", "150"], answer: 2, explanation: "妙蛙種子是 001，傑尼龜是 007，皮卡丘是 025，超夢則是 150。" },
+            { category: "經典動漫", question: "宮崎駿執導的吉卜力動畫《神隱少女》中，湯婆婆將千尋的名字改成了什麼？", options: ["小千", "白龍", "小玲", "無臉"], answer: 0, explanation: "湯婆婆奪走荻野千尋名字中的三個字，只留下「千」字，稱呼她為「小千」。" },
+            { category: "經典動漫", question: "動漫《鬼滅之刃》中，主角竈門炭治郎最初在鱗瀧左近次門下學會的呼吸法是？", options: ["雷之呼吸", "水之呼吸", "炎之呼吸", "霞之呼吸"], answer: 1, explanation: "炭治郎最初修習前任水柱鱗瀧左近次傳授的「水之呼吸」，後續才覺醒火之神神樂。" },
+            { category: "經典動漫", question: "《名偵探柯南》中，導致工藤新一身體縮小的神秘毒藥代號是什麼？", options: ["APTX-4869", "T-Virus", "G-001", "X-9999"], answer: 0, explanation: "黑衣組織研發的藥物代號為 APTX-4869，由宮野志保（灰原哀）負責開發。" },
+
+            // --- 音樂殿堂 (5題) ---
+            { category: "音樂殿堂", question: "被後世尊稱為「交響曲之父」的奧地利古典樂派作曲家是誰？", options: ["莫札特", "貝多芬", "海頓", "舒伯特"], answer: 2, explanation: "法蘭茲·約瑟夫·海頓一生創作了超過 100 首交響曲，確立了現代交響曲形式。" },
             { category: "音樂殿堂", question: "標準現代鋼琴總共有多少個琴鍵（包含白鍵與黑鍵）？", options: ["76 鍵", "82 鍵", "88 鍵", "96 鍵"], answer: 2, explanation: "標準鋼琴共有 88 個琴鍵，包含 52 個白鍵與 36 個黑鍵。" },
-            { category: "英文單字", question: "下列哪一個英文諺語的意思是「一石二鳥／一舉兩得」？", options: ["Break a leg", "Kill two birds with one stone", "Piece of cake", "Bite the bullet"], answer: 1, explanation: "Kill two birds with one stone 字面意為用一顆石頭打兩隻鳥，即一舉兩得。" }
+            { category: "音樂殿堂", question: "貝多芬創作的哪一首交響曲在第四樂章加入了人聲合唱《歡樂頌》？", options: ["第三號《英雄》", "第五號《命運》", "第六號《田園》", "第九號《合唱》"], answer: 3, explanation: "貝多芬《第九號交響曲》以席勒詩作《歡樂頌》入樂，是古典音樂史上的里程碑。" },
+            { category: "音樂殿堂", question: "在五線譜的音樂術語中，「ff」（fortissimo）代表演奏時應該如何表現音量？", options: ["極弱", "漸弱", "極強", "漸慢"], answer: 2, explanation: "義大利文 forte 為強（f），fortissimo（ff）代表非常強／極強。" },
+            { category: "音樂殿堂", question: "下列哪一種樂器在管弦樂團中屬於「木管樂器」而非銅管樂器？", options: ["法國號", "小號", "薩克斯風", "長號"], answer: 2, explanation: "薩克斯風雖然多以黃銅製造，但因使用單簧片震動發聲，在樂器分類上屬於木管樂器。" },
+
+            // --- 藝術鑑賞 (5題) ---
+            { category: "藝術鑑賞", question: "世界名畫《星夜》（The Starry Night）是哪一位後印象派畫家的代表作？", options: ["克勞德·莫內", "文森·梵谷", "保羅·高更", "巴勃羅·畢卡索"], answer: 1, explanation: "《星夜》由荷蘭後印象派畫家梵谷於 1889 年在法國聖雷米療養院創作。" },
+            { category: "藝術鑑賞", question: "達文西的名作《最後的晚餐》目前保存於義大利哪一座城市的教堂修道院？", options: ["羅馬", "佛羅倫斯", "米蘭", "威尼斯"], answer: 2, explanation: "《最後的晚餐》繪於義大利米蘭恩寵聖母多明我會院的食堂牆壁上。" },
+            { category: "藝術鑑賞", question: "畫作《吶喊》（The Scream）是哪一位挪威表現主義畫家的經典之作？", options: ["愛德華·孟克", "古斯塔夫·克林姆", "薩爾瓦多·達利", "安迪·沃荷"], answer: 0, explanation: "愛德華·孟克創作了多幅《吶喊》版本，以扭曲的血紅天空表達強烈焦慮與存在感。" },
+            { category: "藝術鑑賞", question: "以「融化的時鐘」聞名的超現實主義畫作《記憶的堅持》出自哪位藝術家之手？", options: ["畢卡索", "薩爾瓦多·達利", "馬格利特", "米羅"], answer: 1, explanation: "西班牙超現實主義大師達利於 1931 年創作《記憶的堅持》，展現時間的流動與夢境感。" },
+            { category: "藝術鑑賞", question: "被譽為「現代雕塑之父」、創作出著名雕像《沉思者》的法國雕塑家是誰？", options: ["米開朗基羅", "奧古斯特·羅丹", "貝尼尼", "多納泰羅"], answer: 1, explanation: "《沉思者》最初是羅丹為大型群雕《地獄之門》頂部設計的雕像，後來獨立成為經典名作。" }
         ];
 
         // 頭像與隨機名字清單
@@ -679,75 +725,133 @@
                 this.isOnlineMode = false;
                 this.networkMode = 'local'; // 'firebase' | 'ws' | 'local'
 
-                // WebSocket (MQTT over WSS) 即時多人連線狀態（穿透 4G/5G 與防火牆，支援雙伺服器自動備援）
+                // WebSocket (MQTT over WSS) 即時多人連線狀態（採用保留主題 Retained State，三節點並行極速進房）
                 this.wsClient = null;
+                this.activeBrokerName = '';
                 this.wsBrokers = [
-                    'wss://broker.emqx.io:8084/mqtt',
-                    'wss://broker.hivemq.com:8884/mqtt'
+                    { name: '節點1', url: 'wss://broker.emqx.io:8084/mqtt' },
+                    { name: '節點2', url: 'wss://broker.hivemq.com:8884/mqtt' },
+                    { name: '節點3', url: 'wss://test.mosquitto.org:8081' }
                 ];
-                this.TOPIC_PREFIX = 'quizbattle_hk_2026_v2/room/';
+                this.TOPIC_PREFIX = 'quizbattle_hk_2026_v3/room/';
+                this.wsState = null;
+                this.wsPlayersMap = {};
+                this.wsAnswersMap = {};
 
                 // 本地玩家狀態
                 this.playerName = "";
                 this.playerAvatar = AVATARS[0];
                 this.roomCode = null;
-                this.isHost = false;
-
-                // 房間即時狀態與監聽器
-                this.roomUnsubscribe = null;
                 this.roomData = null;
+                this.isHost = false;
+                this.unsubscribeRoom = null;
 
-                // 題目計時與本地作答狀態
+                // 遊戲計時與防重複觸發狀態
+                this.currentView = 'home';
                 this.timerInterval = null;
-                this.questionStartTime = 0;
-                this.hasAnsweredCurrent = false;
+                this.botTimeouts = [];
+                this.lastRenderedStatus = null;
+                this.lastRenderedQuestionIndex = -1;
+                this.hasSubmittedCurrent = false;
                 this.isFinalizingRound = false;
-                this.lastRenderedState = "";
-                this.lastRenderedQIndex = -1;
-                this.botTimeoutIds = [];
+                this.modalConfirmCallback = null;
 
                 this.initUI();
-                this.initFirebase();
+                this.initNetwork();
 
                 // 關閉或重新整理分頁時，盡力通知房間更新狀態
                 window.addEventListener('beforeunload', () => {
                     this.notifyLeaveBeforeUnload();
                 });
+
+                // 手機從通訊軟體切換回遊戲分頁時，自動確認並恢復連線同步
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible' && this.networkMode === 'ws' && this.wsClient && this.roomCode) {
+                        if (!this.wsClient.connected) {
+                            try { this.wsClient.reconnect(); } catch (e) {}
+                        }
+                    }
+                });
             }
 
-            // 初始化 UI 元件
+            // HTML 轉義工具，避免暱稱含特殊字元影響版面
+            escapeHtml(str) {
+                return String(str || '').replace(/[&<>"']/g, (ch) => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[ch]));
+            }
+
+            // ==================== 4. UI 與初始設定 ====================
             initUI() {
-                // 渲染頭像選擇器
+                // 產生頭像選擇格
                 const grid = document.getElementById('avatar-picker-grid');
-                grid.innerHTML = AVATARS.map(av => `
-                    <button type="button" onclick="app.selectAvatar('${av}')" 
-                        class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/25 flex items-center justify-center text-xl transition transform hover:scale-110 border border-white/10">
-                        ${av}
-                    </button>
-                `).join('');
+                if (grid) {
+                    grid.innerHTML = AVATARS.map((av) => `
+                        <button type="button" onclick="app.selectAvatar('${av}')"
+                            class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/25 flex items-center justify-center text-xl transition border border-transparent hover:border-amber-300">
+                            ${av}
+                        </button>
+                    `).join('');
+                }
 
-                this.randomAvatar();
-                this.randomName();
+                // 讀取或產生預設玩家暱稱與頭像
+                try {
+                    const savedName = localStorage.getItem('qb_player_name');
+                    const savedAvatar = localStorage.getItem('qb_player_avatar');
+                    this.playerName = savedName || RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+                    this.playerAvatar = (savedAvatar && AVATARS.includes(savedAvatar))
+                        ? savedAvatar
+                        : AVATARS[Math.floor(Math.random() * AVATARS.length)];
+                } catch (e) {
+                    this.playerName = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+                    this.playerAvatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+                }
 
-                // 若網址帶有 ?room=XXXXXX 參數，自動填入加入房間欄位
+                const nameInput = document.getElementById('player-name-input');
+                if (nameInput) {
+                    nameInput.value = this.playerName;
+                    nameInput.addEventListener('input', (e) => {
+                        this.playerName = e.target.value.trim();
+                        try { localStorage.setItem('qb_player_name', this.playerName); } catch (err) {}
+                    });
+                }
+                this.selectAvatar(this.playerAvatar, false);
+
+                // 自動檢查網址是否帶有 ?room=XXXXXX 邀請連結
                 try {
                     const params = new URLSearchParams(window.location.search);
-                    const roomParam = params.get('room');
-                    if (roomParam && /^\d{6}$/.test(roomParam.trim())) {
-                        document.getElementById('join-room-code').value = roomParam.trim();
+                    const inviteCode = params.get('room');
+                    if (inviteCode && /^\d{6}$/.test(inviteCode.trim())) {
+                        const codeInput = document.getElementById('join-room-code');
+                        if (codeInput) codeInput.value = inviteCode.trim();
+                        this.showToast(`已自動填入邀請房號 ${inviteCode.trim()}，請輸入密碼加入！`, 'info');
                     }
+                } catch (e) {}
+
+                // 產生穩定本地使用者 ID（避免重整後重複分身）
+                try {
+                    let storedUid = sessionStorage.getItem('qb_session_uid');
+                    if (!storedUid) {
+                        storedUid = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+                        sessionStorage.setItem('qb_session_uid', storedUid);
+                    }
+                    this.userId = storedUid;
                 } catch (e) {
-                    // 忽略無法解析 URL 參數的環境
+                    this.userId = 'u_' + Math.random().toString(36).slice(2, 12);
                 }
             }
 
-            // 初始化連線模式（預覽環境用雲端同步，外部網站自動啟用 P2P 多人連線）
-            async initFirebase() {
+            // 初始化連線模式：預覽環境優先 Firebase；自行發佈上網則自動切換為 MQTT over WSS 真實多人連線
+            async initNetwork() {
                 const badgeText = document.getElementById('connection-text');
+                const badgeEl = document.getElementById('connection-badge');
+
                 try {
                     if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                        const firebaseConfig = JSON.parse(__firebase_config);
-                        const fbApp = initializeApp(firebaseConfig);
+                        const fbConfig = typeof __firebase_config === 'string'
+                            ? JSON.parse(__firebase_config)
+                            : __firebase_config;
+                        const fbApp = initializeApp(fbConfig);
                         this.auth = getAuth(fbApp);
                         this.db = getFirestore(fbApp);
 
@@ -757,161 +861,270 @@
                             await signInAnonymously(this.auth);
                         }
 
-                        this.userId = this.auth.currentUser?.uid || ('user_' + Math.random().toString(36).substring(2, 10));
+                        if (this.auth.currentUser) {
+                            this.userId = this.auth.currentUser.uid;
+                        }
                         this.networkMode = 'firebase';
                         this.isOnlineMode = true;
-                        badgeText.textContent = "雲端多人連線就緒";
+                        if (badgeText) badgeText.textContent = "雲端同步就緒";
                         return;
                     }
                 } catch (err) {
-                    console.warn("雲端初始化未啟用，切換至加密 WebSocket 多人連線模式:", err);
+                    console.warn("Firebase 初始化失敗，將自動改用加密 WebSocket 多人連線：", err);
                 }
 
-                // 外部網站環境：使用標準 WSS WebSocket 中繼，跨 4G/5G 與 Wi-Fi 穩定連線不逾時
-                if (typeof mqtt !== 'undefined') {
-                    this.userId = 'ws_' + Math.random().toString(36).substring(2, 10);
+                // 外部網站部署環境：使用 MQTT over WSS 即時多人連線
+                if (typeof mqtt !== 'undefined' && typeof mqtt.connect === 'function') {
                     this.networkMode = 'ws';
                     this.isOnlineMode = true;
-                    badgeText.textContent = "即時多人連線就緒";
+                    if (badgeText) badgeText.textContent = "即時多人連線就緒";
                 } else {
-                    this.userId = 'local_' + Math.random().toString(36).substring(2, 10);
                     this.networkMode = 'local';
                     this.isOnlineMode = false;
-                    badgeText.textContent = "本地演示模式";
+                    if (badgeText) badgeText.textContent = "離線單機演示模式";
+                    if (badgeEl) {
+                        badgeEl.classList.remove('text-emerald-300', 'border-emerald-400/30');
+                        badgeEl.classList.add('text-amber-300', 'border-amber-400/30');
+                    }
                 }
             }
 
-            // 提示訊息吐司 (取代 alert)
-            showToast(msg, type = 'info') {
-                const container = document.getElementById('toast-container');
-                const toast = document.createElement('div');
-                const colors = {
-                    info: 'bg-indigo-900/95 border-indigo-400 text-white',
-                    success: 'bg-emerald-900/95 border-emerald-400 text-emerald-100',
-                    error: 'bg-rose-900/95 border-rose-400 text-rose-100',
-                    warning: 'bg-amber-900/95 border-amber-400 text-amber-100'
-                };
-                toast.className = `px-4 py-3 rounded-2xl border shadow-xl text-sm font-bold text-center animate-pop backdrop-blur-md ${colors[type] || colors.info}`;
-                toast.textContent = msg;
-                container.appendChild(toast);
-                setTimeout(() => {
-                    toast.style.opacity = '0';
-                    toast.style.transition = 'opacity 0.3s ease';
-                    setTimeout(() => toast.remove(), 300);
-                }, 3000);
+            selectAvatar(av, playSound = true) {
+                this.playerAvatar = av;
+                const display = document.getElementById('selected-avatar-display');
+                if (display) display.textContent = av;
+                try { localStorage.setItem('qb_player_avatar', av); } catch (e) {}
+                if (playSound) sfx.click();
             }
 
-            // 切換音效
+            randomAvatar() {
+                const others = AVATARS.filter(a => a !== this.playerAvatar);
+                const pick = others[Math.floor(Math.random() * others.length)] || AVATARS[0];
+                this.selectAvatar(pick, true);
+            }
+
+            randomName() {
+                sfx.click();
+                const pick = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+                this.playerName = pick;
+                const input = document.getElementById('player-name-input');
+                if (input) input.value = pick;
+                try { localStorage.setItem('qb_player_name', pick); } catch (e) {}
+            }
+
             toggleSound() {
                 sfx.enabled = !sfx.enabled;
-                document.getElementById('sound-toggle-btn').textContent = sfx.enabled ? '🔊' : '🔇';
+                const btn = document.getElementById('sound-toggle-btn');
+                if (btn) btn.textContent = sfx.enabled ? '🔊' : '🔇';
                 if (sfx.enabled) sfx.click();
+                this.showToast(sfx.enabled ? "已開啟遊戲音效" : "已靜音", "info");
             }
 
-            // 頭像與名字操作
-            selectAvatar(av) {
+            // 自訂輕提示 Toast（取代 alert）
+            showToast(msg, type = 'info') {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const colors = {
+                    info: 'bg-indigo-900/95 border-indigo-400/50 text-white',
+                    success: 'bg-emerald-900/95 border-emerald-400/50 text-emerald-100',
+                    warning: 'bg-amber-900/95 border-amber-400/50 text-amber-100',
+                    error: 'bg-rose-900/95 border-rose-400/50 text-rose-100'
+                };
+                const icons = { info: '💡', success: '✅', warning: '⚠️', error: '❌' };
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md text-sm font-bold flex items-center gap-2 animate-pop ${colors[type] || colors.info}`;
+                toast.innerHTML = `<span>${icons[type] || '💡'}</span><span class="flex-1">${this.escapeHtml(msg)}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-10px)';
+                    setTimeout(() => toast.remove(), 320);
+                }, 3200);
+            }
+
+            // 自訂確認彈窗（取代 confirm）
+            openModal(title, desc, icon, onConfirm) {
+                const modal = document.getElementById('custom-modal');
+                if (!modal) return;
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-desc').textContent = desc;
+                document.getElementById('modal-icon').textContent = icon || '🤔';
+                this.modalConfirmCallback = onConfirm;
+                const confirmBtn = document.getElementById('modal-confirm-btn');
+                confirmBtn.onclick = () => {
+                    this.closeModal();
+                    if (typeof this.modalConfirmCallback === 'function') {
+                        this.modalConfirmCallback();
+                    }
+                };
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            closeModal() {
+                const modal = document.getElementById('custom-modal');
+                if (!modal) return;
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                this.modalConfirmCallback = null;
+            }
+
+            // 畫面切換
+            switchView(viewName) {
+                const views = ['home', 'lobby', 'loading', 'question', 'round-result', 'final'];
+                views.forEach((v) => {
+                    const el = document.getElementById(`view-${v}`);
+                    if (el) {
+                        if (v === viewName) el.classList.remove('hidden');
+                        else el.classList.add('hidden');
+                    }
+                });
+                this.currentView = viewName;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // 確認離開房間並返回首頁
+            confirmLeaveHome() {
+                if (this.currentView === 'home' && !this.roomCode) return;
+                this.openModal(
+                    '確定要離開房間嗎？',
+                    this.isHost ? '你是房主，離開將會關閉房間並結束所有人的對戰。' : '離開房間將會中斷目前的對戰進度。',
+                    '🚪',
+                    () => this.leaveRoomImmediately()
+                );
+            }
+
+            leaveRoomImmediately() {
+                this.clearTimers();
+                this.notifyLeaveBeforeUnload();
+                if (this.unsubscribeRoom) {
+                    try { this.unsubscribeRoom(); } catch (e) {}
+                    this.unsubscribeRoom = null;
+                }
+                this.cleanupWS();
+                this.roomCode = null;
+                this.roomData = null;
+                this.isHost = false;
+                this.lastRenderedStatus = null;
+                this.lastRenderedQuestionIndex = -1;
+                this.hasSubmittedCurrent = false;
+                this.isFinalizingRound = false;
+                this.switchView('home');
+            }
+
+            clearTimers() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+                this.botTimeouts.forEach(t => clearTimeout(t));
+                this.botTimeouts = [];
+            }
+
+            // 複製房號、密碼與一鍵邀請連結（使用 execCommand 相容 iFrame 與手機）
+            copyRoomInfo() {
+                if (!this.roomCode || !this.roomData) return;
                 sfx.click();
-                this.playerAvatar = av;
-                document.getElementById('selected-avatar-display').textContent = av;
-            }
-            randomAvatar() {
-                const av = AVATARS[Math.floor(Math.random() * AVATARS.length)];
-                this.selectAvatar(av);
-            }
-            randomName() {
-                const base = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
-                const num = Math.floor(Math.random() * 90 + 10);
-                document.getElementById('player-name-input').value = `${base}${num}`;
+                let shareUrl = '';
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('room', this.roomCode);
+                    shareUrl = url.toString();
+                } catch (e) {
+                    shareUrl = window.location.href;
+                }
+                const textToCopy = `⚡ 快來加入「知識大亂鬥」多人問答對決！\n🏠 房號：${this.roomCode}\n🔑 密碼：${this.roomData.password}\n🔗 連結：${shareUrl}`;
+
+                try {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = textToCopy;
+                    textarea.setAttribute('readonly', '');
+                    textarea.style.position = 'fixed';
+                    textarea.style.left = '-9999px';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    textarea.setSelectionRange(0, textToCopy.length);
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    if (ok) {
+                        this.showToast("已複製房號、密碼與邀請連結！快貼給朋友吧", "success");
+                    } else {
+                        this.showToast(`房號：${this.roomCode}｜密碼：${this.roomData.password}`, "info");
+                    }
+                } catch (e) {
+                    this.showToast(`房號：${this.roomCode}｜密碼：${this.roomData.password}`, "info");
+                }
             }
 
-            // 驗證玩家資料
-            validateProfile() {
-                const nameInput = document.getElementById('player-name-input').value.trim();
-                if (!nameInput) {
+            // 驗證並取得當前玩家暱稱
+            ensurePlayerName() {
+                const input = document.getElementById('player-name-input');
+                const val = input ? input.value.trim() : this.playerName;
+                if (!val) {
                     this.showToast("請先輸入你的參賽暱稱！", "warning");
+                    if (input) input.focus();
                     return false;
                 }
-                this.playerName = nameInput;
+                this.playerName = val.slice(0, 12);
+                try { localStorage.setItem('qb_player_name', this.playerName); } catch (e) {}
                 return true;
             }
 
-            // 切換畫面視圖
-            switchView(viewId) {
-                const views = ['view-home', 'view-lobby', 'view-loading', 'view-question', 'view-round-result', 'view-final'];
-                views.forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.classList.toggle('hidden', id !== viewId);
-                });
-            }
-
-            // 獲取 Firestore 房間文件參考 (嚴格遵守規範路徑)
+            // 取得 Firestore 房間文件路徑
             getRoomDocRef(code) {
-                return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'quiz_rooms', code);
+                return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'rooms', code);
             }
 
-            // 複製房號與密碼至剪貼簿
-            copyRoomInfo() {
-                sfx.click();
-                if (!this.roomData) return;
-                const shareUrl = window.location.protocol.startsWith('http')
-                    ? `\n連結：${window.location.origin}${window.location.pathname}?room=${this.roomData.roomCode}`
-                    : '';
-                const shareText = `快來加入「知識大亂鬥」房間！\n房號：${this.roomData.roomCode}\n密碼：${this.roomData.password}${shareUrl}`;
-                const tempInput = document.createElement('textarea');
-                tempInput.value = shareText;
-                tempInput.style.position = 'fixed';
-                tempInput.style.opacity = '0';
-                document.body.appendChild(tempInput);
-                tempInput.select();
-                try {
-                    document.execCommand('copy');
-                    this.showToast("已複製房號、密碼與連結，快貼給好友吧！", "success");
-                } catch (err) {
-                    this.showToast("複製失敗，請手動記下房號與密碼", "warning");
-                }
-                document.body.removeChild(tempInput);
-            }
-
-            // ==================== 4. 創建房間與加入房間邏輯 ====================
+            // ==================== 5. 創建房間與加入房間 ====================
             async createRoom() {
                 sfx.click();
-                if (!this.validateProfile()) return;
+                if (!this.ensurePlayerName()) return;
 
-                const pwd = document.getElementById('create-room-pwd').value.trim();
-                if (!pwd || pwd.length < 2) {
-                    this.showToast("請設定至少 2 位數的房間密碼！", "warning");
+                const pwdInput = document.getElementById('create-room-pwd');
+                const timeSelect = document.getElementById('create-time-limit');
+                const btn = document.getElementById('btn-create-room');
+
+                const password = pwdInput ? pwdInput.value.trim() : '';
+                if (password.length < 4 || password.length > 8) {
+                    this.showToast("請設定 4 至 8 位數的房間密碼！", "warning");
+                    if (pwdInput) pwdInput.focus();
                     return;
                 }
-                const timeLimit = parseInt(document.getElementById('create-time-limit').value, 10) || 15;
-                const code = Math.floor(100000 + Math.random() * 900000).toString();
 
-                const btn = document.getElementById('btn-create-room');
-                btn.disabled = true;
-                btn.textContent = "建立房間中...";
+                const timeLimit = parseInt(timeSelect ? timeSelect.value : '15', 10) || 15;
+                const code = String(Math.floor(100000 + Math.random() * 900000));
 
                 const initialRoom = {
                     roomCode: code,
-                    password: pwd,
+                    password: password,
                     hostId: this.userId,
                     timeLimit: timeLimit,
-                    status: 'lobby', // lobby | loading | question | round_result | finished
+                    status: 'lobby',
                     currentQuestionIndex: 0,
                     questionStartTime: 0,
                     questions: [],
+                    lastRoundGains: {},
+                    currentAnswers: {},
                     players: {
                         [this.userId]: {
                             id: this.userId,
                             name: this.playerName,
                             avatar: this.playerAvatar,
+                            isBot: false,
                             score: 0,
                             correctCount: 0,
                             totalReactionMs: 0,
-                            isBot: false,
                             joinedAt: Date.now()
                         }
                     },
-                    currentAnswers: {} // { [playerId]: { optionIndex, reactionMs, timestamp } }
+                    createdAt: Date.now()
                 };
+
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = "⏳ 正在建立房間...";
+                }
 
                 try {
                     if (this.networkMode === 'firebase' && this.db) {
@@ -922,108 +1135,106 @@
                     } else if (this.networkMode === 'ws') {
                         await this.startWSHost(code, initialRoom);
                     } else {
-                        // 本地離線回退
                         this.roomCode = code;
                         this.isHost = true;
+                        this.roomData = initialRoom;
                         this.handleRoomSnapshot(initialRoom);
                     }
-                    this.showToast(`房間 ${code} 創建成功！快分享給朋友吧`, "success");
-                } catch (error) {
-                    console.error("創建房間失敗:", error);
-                    this.showToast(error.message || "創建房間失敗，請稍後再試", "error");
+                    this.showToast(`房間 ${code} 建立成功！快分享房號與密碼給朋友`, "success");
+                } catch (err) {
+                    console.error("建立房間失敗：", err);
+                    this.showToast(err.message || "建立房間失敗，請稍後重試", "error");
                 } finally {
-                    btn.disabled = false;
-                    btn.textContent = "🚀 立即創建房間";
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = "🚀 立即創建房間";
+                    }
                 }
             }
 
             async joinRoom() {
                 sfx.click();
-                if (!this.validateProfile()) return;
+                if (!this.ensurePlayerName()) return;
 
-                const code = document.getElementById('join-room-code').value.trim();
-                const pwd = document.getElementById('join-room-pwd').value.trim();
+                const codeInput = document.getElementById('join-room-code');
+                const pwdInput = document.getElementById('join-room-pwd');
+                const btn = document.getElementById('btn-join-room');
 
-                if (code.length !== 6) {
+                const code = codeInput ? codeInput.value.trim().toUpperCase() : '';
+                const pwd = pwdInput ? pwdInput.value.trim() : '';
+
+                if (!/^\d{6}$/.test(code)) {
                     this.showToast("請輸入正確的 6 位數房間代碼！", "warning");
+                    if (codeInput) codeInput.focus();
                     return;
                 }
                 if (!pwd) {
                     this.showToast("請輸入房間密碼！", "warning");
+                    if (pwdInput) pwdInput.focus();
                     return;
                 }
 
-                if (!this.isOnlineMode) {
-                    this.showToast("目前為離線模式，請使用左側「創建新房間」並加入電腦機器人遊玩！", "warning");
-                    return;
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = "🔍 搜尋並連線房間中...";
                 }
-
-                const btn = document.getElementById('btn-join-room');
-                btn.disabled = true;
-                btn.textContent = "驗證密碼中...";
 
                 try {
-                    // 外部網站加密 WebSocket 即時連線加入房間
-                    if (this.networkMode === 'ws') {
-                        await this.connectWSGuest(code, pwd);
-                        this.showToast("成功進入房間！", "success");
-                        return;
-                    }
+                    if (this.networkMode === 'firebase' && this.db) {
+                        const roomRef = this.getRoomDocRef(code);
+                        const snap = await getDoc(roomRef);
+                        if (!snap.exists()) {
+                            throw new Error(`找不到房間 ${code}，請確認房號是否正確！`);
+                        }
+                        const data = snap.data();
+                        if (data.password !== pwd) {
+                            throw new Error("房間密碼錯誤，請重新輸入！");
+                        }
+                        const players = data.players || {};
+                        if (Object.keys(players).length >= 30 && !players[this.userId]) {
+                            throw new Error("房間已達 30 人上限，無法再加入！");
+                        }
+                        if (data.status !== 'lobby' && !players[this.userId]) {
+                            throw new Error("該房間已經開始對戰囉，請等待下一局！");
+                        }
 
-                    // Firebase 雲端模式驗證並加入房間
-                    const roomRef = this.getRoomDocRef(code);
-                    const snap = await getDoc(roomRef);
-
-                    if (!snap.exists()) {
-                        this.showToast("找不到此房間代碼，請確認是否輸入正確！", "error");
-                        return;
-                    }
-
-                    const data = snap.data();
-                    if (data.password !== pwd) {
-                        this.showToast("房間密碼錯誤，請重新輸入！", "error");
-                        return;
-                    }
-
-                    const currentPlayers = data.players || {};
-                    const existing = currentPlayers[this.userId];
-                    if (Object.keys(currentPlayers).length >= 30 && !existing) {
-                        this.showToast("房間已達 30 人上限，無法再加入！", "warning");
-                        return;
-                    }
-
-                    if (data.status !== 'lobby' && !existing) {
-                        this.showToast("該房間已經開始對戰囉，請等待下一局！", "warning");
-                        return;
-                    }
-
-                    await updateDoc(roomRef, {
-                        [`players.${this.userId}`]: {
+                        const myPlayerObj = players[this.userId] ? {
+                            ...players[this.userId],
+                            name: this.playerName,
+                            avatar: this.playerAvatar
+                        } : {
                             id: this.userId,
                             name: this.playerName,
                             avatar: this.playerAvatar,
-                            score: existing?.score || 0,
-                            correctCount: existing?.correctCount || 0,
-                            totalReactionMs: existing?.totalReactionMs || 0,
                             isBot: false,
-                            joinedAt: existing?.joinedAt || Date.now()
-                        }
-                    });
+                            score: 0,
+                            correctCount: 0,
+                            totalReactionMs: 0,
+                            joinedAt: Date.now()
+                        };
 
-                    this.roomCode = code;
-                    this.isHost = (data.hostId === this.userId);
-                    this.listenToRoom(code);
-                    this.showToast("成功進入房間！", "success");
-                } catch (error) {
-                    console.error("加入房間失敗:", error);
-                    this.showToast(error.message || "加入房間失敗，請稍後再試", "error");
+                        await updateDoc(roomRef, { [`players.${this.userId}`]: myPlayerObj });
+                        this.roomCode = code;
+                        this.isHost = (data.hostId === this.userId);
+                        this.listenToRoom(code);
+                    } else if (this.networkMode === 'ws') {
+                        await this.connectWSGuest(code, pwd);
+                    } else {
+                        throw new Error("目前為離線模式，無法加入外部裝置的房間");
+                    }
+                    this.showToast(`成功加入房間 ${code}！`, "success");
+                } catch (err) {
+                    console.error("加入房間失敗：", err);
+                    this.showToast(err.message || "加入房間失敗，請確認房號與密碼", "error");
                 } finally {
-                    btn.disabled = false;
-                    btn.textContent = "🎯 驗證並進入房間";
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = "🎯 驗證並進入房間";
+                    }
                 }
             }
 
-            // ==================== 4.5 WebSocket (MQTT over WSS) 即時多人連線核心 ====================
+            // ==================== 6. WebSocket (MQTT over WSS) 即時多人連線核心 ====================
             cleanupWS() {
                 if (this.wsClient) {
                     try {
@@ -1032,14 +1243,24 @@
                     } catch (e) {}
                     this.wsClient = null;
                 }
+                this.wsState = null;
+                this.wsPlayersMap = {};
+                this.wsAnswersMap = {};
+                this.activeBrokerName = '';
+                if (this.networkMode === 'ws') {
+                    const badgeText = document.getElementById('connection-text');
+                    if (badgeText) badgeText.textContent = "即時多人連線就緒";
+                }
             }
 
             // 安全解析 UTF-8 訊息內容
             decodeWSPayload(payload) {
                 try {
+                    if (!payload || payload.length === 0) return null;
                     const text = typeof payload === 'string'
                         ? payload
                         : new TextDecoder('utf-8').decode(payload);
+                    if (!text.trim()) return null;
                     return JSON.parse(text);
                 } catch (e) {
                     return null;
@@ -1051,16 +1272,40 @@
                 return `${this.TOPIC_PREFIX}${code}`;
             }
 
-            // 連線至指定的加密 WebSocket 中繼伺服器
-            connectBroker(brokerUrl, timeoutMs = 5500) {
+            // 封裝 MQTT 發布並等待伺服器確認（確保 Retained 狀態已寫入雲端節點）
+            publishWS(client, topic, dataObj, retain = true, qos = 1) {
+                return new Promise((resolve) => {
+                    if (!client) { resolve(); return; }
+                    const payload = dataObj === null ? '' : JSON.stringify(dataObj);
+                    let done = false;
+                    const finish = () => {
+                        if (!done) {
+                            done = true;
+                            clearTimeout(fallbackTimer);
+                            resolve();
+                        }
+                    };
+                    const fallbackTimer = setTimeout(finish, 3000);
+                    try {
+                        client.publish(topic, payload, { qos, retain }, () => finish());
+                    } catch (e) {
+                        finish();
+                    }
+                });
+            }
+
+            // 連線至指定的加密 WebSocket 中繼伺服器（強制使用 MQTT 3.1.1 與短 ClientID 提升跨節點相容性）
+            connectBroker(brokerUrl, timeoutMs = 6000, reconnectPeriod = 2000) {
                 return new Promise((resolve, reject) => {
                     let settled = false;
+                    const shortClientId = `kb_${Math.random().toString(36).slice(2, 12)}`;
                     const client = mqtt.connect(brokerUrl, {
-                        clientId: `kb_${this.userId}_${Math.random().toString(36).slice(2, 7)}`,
+                        clientId: shortClientId,
+                        protocolVersion: 4,
                         clean: true,
                         connectTimeout: timeoutMs,
-                        reconnectPeriod: 2500,
-                        keepalive: 25
+                        reconnectPeriod: reconnectPeriod,
+                        keepalive: 30
                     });
 
                     const timer = setTimeout(() => {
@@ -1090,307 +1335,452 @@
                 });
             }
 
-            // 房主建立 WebSocket 房間頻道（自動嘗試主備援中繼節點）
+            // 結合雲端保留的主題狀態、玩家清單與當題作答，組合為統一的 roomData 格式
+            rebuildWSRoomData() {
+                if (!this.wsState || this.wsState.closed) return null;
+                const stats = this.wsState.playerStats || {};
+                const mergedPlayers = {};
+                for (const [pid, pInfo] of Object.entries(this.wsPlayersMap)) {
+                    if (!pInfo) continue;
+                    const st = stats[pid] || {};
+                    mergedPlayers[pid] = {
+                        ...pInfo,
+                        score: st.score || 0,
+                        correctCount: st.correctCount || 0,
+                        totalReactionMs: st.totalReactionMs || 0
+                    };
+                }
+                const qIdx = this.wsState.currentQuestionIndex || 0;
+                const ansKey = `${this.wsState.gameId}:${qIdx}`;
+                const curAnswers = this.wsAnswersMap[ansKey] ? { ...this.wsAnswersMap[ansKey] } : {};
+
+                return {
+                    roomCode: this.wsState.roomCode,
+                    password: this.wsState.password,
+                    hostId: this.wsState.hostId,
+                    timeLimit: this.wsState.timeLimit,
+                    status: this.wsState.status,
+                    currentQuestionIndex: qIdx,
+                    questionStartTime: this.wsState.questionStartTime,
+                    questions: this.wsState.questions || [],
+                    lastRoundGains: this.wsState.lastRoundGains || {},
+                    players: mergedPlayers,
+                    currentAnswers: curAnswers
+                };
+            }
+
+            // 處理所有即時同步進來的房間保留主題訊息
+            handleWSRoomMessage(topic, payload) {
+                if (!this.roomCode) return;
+                const baseTopic = this.getRoomTopicBase(this.roomCode);
+
+                if (topic === `${baseTopic}/state`) {
+                    const msg = this.decodeWSPayload(payload);
+                    if (!msg) return;
+                    if (msg.closed) {
+                        if (!this.isHost) {
+                            this.showToast("房主已關閉房間", "warning");
+                            this.leaveRoomImmediately();
+                        }
+                        return;
+                    }
+                    this.wsState = msg;
+                } else if (topic.startsWith(`${baseTopic}/players/`)) {
+                    const pid = topic.slice(`${baseTopic}/players/`.length);
+                    if (!pid) return;
+                    const msg = this.decodeWSPayload(payload);
+                    if (!msg) {
+                        delete this.wsPlayersMap[pid];
+                    } else {
+                        this.wsPlayersMap[pid] = msg;
+                    }
+                } else if (topic.startsWith(`${baseTopic}/answers/`)) {
+                    const rest = topic.slice(`${baseTopic}/answers/`.length);
+                    const parts = rest.split('/');
+                    if (parts.length === 3) {
+                        const [gid, qIdxStr, pid] = parts;
+                        const msg = this.decodeWSPayload(payload);
+                        const ansKey = `${gid}:${qIdxStr}`;
+                        if (msg) {
+                            if (!this.wsAnswersMap[ansKey]) this.wsAnswersMap[ansKey] = {};
+                            this.wsAnswersMap[ansKey][pid] = msg;
+                        }
+                    }
+                } else {
+                    return;
+                }
+
+                const rebuilt = this.rebuildWSRoomData();
+                if (rebuilt) {
+                    this.handleRoomSnapshot(rebuilt);
+                }
+            }
+
+            // 綁定房間即時訊息監聽與斷線重連自動補訂閱（使用 connect 事件確保重連後訂閱生效）
+            attachWSRoomHandlers(client, code) {
+                const baseTopic = this.getRoomTopicBase(code);
+                const topics = [
+                    `${baseTopic}/state`,
+                    `${baseTopic}/players/+`,
+                    `${baseTopic}/answers/+/+/+`
+                ];
+
+                client.removeAllListeners('message');
+                client.on('message', (topic, payload) => {
+                    this.handleWSRoomMessage(topic, payload);
+                });
+
+                client.removeAllListeners('connect');
+                client.on('connect', () => {
+                    client.subscribe(topics, { qos: 1 });
+                });
+
+                return new Promise((resolve) => {
+                    client.subscribe(topics, { qos: 1 }, () => resolve());
+                });
+            }
+
+            // 房主建立房間：連線至最穩定節點並將房間狀態保留（Retain）於雲端，即使切換 App 朋友也能照常進房
             async startWSHost(code, initialRoom) {
                 this.cleanupWS();
                 let connectedClient = null;
+                let connectedBroker = null;
 
-                for (const brokerUrl of this.wsBrokers) {
+                for (const broker of this.wsBrokers) {
                     try {
-                        connectedClient = await this.connectBroker(brokerUrl, 5500);
+                        connectedClient = await this.connectBroker(broker.url, 5500, 2000);
+                        connectedBroker = broker;
                         break;
                     } catch (err) {
-                        console.warn(`房主無法連接 ${brokerUrl}，嘗試備援節點:`, err);
+                        console.warn(`房主無法連接 ${broker.url}，嘗試備援節點:`, err);
                     }
                 }
 
                 if (!connectedClient) {
-                    throw new Error("目前無法連接雲端連線伺服器，請檢查網路後重試");
+                    throw new Error("目前無法連接雲端連線伺服器（可能被網路防火牆阻擋，建議切換 Wi-Fi 或手機 4G/5G 重試）");
                 }
 
                 this.wsClient = connectedClient;
-                const baseTopic = this.getRoomTopicBase(code);
-
-                await new Promise((resolve, reject) => {
-                    connectedClient.subscribe(`${baseTopic}/host`, { qos: 1 }, (err) => {
-                        if (err) reject(new Error("訂閱房間頻道失敗"));
-                        else resolve();
-                    });
-                });
-
-                connectedClient.on('message', (topic, payload) => {
-                    if (topic !== `${baseTopic}/host`) return;
-                    const msg = this.decodeWSPayload(payload);
-                    if (msg) this.handleHostWSMessage(msg);
-                });
-
-                // 行動裝置短暫切出畫面後重新連回時，自動重新訂閱房主頻道
-                connectedClient.on('reconnect', () => {
-                    connectedClient.subscribe(`${baseTopic}/host`, { qos: 1 });
-                });
-
+                this.activeBrokerName = connectedBroker.name;
                 this.roomCode = code;
                 this.isHost = true;
-                this.handleRoomSnapshot(initialRoom);
-            }
 
-            // 房主處理來自各訪客的即時訊息
-            handleHostWSMessage(msg) {
-                if (!msg || !this.roomData || !this.isHost || !this.wsClient) return;
-                const baseTopic = this.getRoomTopicBase(this.roomData.roomCode);
-
-                if (msg.type === 'JOIN_REQUEST') {
-                    const { password, player } = msg;
-                    if (!player || !player.id) return;
-                    const replyTopic = `${baseTopic}/client/${player.id}`;
-
-                    if (password !== this.roomData.password) {
-                        this.wsClient.publish(replyTopic, JSON.stringify({
-                            type: 'JOIN_REJECTED',
-                            reason: '房間密碼錯誤，請重新輸入！'
-                        }), { qos: 1 });
-                        return;
-                    }
-
-                    const playerCount = Object.keys(this.roomData.players || {}).length;
-                    const existing = this.roomData.players?.[player.id];
-                    if (playerCount >= 30 && !existing) {
-                        this.wsClient.publish(replyTopic, JSON.stringify({
-                            type: 'JOIN_REJECTED',
-                            reason: '房間已達 30 人上限，無法再加入！'
-                        }), { qos: 1 });
-                        return;
-                    }
-
-                    if (this.roomData.status !== 'lobby' && !existing) {
-                        this.wsClient.publish(replyTopic, JSON.stringify({
-                            type: 'JOIN_REJECTED',
-                            reason: '該房間已經開始對戰囉，請等待下一局！'
-                        }), { qos: 1 });
-                        return;
-                    }
-
-                    const nextData = JSON.parse(JSON.stringify(this.roomData));
-                    nextData.players[player.id] = {
-                        id: player.id,
-                        name: player.name,
-                        avatar: player.avatar,
-                        score: existing?.score || 0,
-                        correctCount: existing?.correctCount || 0,
-                        totalReactionMs: existing?.totalReactionMs || 0,
+                const hostPlayer = initialRoom.players[this.userId];
+                this.wsState = {
+                    roomCode: code,
+                    password: initialRoom.password,
+                    hostId: this.userId,
+                    timeLimit: initialRoom.timeLimit,
+                    status: 'lobby',
+                    gameId: Date.now().toString(36),
+                    currentQuestionIndex: 0,
+                    questionStartTime: 0,
+                    questions: [],
+                    playerStats: {
+                        [this.userId]: { score: 0, correctCount: 0, totalReactionMs: 0 }
+                    },
+                    lastRoundGains: {},
+                    closed: false,
+                    createdAt: Date.now(),
+                    updatedAt: Date.now()
+                };
+                this.wsPlayersMap = {
+                    [this.userId]: {
+                        id: hostPlayer.id,
+                        name: hostPlayer.name,
+                        avatar: hostPlayer.avatar,
                         isBot: false,
-                        joinedAt: existing?.joinedAt || Date.now()
-                    };
-                    this.roomData = nextData;
-
-                    // 回傳加入成功並同步給全場玩家
-                    this.wsClient.publish(replyTopic, JSON.stringify({
-                        type: 'JOIN_ACCEPTED',
-                        roomData: this.roomData
-                    }), { qos: 1 });
-                    this.broadcastWSState();
-                    this.handleRoomSnapshot(this.roomData);
-                }
-                else if (msg.type === 'SUBMIT_ANSWER') {
-                    if (this.roomData.status !== 'question') return;
-                    if (msg.questionIndex !== this.roomData.currentQuestionIndex) return;
-                    if (!this.roomData.players?.[msg.playerId]) return;
-                    if (this.roomData.currentAnswers?.[msg.playerId]) return;
-
-                    const nextData = JSON.parse(JSON.stringify(this.roomData));
-                    if (!nextData.currentAnswers) nextData.currentAnswers = {};
-                    nextData.currentAnswers[msg.playerId] = msg.answerData;
-                    this.roomData = nextData;
-
-                    this.broadcastWSState();
-                    this.handleRoomSnapshot(this.roomData);
-                }
-                else if (msg.type === 'SYNC_REQUEST') {
-                    if (!msg.playerId || !this.roomData.players?.[msg.playerId]) return;
-                    const replyTopic = `${baseTopic}/client/${msg.playerId}`;
-                    this.wsClient.publish(replyTopic, JSON.stringify({
-                        type: 'ROOM_STATE',
-                        roomData: this.roomData
-                    }), { qos: 1 });
-                }
-                else if (msg.type === 'PLAYER_LEAVE') {
-                    if (this.roomData.status === 'lobby' && this.roomData.players?.[msg.playerId]) {
-                        const nextData = JSON.parse(JSON.stringify(this.roomData));
-                        delete nextData.players[msg.playerId];
-                        this.roomData = nextData;
-                        this.broadcastWSState();
-                        this.handleRoomSnapshot(this.roomData);
+                        joinedAt: hostPlayer.joinedAt
                     }
-                }
+                };
+                this.wsAnswersMap = {};
+
+                await this.attachWSRoomHandlers(connectedClient, code);
+
+                const baseTopic = this.getRoomTopicBase(code);
+                await Promise.all([
+                    this.publishWS(connectedClient, `${baseTopic}/state`, this.wsState, true, 1),
+                    this.publishWS(connectedClient, `${baseTopic}/players/${this.userId}`, this.wsPlayersMap[this.userId], true, 1)
+                ]);
+
+                const badgeText = document.getElementById('connection-text');
+                if (badgeText) badgeText.textContent = `已連線 · ${this.activeBrokerName}`;
+
+                const rebuilt = this.rebuildWSRoomData();
+                if (rebuilt) this.handleRoomSnapshot(rebuilt);
             }
 
-            // 房主廣播最新房間狀態給所有在線玩家
-            broadcastWSState() {
-                if (!this.isHost || !this.roomData || !this.wsClient) return;
-                const baseTopic = this.getRoomTopicBase(this.roomData.roomCode);
-                try {
-                    this.wsClient.publish(`${baseTopic}/state`, JSON.stringify({
-                        type: 'ROOM_STATE',
-                        roomData: this.roomData
-                    }), { qos: 1 });
-                } catch (e) {}
-            }
-
-            // 訪客加入房間（自動搜尋房主所在的 WebSocket 中繼節點並驗證密碼）
+            // 訪客加入房間：同時並行搜尋全部 3 個雲端節點的保留房間狀態，無需等待房主喚醒即可秒速進房
             async connectWSGuest(code, pwd) {
                 this.cleanupWS();
                 const baseTopic = this.getRoomTopicBase(code);
                 const stateTopic = `${baseTopic}/state`;
-                const myReplyTopic = `${baseTopic}/client/${this.userId}`;
-                let lastError = null;
+                const playersPrefix = `${baseTopic}/players/`;
+                const playersTopic = `${baseTopic}/players/+`;
 
-                for (const brokerUrl of this.wsBrokers) {
-                    let client = null;
-                    try {
-                        client = await this.connectBroker(brokerUrl, 5000);
-                    } catch (err) {
-                        lastError = err;
-                        continue;
-                    }
+                const probeClients = [];
+                let connectedCount = 0;
+                let foundWinner = null;
 
-                    const result = await new Promise((resolve) => {
-                        let settled = false;
-                        let retryTimer = null;
-
-                        const finish = (outcome) => {
-                            if (settled) return;
-                            settled = true;
-                            clearTimeout(waitTimer);
-                            if (retryTimer) clearTimeout(retryTimer);
-                            resolve(outcome);
-                        };
-
-                        const waitTimer = setTimeout(() => {
-                            finish({ status: 'timeout' });
-                        }, 5000);
-
-                        const sendJoinReq = () => {
-                            if (settled) return;
-                            client.publish(`${baseTopic}/host`, JSON.stringify({
-                                type: 'JOIN_REQUEST',
-                                password: pwd,
-                                player: {
-                                    id: this.userId,
-                                    name: this.playerName,
-                                    avatar: this.playerAvatar
-                                }
-                            }), { qos: 1 });
-                        };
-
-                        const onHandshakeMsg = (topic, payload) => {
-                            if (topic !== myReplyTopic) return;
-                            const msg = this.decodeWSPayload(payload);
-                            if (!msg) return;
-                            if (msg.type === 'JOIN_ACCEPTED') {
-                                finish({ status: 'accepted', roomData: msg.roomData });
-                            } else if (msg.type === 'JOIN_REJECTED') {
-                                finish({ status: 'rejected', reason: msg.reason });
-                            }
-                        };
-
-                        client.on('message', onHandshakeMsg);
-                        client.subscribe([stateTopic, myReplyTopic], { qos: 1 }, (err) => {
-                            if (err) {
-                                finish({ status: 'timeout' });
-                                return;
-                            }
-                            sendJoinReq();
-                            // 若 2 秒內尚未收到回應，自動補發一次加入請求
-                            retryTimer = setTimeout(sendJoinReq, 2000);
-                        });
+                const cleanupOtherProbes = (winnerClient) => {
+                    probeClients.forEach((c) => {
+                        if (c && c !== winnerClient) {
+                            try {
+                                c.removeAllListeners();
+                                c.end(true);
+                            } catch (e) {}
+                        }
                     });
+                };
 
-                    if (result.status === 'accepted') {
-                        client.removeAllListeners('message');
-                        this.wsClient = client;
-                        this.roomCode = code;
-                        this.isHost = false;
+                const probePromise = new Promise((resolve) => {
+                    let pending = this.wsBrokers.length;
+
+                    const checkAllDone = () => {
+                        pending -= 1;
+                        if (pending <= 0 && !foundWinner) {
+                            resolve(null);
+                        }
+                    };
+
+                    this.wsBrokers.forEach(async (broker) => {
+                        let client = null;
+                        try {
+                            client = await this.connectBroker(broker.url, 5500, 0);
+                        } catch (err) {
+                            checkAllDone();
+                            return;
+                        }
+
+                        if (foundWinner) {
+                            try { client.end(true); } catch (e) {}
+                            checkAllDone();
+                            return;
+                        }
+
+                        probeClients.push(client);
+                        connectedCount += 1;
+
+                        const collectedPlayers = {};
+                        let probeSettled = false;
+
+                        const finishProbe = (matchedState) => {
+                            if (probeSettled) return;
+                            probeSettled = true;
+                            clearTimeout(waitTimer);
+                            if (matchedState && !foundWinner) {
+                                // 稍微等待 220ms 讓同節點的保留玩家清單一起收齊
+                                setTimeout(() => {
+                                    if (!foundWinner) {
+                                        foundWinner = {
+                                            client,
+                                            broker,
+                                            state: matchedState,
+                                            players: collectedPlayers
+                                        };
+                                        cleanupOtherProbes(client);
+                                        resolve(foundWinner);
+                                    }
+                                }, 220);
+                            } else {
+                                checkAllDone();
+                            }
+                        };
+
+                        const waitTimer = setTimeout(() => finishProbe(null), 4500);
 
                         client.on('message', (topic, payload) => {
-                            const msg = this.decodeWSPayload(payload);
-                            if (!msg) return;
-                            if (msg.type === 'ROOM_STATE' && msg.roomData) {
-                                this.handleRoomSnapshot(msg.roomData);
-                            } else if (msg.type === 'ROOM_CLOSED') {
-                                this.showToast("房主已關閉房間", "warning");
-                                this.leaveRoomImmediately();
+                            if (foundWinner && foundWinner.client !== client) return;
+                            if (topic.startsWith(playersPrefix)) {
+                                const pid = topic.slice(playersPrefix.length);
+                                const pMsg = this.decodeWSPayload(payload);
+                                if (pid) {
+                                    if (pMsg) collectedPlayers[pid] = pMsg;
+                                    else delete collectedPlayers[pid];
+                                }
+                            } else if (topic === stateTopic) {
+                                const sMsg = this.decodeWSPayload(payload);
+                                const isFresh = sMsg && !sMsg.closed && sMsg.roomCode === code &&
+                                    (Date.now() - (sMsg.createdAt || 0) < 6 * 3600 * 1000);
+                                if (isFresh) {
+                                    finishProbe(sMsg);
+                                }
                             }
                         });
 
-                        // 行動裝置短暫斷線重連後，主動向房主請求最新題目與積分狀態
-                        client.on('connect', () => {
-                            client.subscribe([stateTopic, myReplyTopic], { qos: 1 }, () => {
-                                client.publish(`${baseTopic}/host`, JSON.stringify({
-                                    type: 'SYNC_REQUEST',
-                                    playerId: this.userId
-                                }), { qos: 1 });
-                            });
+                        client.subscribe([stateTopic, playersTopic], { qos: 1 }, (err) => {
+                            if (err) finishProbe(null);
                         });
+                    });
+                });
 
-                        this.handleRoomSnapshot(result.roomData);
-                        return;
+                const winner = await probePromise;
+
+                if (!winner) {
+                    cleanupOtherProbes(null);
+                    if (!navigator.onLine) {
+                        throw new Error("目前沒有網路連線，請檢查裝置網路狀態");
                     }
-
-                    // 關閉未配對的節點連線
-                    try {
-                        client.removeAllListeners();
-                        client.end(true);
-                    } catch (e) {}
-
-                    if (result.status === 'rejected') {
-                        throw new Error(result.reason || "無法加入此房間");
+                    if (connectedCount === 0) {
+                        throw new Error("無法連接多人連線伺服器（目前網路可能封鎖了連線埠，請切換 Wi-Fi 或手機 4G/5G 重試）");
                     }
+                    throw new Error(`找不到房間 ${code}（請確認 6 位數房號是否正確，且房主已成功建立房間）`);
                 }
 
-                if (lastError && !navigator.onLine) {
-                    throw new Error("目前沒有網路連線，請檢查裝置網路狀態");
+                const { client, broker, state, players } = winner;
+
+                // 驗證房間密碼、人數上限與開局狀態
+                if (state.password !== pwd) {
+                    try { client.removeAllListeners(); client.end(true); } catch (e) {}
+                    throw new Error("房間密碼錯誤，請重新輸入！");
                 }
-                throw new Error("找不到此房間或房主已離線（請確認 6 位數房號正確，且房主仍停留在房間畫面）");
+
+                const existingPlayer = players[this.userId];
+                if (Object.keys(players).length >= 30 && !existingPlayer) {
+                    try { client.removeAllListeners(); client.end(true); } catch (e) {}
+                    throw new Error("房間已達 30 人上限，無法再加入！");
+                }
+
+                if (state.status !== 'lobby' && !existingPlayer) {
+                    try { client.removeAllListeners(); client.end(true); } catch (e) {}
+                    throw new Error("該房間已經開始對戰囉，請等待下一局！");
+                }
+
+                // 鎖定勝出節點並開啟斷線自動重連
+                if (client.options) {
+                    client.options.reconnectPeriod = 2000;
+                }
+                this.wsClient = client;
+                this.activeBrokerName = broker.name;
+                this.roomCode = code;
+                this.isHost = (state.hostId === this.userId);
+                this.wsState = state;
+                this.wsPlayersMap = { ...players };
+                this.wsAnswersMap = {};
+
+                const myProfile = {
+                    id: this.userId,
+                    name: this.playerName,
+                    avatar: this.playerAvatar,
+                    isBot: false,
+                    joinedAt: existingPlayer?.joinedAt || Date.now()
+                };
+                this.wsPlayersMap[this.userId] = myProfile;
+
+                await this.attachWSRoomHandlers(client, code);
+                await this.publishWS(client, `${baseTopic}/players/${this.userId}`, myProfile, true, 1);
+
+                const badgeText = document.getElementById('connection-text');
+                if (badgeText) badgeText.textContent = `已連線 · ${this.activeBrokerName}`;
+
+                const rebuilt = this.rebuildWSRoomData();
+                if (rebuilt) this.handleRoomSnapshot(rebuilt);
             }
 
-            // 離開分頁前通知房間
+            // 離開分頁或離開房間前通知雲端更新保留狀態
             notifyLeaveBeforeUnload() {
                 if (this.networkMode !== 'ws' || !this.wsClient || !this.roomCode) return;
                 const baseTopic = this.getRoomTopicBase(this.roomCode);
                 try {
-                    if (this.isHost) {
-                        this.wsClient.publish(`${baseTopic}/state`, JSON.stringify({ type: 'ROOM_CLOSED' }), { qos: 0 });
-                    } else {
-                        this.wsClient.publish(`${baseTopic}/host`, JSON.stringify({
-                            type: 'PLAYER_LEAVE',
-                            playerId: this.userId
-                        }), { qos: 0 });
+                    if (this.isHost && this.wsState) {
+                        this.wsClient.publish(`${baseTopic}/state`, JSON.stringify({
+                            ...this.wsState,
+                            closed: true,
+                            updatedAt: Date.now()
+                        }), { qos: 0, retain: true });
+                    } else if (this.wsState && this.wsState.status === 'lobby') {
+                        this.wsClient.publish(`${baseTopic}/players/${this.userId}`, '', { qos: 0, retain: true });
                     }
                 } catch (e) {}
             }
 
-            // 即時監聽房間狀態變化
+            // Firebase 模式：即時監聽房間狀態變化
             listenToRoom(code) {
-                if (this.roomUnsubscribe) this.roomUnsubscribe();
+                if (this.unsubscribeRoom) {
+                    try { this.unsubscribeRoom(); } catch (e) {}
+                }
                 const roomRef = this.getRoomDocRef(code);
-                this.roomUnsubscribe = onSnapshot(roomRef, (docSnap) => {
-                    if (!docSnap.exists()) {
-                        this.showToast("房間已關閉或不存在", "warning");
+                this.unsubscribeRoom = onSnapshot(roomRef, (snap) => {
+                    if (!snap.exists()) {
+                        this.showToast("房間已不存在或被關閉", "warning");
                         this.leaveRoomImmediately();
                         return;
                     }
-                    this.handleRoomSnapshot(docSnap.data());
-                }, (error) => {
-                    console.error("監聽房間失敗:", error);
+                    this.handleRoomSnapshot(snap.data());
+                }, (err) => {
+                    console.error("監聽房間失敗：", err);
+                    this.showToast("房間同步中斷，請檢查網路狀態", "error");
                 });
             }
 
-            // 更新房間狀態的統一方法 (支援雲端、P2P 與本地模式)
+            // 更新房間狀態的統一方法 (支援雲端 Firebase、MQTT WSS 與本地模式)
             async syncRoomUpdate(patchObj) {
                 if (this.networkMode === 'firebase' && this.db && this.roomCode) {
                     await updateDoc(this.getRoomDocRef(this.roomCode), patchObj);
+                } else if (this.networkMode === 'ws' && this.wsClient && this.roomCode && this.wsState) {
+                    const baseTopic = this.getRoomTopicBase(this.roomCode);
+                    let stateChanged = false;
+                    const publishTasks = [];
+
+                    // 若開新局進入第 1 題，產生新的 gameId 以完全隔離上一局的保留作答紀錄
+                    if (patchObj.status === 'question' && patchObj.currentQuestionIndex === 0) {
+                        this.wsState.gameId = Date.now().toString(36);
+                        this.wsAnswersMap = {};
+                        stateChanged = true;
+                    } else if (patchObj.status === 'lobby') {
+                        this.wsAnswersMap = {};
+                        stateChanged = true;
+                    }
+
+                    for (const [key, val] of Object.entries(patchObj)) {
+                        if (key.startsWith('players.')) {
+                            const pid = key.slice('players.'.length);
+                            const pProfile = {
+                                id: val.id || pid,
+                                name: val.name,
+                                avatar: val.avatar,
+                                isBot: Boolean(val.isBot),
+                                joinedAt: val.joinedAt || Date.now()
+                            };
+                            this.wsPlayersMap[pid] = pProfile;
+                            publishTasks.push(this.publishWS(this.wsClient, `${baseTopic}/players/${pid}`, pProfile, true, 1));
+                        } else if (key.startsWith('currentAnswers.')) {
+                            const pid = key.slice('currentAnswers.'.length);
+                            const qIdx = this.wsState.currentQuestionIndex || 0;
+                            const gid = this.wsState.gameId;
+                            const ansKey = `${gid}:${qIdx}`;
+                            if (!this.wsAnswersMap[ansKey]) this.wsAnswersMap[ansKey] = {};
+                            this.wsAnswersMap[ansKey][pid] = val;
+                            publishTasks.push(this.publishWS(this.wsClient, `${baseTopic}/answers/${gid}/${qIdx}/${pid}`, val, true, 1));
+                        } else if (key === 'players' && val && typeof val === 'object') {
+                            const nextStats = {};
+                            for (const [pid, pObj] of Object.entries(val)) {
+                                nextStats[pid] = {
+                                    score: pObj.score || 0,
+                                    correctCount: pObj.correctCount || 0,
+                                    totalReactionMs: pObj.totalReactionMs || 0
+                                };
+                            }
+                            this.wsState.playerStats = nextStats;
+                            stateChanged = true;
+                        } else if (key === 'currentAnswers') {
+                            // 新題目開始時由獨立主題隔離，無須寫入 state 物件
+                        } else {
+                            this.wsState[key] = val;
+                            stateChanged = true;
+                        }
+                    }
+
+                    if (stateChanged && this.isHost) {
+                        this.wsState.updatedAt = Date.now();
+                        publishTasks.push(this.publishWS(this.wsClient, `${baseTopic}/state`, this.wsState, true, 1));
+                    }
+
+                    await Promise.all(publishTasks);
+                    const rebuilt = this.rebuildWSRoomData();
+                    if (rebuilt) this.handleRoomSnapshot(rebuilt);
                 } else if (this.roomData) {
-                    // 套用欄位更新至當前房間狀態
+                    // 本地離線模式直接更新記憶體狀態
                     const nextData = JSON.parse(JSON.stringify(this.roomData));
                     for (const [key, val] of Object.entries(patchObj)) {
                         const parts = key.split('.');
@@ -1402,378 +1792,414 @@
                         cur[parts[parts.length - 1]] = val;
                     }
                     this.roomData = nextData;
-                    if (this.networkMode === 'ws' && this.isHost) {
-                        this.broadcastWSState();
-                    }
                     this.handleRoomSnapshot(this.roomData);
                 }
             }
 
-            // 核心狀態機：根據房間最新快照切換與渲染畫面
+            // ==================== 7. 核心狀態機與大廳渲染 ====================
             handleRoomSnapshot(data) {
+                if (!data) return;
                 this.roomData = data;
                 this.isHost = (data.hostId === this.userId);
 
-                const playersObj = data.players || {};
-                const playersList = Object.values(playersObj).sort((a, b) => a.joinedAt - b.joinedAt);
+                const status = data.status;
+                const qIdx = data.currentQuestionIndex || 0;
 
-                // 1. 大廳狀態
-                if (data.status === 'lobby') {
+                if (status === 'lobby') {
                     this.clearTimers();
-                    this.switchView('view-lobby');
-                    document.getElementById('lobby-room-code').textContent = data.roomCode;
-                    document.getElementById('lobby-room-pwd').textContent = data.password;
-                    document.getElementById('lobby-player-count').textContent = playersList.length;
+                    this.isFinalizingRound = false;
+                    this.hasSubmittedCurrent = false;
+                    if (this.currentView !== 'lobby') {
+                        this.switchView('lobby');
+                    }
+                    this.renderLobby(data);
+                } else if (status === 'loading') {
+                    this.clearTimers();
+                    if (this.currentView !== 'loading') {
+                        this.switchView('loading');
+                    }
+                } else if (status === 'question') {
+                    const isNewQuestion = (this.lastRenderedStatus !== 'question' || this.lastRenderedQuestionIndex !== qIdx);
+                    if (isNewQuestion) {
+                        this.isFinalizingRound = false;
+                        this.hasSubmittedCurrent = Boolean(data.currentAnswers && data.currentAnswers[this.userId]);
+                        this.switchView('question');
+                        this.renderQuestion(data);
+                    } else {
+                        this.updateQuestionAnswerProgress(data);
+                    }
+                } else if (status === 'round_result') {
+                    this.clearTimers();
+                    this.isFinalizingRound = false;
+                    if (this.lastRenderedStatus !== 'round_result' || this.lastRenderedQuestionIndex !== qIdx) {
+                        this.switchView('round-result');
+                        this.renderRoundResult(data);
+                    }
+                } else if (status === 'finished') {
+                    this.clearTimers();
+                    if (this.lastRenderedStatus !== 'finished') {
+                        this.switchView('final');
+                        this.renderFinalPodium(data);
+                    }
+                }
 
-                    document.getElementById('host-controls').classList.toggle('hidden', !this.isHost);
-                    document.getElementById('guest-waiting-banner').classList.toggle('hidden', this.isHost);
+                this.lastRenderedStatus = status;
+                this.lastRenderedQuestionIndex = qIdx;
+            }
 
-                    // 渲染玩家卡片
-                    const grid = document.getElementById('lobby-players-grid');
-                    grid.innerHTML = playersList.map(p => {
+            renderLobby(data) {
+                const playersObj = data.players || {};
+                const playerList = Object.values(playersObj).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+
+                document.getElementById('lobby-room-code').textContent = data.roomCode || this.roomCode;
+                document.getElementById('lobby-room-pwd').textContent = data.password || '----';
+                document.getElementById('lobby-player-count').textContent = String(playerList.length);
+
+                const hostCtrl = document.getElementById('host-controls');
+                const guestBanner = document.getElementById('guest-waiting-banner');
+                if (this.isHost) {
+                    hostCtrl.classList.remove('hidden');
+                    guestBanner.classList.add('hidden');
+                } else {
+                    hostCtrl.classList.add('hidden');
+                    guestBanner.classList.remove('hidden');
+                }
+
+                const grid = document.getElementById('lobby-players-grid');
+                if (grid) {
+                    grid.innerHTML = playerList.map((p) => {
                         const isMe = p.id === this.userId;
                         const isRoomHost = p.id === data.hostId;
                         return `
-                            <div class="p-3 rounded-2xl ${isMe ? 'bg-amber-400/25 border-amber-400' : 'bg-white/10 border-white/15'} border flex flex-col items-center text-center relative animate-pop">
-                                ${isRoomHost ? '<span class="absolute top-1.5 left-1.5 text-xs" title="房主">👑</span>' : ''}
-                                ${p.isBot ? '<span class="absolute top-1.5 right-1.5 text-[10px] px-1.5 py-0.5 rounded bg-purple-500/50 font-bold">BOT</span>' : ''}
-                                <div class="text-3xl sm:text-4xl mb-1">${p.avatar}</div>
-                                <div class="font-bold text-xs sm:text-sm truncate w-full">${this.escapeHtml(p.name)}</div>
-                                ${isMe ? '<span class="text-[10px] text-amber-300 font-bold">(你)</span>' : ''}
+                            <div class="p-3 rounded-2xl ${isMe ? 'bg-amber-400/20 border-amber-400/50' : 'bg-white/10 border-white/15'} border flex flex-col items-center text-center relative transition">
+                                ${isRoomHost ? '<span class="absolute top-1.5 right-2 text-xs" title="房主">👑</span>' : ''}
+                                ${p.isBot ? '<span class="absolute top-1.5 left-2 text-[10px] px-1.5 py-0.5 rounded bg-purple-500/60 font-bold">BOT</span>' : ''}
+                                <div class="text-3xl sm:text-4xl mb-1">${this.escapeHtml(p.avatar)}</div>
+                                <div class="font-bold text-xs sm:text-sm truncate w-full ${isMe ? 'text-amber-300' : 'text-white'}">
+                                    ${this.escapeHtml(p.name)}${isMe ? ' (你)' : ''}
+                                </div>
                             </div>
                         `;
                     }).join('');
                 }
-                // 2. 載入生成題目狀態
-                else if (data.status === 'loading') {
-                    this.switchView('view-loading');
-                    document.getElementById('loading-progress-bar').style.width = '75%';
-                }
-                // 3. 答題進行中狀態
-                else if (data.status === 'question') {
-                    this.switchView('view-question');
-                    const qIdx = data.currentQuestionIndex || 0;
-                    const question = data.questions[qIdx];
-                    const answers = data.currentAnswers || {};
-                    const answeredCount = Object.keys(answers).length;
-
-                    document.getElementById('q-current-num').textContent = qIdx + 1;
-                    document.getElementById('q-category-badge').textContent = `📚 ${question.category}`;
-                    document.getElementById('q-text').textContent = question.question;
-                    document.getElementById('q-answered-count').textContent = answeredCount;
-                    document.getElementById('q-total-players').textContent = playersList.length;
-                    document.getElementById('q-my-score').textContent = playersObj[this.userId]?.score || 0;
-
-                    for (let i = 0; i < 4; i++) {
-                        document.getElementById(`opt-text-${i}`).textContent = question.options[i];
-                    }
-
-                    // 如果是新的一題，重置本地作答鎖定並啟動倒數計時器
-                    if (this.lastRenderedState !== 'question' || this.lastRenderedQIndex !== qIdx) {
-                        this.lastRenderedState = 'question';
-                        this.lastRenderedQIndex = qIdx;
-                        this.hasAnsweredCurrent = Boolean(answers[this.userId]);
-                        this.isFinalizingRound = false;
-                        this.questionStartTime = Date.now();
-
-                        document.getElementById('q-waiting-overlay').classList.toggle('hidden', !this.hasAnsweredCurrent);
-                        for (let i = 0; i < 4; i++) {
-                            const btn = document.getElementById(`opt-btn-${i}`);
-                            btn.disabled = this.hasAnsweredCurrent;
-                            btn.classList.remove('ring-4', 'ring-white', 'scale-105');
-                        }
-
-                        this.startQuestionTimer(data.timeLimit || 15);
-
-                        // 若為房主，排程電腦機器人自動作答
-                        if (this.isHost) {
-                            this.scheduleBotAnswers(playersList, question, data.timeLimit || 15);
-                        }
-                    }
-
-                    // 房主檢查是否所有玩家皆已作答，若是則提早進入結算
-                    if (this.isHost && answeredCount >= playersList.length && playersList.length > 0) {
-                        this.finalizeCurrentQuestion();
-                    }
-                }
-                // 4. 單題結算畫面
-                else if (data.status === 'round_result') {
-                    this.clearTimers();
-                    if (this.lastRenderedState !== 'round_result' || this.lastRenderedQIndex !== data.currentQuestionIndex) {
-                        this.lastRenderedState = 'round_result';
-                        this.lastRenderedQIndex = data.currentQuestionIndex;
-                        this.renderRoundResult(data);
-                    }
-                }
-                // 5. 最終頒獎台畫面
-                else if (data.status === 'finished') {
-                    this.clearTimers();
-                    if (this.lastRenderedState !== 'finished') {
-                        this.lastRenderedState = 'finished';
-                        this.renderFinalPodium(data);
-                    }
-                }
             }
 
-            // ==================== 5. 電腦機器人與開局題目生成 ====================
+            // 房主加入電腦機器人陪玩測試
             async addBotPlayer() {
-                sfx.click();
                 if (!this.isHost || !this.roomData) return;
-                const players = this.roomData.players || {};
-                const count = Object.keys(players).length;
+                sfx.click();
+                const currentPlayers = this.roomData.players || {};
+                const count = Object.keys(currentPlayers).length;
                 if (count >= 30) {
-                    this.showToast("房間已達 30 人上限！", "warning");
+                    this.showToast("房間已滿 30 人！", "warning");
                     return;
                 }
 
-                const botId = 'bot_' + Math.random().toString(36).substring(2, 8);
-                const botName = BOT_NAMES[count % BOT_NAMES.length] + (count + 1);
-                const botAvatar = AVATARS[(count * 3 + 5) % AVATARS.length];
+                const existingNames = new Set(Object.values(currentPlayers).map(p => p.name));
+                const availableNames = BOT_NAMES.filter(n => !existingNames.has(n));
+                const botName = availableNames.length > 0
+                    ? availableNames[Math.floor(Math.random() * availableNames.length)]
+                    : `機器人#${count + 1}`;
+                const botAvatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+                const botId = 'bot_' + Math.random().toString(36).slice(2, 9);
 
                 await this.syncRoomUpdate({
                     [`players.${botId}`]: {
                         id: botId,
                         name: botName,
                         avatar: botAvatar,
+                        isBot: true,
                         score: 0,
                         correctCount: 0,
                         totalReactionMs: 0,
-                        isBot: true,
                         joinedAt: Date.now()
                     }
                 });
-                this.showToast(`已加入電腦機器人：${botName}`, "info");
+                this.showToast(`🤖 ${botName} 加入了房間！`, "info");
             }
 
-            // 房主點擊開始遊戲
-            async startGame() {
-                sfx.click();
-                if (!this.isHost || !this.roomData) return;
-
-                const playersList = Object.values(this.roomData.players || {});
-                if (playersList.length < 2) {
-                    this.showToast("至少需要 2 名玩家才能開始遊戲（可加入電腦機器人測試）！", "warning");
-                    return;
-                }
-
-                const sourceMode = document.getElementById('question-source-select').value;
-
-                // 切換至載入畫面
-                await this.syncRoomUpdate({ status: 'loading' });
-
-                let generatedQuestions = [];
-                if (sourceMode === 'ai') {
-                    generatedQuestions = await this.fetchAIQuestions15();
-                } else {
-                    generatedQuestions = this.getShuffledFallbackQuestions(15);
-                }
-
-                // 重置所有玩家分數並進入第 1 題
-                const resetPlayers = {};
-                playersList.forEach(p => {
-                    resetPlayers[p.id] = {
-                        ...p,
-                        score: 0,
-                        correctCount: 0,
-                        totalReactionMs: 0
-                    };
+            // ==================== 8. 出題系統 (AI 全網動態生成 + 九大領域均衡題庫) ====================
+            buildBalancedBuiltinQuestions() {
+                // 依照 9 大範疇分組，確保每次 15 題涵蓋所有範疇且順序與選項皆隨機打亂
+                const byCategory = {};
+                FALLBACK_QUESTION_BANK.forEach((q) => {
+                    if (!byCategory[q.category]) byCategory[q.category] = [];
+                    byCategory[q.category].push(q);
                 });
 
-                await this.syncRoomUpdate({
-                    status: 'question',
-                    questions: generatedQuestions,
-                    currentQuestionIndex: 0,
-                    questionStartTime: Date.now(),
-                    players: resetPlayers,
-                    currentAnswers: {}
+                const picked = [];
+                const leftovers = [];
+                Object.values(byCategory).forEach((list) => {
+                    const shuffled = [...list].sort(() => Math.random() - 0.5);
+                    if (shuffled.length > 0) picked.push(shuffled[0]);
+                    for (let i = 1; i < shuffled.length; i++) leftovers.push(shuffled[i]);
                 });
-            }
 
-            // 透過 Gemini API 即時生成 15 道多範疇全新選擇題
-            async fetchAIQuestions15() {
-                const categories = "中文文學、英文單字與片語、趣味數學、自然科學、世界地理、世界神話、經典動漫、音樂殿堂、藝術鑑賞";
-                const prompt = `請為多人連線問答遊戲生成 15 道繁體中文四選一選擇題。
-要求：
-1. 題目範疇必須均勻涵蓋：${categories}。
-2. 題目要有趣、具知識性、適合派對競技，不可重複。
-3. 每題提供 4 個選項，並標明正確答案索引 answer (0 到 3 之間的整數) 與簡短解析 explanation。
-4. 嚴格以 JSON 陣列格式回傳。`;
-
-                const payload = {
-                    contents: [{ parts: [{ text: prompt }] }],
-                    generationConfig: {
-                        responseMimeType: "application/json",
-                        responseSchema: {
-                            type: "ARRAY",
-                            items: {
-                                type: "OBJECT",
-                                properties: {
-                                    category: { type: "STRING" },
-                                    question: { type: "STRING" },
-                                    options: {
-                                        type: "ARRAY",
-                                        items: { type: "STRING" }
-                                    },
-                                    answer: { type: "INTEGER" },
-                                    explanation: { type: "STRING" }
-                                },
-                                required: ["category", "question", "options", "answer", "explanation"]
-                            }
-                        }
-                    }
-                };
-
-                try {
-                    const apiKey = "";
-                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-                    // 最多重試 2 次，確保穩定性
-                    for (let attempt = 0; attempt < 2; attempt++) {
-                        const response = await fetch(apiUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-                        if (response.ok) {
-                            const result = await response.json();
-                            const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                            if (rawText) {
-                                const parsed = JSON.parse(rawText);
-                                if (Array.isArray(parsed) && parsed.length >= 15) {
-                                    return parsed.slice(0, 15).map(q => ({
-                                        category: q.category || "綜合知識",
-                                        question: q.question,
-                                        options: (q.options && q.options.length === 4) ? q.options : ["選項A", "選項B", "選項C", "選項D"],
-                                        answer: (typeof q.answer === 'number' && q.answer >= 0 && q.answer <= 3) ? q.answer : 0,
-                                        explanation: q.explanation || ""
-                                    }));
-                                }
-                            }
-                        }
-                        await new Promise(r => setTimeout(r, 1000));
-                    }
-                    throw new Error("AI 題庫回傳格式不完整，改用內建精選題庫");
-                } catch (err) {
-                    console.warn("使用內建備用題庫:", err);
-                    this.showToast("已自動切換為精選極速題庫！", "info");
-                    return this.getShuffledFallbackQuestions(15);
+                leftovers.sort(() => Math.random() - 0.5);
+                while (picked.length < 15 && leftovers.length > 0) {
+                    picked.push(leftovers.shift());
                 }
-            }
 
-            // 從內建題庫隨機抽取 15 題並打亂選項順序
-            getShuffledFallbackQuestions(count) {
-                const pool = [...FALLBACK_QUESTION_BANK].sort(() => Math.random() - 0.5);
-                return pool.slice(0, count).map(item => {
-                    const correctText = item.options[item.answer];
-                    const shuffledOpts = [...item.options].sort(() => Math.random() - 0.5);
+                // 隨機排序題目並重新洗牌每個題目的四個選項順序
+                return picked.sort(() => Math.random() - 0.5).slice(0, 15).map((item) => {
+                    const tagged = item.options.map((text, idx) => ({ text, isCorrect: idx === item.answer }));
+                    tagged.sort(() => Math.random() - 0.5);
                     return {
                         category: item.category,
                         question: item.question,
-                        options: shuffledOpts,
-                        answer: shuffledOpts.indexOf(correctText),
+                        options: tagged.map(t => t.text),
+                        answer: tagged.findIndex(t => t.isCorrect),
                         explanation: item.explanation
                     };
                 });
             }
 
-            // ==================== 6. 答題計時、提交與 100~60 分線性遞減計分演算法 ====================
-            startQuestionTimer(timeLimitSec) {
-                this.clearTimers();
-                const startMs = Date.now();
-                const limitMs = timeLimitSec * 1000;
-                let lastSecondTick = timeLimitSec;
+            async fetchAIQuestions() {
+                const progressBar = document.getElementById('loading-progress-bar');
+                if (progressBar) progressBar.style.width = '45%';
 
-                this.timerInterval = setInterval(() => {
-                    const elapsed = Date.now() - startMs;
-                    const remainingMs = Math.max(0, limitMs - elapsed);
-                    const remainingSec = Math.ceil(remainingMs / 1000);
-                    const pct = (remainingMs / limitMs) * 100;
+                const prompt = `請用繁體中文生成 15 道趣味且具知識性的四選一問答題，涵蓋以下全部 9 個領域（每個領域至少 1-2 題）：中文文學、英文單字、趣味數學、自然科學、世界地理、世界神話、經典動漫、音樂殿堂、藝術鑑賞。
+請嚴格以 JSON 陣列格式回傳，不要包含任何 Markdown 標記或多餘說明，格式如下：
+[{"category":"領域名稱","question":"題目內容","options":["選項A","選項B","選項C","選項D"],"answer":0,"explanation":"簡短解析"}]
+其中 answer 為正確選項的索引（0 到 3 之間的整數），並確保每次出題內容新穎多元。`;
 
-                    document.getElementById('q-timer-text').textContent = `${remainingSec}s`;
-                    document.getElementById('q-timer-bar').style.width = `${pct}%`;
+                try {
+                    const apiKey = "";
+                    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 10000);
 
-                    // 最後 5 秒提示音效
-                    if (remainingSec <= 5 && remainingSec > 0 && remainingSec !== lastSecondTick) {
-                        lastSecondTick = remainingSec;
-                        sfx.tick();
-                    }
+                    const res = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            generationConfig: { responseMimeType: "application/json" }
+                        }),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeoutId);
 
-                    if (remainingMs <= 0) {
-                        this.clearTimers();
-                        if (this.isHost) {
-                            this.finalizeCurrentQuestion();
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+                    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+                    const parsed = JSON.parse(cleaned);
+
+                    if (Array.isArray(parsed) && parsed.length >= 15) {
+                        const valid = parsed.slice(0, 15).every(q =>
+                            q && typeof q.question === 'string' &&
+                            Array.isArray(q.options) && q.options.length === 4 &&
+                            typeof q.answer === 'number' && q.answer >= 0 && q.answer <= 3
+                        );
+                        if (valid) {
+                            if (progressBar) progressBar.style.width = '100%';
+                            return parsed.slice(0, 15);
                         }
                     }
-                }, 100);
+                    throw new Error("AI 回傳題目格式未達標準");
+                } catch (err) {
+                    console.warn("AI 即時出題暫時無法使用，自動無縫切換為九大領域隨機均衡題庫：", err);
+                    if (progressBar) progressBar.style.width = '100%';
+                    return this.buildBalancedBuiltinQuestions();
+                }
             }
 
-            // 排程電腦機器人模擬真實作答速度與正確率
-            scheduleBotAnswers(playersList, question, timeLimitSec) {
-                const bots = playersList.filter(p => p.isBot);
-                bots.forEach(bot => {
-                    // 機器人作答延遲介於 1.2 秒至 (時限 - 1.5) 秒之間
-                    const delayMs = Math.floor(1200 + Math.random() * Math.max(2000, (timeLimitSec - 2.5) * 1000));
-                    const tid = setTimeout(async () => {
-                        if (!this.roomData || this.roomData.status !== 'question') return;
-                        if (this.roomData.currentAnswers?.[bot.id]) return;
+            // 房主開始遊戲
+            async startGame() {
+                if (!this.isHost || !this.roomData) return;
+                sfx.click();
 
-                        // 機器人約 72% 機率答對
-                        const isCorrect = Math.random() < 0.72;
-                        let chosenIdx = question.answer;
-                        if (!isCorrect) {
-                            const wrongIndices = [0, 1, 2, 3].filter(i => i !== question.answer);
-                            chosenIdx = wrongIndices[Math.floor(Math.random() * wrongIndices.length)];
-                        }
+                const playersObj = this.roomData.players || {};
+                const playerCount = Object.keys(playersObj).length;
+                if (playerCount < 2) {
+                    this.showToast("至少需要 2 名玩家才能開戰！單人測試請先點「🤖 加入電腦機器人」", "warning");
+                    return;
+                }
 
-                        await this.syncRoomUpdate({
-                            [`currentAnswers.${bot.id}`]: {
-                                optionIndex: chosenIdx,
-                                reactionMs: delayMs,
-                                timestamp: Date.now()
-                            }
-                        });
-                    }, delayMs);
-                    this.botTimeoutIds.push(tid);
+                const sourceSelect = document.getElementById('question-source-select');
+                const mode = sourceSelect ? sourceSelect.value : 'ai';
+
+                await this.syncRoomUpdate({ status: 'loading' });
+
+                let questions = [];
+                if (mode === 'ai') {
+                    questions = await this.fetchAIQuestions();
+                } else {
+                    const progressBar = document.getElementById('loading-progress-bar');
+                    if (progressBar) progressBar.style.width = '100%';
+                    questions = this.buildBalancedBuiltinQuestions();
+                    await new Promise(r => setTimeout(r, 450));
+                }
+
+                // 重置所有參賽玩家的分數與統計
+                const resetPlayers = {};
+                for (const [pid, p] of Object.entries(playersObj)) {
+                    resetPlayers[pid] = {
+                        ...p,
+                        score: 0,
+                        correctCount: 0,
+                        totalReactionMs: 0
+                    };
+                }
+
+                await this.syncRoomUpdate({
+                    status: 'question',
+                    questions: questions,
+                    currentQuestionIndex: 0,
+                    questionStartTime: Date.now(),
+                    players: resetPlayers,
+                    currentAnswers: {},
+                    lastRoundGains: {}
                 });
             }
 
-            // 玩家點擊答案選項
-            async submitAnswer(optionIndex) {
-                if (this.hasAnsweredCurrent || !this.roomData || this.roomData.status !== 'question') return;
-                sfx.click();
+            // ==================== 9. 答題階段與即時速度計分 ====================
+            renderQuestion(data) {
+                this.clearTimers();
+                const qIdx = data.currentQuestionIndex || 0;
+                const qObj = (data.questions || [])[qIdx];
+                if (!qObj) return;
 
-                this.hasAnsweredCurrent = true;
-                const reactionMs = Math.max(150, Date.now() - this.questionStartTime);
+                const playersObj = data.players || {};
+                const me = playersObj[this.userId] || { score: 0 };
 
-                // 鎖定按鈕並高亮所選項目
+                document.getElementById('q-current-num').textContent = String(qIdx + 1);
+                document.getElementById('q-category-badge').textContent = `📚 ${qObj.category || '綜合知識'}`;
+                document.getElementById('q-my-score').textContent = String(me.score || 0);
+                document.getElementById('q-text').textContent = qObj.question;
+
+                // 填入四個選項並重置按鈕狀態
                 for (let i = 0; i < 4; i++) {
                     const btn = document.getElementById(`opt-btn-${i}`);
-                    btn.disabled = true;
-                    if (i === optionIndex) {
-                        btn.classList.add('ring-4', 'ring-white', 'scale-105');
+                    const txt = document.getElementById(`opt-text-${i}`);
+                    if (txt) txt.textContent = qObj.options[i] || '';
+                    if (btn) {
+                        btn.disabled = this.hasSubmittedCurrent;
+                        btn.classList.remove('ring-4', 'ring-white', 'opacity-40');
                     }
                 }
-                document.getElementById('q-my-reaction-time').textContent = (reactionMs / 1000).toFixed(2);
-                document.getElementById('q-waiting-overlay').classList.remove('hidden');
+
+                const waitOverlay = document.getElementById('q-waiting-overlay');
+                if (waitOverlay) {
+                    if (this.hasSubmittedCurrent) waitOverlay.classList.remove('hidden');
+                    else waitOverlay.classList.add('hidden');
+                }
+
+                this.updateQuestionAnswerProgress(data);
+
+                // 啟動倒數計時條（使用本地進題時間與房間時長，避免跨裝置系統時鐘落差造成提前結束）
+                const timeLimitSec = data.timeLimit || 15;
+                const localStart = Date.now();
+                this.questionLocalStartTime = localStart;
+
+                const timerText = document.getElementById('q-timer-text');
+                const timerBar = document.getElementById('q-timer-bar');
+                let lastWholeSec = timeLimitSec;
+
+                this.timerInterval = setInterval(() => {
+                    const elapsedMs = Date.now() - localStart;
+                    const remainingMs = Math.max(0, timeLimitSec * 1000 - elapsedMs);
+                    const pct = (remainingMs / (timeLimitSec * 1000)) * 100;
+                    const secCeil = Math.ceil(remainingMs / 1000);
+
+                    if (timerBar) timerBar.style.width = `${pct}%`;
+                    if (timerText) timerText.textContent = `${secCeil}s`;
+
+                    if (secCeil <= 3 && secCeil > 0 && secCeil !== lastWholeSec) {
+                        sfx.tick();
+                    }
+                    lastWholeSec = secCeil;
+
+                    if (remainingMs <= 0) {
+                        this.clearTimers();
+                        // 鎖定所有按鈕
+                        for (let i = 0; i < 4; i++) {
+                            const b = document.getElementById(`opt-btn-${i}`);
+                            if (b) b.disabled = true;
+                        }
+                        if (this.isHost) {
+                            this.finalizeRound();
+                        }
+                    }
+                }, 100);
+
+                // 若房主有加入電腦機器人，安排機器人於合理反應時間自動作答
+                if (this.isHost) {
+                    const bots = Object.values(playersObj).filter(p => p.isBot);
+                    bots.forEach((bot) => {
+                        const delayMs = Math.floor(1400 + Math.random() * Math.max(2500, (timeLimitSec - 3) * 1000));
+                        const t = setTimeout(async () => {
+                            if (!this.roomData || this.roomData.status !== 'question' || this.roomData.currentQuestionIndex !== qIdx) return;
+                            const isSmart = Math.random() < 0.72;
+                            let chosen = qObj.answer;
+                            if (!isSmart) {
+                                const wrongOpts = [0, 1, 2, 3].filter(x => x !== qObj.answer);
+                                chosen = wrongOpts[Math.floor(Math.random() * wrongOpts.length)];
+                            }
+                            await this.syncRoomUpdate({
+                                [`currentAnswers.${bot.id}`]: {
+                                    optionIndex: chosen,
+                                    reactionMs: delayMs,
+                                    timestamp: Date.now()
+                                }
+                            });
+                        }, delayMs);
+                        this.botTimeouts.push(t);
+                    });
+                }
+            }
+
+            updateQuestionAnswerProgress(data) {
+                const totalPlayers = Object.keys(data.players || {}).length;
+                const answeredCount = Object.keys(data.currentAnswers || {}).length;
+
+                const ansEl = document.getElementById('q-answered-count');
+                const totEl = document.getElementById('q-total-players');
+                if (ansEl) ansEl.textContent = String(answeredCount);
+                if (totEl) totEl.textContent = String(totalPlayers);
+
+                // 若全員都已完成作答，房主提早 600ms 後結算本題
+                if (this.isHost && totalPlayers > 0 && answeredCount >= totalPlayers && !this.isFinalizingRound) {
+                    this.isFinalizingRound = true;
+                    setTimeout(() => {
+                        if (this.roomData && this.roomData.status === 'question') {
+                            this.finalizeRound();
+                        }
+                    }, 600);
+                }
+            }
+
+            // 玩家提交答案
+            async submitAnswer(optionIndex) {
+                if (this.hasSubmittedCurrent || !this.roomData || this.roomData.status !== 'question') return;
+                this.hasSubmittedCurrent = true;
+                sfx.click();
+
+                const reactionMs = Math.max(100, Date.now() - (this.questionLocalStartTime || Date.now()));
+
+                // 鎖定按鈕並突顯已選選項
+                for (let i = 0; i < 4; i++) {
+                    const btn = document.getElementById(`opt-btn-${i}`);
+                    if (!btn) continue;
+                    btn.disabled = true;
+                    if (i === optionIndex) {
+                        btn.classList.add('ring-4', 'ring-white');
+                    } else {
+                        btn.classList.add('opacity-40');
+                    }
+                }
+
+                const waitOverlay = document.getElementById('q-waiting-overlay');
+                const rtLabel = document.getElementById('q-my-reaction-time');
+                if (rtLabel) rtLabel.textContent = (reactionMs / 1000).toFixed(2);
+                if (waitOverlay) waitOverlay.classList.remove('hidden');
 
                 const answerData = {
                     optionIndex: optionIndex,
                     reactionMs: reactionMs,
                     timestamp: Date.now()
                 };
-                // WebSocket 模式下訪客將作答結果即時傳送給房主統一計分
-                if (this.networkMode === 'ws' && !this.isHost) {
-                    if (this.wsClient && this.roomCode) {
-                        const baseTopic = this.getRoomTopicBase(this.roomCode);
-                        this.wsClient.publish(`${baseTopic}/host`, JSON.stringify({
-                            type: 'SUBMIT_ANSWER',
-                            playerId: this.userId,
-                            questionIndex: this.roomData.currentQuestionIndex,
-                            answerData: answerData
-                        }), { qos: 1 });
-                    }
-                    return;
-                }
 
                 await this.syncRoomUpdate({
                     [`currentAnswers.${this.userId}`]: answerData
@@ -1781,311 +2207,303 @@
             }
 
             // 房主結算本題分數：嚴格執行「最快答對 100 分，線性遞減至最慢答對 60 分」
-            async finalizeCurrentQuestion() {
-                if (!this.isHost || !this.roomData || this.roomData.status !== 'question' || this.isFinalizingRound) return;
+            async finalizeRound() {
+                if (!this.isHost || !this.roomData || this.roomData.status !== 'question') return;
                 this.isFinalizingRound = true;
                 this.clearTimers();
 
                 const data = this.roomData;
-                const qIdx = data.currentQuestionIndex;
-                const question = data.questions[qIdx];
+                const qIdx = data.currentQuestionIndex || 0;
+                const qObj = (data.questions || [])[qIdx];
+                if (!qObj) return;
+
                 const answers = data.currentAnswers || {};
-                const players = JSON.parse(JSON.stringify(data.players || {}));
+                const playersObj = JSON.parse(JSON.stringify(data.players || {}));
 
-                // 篩選出所有答對的玩家，並依作答反應時間 (reactionMs) 由快到慢排序
-                const correctSubmissions = Object.entries(answers)
-                    .filter(([pid, ans]) => ans.optionIndex === question.answer && players[pid])
-                    .map(([pid, ans]) => ({
-                        playerId: pid,
-                        reactionMs: ans.reactionMs || 99999
-                    }))
-                    .sort((a, b) => a.reactionMs - b.reactionMs);
-
-                const roundGains = {}; // 記錄每位玩家本題得分與排名
-                const totalCorrect = correctSubmissions.length;
-
-                correctSubmissions.forEach((sub, rankIdx) => {
-                    let points = 100;
-                    if (totalCorrect > 1) {
-                        // 線性遞減公式：第 1 名 (rankIdx = 0) 得 100 分，最後一名 (rankIdx = totalCorrect - 1) 得 60 分
-                        points = Math.round(100 - (40 * (rankIdx / (totalCorrect - 1))));
+                // 篩選所有答對的玩家並依反應時間由快至慢排序
+                const correctEntries = [];
+                for (const [pid, ans] of Object.entries(answers)) {
+                    if (ans && ans.optionIndex === qObj.answer && playersObj[pid]) {
+                        correctEntries.push({
+                            pid,
+                            reactionMs: typeof ans.reactionMs === 'number' ? ans.reactionMs : 99999
+                        });
                     }
-                    players[sub.playerId].score = (players[sub.playerId].score || 0) + points;
-                    players[sub.playerId].correctCount = (players[sub.playerId].correctCount || 0) + 1;
-                    players[sub.playerId].totalReactionMs = (players[sub.playerId].totalReactionMs || 0) + sub.reactionMs;
+                }
+                correctEntries.sort((a, b) => a.reactionMs - b.reactionMs);
 
-                    roundGains[sub.playerId] = {
-                        points: points,
+                const lastRoundGains = {};
+                const minMs = correctEntries.length > 0 ? correctEntries[0].reactionMs : 0;
+                const maxMs = correctEntries.length > 0 ? correctEntries[correctEntries.length - 1].reactionMs : 0;
+
+                // 依速度線性遞減計算本題得分：最快 100 分，最慢 60 分（若僅 1 人答對或時間完全相同則得 100 分）
+                correctEntries.forEach((entry, rankIdx) => {
+                    let gained = 100;
+                    if (correctEntries.length > 1) {
+                        if (maxMs > minMs) {
+                            const ratio = (entry.reactionMs - minMs) / (maxMs - minMs);
+                            gained = Math.round(100 - ratio * 40);
+                        } else {
+                            gained = 100;
+                        }
+                    }
+                    gained = Math.max(60, Math.min(100, gained));
+
+                    playersObj[entry.pid].score = (playersObj[entry.pid].score || 0) + gained;
+                    playersObj[entry.pid].correctCount = (playersObj[entry.pid].correctCount || 0) + 1;
+                    playersObj[entry.pid].totalReactionMs = (playersObj[entry.pid].totalReactionMs || 0) + entry.reactionMs;
+
+                    lastRoundGains[entry.pid] = {
+                        gained,
+                        correct: true,
                         speedRank: rankIdx + 1,
-                        reactionMs: sub.reactionMs,
-                        isCorrect: true
+                        reactionMs: entry.reactionMs
                     };
                 });
 
-                // 答錯或未作答者得 0 分
-                Object.keys(players).forEach(pid => {
-                    if (!roundGains[pid]) {
-                        roundGains[pid] = {
-                            points: 0,
+                // 記錄答錯或未作答的玩家
+                for (const pid of Object.keys(playersObj)) {
+                    if (!lastRoundGains[pid]) {
+                        const ans = answers[pid];
+                        lastRoundGains[pid] = {
+                            gained: 0,
+                            correct: false,
                             speedRank: null,
-                            reactionMs: answers[pid]?.reactionMs || null,
-                            isCorrect: false
+                            reactionMs: ans ? ans.reactionMs : null
                         };
                     }
-                });
+                }
 
                 await this.syncRoomUpdate({
                     status: 'round_result',
-                    players: players,
-                    lastRoundGains: roundGains
+                    players: playersObj,
+                    lastRoundGains: lastRoundGains
                 });
             }
 
-            // 渲染單題結算畫面與即時排行榜
+            // ==================== 10. 單題結算畫面與即時排行榜 ====================
             renderRoundResult(data) {
-                this.switchView('view-round-result');
-                const qIdx = data.currentQuestionIndex;
-                const question = data.questions[qIdx];
-                const answers = data.currentAnswers || {};
+                const qIdx = data.currentQuestionIndex || 0;
+                const qObj = (data.questions || [])[qIdx];
+                if (!qObj) return;
+
                 const gains = data.lastRoundGains || {};
-                const myGain = gains[this.userId] || { points: 0, isCorrect: false };
+                const myGain = gains[this.userId] || { gained: 0, correct: false, speedRank: null, reactionMs: null };
+                const answers = data.currentAnswers || {};
+                const totalAnswered = Math.max(1, Object.keys(answers).length);
 
-                // 播放答對或答錯音效
-                if (myGain.isCorrect) {
-                    sfx.correct();
-                } else {
-                    sfx.wrong();
-                }
-
-                // 個人表現橫幅
+                // 個人橫幅與音效
                 const banner = document.getElementById('round-my-banner');
                 const statusEl = document.getElementById('round-my-status');
                 const detailEl = document.getElementById('round-my-detail');
 
-                if (myGain.isCorrect) {
-                    banner.className = "rounded-2xl p-4 sm:p-5 mb-6 text-center bg-emerald-500/25 border border-emerald-400/50";
-                    statusEl.textContent = `🎉 答對了！+${myGain.points} 分`;
-                    detailEl.textContent = `全場第 ${myGain.speedRank} 快答對（反應時間 ${(myGain.reactionMs / 1000).toFixed(2)} 秒）`;
+                if (myGain.correct) {
+                    sfx.correct();
+                    banner.className = "rounded-2xl p-4 sm:p-5 mb-6 text-center bg-emerald-500/20 border border-emerald-400/40";
+                    statusEl.textContent = `🎉 答對了！+${myGain.gained} 分`;
+                    detailEl.textContent = `你是全場第 ${myGain.speedRank} 快答對的玩家（耗時 ${(myGain.reactionMs / 1000).toFixed(2)} 秒）`;
                 } else {
-                    banner.className = "rounded-2xl p-4 sm:p-5 mb-6 text-center bg-rose-500/25 border border-rose-400/50";
-                    statusEl.textContent = myGain.reactionMs ? `😢 答錯了！+0 分` : `⏰ 時間到未作答！+0 分`;
-                    detailEl.textContent = "別氣餒，下一題搶快拿滿 100 分！";
+                    sfx.wrong();
+                    banner.className = "rounded-2xl p-4 sm:p-5 mb-6 text-center bg-rose-500/20 border border-rose-400/40";
+                    statusEl.textContent = myGain.reactionMs !== null ? "😅 差一點點！+0 分" : "⏰ 時間到未作答！+0 分";
+                    detailEl.textContent = "別氣餒，下一題搶快拿回 100 分！";
                 }
 
                 // 正確答案與解析
-                const optionLabels = ["▲ 紅", "◆ 藍", "● 黃", "■ 綠"];
-                document.getElementById('round-correct-answer-text').textContent =
-                    `${optionLabels[question.answer]}：${question.options[question.answer]}`;
-                document.getElementById('round-explanation-text').textContent =
-                    question.explanation ? `💡 解析：${question.explanation}` : "";
+                document.getElementById('round-correct-answer-text').textContent = qObj.options[qObj.answer] || '';
+                document.getElementById('round-explanation-text').textContent = qObj.explanation || '';
+                document.getElementById('round-num-label').textContent = String(qIdx + 1);
 
-                // 統計各選項選擇人數長條圖
+                // 繪製四選項選擇分佈長條圖
                 const counts = [0, 0, 0, 0];
-                Object.values(answers).forEach(a => {
-                    if (a.optionIndex >= 0 && a.optionIndex <= 3) counts[a.optionIndex]++;
+                Object.values(answers).forEach((ans) => {
+                    if (ans && typeof ans.optionIndex === 'number' && ans.optionIndex >= 0 && ans.optionIndex < 4) {
+                        counts[ans.optionIndex] += 1;
+                    }
                 });
-                const maxCount = Math.max(1, ...counts);
-                const barColors = ["bg-red-500", "bg-blue-500", "bg-amber-500", "bg-emerald-500"];
-
-                document.getElementById('round-stats-bars').innerHTML = counts.map((cnt, idx) => {
-                    const heightPct = Math.max(12, Math.round((cnt / maxCount) * 100));
-                    const isRight = idx === question.answer;
-                    return `
-                        <div class="flex flex-col items-center justify-end h-full">
-                            <span class="text-xs font-black mb-1 ${isRight ? 'text-emerald-300' : 'text-white/80'}">
-                                ${cnt}人 ${isRight ? '✅' : ''}
-                            </span>
-                            <div class="w-full max-w-[56px] ${barColors[idx]} rounded-t-xl transition-all duration-500 ${isRight ? 'ring-2 ring-white' : 'opacity-75'}" style="height: ${heightPct}%;"></div>
-                            <span class="text-[11px] font-bold mt-1 text-purple-200">${optionLabels[idx]}</span>
-                        </div>
-                    `;
-                }).join('');
-
-                // 即時總分排行榜
-                document.getElementById('round-num-label').textContent = qIdx + 1;
-                const sortedPlayers = Object.values(data.players || {}).sort((a, b) => b.score - a.score);
-                document.getElementById('round-leaderboard-list').innerHTML = sortedPlayers.slice(0, 10).map((p, idx) => {
-                    const gainPts = gains[p.id]?.points || 0;
-                    const isMe = p.id === this.userId;
-                    return `
-                        <div class="flex items-center justify-between px-4 py-2.5 rounded-xl ${isMe ? 'bg-amber-400/25 border border-amber-400/50' : 'bg-white/10'}">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-6 text-center font-black ${idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-slate-300' : idx === 2 ? 'text-amber-600' : 'text-purple-300'}">
-                                    #${idx + 1}
-                                </span>
-                                <span class="text-2xl">${p.avatar}</span>
-                                <span class="font-bold text-sm truncate">${this.escapeHtml(p.name)} ${isMe ? '(你)' : ''}</span>
+                const barColors = ['bg-red-500', 'bg-blue-500', 'bg-amber-500', 'bg-emerald-500'];
+                const shapes = ['▲', '◆', '●', '■'];
+                const statsContainer = document.getElementById('round-stats-bars');
+                if (statsContainer) {
+                    statsContainer.innerHTML = counts.map((cnt, idx) => {
+                        const heightPct = Math.max(12, Math.round((cnt / totalAnswered) * 100));
+                        const isCorrectOpt = idx === qObj.answer;
+                        return `
+                            <div class="flex flex-col items-center justify-end h-full">
+                                <div class="text-xs font-black mb-1 ${isCorrectOpt ? 'text-emerald-300' : 'text-purple-200'}">
+                                    ${cnt}人 ${isCorrectOpt ? '✅' : ''}
+                                </div>
+                                <div class="w-full max-w-[68px] ${barColors[idx]} ${isCorrectOpt ? 'ring-2 ring-white' : 'opacity-65'} rounded-t-xl transition-all duration-500 flex items-end justify-center pb-1" style="height: ${heightPct}%;">
+                                    <span class="text-xs font-black text-white">${shapes[idx]}</span>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-3 shrink-0">
-                                ${gainPts > 0 ? `<span class="text-xs font-black px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-300">+${gainPts}</span>` : ''}
-                                <span class="font-black text-base text-amber-300">${p.score} 分</span>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                        `;
+                    }).join('');
+                }
 
-                // 房主控制下一題按鈕
+                // 渲染即時總積分排行榜
+                const sortedPlayers = Object.values(data.players || {}).sort((a, b) => {
+                    if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+                    return (a.totalReactionMs || 0) - (b.totalReactionMs || 0);
+                });
+
+                const lbList = document.getElementById('round-leaderboard-list');
+                if (lbList) {
+                    lbList.innerHTML = sortedPlayers.map((p, idx) => {
+                        const isMe = p.id === this.userId;
+                        const g = gains[p.id]?.gained || 0;
+                        const rankBadge = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                        return `
+                            <div class="flex items-center justify-between px-4 py-2.5 rounded-xl ${isMe ? 'bg-amber-400/20 border border-amber-400/50' : 'bg-white/10 border border-white/10'}">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="w-7 text-center font-black text-sm">${rankBadge}</span>
+                                    <span class="text-2xl">${this.escapeHtml(p.avatar)}</span>
+                                    <span class="font-bold text-sm truncate ${isMe ? 'text-amber-300' : 'text-white'}">
+                                        ${this.escapeHtml(p.name)}${isMe ? ' (你)' : ''}
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-3 shrink-0">
+                                    ${g > 0 ? `<span class="text-xs font-black px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-300">+${g}</span>` : '<span class="text-xs text-purple-300/60">+0</span>'}
+                                    <span class="font-black text-base text-amber-300 w-16 text-right">${p.score || 0} 分</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                // 顯示房主下一題按鈕或訪客等待提示
                 const nextBtn = document.getElementById('btn-next-question');
                 const guestHint = document.getElementById('round-guest-next-hint');
+                const isLastQuestion = qIdx >= (data.questions || []).length - 1;
+
                 if (this.isHost) {
                     nextBtn.classList.remove('hidden');
                     guestHint.classList.add('hidden');
-                    nextBtn.textContent = (qIdx + 1 >= 15) ? "🏆 查看最終頒獎台！" : `➡️ 進入第 ${qIdx + 2} 題`;
+                    nextBtn.textContent = isLastQuestion ? '🏆 查看最終頒獎台' : `➡️ 進入第 ${qIdx + 2} 題`;
                 } else {
                     nextBtn.classList.add('hidden');
                     guestHint.classList.remove('hidden');
+                    guestHint.textContent = isLastQuestion ? '⏳ 等待房主揭曉最終頒獎台...' : '⏳ 等待房主進入下一題...';
                 }
             }
 
-            // 房主點擊進入下一題或結束遊戲
+            // 房主推進至下一題或結束對戰
             async nextQuestion() {
-                sfx.click();
                 if (!this.isHost || !this.roomData) return;
+                sfx.click();
+                const qIdx = this.roomData.currentQuestionIndex || 0;
+                const totalQ = (this.roomData.questions || []).length || 15;
 
-                const nextIdx = (this.roomData.currentQuestionIndex || 0) + 1;
-                if (nextIdx >= 15) {
+                if (qIdx + 1 >= totalQ) {
                     await this.syncRoomUpdate({ status: 'finished' });
                 } else {
                     await this.syncRoomUpdate({
                         status: 'question',
-                        currentQuestionIndex: nextIdx,
+                        currentQuestionIndex: qIdx + 1,
                         questionStartTime: Date.now(),
-                        currentAnswers: {}
+                        currentAnswers: {},
+                        lastRoundGains: {}
                     });
                 }
             }
 
-            // ==================== 7. 最終頒獎台與總結 ====================
+            // ==================== 11. 最終頒獎台與再玩一局 ====================
             renderFinalPodium(data) {
-                this.switchView('view-final');
                 sfx.fanfare();
-
-                // 觸發慶祝紙花
                 if (typeof confetti === 'function') {
-                    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+                    confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+                    setTimeout(() => confetti({ particleCount: 70, angle: 60, spread: 55, origin: { x: 0 } }), 450);
+                    setTimeout(() => confetti({ particleCount: 70, angle: 120, spread: 55, origin: { x: 1 } }), 700);
                 }
 
-                const sortedPlayers = Object.values(data.players || {}).sort((a, b) => b.score - a.score);
+                const sorted = Object.values(data.players || {}).sort((a, b) => {
+                    if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+                    return (a.totalReactionMs || 0) - (b.totalReactionMs || 0);
+                });
 
                 // 填入前三名頒獎台
-                [0, 1, 2].forEach(rank => {
-                    const p = sortedPlayers[rank];
-                    const pos = rank + 1;
-                    const container = document.getElementById(`podium-${pos}`);
+                [1, 2, 3].forEach((rank) => {
+                    const p = sorted[rank - 1];
+                    const container = document.getElementById(`podium-${rank}`);
+                    if (!container) return;
                     if (p) {
-                        container.classList.remove('opacity-30');
-                        document.getElementById(`podium-${pos}-avatar`).textContent = p.avatar;
-                        document.getElementById(`podium-${pos}-name`).textContent = p.name;
-                        document.getElementById(`podium-${pos}-score`).textContent = `${p.score} 分`;
+                        container.style.visibility = 'visible';
+                        document.getElementById(`podium-${rank}-avatar`).textContent = p.avatar || '🎮';
+                        document.getElementById(`podium-${rank}-name`).textContent = p.name || '';
+                        document.getElementById(`podium-${rank}-score`).textContent = `${p.score || 0} 分`;
                     } else {
-                        container.classList.add('opacity-30');
-                        document.getElementById(`podium-${pos}-avatar`).textContent = "❓";
-                        document.getElementById(`podium-${pos}-name`).textContent = "從缺";
-                        document.getElementById(`podium-${pos}-score`).textContent = "-";
+                        container.style.visibility = 'hidden';
                     }
                 });
 
                 // 個人戰績統計
-                const myRankIdx = sortedPlayers.findIndex(p => p.id === this.userId);
-                const me = sortedPlayers[myRankIdx] || { correctCount: 0, totalReactionMs: 0 };
-                document.getElementById('final-my-rank').textContent = myRankIdx >= 0 ? `#${myRankIdx + 1}` : "-";
-                document.getElementById('final-my-correct').textContent = `${me.correctCount || 0} / 15`;
-                const avgSec = me.correctCount > 0 ? ((me.totalReactionMs / me.correctCount) / 1000).toFixed(2) : "0.00";
+                const myIdx = sorted.findIndex(p => p.id === this.userId);
+                const me = myIdx >= 0 ? sorted[myIdx] : { correctCount: 0, totalReactionMs: 0 };
+                const totalQ = (data.questions || []).length || 15;
+                const avgSec = me.correctCount > 0 ? ((me.totalReactionMs / me.correctCount) / 1000).toFixed(2) : '0.0';
+
+                document.getElementById('final-my-rank').textContent = myIdx >= 0 ? `#${myIdx + 1}` : '-';
+                document.getElementById('final-my-correct').textContent = `${me.correctCount || 0} / ${totalQ}`;
                 document.getElementById('final-my-avg-time').textContent = `${avgSec}s`;
 
-                // 完整 2-30 人最終總排名列表
-                document.getElementById('final-full-leaderboard').innerHTML = sortedPlayers.map((p, idx) => {
-                    const isMe = p.id === this.userId;
-                    const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-                    return `
-                        <div class="flex items-center justify-between px-4 py-3 rounded-2xl ${isMe ? 'bg-amber-400/25 border border-amber-400' : 'bg-white/10'}">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-8 text-center font-black text-base">${medal}</span>
-                                <span class="text-2xl">${p.avatar}</span>
-                                <div class="truncate">
-                                    <div class="font-bold text-sm truncate">${this.escapeHtml(p.name)} ${isMe ? '(你)' : ''}</div>
-                                    <div class="text-[11px] text-purple-300">答對 ${p.correctCount || 0} / 15 題</div>
+                // 完整 2-30 人排名清單
+                const fullList = document.getElementById('final-full-leaderboard');
+                if (fullList) {
+                    fullList.innerHTML = sorted.map((p, idx) => {
+                        const isMe = p.id === this.userId;
+                        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                        const pAvg = p.correctCount > 0 ? ((p.totalReactionMs / p.correctCount) / 1000).toFixed(2) + 's' : '-';
+                        return `
+                            <div class="flex items-center justify-between px-4 py-3 rounded-xl ${isMe ? 'bg-amber-400/20 border border-amber-400/50' : 'bg-white/10 border border-white/10'}">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="w-8 text-center font-black">${medal}</span>
+                                    <span class="text-2xl">${this.escapeHtml(p.avatar)}</span>
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-sm truncate ${isMe ? 'text-amber-300' : 'text-white'}">
+                                            ${this.escapeHtml(p.name)}${isMe ? ' (你)' : ''}
+                                        </div>
+                                        <div class="text-[11px] text-purple-300">答對 ${p.correctCount || 0} 題 · 平均 ${pAvg}</div>
+                                    </div>
                                 </div>
+                                <div class="font-black text-base text-amber-300 shrink-0">${p.score || 0} 分</div>
                             </div>
-                            <div class="font-black text-lg text-amber-300 shrink-0">${p.score} 分</div>
-                        </div>
-                    `;
-                }).join('');
+                        `;
+                    }).join('');
+                }
 
-                // 房主顯示「再玩一局」按鈕
-                document.getElementById('btn-play-again').classList.toggle('hidden', !this.isHost);
+                // 房主顯示「返回大廳再玩一局」按鈕
+                const playAgainBtn = document.getElementById('btn-play-again');
+                if (playAgainBtn) {
+                    if (this.isHost) playAgainBtn.classList.remove('hidden');
+                    else playAgainBtn.classList.add('hidden');
+                }
             }
 
-            // 房主返回大廳準備新的一局
+            // 房主重置房間回大廳再玩一局
             async returnToLobby() {
-                sfx.click();
                 if (!this.isHost || !this.roomData) return;
-                this.lastRenderedState = "";
-                this.lastRenderedQIndex = -1;
+                sfx.click();
+                const resetPlayers = {};
+                for (const [pid, p] of Object.entries(this.roomData.players || {})) {
+                    resetPlayers[pid] = {
+                        ...p,
+                        score: 0,
+                        correctCount: 0,
+                        totalReactionMs: 0
+                    };
+                }
                 await this.syncRoomUpdate({
                     status: 'lobby',
                     currentQuestionIndex: 0,
                     questions: [],
-                    currentAnswers: {}
+                    currentAnswers: {},
+                    lastRoundGains: {},
+                    players: resetPlayers
                 });
-            }
-
-            // 離開房間確認彈窗
-            confirmLeaveHome() {
-                sfx.click();
-                if (!this.roomCode) {
-                    this.switchView('view-home');
-                    return;
-                }
-                const modal = document.getElementById('custom-modal');
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                document.getElementById('modal-confirm-btn').onclick = () => {
-                    this.closeModal();
-                    this.leaveRoomImmediately();
-                };
-            }
-
-            closeModal() {
-                const modal = document.getElementById('custom-modal');
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-
-            leaveRoomImmediately() {
-                this.clearTimers();
-                if (this.roomUnsubscribe) {
-                    this.roomUnsubscribe();
-                    this.roomUnsubscribe = null;
-                }
-                this.notifyLeaveBeforeUnload();
-                this.cleanupWS();
-                this.roomCode = null;
-                this.roomData = null;
-                this.isHost = false;
-                this.isFinalizingRound = false;
-                this.lastRenderedState = "";
-                this.lastRenderedQIndex = -1;
-                this.switchView('view-home');
-            }
-
-            clearTimers() {
-                if (this.timerInterval) {
-                    clearInterval(this.timerInterval);
-                    this.timerInterval = null;
-                }
-                this.botTimeoutIds.forEach(id => clearTimeout(id));
-                this.botTimeoutIds = [];
-            }
-
-            escapeHtml(str) {
-                return String(str).replace(/[&<>"']/g, m => ({
-                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-                }[m]));
             }
         }
 
-        // 掛載至全域 window 供 HTML 事件呼叫
+        // 啟動應用程式並掛載至 window 供按鈕事件呼叫
         window.app = new QuizBattleApp();
     </script>
 </body>
