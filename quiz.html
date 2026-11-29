@@ -969,6 +969,60 @@
                         this.showToast("成功進入房間！", "success");
                         return;
                     }
+
+                    // Firebase 雲端模式驗證並加入房間
+                    const roomRef = this.getRoomDocRef(code);
+                    const snap = await getDoc(roomRef);
+
+                    if (!snap.exists()) {
+                        this.showToast("找不到此房間代碼，請確認是否輸入正確！", "error");
+                        return;
+                    }
+
+                    const data = snap.data();
+                    if (data.password !== pwd) {
+                        this.showToast("房間密碼錯誤，請重新輸入！", "error");
+                        return;
+                    }
+
+                    const currentPlayers = data.players || {};
+                    const existing = currentPlayers[this.userId];
+                    if (Object.keys(currentPlayers).length >= 30 && !existing) {
+                        this.showToast("房間已達 30 人上限，無法再加入！", "warning");
+                        return;
+                    }
+
+                    if (data.status !== 'lobby' && !existing) {
+                        this.showToast("該房間已經開始對戰囉，請等待下一局！", "warning");
+                        return;
+                    }
+
+                    await updateDoc(roomRef, {
+                        [`players.${this.userId}`]: {
+                            id: this.userId,
+                            name: this.playerName,
+                            avatar: this.playerAvatar,
+                            score: existing?.score || 0,
+                            correctCount: existing?.correctCount || 0,
+                            totalReactionMs: existing?.totalReactionMs || 0,
+                            isBot: false,
+                            joinedAt: existing?.joinedAt || Date.now()
+                        }
+                    });
+
+                    this.roomCode = code;
+                    this.isHost = (data.hostId === this.userId);
+                    this.listenToRoom(code);
+                    this.showToast("成功進入房間！", "success");
+                } catch (error) {
+                    console.error("加入房間失敗:", error);
+                    this.showToast(error.message || "加入房間失敗，請稍後再試", "error");
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = "🎯 驗證並進入房間";
+                }
+            }
+
             // ==================== 4.5 WebSocket (MQTT over WSS) 即時多人連線核心 ====================
             cleanupWS() {
                 if (this.wsClient) {
