@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <!-- 引入 Canvas Confetti 慶祝紙花效果 -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- 引入 PeerJS：支援外部靜態網站免後端直接進行跨裝置 P2P 即時多人連線 -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
     <style>
         /* 自訂全域字體與背景動態 */
@@ -675,6 +677,13 @@
                 this.appId = typeof __app_id !== 'undefined' ? __app_id : 'quiz-battle-kahoot-v1';
                 this.userId = null;
                 this.isOnlineMode = false;
+                this.networkMode = 'local'; // 'firebase' | 'p2p' | 'local'
+
+                // P2P (WebRTC) 即時連線狀態（用於外部網站免後端跨裝置對戰）
+                this.peer = null;
+                this.p2pConnections = new Map(); // 房主保存各訪客連線 (playerId -> DataConnection)
+                this.hostConn = null; // 訪客保存與房主的連線
+                this.PEER_PREFIX = 'kbattle-2026-room-';
 
                 // 本地玩家狀態
                 this.playerName = "";
@@ -690,6 +699,7 @@
                 this.timerInterval = null;
                 this.questionStartTime = 0;
                 this.hasAnsweredCurrent = false;
+                this.isFinalizingRound = false;
                 this.lastRenderedState = "";
                 this.lastRenderedQIndex = -1;
                 this.botTimeoutIds = [];
@@ -711,9 +721,20 @@
 
                 this.randomAvatar();
                 this.randomName();
+
+                // 若網址帶有 ?room=XXXXXX 參數，自動填入加入房間欄位
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const roomParam = params.get('room');
+                    if (roomParam && /^\d{6}$/.test(roomParam.trim())) {
+                        document.getElementById('join-room-code').value = roomParam.trim();
+                    }
+                } catch (e) {
+                    // 忽略無法解析 URL 參數的環境
+                }
             }
 
-            // 初始化 Firebase 連線與匿名登入
+            // 初始化連線模式（預覽環境用雲端同步，外部網站自動啟用 P2P 多人連線）
             async initFirebase() {
                 const badgeText = document.getElementById('connection-text');
                 try {
@@ -730,14 +751,24 @@
                         }
 
                         this.userId = this.auth.currentUser?.uid || ('user_' + Math.random().toString(36).substring(2, 10));
+                        this.networkMode = 'firebase';
                         this.isOnlineMode = true;
                         badgeText.textContent = "雲端多人連線就緒";
-                    } else {
-                        throw new Error("無雲端設定，切換為單機模擬模式");
+                        return;
                     }
                 } catch (err) {
-                    console.warn("Firebase 初始化回退模式:", err);
+                    console.warn("雲端初始化未啟用，嘗試切換 P2P 多人連線模式:", err);
+                }
+
+                // 外部網站環境：自動使用 PeerJS (WebRTC P2P) 實現真實跨裝置連線
+                if (typeof Peer !== 'undefined') {
+                    this.userId = 'p2p_' + Math.random().toString(36).substring(2, 10);
+                    this.networkMode = 'p2p';
+                    this.isOnlineMode = true;
+                    badgeText.textContent = "P2P 多人連線就緒";
+                } else {
                     this.userId = 'local_' + Math.random().toString(36).substring(2, 10);
+                    this.networkMode = 'local';
                     this.isOnlineMode = false;
                     badgeText.textContent = "本地演示模式";
                 }
@@ -811,6 +842,29 @@
                 return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'quiz_rooms', code);
             }
 
+            // 複製房號與密碼至剪貼簿
+            copyRoomInfo() {
+                sfx.click();
+                if (!this.roomData) return;
+                const shareUrl = window.location.protocol.startsWith('http')
+                    ? `\n連結：${window.location.origin}${window.location.pathname}?room=${this.roomData.roomCode}`
+                    : '';
+                const shareText = `快來加入「知識大亂鬥」房間！\n房號：${this.roomData.roomCode}\n密碼：${this.roomData.password}${shareUrl}`;
+                const tempInput = document.createElement('textarea');
+                tempInput.value = shareText;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    this.showToast("已複製房號、密碼與連結，快貼給好友吧！", "success");
+                } catch (err) {
+                    this.showToast("複製失敗，請手動記下房號與密碼", "warning");
+                }
+                document.body.removeChild(tempInput);
+            }
+
             // ==================== 4. 創建房間與加入房間邏輯 ====================
             async createRoom() {
                 sfx.click();
@@ -853,11 +907,13 @@
                 };
 
                 try {
-                    if (this.isOnlineMode && this.db) {
+                    if (this.networkMode === 'firebase' && this.db) {
                         await setDoc(this.getRoomDocRef(code), initialRoom);
                         this.roomCode = code;
                         this.isHost = true;
                         this.listenToRoom(code);
+                    } else if (this.networkMode === 'p2p') {
+                        await this.startP2PHost(code, initialRoom);
                     } else {
                         // 本地離線回退
                         this.roomCode = code;
@@ -867,7 +923,7 @@
                     this.showToast(`房間 ${code} 創建成功！快分享給朋友吧`, "success");
                 } catch (error) {
                     console.error("創建房間失敗:", error);
-                    this.showToast("創建房間失敗，請稍後再試", "error");
+                    this.showToast(error.message || "創建房間失敗，請稍後再試", "error");
                 } finally {
                     btn.disabled = false;
                     btn.textContent = "🚀 立即創建房間";
@@ -890,7 +946,7 @@
                     return;
                 }
 
-                if (!this.isOnlineMode || !this.db) {
+                if (!this.isOnlineMode) {
                     this.showToast("目前為離線模式，請使用左側「創建新房間」並加入電腦機器人遊玩！", "warning");
                     return;
                 }
@@ -900,6 +956,14 @@
                 btn.textContent = "驗證密碼中...";
 
                 try {
+                    // 外部網站 P2P 即時連線加入房間
+                    if (this.networkMode === 'p2p') {
+                        await this.connectP2PGuest(code, pwd);
+                        this.showToast("成功進入房間！", "success");
+                        return;
+                    }
+
+                    // 雲端資料庫模式加入房間
                     const roomRef = this.getRoomDocRef(code);
                     const snap = await getDoc(roomRef);
 
@@ -945,11 +1009,256 @@
                     this.showToast("成功進入房間！", "success");
                 } catch (err) {
                     console.error("加入房間錯誤:", err);
-                    this.showToast("加入房間時發生錯誤，請檢查網路連線", "error");
+                    this.showToast(err.message || "加入房間時發生錯誤，請檢查網路連線", "error");
                 } finally {
                     btn.disabled = false;
                     btn.textContent = "🎯 驗證並進入房間";
                 }
+            }
+
+            // ==================== 4.5 WebRTC P2P 多人連線核心 (免後端跨裝置同步) ====================
+            cleanupP2P() {
+                if (this.hostConn) {
+                    try { this.hostConn.close(); } catch (e) {}
+                    this.hostConn = null;
+                }
+                this.p2pConnections.forEach(conn => {
+                    try { conn.close(); } catch (e) {}
+                });
+                this.p2pConnections.clear();
+                if (this.peer) {
+                    try { this.peer.destroy(); } catch (e) {}
+                    this.peer = null;
+                }
+            }
+
+            // P2P 房主建立房間節點，負責驗證密碼並廣播即時狀態給所有玩家
+            startP2PHost(code, initialRoom) {
+                this.cleanupP2P();
+                return new Promise((resolve, reject) => {
+                    let settled = false;
+                    const timeout = setTimeout(() => {
+                        if (!settled) {
+                            settled = true;
+                            this.cleanupP2P();
+                            reject(new Error("連線訊號伺服器逾時，請檢查網路後重試"));
+                        }
+                    }, 12000);
+
+                    const peer = new Peer(this.PEER_PREFIX + code, { debug: 1 });
+                    this.peer = peer;
+
+                    peer.on('open', () => {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(timeout);
+                        this.roomCode = code;
+                        this.isHost = true;
+                        this.handleRoomSnapshot(initialRoom);
+                        resolve();
+                    });
+
+                    peer.on('connection', (conn) => {
+                        conn.on('data', (msg) => {
+                            this.handleHostP2PMessage(conn, msg);
+                        });
+                        conn.on('close', () => {
+                            if (conn.playerId) {
+                                this.p2pConnections.delete(conn.playerId);
+                                // 若仍在大廳階段，玩家離線則自動移出名單並廣播更新
+                                if (this.roomData && this.roomData.status === 'lobby' && this.roomData.players?.[conn.playerId]) {
+                                    const nextData = JSON.parse(JSON.stringify(this.roomData));
+                                    delete nextData.players[conn.playerId];
+                                    this.roomData = nextData;
+                                    this.broadcastP2PState();
+                                    this.handleRoomSnapshot(this.roomData);
+                                }
+                            }
+                        });
+                    });
+
+                    peer.on('error', (err) => {
+                        console.error("P2P 房主錯誤:", err);
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timeout);
+                            this.cleanupP2P();
+                            if (err.type === 'unavailable-id') {
+                                reject(new Error("房號剛好重複，請再點擊一次重新建立"));
+                            } else {
+                                reject(new Error("無法連接 P2P 訊號伺服器，請稍後再試"));
+                            }
+                        }
+                    });
+                });
+            }
+
+            // 房主處理來自各訪客的 P2P 訊息
+            handleHostP2PMessage(conn, msg) {
+                if (!msg || !this.roomData || !this.isHost) return;
+
+                if (msg.type === 'JOIN_REQUEST') {
+                    const { password, player } = msg;
+                    if (!player || !player.id) return;
+
+                    if (password !== this.roomData.password) {
+                        conn.send({ type: 'JOIN_REJECTED', reason: '房間密碼錯誤，請重新輸入！' });
+                        setTimeout(() => { try { conn.close(); } catch (e) {} }, 300);
+                        return;
+                    }
+
+                    const playerCount = Object.keys(this.roomData.players || {}).length;
+                    const existing = this.roomData.players?.[player.id];
+                    if (playerCount >= 30 && !existing) {
+                        conn.send({ type: 'JOIN_REJECTED', reason: '房間已達 30 人上限，無法再加入！' });
+                        setTimeout(() => { try { conn.close(); } catch (e) {} }, 300);
+                        return;
+                    }
+
+                    if (this.roomData.status !== 'lobby' && !existing) {
+                        conn.send({ type: 'JOIN_REJECTED', reason: '該房間已經開始對戰囉，請等待下一局！' });
+                        setTimeout(() => { try { conn.close(); } catch (e) {} }, 300);
+                        return;
+                    }
+
+                    conn.playerId = player.id;
+                    this.p2pConnections.set(player.id, conn);
+
+                    const nextData = JSON.parse(JSON.stringify(this.roomData));
+                    nextData.players[player.id] = {
+                        id: player.id,
+                        name: player.name,
+                        avatar: player.avatar,
+                        score: existing?.score || 0,
+                        correctCount: existing?.correctCount || 0,
+                        totalReactionMs: existing?.totalReactionMs || 0,
+                        isBot: false,
+                        joinedAt: existing?.joinedAt || Date.now()
+                    };
+                    this.roomData = nextData;
+
+                    conn.send({ type: 'JOIN_ACCEPTED', roomData: this.roomData });
+                    this.broadcastP2PState();
+                    this.handleRoomSnapshot(this.roomData);
+                }
+                else if (msg.type === 'SUBMIT_ANSWER') {
+                    if (this.roomData.status !== 'question') return;
+                    if (msg.questionIndex !== this.roomData.currentQuestionIndex) return;
+                    if (!this.roomData.players?.[msg.playerId]) return;
+                    if (this.roomData.currentAnswers?.[msg.playerId]) return;
+
+                    const nextData = JSON.parse(JSON.stringify(this.roomData));
+                    if (!nextData.currentAnswers) nextData.currentAnswers = {};
+                    nextData.currentAnswers[msg.playerId] = msg.answerData;
+                    this.roomData = nextData;
+
+                    this.broadcastP2PState();
+                    this.handleRoomSnapshot(this.roomData);
+                }
+            }
+
+            // 房主廣播最新房間狀態給所有已連線的訪客
+            broadcastP2PState() {
+                if (!this.isHost || !this.roomData) return;
+                const payload = { type: 'ROOM_STATE', roomData: this.roomData };
+                this.p2pConnections.forEach((conn) => {
+                    if (conn && conn.open) {
+                        try { conn.send(payload); } catch (e) {}
+                    }
+                });
+            }
+
+            // P2P 訪客透過 6 位數房號連線至房主並驗證密碼
+            connectP2PGuest(code, pwd) {
+                this.cleanupP2P();
+                return new Promise((resolve, reject) => {
+                    let settled = false;
+                    const timeout = setTimeout(() => {
+                        if (!settled) {
+                            settled = true;
+                            this.cleanupP2P();
+                            reject(new Error("連線房間逾時，請確認房號正確且房主仍在線上"));
+                        }
+                    }, 12000);
+
+                    const peer = new Peer({ debug: 1 });
+                    this.peer = peer;
+
+                    peer.on('open', () => {
+                        const conn = peer.connect(this.PEER_PREFIX + code, { reliable: true });
+
+                        conn.on('open', () => {
+                            conn.send({
+                                type: 'JOIN_REQUEST',
+                                password: pwd,
+                                player: {
+                                    id: this.userId,
+                                    name: this.playerName,
+                                    avatar: this.playerAvatar
+                                }
+                            });
+                        });
+
+                        conn.on('data', (msg) => {
+                            if (!msg) return;
+                            if (msg.type === 'JOIN_ACCEPTED') {
+                                if (!settled) {
+                                    settled = true;
+                                    clearTimeout(timeout);
+                                    this.hostConn = conn;
+                                    this.roomCode = code;
+                                    this.isHost = false;
+                                    this.handleRoomSnapshot(msg.roomData);
+                                    resolve();
+                                }
+                            } else if (msg.type === 'JOIN_REJECTED') {
+                                if (!settled) {
+                                    settled = true;
+                                    clearTimeout(timeout);
+                                    this.cleanupP2P();
+                                    reject(new Error(msg.reason || "無法加入此房間"));
+                                }
+                            } else if (msg.type === 'ROOM_STATE') {
+                                this.handleRoomSnapshot(msg.roomData);
+                            }
+                        });
+
+                        conn.on('close', () => {
+                            if (!settled) {
+                                settled = true;
+                                clearTimeout(timeout);
+                                this.cleanupP2P();
+                                reject(new Error("與房主的連線已中斷，請重新嘗試"));
+                            } else if (this.roomCode === code) {
+                                this.showToast("房主已離開或連線中斷", "warning");
+                                this.leaveRoomImmediately();
+                            }
+                        });
+
+                        conn.on('error', () => {
+                            if (!settled) {
+                                settled = true;
+                                clearTimeout(timeout);
+                                this.cleanupP2P();
+                                reject(new Error("無法連接至房主裝置，請檢查網路環境"));
+                            }
+                        });
+                    });
+
+                    peer.on('error', (err) => {
+                        console.error("P2P 訪客錯誤:", err);
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timeout);
+                            this.cleanupP2P();
+                            if (err.type === 'peer-unavailable') {
+                                reject(new Error("找不到此房間代碼，請確認房號是否正確或房主是否已開房！"));
+                            } else {
+                                reject(new Error("連線訊號伺服器失敗，請稍後再試"));
+                            }
+                        }
+                    });
+                });
             }
 
             // 即時監聽房間狀態變化
@@ -965,16 +1274,15 @@
                     this.handleRoomSnapshot(docSnap.data());
                 }, (error) => {
                     console.error("監聽房間失敗:", error);
-                    this.showToast("連線同步中斷，請重新整理頁面", "error");
                 });
             }
 
-            // 更新房間狀態的統一方法 (支援雲端與本地模式)
+            // 更新房間狀態的統一方法 (支援雲端、P2P 與本地模式)
             async syncRoomUpdate(patchObj) {
-                if (this.isOnlineMode && this.db && this.roomCode) {
+                if (this.networkMode === 'firebase' && this.db && this.roomCode) {
                     await updateDoc(this.getRoomDocRef(this.roomCode), patchObj);
                 } else if (this.roomData) {
-                    // 本地模擬點對點更新
+                    // 套用欄位更新至當前房間狀態
                     const nextData = JSON.parse(JSON.stringify(this.roomData));
                     for (const [key, val] of Object.entries(patchObj)) {
                         const parts = key.split('.');
@@ -985,7 +1293,11 @@
                         }
                         cur[parts[parts.length - 1]] = val;
                     }
-                    this.handleRoomSnapshot(nextData);
+                    this.roomData = nextData;
+                    if (this.networkMode === 'p2p' && this.isHost) {
+                        this.broadcastP2PState();
+                    }
+                    this.handleRoomSnapshot(this.roomData);
                 }
             }
 
@@ -1053,6 +1365,7 @@
                         this.lastRenderedState = 'question';
                         this.lastRenderedQIndex = qIdx;
                         this.hasAnsweredCurrent = Boolean(answers[this.userId]);
+                        this.isFinalizingRound = false;
                         this.questionStartTime = Date.now();
 
                         document.getElementById('q-waiting-overlay').classList.toggle('hidden', !this.hasAnsweredCurrent);
@@ -1335,18 +1648,34 @@
                 document.getElementById('q-my-reaction-time').textContent = (reactionMs / 1000).toFixed(2);
                 document.getElementById('q-waiting-overlay').classList.remove('hidden');
 
-                await this.syncRoomUpdate({
-                    [`currentAnswers.${this.userId}`]: {
-                        optionIndex: optionIndex,
-                        reactionMs: reactionMs,
-                        timestamp: Date.now()
+                const answerData = {
+                    optionIndex: optionIndex,
+                    reactionMs: reactionMs,
+                    timestamp: Date.now()
+                };
+
+                // P2P 模式下訪客直接將作答結果傳送給房主統一計分
+                if (this.networkMode === 'p2p' && !this.isHost) {
+                    if (this.hostConn && this.hostConn.open) {
+                        this.hostConn.send({
+                            type: 'SUBMIT_ANSWER',
+                            playerId: this.userId,
+                            questionIndex: this.roomData.currentQuestionIndex,
+                            answerData: answerData
+                        });
                     }
+                    return;
+                }
+
+                await this.syncRoomUpdate({
+                    [`currentAnswers.${this.userId}`]: answerData
                 });
             }
 
             // 房主結算本題分數：嚴格執行「最快答對 100 分，線性遞減至最慢答對 60 分」
             async finalizeCurrentQuestion() {
-                if (!this.isHost || !this.roomData || this.roomData.status !== 'question') return;
+                if (!this.isHost || !this.roomData || this.roomData.status !== 'question' || this.isFinalizingRound) return;
+                this.isFinalizingRound = true;
                 this.clearTimers();
 
                 const data = this.roomData;
@@ -1621,9 +1950,11 @@
                     this.roomUnsubscribe();
                     this.roomUnsubscribe = null;
                 }
+                this.cleanupP2P();
                 this.roomCode = null;
                 this.roomData = null;
                 this.isHost = false;
+                this.isFinalizingRound = false;
                 this.lastRenderedState = "";
                 this.lastRenderedQIndex = -1;
                 this.switchView('view-home');
