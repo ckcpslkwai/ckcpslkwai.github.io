@@ -131,7 +131,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <div id="conn-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-slate-300">
+                <div id="conn-badge" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] sm:text-xs font-medium text-slate-300">
                     <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                     <span id="conn-text">準備連線</span>
                 </div>
@@ -476,7 +476,7 @@
                 <button onclick="app.closeApiKeyModal()" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">
-                在預覽環境中可直接免金鑰使用 AI 出題；若您將網頁上載至外部伺服器並想使用「Gemini AI 即時出題」，可於此貼上您的免費 Gemini API Key（僅保存在本機瀏覽器）。若不填寫，系統亦可免費使用「全網即時搜題」與「精選分級題庫」！
+                若您將網頁上載至外部伺服器並想使用「Gemini AI 即時出題」，可於此貼上您的免費 Gemini API Key（僅保存在本機瀏覽器）。若不填寫，系統亦可免費使用「全網即時搜題」與「精選分級題庫」！
             </p>
             <input id="input-gemini-key" type="password" placeholder="貼上 AIzaSy... 金鑰（留空則清除）" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-white/15 text-white text-sm focus:outline-none focus:border-indigo-400">
             <div class="flex justify-end gap-2">
@@ -577,126 +577,248 @@
             "hard": { label: "💎 高級（進階達人挑戰）", short: "高級·進階", otdb: "hard", trivia: "hard" }
         };
 
+        const MQTT_BROKERS = [
+            { name: 'Eclipse 443', url: 'wss://mqtt.eclipseprojects.io:443/mqtt' },
+            { name: 'EMQX Cloud', url: 'wss://broker.emqx.io:8084/mqtt' },
+            { name: 'HiveMQ Cloud', url: 'wss://broker.hivemq.com:8884/mqtt' },
+            { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081/mqtt' }
+        ];
+
         const BOT_NAMES = [
-            "閃電狐狸", "知識博士", "題庫殺手", "神速熊貓", "冷靜貓頭鷹",
-            "問答小王子", "腦力達人", "邏輯大師", "百科全書", "秒答機器人",
-            "智慧恐龍", "銀河旅人", "量子貓咪", "星際探險家"
+            "極速小狐狸", "數學天才AI", "維港小博士", "秋葉原達人",
+            "百科全書精靈", "搶答閃電俠", "獅子山智者", "動漫大師",
+            "銀河探險家", "知識收割機", "神速搶答王", "超級電腦"
         ];
 
-        // 分級精選題庫：13 大領域 × 初/中/高（初級以香港教育局小六課程為基準）
-        const FALLBACK_QUESTIONS = [
-            // 中文
-            { category: "中文", difficulty: "easy", question: "成語「畫蛇添足」主要用來比喻什麼行為？", options: ["多此一舉，反而弄巧成拙", "畫畫技巧非常高超", "做事非常有耐心", "形容跑得非常快"], correctIndex: 0, explanation: "「畫蛇添足」比喻做了多餘的事，非但無益，反而不合適。" },
-            { category: "中文", difficulty: "easy", question: "「床前明月光，疑是地上霜」是哪位唐代詩人的名作？", options: ["李白", "杜甫", "白居易", "王維"], correctIndex: 0, explanation: "出自香港教育局建議小學古詩文之一、李白的《靜夜思》。" },
-            { category: "中文", difficulty: "easy", question: "「春風又綠江南岸，明月何時照我還」中，作者把「綠」字活用作什麼詞性？", options: ["動詞（吹綠）", "量詞", "代詞", "連詞"], correctIndex: 0, explanation: "王安石《泊船瓜洲》將形容詞「綠」活用為動詞，意為「吹綠」，是小六常見煉字考點。" },
-            { category: "中文", difficulty: "easy", question: "「小草偷偷地從土裡鑽出來，向太陽招手。」這句運用了哪種修辭手法？", options: ["擬人", "反問", "排比", "誇張"], correctIndex: 0, explanation: "把小草賦予「偷偷地鑽」和「招手」等人類動作，屬於擬人法。" },
-            { category: "中文", difficulty: "medium", question: "「先天下之憂而憂，後天下之樂而樂」出自哪一篇香港中學指定文言經典？", options: ["《岳陽樓記》", "《醉翁亭記》", "《桃花源記》", "《出師表》"], correctIndex: 0, explanation: "出自北宋范仲淹的《岳陽樓記》，亦為香港 DSE 中文指定範文之一。" },
-            { category: "中文", difficulty: "medium", question: "下列哪一部作品不屬於中國古典「四大名著」？", options: ["《聊齋誌異》", "《紅樓夢》", "《水滸傳》", "《西遊記》"], correctIndex: 0, explanation: "四大名著為《三國演義》、《水滸傳》、《西遊記》、《紅樓夢》。" },
-            { category: "中文", difficulty: "hard", question: "「文起八代之衰，而道濟天下之溺」是蘇軾用來讚譽哪位唐代文學家？", options: ["韓愈", "柳宗元", "歐陽修", "王安石"], correctIndex: 0, explanation: "蘇軾在《潮州韓文公廟碑》中高度評價韓愈，韓愈《師說》亦為中學指定範文。" },
+        // 精選分級題庫（涵蓋全 13 個分類，參照香港教育局小六／中學課程及進階挑戰）
+        const BUILTIN_BANK = [
+            // ---------- 中文 ----------
+            { cat: "中文", diff: "easy", q: "「欲窮千里目，更上一層樓」出自唐代哪一位詩人的《登鸛雀樓》？", opts: ["王之渙", "李白", "杜甫", "白居易"], ans: 0, exp: "王之渙的《登鸛雀樓》是香港小學建議古詩文之一。" },
+            { cat: "中文", diff: "easy", q: "「太陽公公露出了燦爛的笑臉」這句子運用了哪一種修辭手法？", opts: ["擬人", "反問", "排比", "誇張"], ans: 0, exp: "把太陽當作人一樣「露出笑臉」，屬於擬人法。" },
+            { cat: "中文", diff: "easy", q: "成語「畫蛇添足」主要用來比喻什麼？", opts: ["多此一舉，反而弄巧成拙", "畫技非常高超", "做事一絲不苟", "團結就是力量"], ans: 0, exp: "「畫蛇添足」比喻做了多餘的事，反而不恰當。" },
+            { cat: "中文", diff: "medium", q: "「先天下之憂而憂，後天下之樂而樂」出自范仲淹的哪一篇名作？", opts: ["《岳陽樓記》", "《醉翁亭記》", "《出師表》", "《桃花源記》"], ans: 0, exp: "《岳陽樓記》為香港中學文憑試（DSE）指定文言經典範文。" },
+            { cat: "中文", diff: "medium", q: "下列哪一部作品屬於中國古代「四大名著」之一？", opts: ["《紅樓夢》", "《聊齋誌異》", "《儒林外史》", "《封神演義》"], ans: 0, exp: "四大名著為《三國演義》、《水滸傳》、《西遊記》及《紅樓夢》。" },
+            { cat: "中文", diff: "hard", q: "《論語》中「君子坦蕩蕩」的下一句是什麼？", opts: ["小人長戚戚", "小人喻於利", "小人同而不和", "小人比而不周"], ans: 0, exp: "出自《論語·述而》：「君子坦蕩蕩，小人長戚戚」。" },
 
-            // 英文
-            { category: "英文", difficulty: "easy", question: "英文單字「Library」的中文意思是什麼？", options: ["圖書館", "實驗室", "體育館", "超級市場"], correctIndex: 0, explanation: "Library 意指圖書館，Laboratory 才是實驗室。" },
-            { category: "英文", difficulty: "easy", question: "【小六文法】請選出正確句子：She ___ to school by MTR every morning.", options: ["goes", "go", "going", "went"], correctIndex: 0, explanation: "every morning 表示習慣性動作（Simple Present Tense），第三人稱單數 She 動詞需加 -es。" },
-            { category: "英文", difficulty: "easy", question: "英文諺語「A piece of cake」用來形容一件事怎麼樣？", options: ["非常簡單輕鬆", "非常美味可口", "非常昂貴難得", "非常令人生氣"], correctIndex: 0, explanation: "「A piece of cake」字面是一塊蛋糕，比喻輕而易舉的事。" },
-            { category: "英文", difficulty: "easy", question: "【小六介詞】I am good ___ playing basketball.", options: ["at", "in", "on", "to"], correctIndex: 0, explanation: "英文固定配搭為「be good at + 名詞/動名詞」，表示擅長某事。" },
-            { category: "英文", difficulty: "medium", question: "英文單字「Benevolent」最接近下列哪個中文意思？", options: ["仁慈的、樂善好施的", "傲慢的、自大的", "猶豫不決的", "極度疲憊的"], correctIndex: 0, explanation: "Benevolent 源自拉丁文，意指仁慈、善良且樂於助人的。" },
-            { category: "英文", difficulty: "medium", question: "英文成語「Bite the bullet」的意思是什麼？", options: ["咬緊牙關硬著頭皮面對", "在戰場上不小心受傷", "說話非常不客氣", "浪費金錢買無用之物"], correctIndex: 0, explanation: "「Bite the bullet」指鼓起勇氣面對困難或不愉快的事。" },
-            { category: "英文", difficulty: "hard", question: "英文單字「Ephemeral」常用來形容事物具有什麼特質？", options: ["短暫的、轉瞬即逝的", "永恆不朽的", "錯綜複雜的", "無處不在的"], correctIndex: 0, explanation: "Ephemeral 源自希臘文，意為只持續極短時間、轉瞬即逝的。" },
+            // ---------- 英文 ----------
+            { cat: "英文", diff: "easy", q: "Choose the correct past tense: Yesterday, Tom ____ to the Hong Kong Space Museum.", opts: ["went", "go", "goes", "going"], ans: 0, exp: "Yesterday 表示過去時間，go 的過去式是 went（小六英文重點）。" },
+            { cat: "英文", diff: "easy", q: "Which preposition is correct? The school picnic is ____ 15th November.", opts: ["on", "in", "at", "by"], ans: 0, exp: "特定日期（15th November）前應使用介詞 on。" },
+            { cat: "英文", diff: "easy", q: "What is the opposite (antonym) of 'generous'?", opts: ["selfish", "kind", "brave", "polite"], ans: 0, exp: "generous（慷慨的）的反義詞是 selfish（自私的）。" },
+            { cat: "英文", diff: "medium", q: "If it ____ tomorrow, we will cancel the outdoor barbecue.", opts: ["rains", "rained", "will rain", "raining"], ans: 0, exp: "第一類條件句（Type 1 Conditional）中，if 子句使用簡單現在式。" },
+            { cat: "英文", diff: "medium", q: "What does the idiom 'break a leg' mean?", opts: ["Good luck!", "Be careful not to fall", "Take a short rest", "Run very fast"], ans: 0, exp: "在戲劇與日常英語中，'break a leg' 是祝人演出順利、好運的意思。" },
+            { cat: "英文", diff: "hard", q: "Which word is closest in meaning to 'ubiquitous'?", opts: ["Omnipresent", "Scarce", "Ephemeral", "Ambiguous"], ans: 0, exp: "ubiquitous 意為「無處不在的」，與 omnipresent 同義。" },
 
-            // 數學
-            { category: "數學", difficulty: "easy", question: "【小六幾何】一個三角形的三個內角和加起來是多少度？", options: ["180 度", "90 度", "270 度", "360 度"], correctIndex: 0, explanation: "歐幾里得平面幾何中，任何三角形內角和恆等於 180 度。" },
-            { category: "數學", difficulty: "easy", question: "【小六速率】巴士以每小時 60 公里的速率行駛 2.5 小時，共行駛了多少公里？", options: ["150 公里", "120 公里", "140 公里", "180 公里"], correctIndex: 0, explanation: "香港小六數學速率公式：距離 = 速率 × 時間 = 60 × 2.5 = 150 公里。" },
-            { category: "數學", difficulty: "easy", question: "【小六百分數】一件原價 200 元的書包打「八折」出售，折後價是多少元？", options: ["160 元", "180 元", "120 元", "150 元"], correctIndex: 0, explanation: "200 × 80% = 160 元。" },
-            { category: "數學", difficulty: "easy", question: "【小六平均數】小明三次數學測驗分別取得 80、90、100 分，他的平均分是多少？", options: ["90 分", "85 分", "95 分", "88 分"], correctIndex: 0, explanation: "平均數 = (80 + 90 + 100) ÷ 3 = 90 分。" },
-            { category: "數學", difficulty: "medium", question: "若直角三角形的兩條直角邊分別為 5 與 12，斜邊長度是多少？", options: ["13", "15", "17", "14"], correctIndex: 0, explanation: "依畢氏定理：√(5² + 12²) = √169 = 13。" },
-            { category: "數學", difficulty: "medium", question: "同時擲兩枚公正的六面骰子，點數總和為 7 的概率是多少？", options: ["1/6", "1/12", "1/9", "5/36"], correctIndex: 0, explanation: "共 36 種組合，和為 7 有 6 種，6/36 = 1/6。" },
-            { category: "數學", difficulty: "hard", question: "歐拉恆等式 e^(iπ) + 1 等於哪一個數字？", options: ["0", "1", "-1", "i"], correctIndex: 0, explanation: "歐拉恆等式 e^(iπ) + 1 = 0 連結了數學中最重要的五個常數。" },
+            // ---------- 數學 ----------
+            { cat: "數學", diff: "easy", q: "一件外套原價 200 元，現以七五折出售，售價是多少元？", opts: ["150 元", "125 元", "175 元", "160 元"], ans: 0, exp: "七五折即 75%，200 × 0.75 = 150 元（香港小六百分數課程）。" },
+            { cat: "數學", diff: "easy", q: "一輛巴士以每小時 60 公里的速率行駛 2.5 小時，共行駛了多少公里？", opts: ["150 公里", "120 公里", "145 公里", "180 公里"], ans: 0, exp: "距離 = 速率 × 時間 = 60 × 2.5 = 150 公里（小六速率公式）。" },
+            { cat: "數學", diff: "easy", q: "一個三角形的底是 12 厘米，高是 8 厘米，它的面積是多少平方厘米？", opts: ["48 平方厘米", "96 平方厘米", "20 平方厘米", "40 平方厘米"], ans: 0, exp: "三角形面積 = 底 × 高 ÷ 2 = 12 × 8 ÷ 2 = 48 平方厘米。" },
+            { cat: "數學", diff: "medium", q: "直角三角形的兩條直角邊分別為 6 cm 和 8 cm，斜邊的長度是多少？", opts: ["10 cm", "12 cm", "14 cm", "9 cm"], ans: 0, exp: "根據畢氏定理：√(6² + 8²) = √(36 + 64) = √100 = 10 cm。" },
+            { cat: "數學", diff: "medium", q: "解方程：3x - 7 = 14，求 x 的值。", opts: ["7", "5", "9", "21"], ans: 0, exp: "3x = 14 + 7 = 21，所以 x = 21 ÷ 3 = 7。" },
+            { cat: "數學", diff: "hard", q: "在標準複數平面上，歐拉公式 e^(iπ) + 1 等於多少？", opts: ["0", "1", "-1", "i"], ans: 0, exp: "歐拉恆等式 e^(iπ) + 1 = 0 被譽為數學中最優美的公式。" },
 
-            // 科學
-            { category: "科學", difficulty: "easy", question: "【小學科學】植物進行「光合作用」時，主要吸收空氣中的哪種氣體並釋放氧氣？", options: ["二氧化碳", "氮氣", "氫氣", "一氧化碳"], correctIndex: 0, explanation: "植物利用葉綠素吸收陽光，將二氧化碳與水轉化為養分並釋放氧氣。" },
-            { category: "科學", difficulty: "easy", question: "【小學科學】在電路中，將兩個燈泡「並聯」連接時，若其中一個燈泡燒壞，另一個燈泡會怎樣？", options: ["依然正常發亮", "立刻熄滅", "會爆炸", "亮度完全消失並倒轉"], correctIndex: 0, explanation: "並聯電路擁有多於一條電流路徑，其中一條支路斷開不會影響另一條支路的燈泡。" },
-            { category: "科學", difficulty: "easy", question: "【小學科學】剪刀和撬棍在日常生活中主要應用了哪一種簡單機械原理？", options: ["槓桿", "滑輪", "斜面", "齒輪"], correctIndex: 0, explanation: "剪刀與撬棍皆有支點、施力點與重點，屬於槓桿原理的應用。" },
-            { category: "科學", difficulty: "easy", question: "在標準大氣壓下，純水沸騰變成水蒸氣的溫度是攝氏幾度？", options: ["100°C", "90°C", "80°C", "120°C"], correctIndex: 0, explanation: "標準大氣壓下，純水的沸點為 100°C，冰點為 0°C。" },
-            { category: "科學", difficulty: "medium", question: "人體內負責分泌胰島素、調節血糖濃度的器官是哪一個？", options: ["胰臟", "肝臟", "腎臟", "脾臟"], correctIndex: 0, explanation: "胰臟中的胰島細胞負責分泌胰島素與升糖素來調節血糖。" },
-            { category: "科學", difficulty: "medium", question: "化學元素週期表中，符號「Au」代表哪一種金屬元素？", options: ["金", "銀", "銅", "鋁"], correctIndex: 0, explanation: "Au 源自拉丁文 Aurum，代表黃金；銀則是 Ag。" },
-            { category: "科學", difficulty: "hard", question: "在量子力學中，提出「不確定性原理」（測不準原理）的物理學家是誰？", options: ["海森堡", "薛丁格", "波耳", "普朗克"], correctIndex: 0, explanation: "德國物理學家維爾納·海森堡於 1927 年提出不確定性原理。" },
+            // ---------- 科學 ----------
+            { cat: "科學", diff: "easy", q: "在家居電器中，大部分插座和燈泡是採用哪種電路連接，使其中一個壞掉時其他仍能運作？", opts: ["並聯電路", "串聯電路", "斷路", "短路"], ans: 0, exp: "並聯電路有多條電流路徑，單一電器損壞不影響其他支路（香港小六常識／科學）。" },
+            { cat: "科學", diff: "easy", q: "綠色植物進行光合作用時，主要吸收空氣中的哪種氣體並釋放氧氣？", opts: ["二氧化碳", "氮氣", "氫氣", "氦氣"], ans: 0, exp: "植物在陽光下吸收二氧化碳與水，製造養分並釋放氧氣。" },
+            { cat: "科學", diff: "easy", q: "太陽系八大行星中，體積最大的是哪一顆？", opts: ["木星", "土星", "地球", "火星"], ans: 0, exp: "木星是太陽系中體積與質量皆最大的氣態巨行星。" },
+            { cat: "科學", diff: "medium", q: "化學元素週期表中，符號「Au」代表哪一種金屬元素？", opts: ["金", "銀", "鋁", "銅"], ans: 0, exp: "Au 源自拉丁文 Aurum，代表黃金。" },
+            { cat: "科學", diff: "medium", q: "人體中負責將氧氣從肺部輸送到全身細胞的是血液中的哪一種成分？", opts: ["紅血球", "白血球", "血小板", "血漿蛋白"], ans: 0, exp: "紅血球內的血紅素能與氧氣結合並輸送至全身。" },
+            { cat: "科學", diff: "hard", q: "在量子力學中，提出「無法同時精確測定粒子位置與動量」測不準原理的是哪位物理學家？", opts: ["海森堡", "愛因斯坦", "波耳", "薛丁格"], ans: 0, exp: "德國物理學家維爾納·海森堡於 1927 年提出不確定性原理。" },
 
-            // 地理
-            { category: "地理", difficulty: "easy", question: "世界上面積最大的大洲是哪一個？", options: ["亞洲", "非洲", "北美洲", "歐洲"], correctIndex: 0, explanation: "亞洲面積約 4,458 萬平方公里，是地球上面積最大、人口最多的大洲。" },
-            { category: "地理", difficulty: "easy", question: "香港位於中國南方哪一條大河的河口東側？", options: ["珠江", "長江", "黃河", "黑龍江"], correctIndex: 0, explanation: "香港位處廣東省南端、珠江口東側，與澳門隔珠江口相望。" },
-            { category: "地理", difficulty: "easy", question: "著名的「金字塔」與「人面獅身像」位於哪一個國家？", options: ["埃及", "希臘", "印度", "墨西哥"], correctIndex: 0, explanation: "吉薩金字塔群位於非洲東北部的埃及開羅近郊。" },
-            { category: "地理", difficulty: "medium", question: "世界上流域面積最廣、流量最大的河流是哪一條？", options: ["亞馬遜河", "尼羅河", "長江", "密西西比河"], correctIndex: 0, explanation: "南美洲的亞馬遜河流量佔全球河流入海總量的五分之一，為世界之最。" },
-            { category: "地理", difficulty: "medium", question: "澳洲的首都（政治中心）是哪一座城市？", options: ["坎培拉", "雪梨", "墨爾本", "布里斯本"], correctIndex: 0, explanation: "澳洲首都是位於雪梨與墨爾本之間的坎培拉（Canberra）。" },
-            { category: "地理", difficulty: "hard", question: "連接紅海與地中海、大幅縮短歐亞航程的重要人工運河是哪一條？", options: ["蘇伊士運河", "巴拿馬運河", "基爾運河", "伊利運河"], correctIndex: 0, explanation: "位於埃及的蘇伊士運河直接連通地中海與紅海。" },
+            // ---------- 地理 ----------
+            { cat: "地理", diff: "easy", q: "世界上流域面積最廣、水量最大的河流是哪一條？", opts: ["亞馬遜河", "尼羅河", "長江", "密西西比河"], ans: 0, exp: "位於南美洲的亞馬遜河是全球流量與流域面積最大的河流。" },
+            { cat: "地理", diff: "easy", q: "以下哪一個大洲是地球上面積最大的陸地？", opts: ["亞洲", "非洲", "北美洲", "歐洲"], ans: 0, exp: "亞洲面積約 4,458 萬平方公里，為七大洲之首。" },
+            { cat: "地理", diff: "medium", q: "澳洲（澳大利亞）的首都位於哪一座城市？", opts: ["坎培拉", "雪梨", "墨爾本", "布里斯本"], ans: 0, exp: "坎培拉（Canberra）為澳洲首都，而非人口最多的雪梨或墨爾本。" },
+            { cat: "地理", diff: "medium", q: "香港屬於哪一種氣候類型？", opts: ["亞熱帶季風氣候", "地中海氣候", "溫帶海洋性氣候", "熱帶沙漠氣候"], ans: 0, exp: "香港位於北回歸線以南，屬亞熱帶季風氣候，夏熱多雨、冬涼乾燥。" },
+            { cat: "地理", diff: "hard", q: "世界上唯一橫跨赤道與本初子午線（0°緯度、0°經度交點附近）的大洋是哪一個？", opts: ["大西洋", "太平洋", "印度洋", "北冰洋"], ans: 0, exp: "（0°, 0°）位於西非外海的幾內亞灣，屬於大西洋。" },
 
-            // 神話
-            { category: "神話", difficulty: "easy", question: "在希臘神話中，掌管天空與雷電的眾神之王是誰？", options: ["宙斯", "波塞頓", "黑帝斯", "阿波羅"], correctIndex: 0, explanation: "宙斯（Zeus）是奧林帕斯十二主神之首，掌管天空與雷霆。" },
-            { category: "神話", difficulty: "easy", question: "中國古代神話中，射下天上九個太陽拯救百姓的英雄是誰？", options: ["后羿", "夸父", "精衛", "大禹"], correctIndex: 0, explanation: "「后羿射日」講述后羿射落九日，只留下一日造福萬物。" },
-            { category: "神話", difficulty: "easy", question: "北歐神話中，手持雷神之鎚「妙爾尼爾」的雷神叫什麼名字？", options: ["索爾（Thor）", "奧丁（Odin）", "洛基（Loki）", "提爾（Tyr）"], correctIndex: 0, explanation: "索爾是奧丁之子，揮舞雷神之鎚守護阿斯嘉特與人類世界。" },
-            { category: "神話", difficulty: "medium", question: "希臘神話中，雅典娜女神的聖鳥與智慧象徵是哪一種動物？", options: ["貓頭鷹", "老鷹", "孔雀", "天鵝"], correctIndex: 0, explanation: "智慧與戰略女神雅典娜常與貓頭鷹一同出現，象徵洞見與智慧。" },
-            { category: "神話", difficulty: "medium", question: "日本神話中，「天照大神」掌管的是哪一種自然力量？", options: ["太陽", "海洋與風暴", "月亮與黑夜", "火焰與鍛造"], correctIndex: 0, explanation: "天照大神是日本神話中的太陽女神，也是高天原的統治者。" },
-            { category: "神話", difficulty: "hard", question: "埃及神話中，負責在冥界用「真理之羽」秤量亡者心臟的胡狼頭神祇是誰？", options: ["阿努比斯", "歐西里斯", "荷魯斯", "賽特"], correctIndex: 0, explanation: "阿努比斯（Anubis）是古埃及神話中掌管木乃伊製作與亡靈引導的胡狼頭神。" },
+            // ---------- 神話 ----------
+            { cat: "神話", diff: "easy", q: "在希臘神話中，掌管天空與雷電的眾神之王是誰？", opts: ["宙斯", "波賽頓", "黑帝斯", "阿波羅"], ans: 0, exp: "宙斯（Zeus）是奧林匹斯十二主神之首，手持雷霆。" },
+            { cat: "神話", diff: "easy", q: "在中國古代神話中，哪一位英雄射下了天上多餘的九個太陽？", opts: ["后羿", "大禹", "盤古", "精衛"], ans: 0, exp: "「后羿射日」講述后羿射落九日，解救蒼生的神話故事。" },
+            { cat: "神話", diff: "medium", q: "北歐神話中，雷神索爾（Thor）所使用的神鎚名稱是什麼？", opts: ["妙爾尼爾（Mjölnir）", "岡格尼爾（Gungnir）", "雷瓦汀（Lævateinn）", "格拉姆（Gram）"], ans: 0, exp: "妙爾尼爾是矮人為索爾打造的戰鎚，擲出後會自動飛回手中。" },
+            { cat: "神話", diff: "hard", q: "古埃及神話中，在冥界審判亡靈時，用羽毛秤量死者心臟重量的是哪位胡狼頭神祇？", opts: ["阿努比斯", "拉", "荷魯斯", "奧西里斯"], ans: 0, exp: "阿努比斯負責引導亡靈並以真理女神瑪阿特的羽毛秤量心臟。" },
 
-            // 動漫
-            { category: "動漫", difficulty: "easy", question: "《多啦A夢》（叮噹）最喜歡吃的點心是什麼？", options: ["豆沙包（銅鑼燒）", "章魚燒", "草莓大福", "鯛魚燒"], correctIndex: 0, explanation: "多啦A夢最愛吃夾著紅豆餡的豆沙包（銅鑼燒）。" },
-            { category: "動漫", difficulty: "easy", question: "《寶可夢》（寵物小精靈）中，主角小智最初的搭檔是哪一隻？", options: ["比卡超（皮卡丘）", "小火龍", "車厘龜", "奇異種子"], correctIndex: 0, explanation: "小智因睡過頭而領到了電屬性的比卡超，展開冒險之旅。" },
-            { category: "動漫", difficulty: "easy", question: "經典動畫電影《龍貓》與《千與千尋》是由哪一位日本動畫大師執導？", options: ["宮崎駿", "新海誠", "細田守", "今敏"], correctIndex: 0, explanation: "兩部作品皆為吉卜力工作室創辦人宮崎駿的代表作。" },
-            { category: "動漫", difficulty: "medium", question: "《名偵探柯南》中，工藤新一被黑衣組織灌下哪種神秘毒藥而身體縮小？", options: ["APTX-4869", "VX-2048", "ZERO-99", "T-Virus"], correctIndex: 0, explanation: "APTX-4869 是灰原哀（宮野志保）在組織內研發的藥物。" },
-            { category: "動漫", difficulty: "medium", question: "《海賊王》（ONE PIECE）中，主角路飛吃下的惡魔果實原本稱為？", options: ["橡膠果實", "燒燒果實", "手術果實", "震震果實"], correctIndex: 0, explanation: "路飛吃下的「橡膠果實」真實名稱為動物系·人人果實·幻獸種·尼卡形態。" },
-            { category: "動漫", difficulty: "hard", question: "《新世紀福音戰士》（EVA）中，初號機的專屬駕駛員是誰？", options: ["碇真嗣", "綾波零", "明日香", "渚薰"], correctIndex: 0, explanation: "第三適格者碇真嗣是 EVA 初號機的駕駛員。" },
+            // ---------- 動漫 ----------
+            { cat: "動漫", diff: "easy", q: "經典動畫《多啦A夢》中，多啦A夢最喜歡吃的食物是什麼？", opts: ["豆沙包（銅鑼燒）", "章魚燒", "拉麵", "飯糰"], ans: 0, exp: "多啦A夢最愛的點心是豆沙包（香港譯名：豆沙包／台灣譯名：銅鑼燒）。" },
+            { cat: "動漫", diff: "easy", q: "在《寶可夢（寵物小精靈）》中，比卡超進化後的形態是哪一隻？", opts: ["雷丘", "皮丘", "伊布", "卡比獸"], ans: 0, exp: "比卡超使用雷之石後會進化成雷丘；皮丘則是比卡超的進化前形態。" },
+            { cat: "動漫", diff: "medium", q: "吉卜力工作室的經典動畫電影《千與千尋》由哪位日本大師執導？", opts: ["宮崎駿", "新海誠", "細田守", "高畑勳"], ans: 0, exp: "《千與千尋》由宮崎駿編劇及執導，榮獲奧斯卡最佳動畫長片。" },
+            { cat: "動漫", diff: "medium", q: "《鬼滅之刃》中，主角竈門炭治郎最初學習並使用的呼吸法是哪一種？", opts: ["水之呼吸", "雷之呼吸", "炎之呼吸", "風之呼吸"], ans: 0, exp: "炭治郎跟隨鱗瀧左近次修煉，最初掌握的是水之呼吸。" },
+            { cat: "動漫", diff: "hard", q: "《新世紀福音戰士》中，特務機關 NERV 的總部設於哪一座虛構城市？", opts: ["第3新東京市", "新橫濱市", "第2新東京市", "箱根要塞市"], ans: 0, exp: "NERV 總部位於第3新東京市地底的 GeoFront。" },
 
-            // 音樂
-            { category: "音樂", difficulty: "easy", question: "標準的現代鋼琴一共有多少個黑鍵與白鍵（總鍵數）？", options: ["88 鍵", "76 鍵", "61 鍵", "96 鍵"], correctIndex: 0, explanation: "標準鋼琴共有 52 個白鍵與 36 個黑鍵，合計 88 鍵。" },
-            { category: "音樂", difficulty: "easy", question: "西洋古典音樂史上被尊稱為「樂聖」的德國作曲家是誰？", options: ["貝多芬", "莫札特", "巴哈", "蕭邦"], correctIndex: 0, explanation: "貝多芬在雙耳失聰後仍創作出《第九號交響曲》等不朽名作，被譽為樂聖。" },
-            { category: "音樂", difficulty: "easy", question: "小提琴一共有幾條琴弦？", options: ["4 條", "5 條", "6 條", "3 條"], correctIndex: 0, explanation: "小提琴有 G、D、A、E 四條琴弦。" },
-            { category: "音樂", difficulty: "medium", question: "名曲《四季》（包含《春》、《夏》、《秋》、《冬》）是由哪位義大利作曲家創作？", options: ["韋瓦第", "帕格尼尼", "羅西尼", "威爾第"], correctIndex: 0, explanation: "安東尼奧·韋瓦第（Vivaldi）於 1723 年創作了小提琴協奏曲《四季》。" },
-            { category: "音樂", difficulty: "medium", question: "在樂理中，簡譜的「5」對應唱名是什麼？", options: ["Sol", "Fa", "La", "Mi"], correctIndex: 0, explanation: "1=Do, 2=Re, 3=Mi, 4=Fa, 5=Sol, 6=La, 7=Si。" },
-            { category: "音樂", difficulty: "hard", question: "被譽為「鋼琴詩人」、一生創作了大量夜曲與波蘭舞曲的作曲家是誰？", options: ["蕭邦", "李斯特", "舒曼", "拉赫曼尼諾夫"], correctIndex: 0, explanation: "波蘭作曲家弗雷德里克·蕭邦（Chopin）以細膩抒情的鋼琴作品聞名。" },
+            // ---------- 音樂 ----------
+            { cat: "音樂", diff: "easy", q: "在五線譜的標準音階中，簡譜數字「5」對應的唱名是什麼？", opts: ["Sol", "Mi", "Fa", "La"], ans: 0, exp: "1=Do, 2=Re, 3=Mi, 4=Fa, 5=Sol, 6=La, 7=Si（小學音樂科基礎）。" },
+            { cat: "音樂", diff: "easy", q: "一架標準的現代音樂會鋼琴共有多少個琴鍵（黑鍵加白鍵）？", opts: ["88 個", "76 個", "61 個", "100 個"], ans: 0, exp: "標準鋼琴共有 52 個白鍵與 36 個黑鍵，合計 88 個琴鍵。" },
+            { cat: "音樂", diff: "medium", q: "被尊稱為「樂聖」、晚年失聰仍創作《第九交響曲（歡樂頌）》的是哪位作曲家？", opts: ["貝多芬", "莫札特", "巴哈", "蕭邦"], ans: 0, exp: "貝多芬在全聾的情況下完成不朽名作《第九交響曲》。" },
+            { cat: "音樂", diff: "hard", q: "在樂理中，音樂術語「Pizzicato」指示弦樂器演奏者應如何演奏？", opts: ["用手指撥弦", "極慢地拉奏", "逐漸增強音量", "使用弱音器"], ans: 0, exp: "Pizzicato（撥奏）要求提琴手放下琴弓，改以手指撥動琴弦。" },
 
-            // 藝術
-            { category: "藝術", difficulty: "easy", question: "世界名畫《蒙娜麗莎的微笑》是由哪位文藝復興大師所繪？", options: ["達文西", "米開朗基羅", "拉斐爾", "梵谷"], correctIndex: 0, explanation: "李奧納多·達文西創作的《蒙娜麗莎》現收藏於法國巴黎羅浮宮。" },
-            { category: "藝術", difficulty: "easy", question: "顏料三原色（傳統美術減法混色）是指哪三種顏色？", options: ["紅、黃、藍", "紅、綠、藍", "黑、白、灰", "橙、綠、紫"], correctIndex: 0, explanation: "傳統美術教育中顏料三原色為紅、黃、藍；光學三原色才是紅、綠、藍。" },
-            { category: "藝術", difficulty: "easy", question: "名畫《星夜》（The Starry Night）與《向日葵》是哪位荷蘭畫家的作品？", options: ["梵谷", "莫內", "畢卡索", "林布蘭"], correctIndex: 0, explanation: "文森·梵谷以充滿張力的筆觸與鮮明色彩創作出《星夜》與《向日葵》。" },
-            { category: "藝術", difficulty: "medium", question: "《日出·印象》是哪位法國畫家的名作，並因此催生了「印象派」這一名稱？", options: ["莫內", "雷諾瓦", "塞尚", "竇加"], correctIndex: 0, explanation: "克勞德·莫內的《日出·印象》是印象派的開山代表作。" },
-            { category: "藝術", difficulty: "medium", question: "梵蒂岡西斯汀禮拜堂天頂畫《創世紀》是由哪位大師創作？", options: ["米開朗基羅", "達文西", "多納太羅", "貝尼尼"], correctIndex: 0, explanation: "米開朗基羅歷時四年獨力完成西斯汀禮拜堂天頂畫《創世紀》。" },
-            { category: "藝術", difficulty: "hard", question: "西班牙畫家畢卡索為控訴戰爭暴行而創作的巨幅立體派反戰名畫叫什麼？", options: ["《格爾尼卡》", "《亞維農的少女》", "《記憶的永恆》", "《吶喊》"], correctIndex: 0, explanation: "《格爾尼卡》（Guernica）描繪 1937 年西班牙內戰中遭轟炸的慘狀。" },
+            // ---------- 藝術 ----------
+            { cat: "藝術", diff: "easy", q: "在顏料色彩學中，將「黃色」與「藍色」混合會調出哪一種顏色？", opts: ["綠色", "紫色", "橙色", "咖啡色"], ans: 0, exp: "紅、黃、藍為傳統顏料三原色，黃加藍可得綠色（小學視藝科基礎）。" },
+            { cat: "藝術", diff: "easy", q: "世界名畫《蒙娜麗莎》出自哪一位文藝復興時期藝術家之手？", opts: ["達文西", "梵谷", "畢卡索", "莫內"], ans: 0, exp: "《蒙娜麗莎》由達文西創作，現藏於法國巴黎羅浮宮。" },
+            { cat: "藝術", diff: "medium", q: "以旋轉夜空與柏樹聞名的名畫《星夜（The Starry Night）》是哪位畫家的代表作？", opts: ["梵谷", "高更", "塞尚", "馬諦斯"], ans: 0, exp: "荷蘭後印象派畫家文森·梵谷於 1889 年創作《星夜》。" },
+            { cat: "藝術", diff: "hard", q: "日本浮世繪大師葛飾北齋的名作《神奈川沖浪裏》屬於哪一系列版畫？", opts: ["《富嶽三十六景》", "《東海道五十三次》", "《名所江戶百景》", "《百物語》"], ans: 0, exp: "《神奈川沖浪裏》是《富嶽三十六景》中最負盛名的一幅。" },
 
-            // 電玩
-            { category: "電玩", difficulty: "easy", question: "任天堂經典遊戲《超級瑪利歐》中，穿著綠色衣服的雙胞胎弟弟叫什麼名字？", options: ["路易吉（Luigi）", "瓦利歐（Wario）", "耀西（Yoshi）", "奇諾比奧（Toad）"], correctIndex: 0, explanation: "路易吉是瑪利歐的雙胞胎弟弟，身形較高瘦並身穿綠色服裝。" },
-            { category: "電玩", difficulty: "easy", question: "沙盒遊戲《Minecraft》中，全身綠色、靠近玩家會自爆的經典怪物是誰？", options: ["苦力怕（Creeper）", "終界使者（Enderman）", "殭屍（Zombie）", "骷髏（Skeleton）"], correctIndex: 0, explanation: "苦力怕（Creeper）是《Minecraft》最具代表性的標誌性怪物。" },
-            { category: "電玩", difficulty: "easy", question: "《薩爾達傳說》系列中，身穿綠衣、手持大師之劍拯救海拉魯王國的主角叫什麼？", options: ["林克（Link）", "薩爾達（Zelda）", "加儂（Ganon）", "卡比（Kirby）"], correctIndex: 0, explanation: "薩爾達是海拉魯的公主，玩家操縱的勇者主角名叫林克。" },
-            { category: "電玩", difficulty: "easy", question: "派對推理遊戲《Among Us》中，在太空船內暗中破壞並偽裝成船員的角色叫什麼？", options: ["冒充者（Impostor）", "船長（Captain）", "工程師（Engineer）", "領航員（Navigator）"], correctIndex: 0, explanation: "Impostor 負責破壞設施與淘汰船員，Crewmate 則需完成任務或投票找出冒充者。" },
-            { category: "電玩", difficulty: "medium", question: "榮獲 2022 年 TGA 年度最佳遊戲（GOTY）、由宮崎英高執導的開放世界動作遊戲是哪一款？", options: ["《艾爾登法環》", "《隻狼：暗影雙死》", "《黑暗靈魂 III》", "《血源詛咒》"], correctIndex: 0, explanation: "FromSoftware 開發的《艾爾登法環》（Elden Ring）橫掃 2022 年多項年度大獎。" },
-            { category: "電玩", difficulty: "medium", question: "《俄羅斯方塊》（Tetris）是由哪一個國家的工程師阿列克謝·帕基特諾夫於 1984 年發明？", options: ["蘇聯（俄羅斯）", "日本", "美國", "英國"], correctIndex: 0, explanation: "俄羅斯方塊由蘇聯科學院工程師帕基特諾夫在 1984 年設計誕生。" },
-            { category: "電玩", difficulty: "hard", question: "早期遊戲界著名的「科樂美秘技」（Konami Code）正確按鍵順序是什麼？", options: ["上上下下左右左右BA", "上下左右AABB", "上上下下左右BA", "左右左右上上下下AB"], correctIndex: 0, explanation: "經典秘技順序為「上、上、下、下、左、右、左、右、B、A」。" },
+            // ---------- 電玩 ----------
+            { cat: "電玩", diff: "easy", q: "在《Minecraft（當個創世神）》中，哪一種綠色怪物會悄悄靠近玩家並自爆？", opts: ["苦力怕（Creeper）", "終界使者（Enderman）", "殭屍（Zombie）", "骷髏（Skeleton）"], ans: 0, exp: "苦力怕是 Minecraft 最具代表性的經典怪物之一。" },
+            { cat: "電玩", diff: "easy", q: "任天堂經典角色「瑪利歐（Mario）」的雙胞胎弟弟叫什麼名字？", opts: ["路易吉（Luigi）", "瓦利歐（Wario）", "耀西（Yoshi）", "奇諾比奧（Toad）"], ans: 0, exp: "身穿綠色服裝的路易吉是瑪利歐的弟弟。" },
+            { cat: "電玩", diff: "medium", q: "在《薩爾達傳說》系列中，玩家操作的主角（綠衣／藍衣勇者）名字是什麼？", opts: ["林克（Link）", "薩爾達（Zelda）", "加儂（Ganon）", "米法（Mipha）"], ans: 0, exp: "薩爾達是海拉魯王國的公主，主角勇者則名為林克。" },
+            { cat: "電玩", diff: "hard", q: "2022 年榮獲 TGA 年度最佳遊戲（Game of the Year），由宮崎英高執導的開放世界動作 RPG 是？", opts: ["《艾爾登法環》", "《戰神：諸神黃昏》", "《博德之門 3》", "《隻狼：暗影雙死》"], ans: 0, exp: "FromSoftware 開發的《艾爾登法環（Elden Ring）》奪得 2022 TGA 年度遊戲。" },
 
-            // 香港
-            { category: "香港", difficulty: "easy", question: "香港特別行政區的區旗與區徽上繪有哪一種花朵？", options: ["洋紫荊", "木棉花", "杜鵑花", "荷花"], correctIndex: 0, explanation: "香港區旗以紅色為底，中央繪有一朵白色五瓣洋紫荊花。" },
-            { category: "香港", difficulty: "easy", question: "香港特別行政區合共劃分為多少個行政區？", options: ["18 區", "12 區", "16 區", "20 區"], correctIndex: 0, explanation: "香港劃分為 18 區（港島 4 區、九龍 5 區、新界 9 區），為小六人文科必學常識。" },
-            { category: "香港", difficulty: "easy", question: "連接香港島與九龍半島、擁有百年歷史的經典海上交通工具是什麼？", options: ["天星小輪", "山頂纜車", "昂坪360", "叮叮車"], correctIndex: 0, explanation: "天星小輪自 1888 年起提供維多利亞港兩岸渡輪服務，是香港重要地標。" },
-            { category: "香港", difficulty: "easy", question: "香港最高的山峰（海拔 957 米）位於新界，它的名稱是什麼？", options: ["大帽山", "太平山", "獅子山", "鳳凰山"], correctIndex: 0, explanation: "大帽山海拔 957 米，為香港最高峰；第二高為大嶼山的鳳凰山。" },
-            { category: "香港", difficulty: "medium", question: "香港歷史最悠久的大學（成立於 1911 年）是哪一所？", options: ["香港大學", "香港中文大學", "香港科技大學", "香港理工大學"], correctIndex: 0, explanation: "香港大學於 1911 年正式成立，是香港第一所高等教育機構。" },
-            { category: "香港", difficulty: "medium", question: "被譽為香港人「同舟共濟、自強不息」精神象徵的山峰是哪一座？", options: ["獅子山", "飛鵝山", "筆架山", "扯旗山"], correctIndex: 0, explanation: "位於九龍與新界之間的獅子山，因經典歌曲《獅子山下》成為香港精神象徵。" },
-            { category: "香港", difficulty: "hard", question: "香港現存最古老的法定古蹟漢代墓葬「李鄭屋漢墓」位於哪一區？", options: ["深水埗區", "元朗區", "沙田區", "東區"], correctIndex: 0, explanation: "李鄭屋漢墓於 1955 年在九龍深水埗興建徙置大廈時被發現，屬於東漢時期磚室墓。" },
+            // ---------- 香港 ----------
+            { cat: "香港", diff: "easy", q: "香港特別行政區的區旗和區徽上，印有哪一種花卉圖案？", opts: ["洋紫荊", "木棉花", "蘭花", "杜鵑花"], ans: 0, exp: "香港市花與區旗圖案為五瓣洋紫荊（香港小六常識必考題）。" },
+            { cat: "香港", diff: "easy", q: "香港全境共劃分為多少個行政區？", opts: ["18 區", "12 區", "15 區", "20 區"], ans: 0, exp: "香港分為港島 4 區、九龍 5 區、新界 9 區，合共 18 區。" },
+            { cat: "香港", diff: "easy", q: "香港海拔最高的山峰是哪一座？", opts: ["大帽山", "獅子山", "太平山", "鳳凰山"], ans: 0, exp: "位於新界的大帽山海拔 957 米，為香港最高峰。" },
+            { cat: "香港", diff: "medium", q: "香港哪一個離島以每年農曆四月初八舉行的「太平清醮」及搶包山活動聞名？", opts: ["長洲", "南丫島", "坪洲", "大嶼山"], ans: 0, exp: "長洲太平清醮已被列入國家級非物質文化遺產。" },
+            { cat: "香港", diff: "medium", q: "連接大嶼山、赤鱲角機場與青衣，曾經是全球最長行車鐵路雙用懸索吊橋的是？", opts: ["青馬大橋", "汀九橋", "昂船洲大橋", "汲水門大橋"], ans: 0, exp: "青馬大橋於 1997 年通車，是香港著名地標之一。" },
+            { cat: "香港", diff: "hard", q: "位於西貢、以壯觀六角形酸性火山岩柱聞名的香港聯合國教科文組織世界地質公園屬於哪個園區？", opts: ["西貢火山岩園區", "新界東北沉積岩園區", "大嶼山花崗岩園區", "吐露港變質岩園區"], ans: 0, exp: "糧船灣及萬宜水庫東壩的六角形岩柱屬西貢火山岩園區。" },
 
-            // 中華文化
-            { category: "中華文化", difficulty: "easy", question: "農曆五月初五「端午節」有划龍舟和吃粽子的習俗，主要是為了紀念哪位愛國詩人？", options: ["屈原", "李白", "蘇軾", "陶淵明"], correctIndex: 0, explanation: "端午節主要紀念戰國時期楚國詩人屈原投汨羅江殉國。" },
-            { category: "中華文化", difficulty: "easy", question: "中國傳統「文房四寶」指的是哪四種書畫用具？", options: ["筆、墨、紙、硯", "琴、棋、書、畫", "梅、蘭、竹、菊", "經、史、子、集"], correctIndex: 0, explanation: "文房四寶是指毛筆、墨、宣紙與硯台。" },
-            { category: "中華文化", difficulty: "easy", question: "中國農曆十二生肖中，排在第一位與最後一位的動物分別是什麼？", options: ["鼠與豬", "牛與狗", "龍與蛇", "虎與兔"], correctIndex: 0, explanation: "十二生肖順序為：鼠、牛、虎、兔、龍、蛇、馬、羊、猴、雞、狗、豬。" },
-            { category: "中華文化", difficulty: "easy", question: "農曆九月初九「重陽節」，香港及華人社會常見的傳統習俗是什麼？", options: ["登高與掃墓祭祖", "貼揮春與派利是", "賞月與玩燈籠", "吃湯圓與猜燈謎"], correctIndex: 0, explanation: "重陽節有登高望遠、插茱萸及掃墓敬老的傳統習俗。" },
-            { category: "中華文化", difficulty: "medium", question: "中國古代四大發明中，哪一項發明促進了遠洋航海與地理大發現？", options: ["指南針", "造紙術", "火藥", "活字印刷術"], correctIndex: 0, explanation: "指南針（羅盤）在宋代廣泛應用於航海，並傳入阿拉伯與歐洲。" },
-            { category: "中華文化", difficulty: "medium", question: "儒家思想中，被後世尊稱為「亞聖」的是哪一位思想家？", options: ["孟子", "荀子", "曾子", "顏回"], correctIndex: 0, explanation: "孔子被尊為「至聖」，孟子則被尊為「亞聖」。" },
-            { category: "中華文化", difficulty: "hard", question: "中國現存最早、最完整的醫學典籍，奠定中醫理論基礎的是哪一部著作？", options: ["《黃帝內經》", "《傷寒雜病論》", "《本草綱目》", "《神農本草經》"], correctIndex: 0, explanation: "《黃帝內經》成書於戰國至秦漢時期，是中醫學理論體系的奠基之作。" },
+            // ---------- 中華文化 ----------
+            { cat: "中華文化", diff: "easy", q: "農曆五月初五的端午節，人們吃糉子和賽龍舟主要是為了紀念哪一位愛國詩人？", opts: ["屈原", "李白", "岳飛", "文天祥"], ans: 0, exp: "端午節源於紀念戰國時期楚國愛國詩人屈原。" },
+            { cat: "中華文化", diff: "easy", q: "中國古代「四大發明」包括造紙術、印刷術、火藥和哪一項？", opts: ["指南針", "青銅器", "絲綢", "瓷器"], ans: 0, exp: "四大發明為造紙術、印刷術、火藥與指南針。" },
+            { cat: "中華文化", diff: "medium", q: "在中國傳統「文房四寶」中，除了筆、墨、紙之外，第四樣是什麼？", opts: ["硯", "印", "尺", "扇"], ans: 0, exp: "文房四寶指毛筆、墨條、宣紙與硯台。" },
+            { cat: "中華文化", diff: "medium", q: "中國傳統二十四節氣中，標誌著春季開始的第一個節氣是什麼？", opts: ["立春", "春分", "雨水", "驚蟄"], ans: 0, exp: "二十四節氣之首為立春，通常在公曆 2 月 3 至 5 日。" },
+            { cat: "中華文化", diff: "hard", q: "被譽為「天下第一行書」的書法名作《蘭亭集序》出自東晉哪位書法家？", opts: ["王羲之", "顏真卿", "歐陽詢", "柳公權"], ans: 0, exp: "「書聖」王羲之於永和九年蘭亭雅集寫下《蘭亭集序》。" },
 
-            // 日本
-            { category: "日本", difficulty: "easy", question: "日本最高的山峰，也是日本的國家象徵，叫做什麼名字？", options: ["富士山", "阿蘇山", "立山", "高尾山"], correctIndex: 0, explanation: "富士山海拔 3,776 米，橫跨靜岡縣與山梨縣，為日本最高峰。" },
-            { category: "日本", difficulty: "easy", question: "日本最具代表性的春季花卉，每年吸引無數遊客「花見」賞花的是？", options: ["櫻花", "鬱金香", "玫瑰花", "薰衣草"], correctIndex: 0, explanation: "櫻花（Sakura）象徵日本春天的到來，是最具代表性的日本花卉。" },
-            { category: "日本", difficulty: "easy", question: "日本首都東京所在的島嶼是日本四大島中的哪一個？", options: ["本州島", "北海道", "九州島", "四國島"], correctIndex: 0, explanation: "本州島是日本面積最大的島嶼，東京、大阪、京都皆位於本州。" },
-            { category: "日本", difficulty: "easy", question: "以高速、準時著稱的日本子彈火車系統叫什麼名稱？", options: ["新幹線", "磁浮線", "山手線", "京急線"], correctIndex: 0, explanation: "新幹線（Shinkansen）於 1964 年開通，是全球最早的高速鐵路系統之一。" },
-            { category: "日本", difficulty: "medium", question: "在 1868 年明治維新遷都東京之前，日本長達千年的古都是哪一座城市？", options: ["京都", "大阪", "奈良", "神戶"], correctIndex: 0, explanation: "自 794 年平安京建立至 1868 年明治維新，京都一直是日本的首都。" },
-            { category: "日本", difficulty: "medium", question: "日本傳統戲劇中，演員臉上畫著誇張色彩「隈取」臉譜並由全男性演出的藝術是？", options: ["歌舞伎", "能劇", "狂言", "文樂"], correctIndex: 0, explanation: "歌舞伎（Kabuki）是江戶時代興起的日本傳統表演藝術。" },
-            { category: "日本", difficulty: "hard", question: "結束日本戰國時代、於 1603 年建立江戶幕府的武將是誰？", options: ["德川家康", "織田信長", "豐臣秀吉", "武田信玄"], correctIndex: 0, explanation: "德川家康在關原之戰獲勝後，於 1603 年受封征夷大將軍並開創江戶幕府。" }
+            // ---------- 日本 ----------
+            { cat: "日本", diff: "easy", q: "日本海拔最高、也是最具代表性的火山地標是哪一座山？", opts: ["富士山", "阿蘇山", "立山", "藏王山"], ans: 0, exp: "富士山海拔 3,776 米，是日本最高峰及世界文化遺產。" },
+            { cat: "日本", diff: "easy", q: "日本由四大主要島嶼組成：本州、九州、四國以及最北面的哪一座島？", opts: ["北海道", "沖繩本島", "淡路島", "佐渡島"], ans: 0, exp: "日本四大島為北海道、本州、四國與九州。" },
+            { cat: "日本", diff: "medium", q: "日本哪一座古都擁有清水寺、金閣寺與伏見稻荷大社等世界遺產？", opts: ["京都", "大阪", "札幌", "福岡"], ans: 0, exp: "京都曾作為日本首都逾千年，保存大量歷史古蹟。" },
+            { cat: "日本", diff: "medium", q: "日語中用於表達「我開動了」（用餐前感謝食物）的常用語是？", opts: ["いただきます (Itadakimasu)", "ごちそうさま (Gochisousama)", "おはよう (Ohayou)", "さようなら (Sayounara)"], ans: 0, exp: "用餐前說「いただきます」，用餐後說「ごちそうさまでした」。" },
+            { cat: "日本", diff: "hard", q: "日本歷史上於 1603 年建立江戶幕府、結束戰國時代的武將是誰？", opts: ["德川家康", "織田信長", "豐臣秀吉", "武田信玄"], ans: 0, exp: "德川家康於關原之戰後獲封征夷大將軍，開創長達 260 餘年的江戶時代。" }
         ];
+
+        // ==================== 工具函式 ====================
+        function shuffleArray(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function decodeHtmlEntities(str) {
+            const txt = document.createElement('textarea');
+            txt.innerHTML = str || '';
+            return txt.value;
+        }
+
+        // 動態產生香港教育局課程風格數學題（確保任意單一主題或綜合都能湊足 15 題不重複）
+        function generateDynamicMathQuestion(difficulty) {
+            const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+            let q = "", correctVal = 0, unit = "", exp = "";
+            if (difficulty === 'easy') {
+                const type = rand(0, 3);
+                if (type === 0) {
+                    const price = rand(4, 20) * 20;
+                    const disc = [8, 75, 9, 5][rand(0, 3)];
+                    const discText = disc === 75 ? "七五折" : (disc === 8 ? "八折" : (disc === 9 ? "九折" : "半價"));
+                    const mult = disc === 75 ? 0.75 : (disc === 8 ? 0.8 : (disc === 9 ? 0.9 : 0.5));
+                    correctVal = Math.round(price * mult);
+                    unit = " 元";
+                    q = `（小六百分數）一個書包原價 ${price} 元，現以${discText}發售，售價是多少元？`;
+                    exp = `${price} × ${Math.round(mult * 100)}% = ${correctVal} 元。`;
+                } else if (type === 1) {
+                    const speed = rand(4, 9) * 10;
+                    const hours = [1.5, 2, 2.5, 3][rand(0, 3)];
+                    correctVal = Math.round(speed * hours);
+                    unit = " 公里";
+                    q = `（小六速率）一輛汽車以每小時 ${speed} 公里的平均速率行駛了 ${hours} 小時，共行駛了多少公里？`;
+                    exp = `距離 = 速率 × 時間 = ${speed} × ${hours} = ${correctVal} 公里。`;
+                } else if (type === 2) {
+                    const base = rand(3, 12) * 2;
+                    const height = rand(4, 15);
+                    correctVal = (base * height) / 2;
+                    unit = " 平方厘米";
+                    q = `（小六面積）一個三角形的底是 ${base} 厘米，高是 ${height} 厘米，面積是多少平方厘米？`;
+                    exp = `三角形面積 = 底 × 高 ÷ 2 = ${base} × ${height} ÷ 2 = ${correctVal} 平方厘米。`;
+                } else {
+                    const a = rand(12, 30), b = rand(14, 34), c = rand(10, 28);
+                    const sum = a + b + c;
+                    const rem = sum % 3;
+                    const cAdj = c + (rem === 0 ? 0 : 3 - rem);
+                    correctVal = (a + b + cAdj) / 3;
+                    unit = " 分";
+                    q = `（小六平均數）小明三次小測分別得 ${a} 分、${b} 分和 ${cAdj} 分，他的平均分是多少？`;
+                    exp = `(${a} + ${b} + ${cAdj}) ÷ 3 = ${correctVal} 分。`;
+                }
+            } else if (difficulty === 'medium') {
+                const type = rand(0, 1);
+                if (type === 0) {
+                    const a = rand(2, 6);
+                    const x = rand(3, 12);
+                    const b = rand(2, 15);
+                    const rhs = a * x + b;
+                    correctVal = x;
+                    unit = "";
+                    q = `（中學代數）解一元一次方程：${a}x + ${b} = ${rhs}，求 x 的值。`;
+                    exp = `${a}x = ${rhs} - ${b} = ${a * x}，所以 x = ${x}。`;
+                } else {
+                    const a = rand(2, 9);
+                    const b = rand(2, 9);
+                    correctVal = a * a + b * b;
+                    unit = "";
+                    q = `（中學運算）計算 ${a}² + ${b}² 的數值是多少？`;
+                    exp = `${a}² + ${b}² = ${a * a} + ${b * b} = ${correctVal}。`;
+                }
+            } else {
+                const n = rand(10, 25);
+                correctVal = (n * (n + 1)) / 2;
+                unit = "";
+                q = `（等差數列）計算 1 + 2 + 3 + ... + ${n} 的總和是多少？`;
+                exp = `等差數列求和公式：${n} × (${n} + 1) ÷ 2 = ${correctVal}。`;
+            }
+
+            const wrongs = new Set();
+            let guard = 0;
+            while (wrongs.size < 3 && guard < 30) {
+                guard++;
+                const delta = rand(-15, 15);
+                const cand = correctVal + (delta === 0 ? 5 : delta);
+                if (cand > 0 && cand !== correctVal) wrongs.add(cand);
+            }
+            while (wrongs.size < 3) wrongs.add(correctVal + wrongs.size + 2);
+
+            const rawOpts = [
+                { text: `${correctVal}${unit}`, ok: true },
+                ...Array.from(wrongs).map(v => ({ text: `${v}${unit}`, ok: false }))
+            ];
+            const shuffled = shuffleArray(rawOpts);
+            return {
+                cat: "數學",
+                diff: difficulty,
+                q,
+                opts: shuffled.map(o => o.text),
+                ans: shuffled.findIndex(o => o.ok),
+                exp,
+                source: "動態課程數學生成器"
+            };
+        }
+
+        // 洗牌單題選項並重新對應正確答案索引
+        function normalizeQuestion(item) {
+            const opts = Array.isArray(item.opts) ? item.opts.slice(0, 4) : ["選項A", "選項B", "選項C", "選項D"];
+            while (opts.length < 4) opts.push(`選項 ${opts.length + 1}`);
+            const ansIdx = (typeof item.ans === 'number' && item.ans >= 0 && item.ans < 4) ? item.ans : 0;
+            const tagged = opts.map((text, idx) => ({ text: String(text), ok: idx === ansIdx }));
+            const shuffled = shuffleArray(tagged);
+            return {
+                cat: item.cat || "綜合",
+                diff: item.diff || "easy",
+                q: String(item.q || ""),
+                opts: shuffled.map(x => x.text),
+                ans: shuffled.findIndex(x => x.ok),
+                exp: item.exp || "",
+                source: item.source || "精選分級題庫"
+            };
+        }
 
         // ==================== 主應用程式類別 ====================
         class QuizBattleApp {
@@ -704,490 +826,514 @@
                 this.userId = 'u_' + Math.random().toString(36).slice(2, 10);
                 this.nickname = '';
                 this.avatar = AVATARS[0];
-
-                // 房間與身分狀態
-                this.roomCode = null;
+                this.roomCode = '';
+                this.roomPassword = '';
                 this.isHost = false;
                 this.isJoined = false;
                 this.hostConfirmedMe = false;
-                this.topicPrefix = 'hk_quiz_battle_v3';
-
-                // MQTT 連線與同步狀態
-                this.mqttClient = null;
-                this.activeBrokerName = '';
-                this.wsState = null;
-                this.wsPlayers = {};
-                this.wsAnswers = {};
-                this.playerSyncDebounceTimer = null;
-                this.joinRetryTimer = null;
 
                 // 房主出題設定
                 this.selectedTopic = 'all';
                 this.selectedDifficulty = 'easy';
+                this.geminiApiKey = localStorage.getItem('qb_gemini_key') || '';
 
-                // 遊戲計時與互動狀態
-                this.questionDurationSec = 20;
-                this.timerInterval = null;
-                this.resultTimeout = null;
-                this.botTimers = [];
-                this.hasAnsweredCurrent = false;
-                this.myChoice = null;
-                this.lastRenderedKey = '';
-                this.settlingQuestionIdx = -1;
+                // MQTT 連線與同步狀態
+                this.topicPrefix = 'quizbattle_hk_v3';
+                this.mqttClient = null;
+                this.activeBrokerIndex = -1;
+                this.activeBrokerName = '';
+                this.wsState = null;
 
-                // 手機切換分頁或鎖屏喚醒時自動重新訂閱同步
-                document.addEventListener('visibilitychange', () => {
-                    if (document.visibilityState === 'visible' && this.roomCode && this.isJoined) {
-                        this.resubscribeCurrentRoom();
-                    }
-                });
+                // 計時器與回合狀態
+                this.questionDuration = 20;
+                this.countdownTimer = null;
+                this.nextAutoTimer = null;
+                this.presenceRetryTimer = null;
+                this.lobbyHeartbeatTimer = null;
+                this.botAnswerTimers = [];
+                this.currentRenderedQIndex = -1;
+                this.currentRenderedPhase = '';
+                this.myLockedOption = null;
+                this.localQuestionStartAt = 0;
 
-                this.initSetupUI();
+                // 房主端即時收答紀錄：{ qIndex: { userId: { opt, elapsedMs, ts } } }
+                this.hostAnswersMap = {};
+
+                this.initUI();
+                this.bindLifecycleEvents();
             }
 
-            // ==================== 1. 初始化首頁 UI ====================
-            initSetupUI() {
-                // 載入記憶的暱稱或隨機預設
-                const savedName = this.safeGetStorage('qb_nickname');
-                this.nickname = savedName || ('玩家' + Math.floor(100 + Math.random() * 900));
-                const nameInput = document.getElementById('input-nickname');
-                if (nameInput) nameInput.value = this.nickname;
+            // ==================== 1. 初始化與介面輔助 ====================
+            initUI() {
+                // 讀取上次使用的暱稱與頭像
+                const savedName = localStorage.getItem('qb_nickname') || '';
+                const savedAvatar = localStorage.getItem('qb_avatar') || AVATARS[0];
+                this.avatar = AVATARS.includes(savedAvatar) ? savedAvatar : AVATARS[0];
 
-                const savedAvatar = this.safeGetStorage('qb_avatar');
-                if (savedAvatar && AVATARS.includes(savedAvatar)) this.avatar = savedAvatar;
+                const nameInput = document.getElementById('input-nickname');
+                if (nameInput) nameInput.value = savedName;
                 document.getElementById('preview-avatar').textContent = this.avatar;
 
-                // 渲染 24 款頭像
+                // 渲染 24 款頭像格線
                 const grid = document.getElementById('avatar-grid');
                 grid.innerHTML = '';
-                AVATARS.forEach(emoji => {
+                AVATARS.forEach((em) => {
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.textContent = emoji;
-                    btn.className = `aspect-square rounded-xl text-2xl flex items-center justify-center border transition ${emoji === this.avatar ? 'bg-indigo-500/40 border-indigo-400 scale-105 shadow-md' : 'bg-slate-900/70 border-white/10 hover:bg-white/10'}`;
+                    btn.textContent = em;
+                    btn.className = this.getAvatarBtnClass(em === this.avatar);
                     btn.onclick = () => {
                         sfx.click();
-                        this.avatar = emoji;
-                        this.safeSetStorage('qb_avatar', emoji);
-                        document.getElementById('preview-avatar').textContent = emoji;
-                        this.initSetupUI();
+                        this.avatar = em;
+                        localStorage.setItem('qb_avatar', em);
+                        document.getElementById('preview-avatar').textContent = em;
+                        Array.from(grid.children).forEach((child, idx) => {
+                            child.className = this.getAvatarBtnClass(AVATARS[idx] === em);
+                        });
                     };
                     grid.appendChild(btn);
                 });
 
-                this.updateApiKeyStatusLabel();
+                this.updateApiKeyBadge();
+                this.setDifficulty(this.selectedDifficulty, false);
             }
 
-            safeGetStorage(key) {
-                try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+            getAvatarBtnClass(active) {
+                return `h-11 rounded-xl text-2xl flex items-center justify-center border transition cursor-pointer ${
+                    active
+                        ? 'bg-indigo-500/40 border-indigo-400 scale-105 shadow-md'
+                        : 'bg-slate-900/60 border-white/10 hover:bg-white/10'
+                }`;
             }
-            safeSetStorage(key, val) {
-                try { localStorage.setItem(key, val); } catch (e) {}
+
+            bindLifecycleEvents() {
+                // 手機切換分頁回來時自動重新訂閱並同步房間
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible' && this.roomCode && this.isJoined) {
+                        if (this.mqttClient && this.mqttClient.connected) {
+                            this.resubscribeCurrentRoom();
+                        } else {
+                            this.connectMQTT().then(() => this.resubscribeCurrentRoom()).catch(() => {});
+                        }
+                    }
+                });
             }
 
             toggleSound() {
                 sfx.enabled = !sfx.enabled;
-                document.getElementById('btn-sound-toggle').textContent = sfx.enabled ? '🔊' : '🔇';
+                const btn = document.getElementById('btn-sound-toggle');
+                btn.textContent = sfx.enabled ? '🔊' : '🔇';
                 if (sfx.enabled) sfx.click();
             }
 
             switchHomeTab(tab) {
                 sfx.click();
                 const isCreate = tab === 'create';
-                document.getElementById('panel-create').classList.toggle('hidden', !isCreate);
-                document.getElementById('panel-join').classList.toggle('hidden', isCreate);
+            // ==================== 3. MQTT 多人即時連線層（多伺服器平行競速與自動切換） ====================
+            createMqttConnection(broker) {
+                return new Promise((resolve) => {
+                    let settled = false;
+                    let client = null;
+                    try {
+                        client = mqtt.connect(broker.url, {
+                            clientId: 'qb_' + this.userId + '_' + Math.random().toString(16).slice(2, 6),
+                            protocolVersion: 4,
+                            clean: true,
+                            keepalive: 30,
+                            connectTimeout: 8000,
+                            reconnectPeriod: 0
+                        });
+                    } catch (e) {
+                        resolve(null);
+                        return;
+                    }
 
-                document.getElementById('tab-create').className = isCreate
-                    ? 'py-2.5 rounded-xl font-black text-sm transition bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md'
-                    : 'py-2.5 rounded-xl font-black text-sm transition text-slate-300 hover:bg-white/5';
-                document.getElementById('tab-join').className = !isCreate
-                    ? 'py-2.5 rounded-xl font-black text-sm transition bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md'
-                    : 'py-2.5 rounded-xl font-black text-sm transition text-slate-300 hover:bg-white/5';
-            }
+                    const timer = setTimeout(() => {
+                        if (!settled) {
+                            settled = true;
+                            try { client.end(true); } catch (e) {}
+                            resolve(null);
+                        }
+                    }, 8500);
 
-            showView(viewId) {
-                ['view-home', 'view-lobby', 'view-game', 'view-result', 'view-podium'].forEach(id => {
-                    document.getElementById(id).classList.toggle('hidden', id !== viewId);
-                });
-            }
-
-            showLoading(title, sub = '') {
-                document.getElementById('loading-title').textContent = title;
-                document.getElementById('loading-sub').textContent = sub;
-                document.getElementById('loading-overlay').classList.remove('hidden');
-            }
-            hideLoading() {
-                document.getElementById('loading-overlay').classList.add('hidden');
-            }
-
-            showToast(msg, type = 'info') {
-                const colors = {
-                    info: 'bg-indigo-600/95 border-indigo-400/50 text-white',
-                    success: 'bg-emerald-600/95 border-emerald-400/50 text-white',
-                    warning: 'bg-amber-600/95 border-amber-400/50 text-white',
-                    error: 'bg-rose-600/95 border-rose-400/50 text-white'
-                };
-                const el = document.createElement('div');
-                el.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold text-center animate-pop ${colors[type] || colors.info}`;
-                el.textContent = msg;
-                const container = document.getElementById('toast-container');
-                container.appendChild(el);
-                setTimeout(() => {
-                    el.style.opacity = '0';
-                    el.style.transition = 'opacity 0.3s ease';
-                    setTimeout(() => el.remove(), 320);
-                }, 3200);
-            }
-
-            updateConnBadge(status, text) {
-                const dot = document.getElementById('conn-dot');
-                const txt = document.getElementById('conn-text');
-                if (!dot || !txt) return;
-                const colorMap = { online: 'bg-emerald-400', connecting: 'bg-amber-400 animate-pulse', offline: 'bg-rose-400' };
-                dot.className = `w-2 h-2 rounded-full ${colorMap[status] || 'bg-slate-400'}`;
-                txt.textContent = text;
-            }
-
-            openApiKeyModal() {
-                document.getElementById('input-gemini-key').value = this.safeGetStorage('qb_gemini_api_key');
-                document.getElementById('apikey-modal').classList.remove('hidden');
-            }
-            closeApiKeyModal() {
-                document.getElementById('apikey-modal').classList.add('hidden');
-            }
-            saveApiKey() {
-                const val = document.getElementById('input-gemini-key').value.trim();
-                this.safeSetStorage('qb_gemini_api_key', val);
-                this.updateApiKeyStatusLabel();
-                this.closeApiKeyModal();
-                this.showToast(val ? "已儲存 Gemini API 金鑰！" : "已清除自訂金鑰。", "success");
-            }
-            updateApiKeyStatusLabel() {
-                const lbl = document.getElementById('api-key-status-label');
-                if (!lbl) return;
-                lbl.textContent = this.safeGetStorage('qb_gemini_api_key') ? 'AI金鑰(已設)' : 'AI金鑰(選填)';
-            }
-
-            // ==================== 2. 房主主題與難度選擇 ====================
-            setDifficulty(diff) {
-                if (!DIFFICULTY_META[diff]) return;
-                sfx.click();
-                this.selectedDifficulty = diff;
-                this.updateDifficultyButtonsUI();
-                this.onHostSettingChange();
-            }
-
-            updateDifficultyButtonsUI() {
-                const styles = {
-                    easy: "bg-emerald-500/30 border-emerald-400 text-emerald-100 shadow-sm",
-                    medium: "bg-amber-500/30 border-amber-400 text-amber-100 shadow-sm",
-                    hard: "bg-rose-500/30 border-rose-400 text-rose-100 shadow-sm"
-                };
-                const baseInactive = "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10";
-                document.querySelectorAll('.diff-btn').forEach(btn => {
-                    const d = btn.dataset.diff;
-                    btn.className = `diff-btn py-2 px-1.5 rounded-xl text-xs font-bold border transition ${d === this.selectedDifficulty ? styles[d] : baseInactive}`;
-                });
-            }
-
-            async onHostSettingChange() {
-                const topicEl = document.getElementById('topic-select');
-                if (topicEl) this.selectedTopic = topicEl.value;
-                if (this.isHost && this.roomCode && this.wsState && this.wsState.status === 'lobby') {
-                    await this.publishRoomState({
-                        topic: this.selectedTopic,
-                        difficulty: this.selectedDifficulty
+                    client.on('connect', () => {
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timer);
+                            // 連線成功後啟用自動重連，避免手機背景切換或網路波動後斷線失聯
+                            client.options.reconnectPeriod = 2500;
+                            resolve(client);
+                        } else if (this.mqttClient === client) {
+                            // 自動重連成功後重新訂閱房間頻道
+                            this.updateConnBadge('online', `已連線 (${broker.name})`);
+                            this.resubscribeCurrentRoom();
+                        }
                     });
-                }
+                    client.on('reconnect', () => {
+                        if (settled && this.mqttClient === client) this.updateConnBadge('connecting', '重新連線中...');
+                    });
+                    client.on('offline', () => {
+                        if (settled && this.mqttClient === client) this.updateConnBadge('offline', '連線中斷');
+                    });
+                    client.on('error', () => {
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timer);
+                            try { client.end(true); } catch (e) {}
+                            resolve(null);
+                        }
+                    });
+                });
             }
 
-            // ==================== 3. MQTT 多人即時連線層（多伺服器自動切換） ====================
             async connectMQTT() {
                 if (this.mqttClient && this.mqttClient.connected) return true;
                 if (typeof mqtt === 'undefined') {
                     throw new Error("連線模組載入失敗，請檢查網路連線");
                 }
-
-                const brokers = [
-                    { name: 'EMQX Cloud', url: 'wss://broker.emqx.io:8084/mqtt' },
-                    { name: 'HiveMQ Cloud', url: 'wss://broker.hivemq.com:8884/mqtt' },
-                    { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081/mqtt' }
-                ];
+                if (this.mqttClient) {
+                    try { this.mqttClient.end(true); } catch (e) {}
+                    this.mqttClient = null;
+                    this.activeBrokerIndex = -1;
+                }
 
                 this.updateConnBadge('connecting', '連線伺服器中...');
 
-                for (const b of brokers) {
-                    try {
-                        const ok = await new Promise((resolve) => {
-                            let settled = false;
-                            const client = mqtt.connect(b.url, {
-                                clientId: 'qb_' + this.userId + '_' + Math.random().toString(16).slice(2, 6),
-                                clean: true,
-                                keepalive: 25,
-                                connectTimeout: 4500,
-                                reconnectPeriod: 0
-                            });
-                            const timer = setTimeout(() => {
-                                if (!settled) {
+                // 平行競速所有節點（包含標準 443 埠），取最快連上的節點
+                const winner = await new Promise((resolve) => {
+                    let settled = false;
+                    let failed = 0;
+                    MQTT_BROKERS.forEach((b, i) => {
+                        this.createMqttConnection(b).then((client) => {
+                            if (settled) {
+                                if (client) { try { client.end(true); } catch (e) {} }
+                                return;
+                            }
+                            if (client) {
+                                settled = true;
+                                resolve({ client, idx: i, broker: b });
+                            } else {
+                                failed++;
+                                if (failed >= MQTT_BROKERS.length) {
                                     settled = true;
-                                    try { client.end(true); } catch (e) {}
-                                    resolve(false);
+                                    resolve(null);
                                 }
-                            }, 5000);
-
-                            client.on('connect', () => {
-                                if (!settled) {
-                                    settled = true;
-                                    clearTimeout(timer);
-                                    // 連線成功後啟用自動重連，避免手機背景切換或網路波動後斷線失聯
-                                    client.options.reconnectPeriod = 2500;
-                                    this.mqttClient = client;
-                                    this.activeBrokerName = b.name;
-                                    this.updateConnBadge('online', `已連線 (${b.name})`);
-                                    this.bindMqttMessageHandler();
-                                    resolve(true);
-                                } else {
-                                    // 自動重連成功後重新訂閱房間頻道
-                                    this.updateConnBadge('online', `已連線 (${b.name})`);
-                                    this.resubscribeCurrentRoom();
-                                }
-                            });
-                            client.on('reconnect', () => {
-                                if (settled) this.updateConnBadge('connecting', '重新連線中...');
-                            });
-                            client.on('offline', () => {
-                                if (settled) this.updateConnBadge('offline', '連線中斷');
-                            });
-                            client.on('error', () => {
-                                if (!settled) {
-                                    settled = true;
-                                    clearTimeout(timer);
-                                    try { client.end(true); } catch (e) {}
-                                    resolve(false);
-                                }
-                            });
+                            }
                         });
-                        if (ok) return true;
-                    } catch (e) {}
+                    });
+                });
+
+                if (winner) {
+                    this.mqttClient = winner.client;
+                    this.activeBrokerIndex = winner.idx;
+                    this.activeBrokerName = winner.broker.name;
+                    this.updateConnBadge('online', `已連線 (${winner.broker.name})`);
+                    this.bindMqttMessageHandler();
+                    return true;
                 }
 
                 this.updateConnBadge('offline', '連線失敗');
                 throw new Error("無法連線至公共多人伺服器，請確認網路環境允許 WebSocket");
             }
 
-            resubscribeCurrentRoom() {
-                if (!this.mqttClient || !this.mqttClient.connected || !this.roomCode || !this.isJoined) return;
-                const base = `${this.topicPrefix}/${this.roomCode}`;
-                if (this.isHost) {
-                    this.mqttClient.subscribe(`${base}/players/+`, { qos: 1 });
-                    this.mqttClient.subscribe(`${base}/answers/#`, { qos: 1 });
-                } else {
-                    this.mqttClient.subscribe(`${base}/state`, { qos: 1 });
-                    if (this.wsState && this.wsState.status === 'lobby') {
-                        this.publishGuestPresence(this.roomCode);
-                    }
-                }
+            probeRoomOnClient(client, code, timeoutMs = 6500) {
+                return new Promise((resolve) => {
+                    let resolved = false;
+                    const base = `${this.topicPrefix}/${code}`;
+                    const stateTopic = `${base}/state`;
+                    const pingTopic = `${base}/ping`;
+                    const pingTimers = [];
+
+                    const cleanup = () => {
+                        clearTimeout(timer);
+                        pingTimers.forEach(t => clearTimeout(t));
+                        client.removeListener('message', onMsg);
+                    };
+
+                    const onMsg = (t, buf) => {
+                        if (t !== stateTopic || resolved) return;
+                        try {
+                            const text = (buf instanceof Uint8Array) ? new TextDecoder('utf-8').decode(buf) : String(buf);
+                            if (!text || !text.trim()) return;
+                            const data = JSON.parse(text);
+                            if (data && data.roomCode === code && data.status !== 'closed') {
+                                resolved = true;
+                                cleanup();
+                                resolve(data);
+                            }
+                        } catch (e) {}
+                    };
+
+                    const timer = setTimeout(() => {
+                        if (!resolved) {
+                            resolved = true;
+                            cleanup();
+                            resolve(null);
+                        }
+                    }, timeoutMs);
+
+                    client.on('message', onMsg);
+                    client.subscribe(stateTopic, { qos: 0 }, () => {
+                        if (resolved || !client.connected) return;
+                        // 主動發送尋房喚醒訊號，請房主即時重發狀態（解決公共伺服器清除保留訊息問題）
+                        const sendPing = () => {
+                            if (!resolved && client.connected) {
+                                client.publish(pingTopic, JSON.stringify({ ping: true, from: this.userId, ts: Date.now() }), { qos: 0, retain: false });
+                            }
+                        };
+                        sendPing();
+                        pingTimers.push(setTimeout(sendPing, 1400));
+                        pingTimers.push(setTimeout(sendPing, 3200));
+                    });
+                });
             }
 
-            publishGuestPresence(code) {
-                if (!this.mqttClient || !this.mqttClient.connected || this.isHost) return;
-                const me = {
-                    id: this.userId,
-                    name: this.nickname,
-                    avatar: this.avatar,
-                    isHost: false,
-                    isBot: false,
-                    score: 0,
-                    lastGain: 0,
-                    joinedAt: this.joinedAtTs || Date.now()
-                };
-                this.mqttClient.publish(`${this.topicPrefix}/${code}/players/${this.userId}`, JSON.stringify(me), { qos: 1, retain: true });
+            findRoomAcrossBrokers(code) {
+                return new Promise((resolve) => {
+                    const total = MQTT_BROKERS.length;
+                    let finished = 0;
+                    let connectedCount = 0;
+                    let settled = false;
+                    const activeProbeClients = [];
+                    const stateTopic = `${this.topicPrefix}/${code}/state`;
+
+                    const cleanupLosers = (winnerClient) => {
+                        activeProbeClients.forEach(({ client, reuseCurrent }) => {
+                            if (client && client !== winnerClient) {
+                                try { client.unsubscribe(stateTopic); } catch (e) {}
+                                if (!reuseCurrent) {
+                                    try { client.end(true); } catch (e) {}
+                                }
+                            }
+                        });
+                    };
+
+                    MQTT_BROKERS.forEach((broker, idx) => {
+                        const reuseCurrent = (idx === this.activeBrokerIndex && this.mqttClient && this.mqttClient.connected);
+                        const connPromise = reuseCurrent
+                            ? Promise.resolve(this.mqttClient)
+                            : this.createMqttConnection(broker);
+
+                        connPromise.then(async (client) => {
+                            if (settled) {
+                                if (client && !reuseCurrent) {
+                                    try { client.end(true); } catch (e) {}
+                                }
+                                return;
+                            }
+                            if (!client) {
+                                finished++;
+                                if (finished >= total && !settled) {
+                                    settled = true;
+                                    resolve({ found: null, connectedCount });
+                                }
+                                return;
+                            }
+
+                            connectedCount++;
+                            activeProbeClients.push({ client, reuseCurrent });
+
+                            const found = await this.probeRoomOnClient(client, code, 6500);
+                            if (settled) {
+                                try { client.unsubscribe(stateTopic); } catch (e) {}
+                                if (!reuseCurrent) {
+                                    try { client.end(true); } catch (e) {}
+                                }
+                                return;
+                            }
+
+                            if (found) {
+                                settled = true;
+                                cleanupLosers(client);
+                                resolve({ found, idx, broker, client, reuseCurrent, connectedCount });
+                            } else {
+                                try { client.unsubscribe(stateTopic); } catch (e) {}
+                                if (!reuseCurrent) {
+                                    try { client.end(true); } catch (e) {}
+                                }
+                                finished++;
+                                if (finished >= total && !settled) {
+                                    settled = true;
+                                    resolve({ found: null, connectedCount });
+                                }
+                            }
+                        });
+                    });
+                });
             }
 
-            startJoinHandshakeRetry(code) {
-                if (this.joinRetryTimer) clearInterval(this.joinRetryTimer);
-                let attempts = 0;
-                this.joinRetryTimer = setInterval(() => {
-                    attempts++;
-                    if (!this.roomCode || this.isHost || this.hostConfirmedMe || attempts > 12 || (this.wsState && this.wsState.status !== 'lobby')) {
-                        clearInterval(this.joinRetryTimer);
-                        this.joinRetryTimer = null;
+            startHostLobbyHeartbeat() {
+                this.stopHostLobbyHeartbeat();
+                this.lobbyHeartbeatTimer = setInterval(() => {
+                    if (!this.isHost || !this.wsState || this.wsState.status !== 'lobby') {
+                        this.stopHostLobbyHeartbeat();
                         return;
                     }
-                    this.publishGuestPresence(code);
-                }, 2000);
+                    if (this.mqttClient && this.mqttClient.connected) {
+                        const topic = `${this.topicPrefix}/${this.roomCode}/state`;
+                        this.mqttClient.publish(topic, JSON.stringify(this.wsState), { qos: 0, retain: true });
+                    }
+                }, 4000);
+            }
+
+            stopHostLobbyHeartbeat() {
+                if (this.lobbyHeartbeatTimer) {
+                    clearInterval(this.lobbyHeartbeatTimer);
+                    this.lobbyHeartbeatTimer = null;
+                }
             }
 
             bindMqttMessageHandler() {
                 if (!this.mqttClient) return;
-                this.mqttClient.on('message', (topic, payloadBuf) => {
-                    let msg = null;
+                this.mqttClient.removeAllListeners('message');
+                this.mqttClient.on('message', (topic, buf) => {
+                    if (!this.roomCode) return;
+                    let text = '';
                     try {
-                        // 明確以 UTF-8 解碼，防止行動裝置或非標準環境亂碼
-                        const decoder = new TextDecoder('utf-8');
-                        const text = (payloadBuf instanceof Uint8Array) ? decoder.decode(payloadBuf) : String(payloadBuf);
-                        if (!text || !text.trim()) return;
-                        msg = JSON.parse(text);
+                        text = (buf instanceof Uint8Array) ? new TextDecoder('utf-8').decode(buf) : String(buf);
                     } catch (e) {
-                        return;
+                        text = String(buf);
                     }
+                    if (!text || !text.trim()) return;
+
+                    let data = null;
+                    try { data = JSON.parse(text); } catch (e) { return; }
 
                     const base = `${this.topicPrefix}/${this.roomCode}`;
-                    if (topic === `${base}/state`) {
+                    if (topic === `${base}/ping`) {
+                        // 收到新玩家尋房訊號時，房主即時重發房間狀態
+                        if (this.isHost && this.wsState && this.mqttClient && this.mqttClient.connected) {
+                            this.mqttClient.publish(`${base}/state`, JSON.stringify(this.wsState), { qos: 1, retain: true });
+                        }
+                    } else if (topic === `${base}/state`) {
                         if (!this.isHost && this.isJoined) {
-                            if (msg.playerStats && msg.playerStats[this.userId]) {
-                                this.hostConfirmedMe = true;
-                                if (this.joinRetryTimer) {
-                                    clearInterval(this.joinRetryTimer);
-                                    this.joinRetryTimer = null;
-                                }
-                            } else if (msg.status === 'lobby') {
-                                // 若房主尚未處理到剛送出的加入請求，保留本地端自己的顯示並補發一次
-                                msg = {
-                                    ...msg,
-                                    playerStats: {
-                                        ...(msg.playerStats || {}),
-                                        [this.userId]: {
-                                            id: this.userId,
-                                            name: this.nickname,
-                                            avatar: this.avatar,
-                                            isHost: false,
-                                            isBot: false,
-                                            score: 0,
-                                            lastGain: 0,
-                                            joinedAt: this.joinedAtTs || Date.now()
-                                        }
-                                    }
-                                };
-                            }
-                            this.wsState = msg;
-                            this.handleRoomStateUpdate(msg);
+                            this.onGuestReceiveRoomState(data);
                         }
                     } else if (topic.startsWith(`${base}/players/`)) {
-                        if (this.isHost && msg && msg.id) {
-                            if (msg.left) {
-                                delete this.wsPlayers[msg.id];
-                            } else {
-                                const count = Object.keys(this.wsPlayers).length;
-                                if (!this.wsPlayers[msg.id] && count >= 30) return;
-                                this.wsPlayers[msg.id] = {
-                                    ...msg,
-                                    score: this.wsPlayers[msg.id]?.score || 0,
-                                    lastGain: this.wsPlayers[msg.id]?.lastGain || 0
-                                };
-                            }
-                            this.scheduleHostPlayerSync();
+                        if (this.isHost) {
+                            this.onHostReceivePlayerSignal(data);
                         }
                     } else if (topic.startsWith(`${base}/answers/`)) {
-                        if (this.isHost && this.wsState && this.wsState.status === 'playing') {
-                            const expectedPrefix = `${base}/answers/${this.wsState.gameId}/${this.wsState.currentQuestionIndex}/`;
-                            if (topic.startsWith(expectedPrefix) && msg && msg.playerId) {
-                                if (!this.wsAnswers[msg.playerId]) {
-                                    this.wsAnswers[msg.playerId] = msg;
-                                    this.updateAnsweredCounterUI();
-                                    this.checkAllAnswered();
-                                }
-                            }
+                        if (this.isHost) {
+                            this.onHostReceiveAnswer(data);
                         }
                     }
                 });
             }
 
-            scheduleHostPlayerSync() {
-                if (!this.isHost || !this.wsState || this.wsState.status !== 'lobby') return;
-                clearTimeout(this.playerSyncDebounceTimer);
-                this.playerSyncDebounceTimer = setTimeout(() => {
-                    this.publishRoomState({ playerStats: { ...this.wsPlayers } });
-                }, 150);
-            }
-
-            async publishRoomState(patch = {}) {
+            async publishRoomState(partial) {
                 if (!this.isHost || !this.wsState) return;
-                this.wsState = { ...this.wsState, ...patch, updatedAt: Date.now() };
-                const topic = `${this.topicPrefix}/${this.roomCode}/state`;
+                Object.assign(this.wsState, partial, { updatedAt: Date.now() });
                 if (this.mqttClient && this.mqttClient.connected) {
+                    const topic = `${this.topicPrefix}/${this.roomCode}/state`;
                     this.mqttClient.publish(topic, JSON.stringify(this.wsState), { qos: 1, retain: true });
                 }
-                this.handleRoomStateUpdate(this.wsState);
+                this.renderState(this.wsState);
             }
 
-            // ==================== 4. 創建房間 / 加入房間 / 離開房間 ====================
-            validateNickname() {
-                const raw = (document.getElementById('input-nickname').value || '').trim();
-                if (!raw) {
-                    this.showToast("請先輸入你的暱稱！", "warning");
-                    return false;
+            publishGuestPresence(code) {
+                if (!this.mqttClient || !this.mqttClient.connected) return;
+                const topic = `${this.topicPrefix}/${code}/players/${this.userId}`;
+                const payload = {
+                    action: 'join',
+                    id: this.userId,
+                    name: this.nickname,
+                    avatar: this.avatar,
+                    ts: Date.now()
+                };
+                this.mqttClient.publish(topic, JSON.stringify(payload), { qos: 1, retain: false });
+            }
+
+            startGuestPresenceRetry() {
+                this.stopGuestPresenceRetry();
+                let attempts = 0;
+                this.presenceRetryTimer = setInterval(() => {
+                    if (this.hostConfirmedMe || !this.isJoined || this.isHost || attempts >= 8) {
+                        this.stopGuestPresenceRetry();
+                        return;
+                    }
+                    attempts++;
+                    this.publishGuestPresence(this.roomCode);
+                }, 2000);
+            }
+
+            stopGuestPresenceRetry() {
+                if (this.presenceRetryTimer) {
+                    clearInterval(this.presenceRetryTimer);
+                    this.presenceRetryTimer = null;
                 }
-                this.nickname = raw.slice(0, 12);
-                this.safeSetStorage('qb_nickname', this.nickname);
-                return true;
             }
 
+            // ==================== 4. 創建房間與加入房間 ====================
             async createRoom() {
                 if (!this.validateNickname()) return;
                 const password = (document.getElementById('create-password').value || '').trim();
                 if (!password) {
-                    this.showToast("請為房間設定密碼！", "warning");
+                    this.showToast("請設定房間密碼！", "warning");
+                    document.getElementById('create-password').focus();
                     return;
                 }
 
                 sfx.click();
-                this.showLoading("正在建立多人對戰房間...", "正在連線至雲端即時同步伺服器");
+                this.showLoading("正在建立多人連線房間...", "連線至雲端即時伺服器");
 
                 try {
                     await this.connectMQTT();
                     const code = String(Math.floor(100000 + Math.random() * 900000));
                     this.roomCode = code;
+                    this.roomPassword = password;
                     this.isHost = true;
                     this.isJoined = true;
-                    this.hostConfirmedMe = true;
+                    this.hostAnswersMap = {};
 
-                    const hostPlayer = {
-                        id: this.userId,
-                        name: this.nickname,
-                        avatar: this.avatar,
-                        isHost: true,
-                        isBot: false,
-                        score: 0,
-                        lastGain: 0,
-                        joinedAt: Date.now()
-                    };
-
-                    this.wsPlayers = { [this.userId]: hostPlayer };
-                    this.wsAnswers = {};
                     this.wsState = {
                         roomCode: code,
                         password: password,
                         hostId: this.userId,
                         status: 'lobby',
-                        topic: this.selectedTopic || 'all',
-                        difficulty: this.selectedDifficulty || 'easy',
-                        gameId: Date.now().toString(36),
-                        currentQuestionIndex: 0,
-                        questionStartTime: 0,
-                        sourceLabel: '',
+                        topic: this.selectedTopic,
+                        difficulty: this.selectedDifficulty,
+                        players: {
+                            [this.userId]: {
+                                id: this.userId,
+                                name: this.nickname,
+                                avatar: this.avatar,
+                                isHost: true,
+                                isBot: false,
+                                score: 0,
+                                lastGain: 0
+                            }
+                        },
                         questions: [],
-                        playerStats: { [this.userId]: hostPlayer },
-                        roundResult: null,
-                        createdAt: Date.now()
+                        currentQ: 0,
+                        questionStartAt: 0,
+                        answeredCount: 0,
+                        lastRoundResult: null,
+                        updatedAt: Date.now()
                     };
 
                     const base = `${this.topicPrefix}/${code}`;
+                    this.mqttClient.subscribe(`${base}/ping`, { qos: 0 });
                     this.mqttClient.subscribe(`${base}/players/+`, { qos: 1 });
                     this.mqttClient.subscribe(`${base}/answers/#`, { qos: 1 });
 
                     await this.publishRoomState({});
+                    this.startHostLobbyHeartbeat();
                     this.hideLoading();
-                    this.showToast(`房間 ${code} 建立成功！快邀請朋友加入吧`, "success");
+                    this.showToast(`房間 ${code} 建立成功！快邀請朋友輸入房號和密碼吧！`, "success");
                 } catch (err) {
                     this.hideLoading();
-                    this.showToast(err.message || "建立房間失敗，請重試", "error");
+                    this.showToast(err.message || "建立房間失敗，請稍後再試", "error");
                 }
             }
 
             async joinRoom() {
                 if (!this.validateNickname()) return;
-                const code = (document.getElementById('join-code').value || '').trim();
+                // 兼容手機全形數字與多餘空白
+                const rawCode = (document.getElementById('join-code').value || '')
+                    .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+                    .replace(/\s+/g, '');
+                const code = rawCode;
                 const password = (document.getElementById('join-password').value || '').trim();
                 if (!/^\d{6}$/.test(code)) {
                     this.showToast("請輸入正確的 6 位數房間號碼！", "warning");
@@ -1199,1109 +1345,966 @@
                 }
 
                 sfx.click();
-                this.showLoading("正在尋找房間並驗證密碼...", `房號：${code}`);
+                this.showLoading("正在全節點平行搜尋房間...", `房號：${code}`);
 
                 try {
-                    await this.connectMQTT();
+                    if (typeof mqtt === 'undefined') {
+                        throw new Error("連線模組載入失敗，請檢查網路連線");
+                    }
                     this.roomCode = code;
                     this.isHost = false;
                     this.isJoined = false;
                     this.hostConfirmedMe = false;
+
                     const stateTopic = `${this.topicPrefix}/${code}/state`;
+                    const result = await this.findRoomAcrossBrokers(code);
 
-                    // 訂閱房間狀態並等待保留訊息驗證密碼
-                    const roomState = await new Promise((resolve) => {
-                        let resolved = false;
-                        const onMsg = (t, buf) => {
-                            if (t !== stateTopic || resolved) return;
-                            try {
-                                const text = new TextDecoder('utf-8').decode(buf);
-                                if (!text || !text.trim()) return;
-                                const data = JSON.parse(text);
-                                resolved = true;
-                                clearTimeout(timer);
-                                this.mqttClient.removeListener('message', onMsg);
-                                resolve(data);
-                            } catch (e) {}
-                        };
-                        const timer = setTimeout(() => {
-                            if (!resolved) {
-                                resolved = true;
-                                this.mqttClient.removeListener('message', onMsg);
-                                resolve(null);
-                            }
-                        }, 4500);
-                        this.mqttClient.on('message', onMsg);
-                        this.mqttClient.subscribe(stateTopic, { qos: 1 });
-                    });
-
-                    if (!roomState || !roomState.roomCode) {
+                    if (!result.found) {
                         this.hideLoading();
-                        this.showToast("找不到此房間，請確認房號是否正確！", "error");
+                        if (result.connectedCount === 0) {
+                            this.showToast("無法連線至雲端對戰伺服器（可能受網路或防火牆限制），請嘗試切換 Wi-Fi 或流動數據！", "error");
+                        } else {
+                            this.showToast(`找不到房間 ${code}！請確認房號是否正確，且房主仍停留在大廳畫面並顯示「已連線」。`, "error");
+                        }
                         return;
                     }
+
+                    if (!result.reuseCurrent) {
+                        if (this.mqttClient) {
+                            try { this.mqttClient.end(true); } catch (e) {}
+                        }
+                        this.mqttClient = result.client;
+                        this.activeBrokerIndex = result.idx;
+                        this.activeBrokerName = result.broker.name;
+                        this.updateConnBadge('online', `已連線 (${result.broker.name})`);
+                        this.bindMqttMessageHandler();
+                    }
+
+                    const roomState = result.found;
                     if (roomState.password !== password) {
                         this.mqttClient.unsubscribe(stateTopic);
                         this.hideLoading();
                         this.showToast("房間密碼錯誤，請重新輸入！", "error");
                         return;
                     }
-                    const currentCount = Object.keys(roomState.playerStats || {}).length;
-                    if (currentCount >= 30 && !roomState.playerStats?.[this.userId]) {
+                    const currentCount = Object.keys(roomState.players || {}).length;
+                    if (currentCount >= 30 && !roomState.players[this.userId]) {
                         this.mqttClient.unsubscribe(stateTopic);
                         this.hideLoading();
-                        this.showToast("此房間已達 30 人上限！", "warning");
+                        this.showToast("房間人數已達上限（30人）！", "error");
                         return;
                     }
                     if (roomState.status !== 'lobby') {
                         this.mqttClient.unsubscribe(stateTopic);
                         this.hideLoading();
-                        this.showToast("此房間已經開始對戰，請等待下一局！", "warning");
+                        this.showToast("這局遊戲已經開始了，請等待下一局！", "warning");
                         return;
                     }
 
-                    // 驗證成功，標記已加入並立即將自己合併顯示於大廳名單，同時透過 QoS 1 與重試機制通知房主
+                    this.roomPassword = password;
                     this.isJoined = true;
-                    this.joinedAtTs = Date.now();
-                    const me = {
+
+                    // 立即在本地將自己合併進玩家列表，避免等待房主回覆前看不到自己
+                    roomState.players = roomState.players || {};
+                    if (!roomState.players[this.userId]) {
+                        roomState.players[this.userId] = {
+                            id: this.userId,
+                            name: this.nickname,
+                            avatar: this.avatar,
+                            isHost: false,
+                            isBot: false,
+                            score: 0,
+                            lastGain: 0
+                        };
+                    }
+                    this.wsState = roomState;
+
+                    this.mqttClient.subscribe(stateTopic, { qos: 1 });
+                    this.publishGuestPresence(code);
+                    this.startGuestPresenceRetry();
+
+                    this.hideLoading();
+                    this.renderState(this.wsState);
+                    this.showToast(`成功進入房間 ${code}！`, "success");
+                } catch (err) {
+                    this.hideLoading();
+                    this.showToast(err.message || "加入房間失敗，請稍後再試", "error");
+                }
+            }
+
+            onHostReceivePlayerSignal(data) {
+                if (!this.isHost || !this.wsState || !data || !data.id) return;
+                if (data.action === 'join') {
+                    const count = Object.keys(this.wsState.players).length;
+                    if (!this.wsState.players[data.id] && count >= 30) return;
+                    const existing = this.wsState.players[data.id];
+                    this.wsState.players[data.id] = {
+                        id: data.id,
+                        name: data.name || '玩家',
+                        avatar: data.avatar || '🦊',
+                        isHost: false,
+                        isBot: false,
+                        score: existing ? existing.score : 0,
+                        lastGain: existing ? existing.lastGain : 0
+                    };
+                    if (!existing) {
+                        sfx.click();
+                        this.showToast(`${data.avatar || '🎉'} ${data.name} 加入了房間！`, "info");
+                    }
+                    this.publishRoomState({});
+                } else if (data.action === 'leave') {
+                    if (this.wsState.players[data.id] && !this.wsState.players[data.id].isHost) {
+                        const leftName = this.wsState.players[data.id].name;
+                        delete this.wsState.players[data.id];
+                        this.showToast(`${leftName} 離開了房間`, "info");
+                        this.publishRoomState({});
+                    }
+                }
+            }
+
+            onGuestReceiveRoomState(data) {
+                if (!data || data.roomCode !== this.roomCode) return;
+                if (data.status === 'closed') {
+                    this.showToast("房主已解散房間。", "warning");
+                    this.leaveRoom(true);
+                    return;
+                }
+                if (data.players && data.players[this.userId]) {
+                    this.hostConfirmedMe = true;
+                    this.stopGuestPresenceRetry();
+                } else if (data.status === 'lobby') {
+                    // 若房主尚未收到加入封包，保留自己於本地名單並繼續重送
+                    data.players = data.players || {};
+                    data.players[this.userId] = {
                         id: this.userId,
                         name: this.nickname,
                         avatar: this.avatar,
                         isHost: false,
                         isBot: false,
                         score: 0,
-                        lastGain: 0,
-                        joinedAt: this.joinedAtTs
+                        lastGain: 0
                     };
-                    this.publishGuestPresence(code);
-                    this.startJoinHandshakeRetry(code);
-
-                    const mergedState = {
-                        ...roomState,
-                        playerStats: {
-                            ...(roomState.playerStats || {}),
-                            [this.userId]: me
-                        }
-                    };
-                    this.wsState = mergedState;
-                    this.hideLoading();
-                    this.handleRoomStateUpdate(mergedState);
-                    this.showToast(`成功加入房間 ${code}！`, "success");
-                } catch (err) {
-                    this.hideLoading();
-                    this.showToast(err.message || "加入房間失敗", "error");
                 }
+                this.wsState = data;
+                this.renderState(this.wsState);
             }
 
-            leaveRoom() {
-                sfx.click();
-                this.clearGameTimers();
-                if (this.joinRetryTimer) {
-                    clearInterval(this.joinRetryTimer);
-                    this.joinRetryTimer = null;
-                }
+            leaveRoom(silent = false) {
+                this.clearAllTimers();
+                this.stopGuestPresenceRetry();
+                this.stopHostLobbyHeartbeat();
                 if (this.mqttClient && this.mqttClient.connected && this.roomCode) {
                     const base = `${this.topicPrefix}/${this.roomCode}`;
-                    if (!this.isHost && this.isJoined) {
-                        this.mqttClient.publish(`${base}/players/${this.userId}`, JSON.stringify({ id: this.userId, left: true }), { qos: 1, retain: false });
-                        this.mqttClient.publish(`${base}/players/${this.userId}`, '', { qos: 0, retain: true });
+                    if (this.isHost && this.wsState) {
+                        this.mqttClient.publish(`${base}/state`, JSON.stringify({ roomCode: this.roomCode, status: 'closed' }), { qos: 1, retain: false });
+                    } else if (this.isJoined) {
+                        this.mqttClient.publish(`${base}/players/${this.userId}`, JSON.stringify({ action: 'leave', id: this.userId }), { qos: 1, retain: false });
                     }
                     this.mqttClient.unsubscribe(`${base}/state`);
+                    this.mqttClient.unsubscribe(`${base}/ping`);
                     this.mqttClient.unsubscribe(`${base}/players/+`);
                     this.mqttClient.unsubscribe(`${base}/answers/#`);
                 }
-                this.roomCode = null;
+                this.roomCode = '';
+                this.roomPassword = '';
                 this.isHost = false;
                 this.isJoined = false;
                 this.hostConfirmedMe = false;
                 this.wsState = null;
-                this.wsPlayers = {};
-                this.wsAnswers = {};
-                this.lastRenderedKey = '';
-                this.showView('view-home');
+                this.currentRenderedQIndex = -1;
+                this.currentRenderedPhase = '';
+                this.showView('home');
+                if (!silent) this.showToast("已返回首頁", "info");
             }
 
             copyInviteInfo() {
-                if (!this.wsState) return;
-                const text = `快來玩「知識大亂鬥」！\n房號：${this.wsState.roomCode}\n密碼：${this.wsState.password}\n網址：${window.location.href}`;
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.select();
+                const text = `⚡ 邀請你加入《知識大亂鬥》！\n🔢 房間號碼：${this.roomCode}\n🔑 房間密碼：${this.roomPassword}`;
                 try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
                     document.execCommand('copy');
+                    document.body.removeChild(ta);
                     sfx.click();
-                    this.showToast("已複製房號、密碼與網址！", "success");
+                    this.showToast("已複製房號與密碼，快傳給朋友吧！", "success");
                 } catch (e) {
-                    this.showToast("複製失敗，請手動記下房號與密碼。", "warning");
+                    this.showToast(`房號：${this.roomCode} ｜ 密碼：${this.roomPassword}`, "info");
                 }
-                ta.remove();
             }
 
+            // ==================== 5. 大廳：機器人與房主設定 ====================
             addBotPlayer() {
-                if (!this.isHost || !this.wsState || this.wsState.status !== 'lobby') return;
-                const currentPlayers = Object.values(this.wsPlayers);
-                if (currentPlayers.length >= 30) {
-                    this.showToast("房間已達 30 人上限！", "warning");
+                if (!this.isHost || !this.wsState) return;
+                const players = this.wsState.players;
+                const count = Object.keys(players).length;
+                if (count >= 30) {
+                    this.showToast("房間人數已達 30 人上限！", "warning");
                     return;
                 }
-                sfx.click();
-                const usedNames = new Set(currentPlayers.map(p => p.name));
+                const botId = 'bot_' + Math.random().toString(36).slice(2, 7);
+                const usedNames = new Set(Object.values(players).map(p => p.name));
                 const availNames = BOT_NAMES.filter(n => !usedNames.has(n));
-                const botName = availNames.length > 0
-                    ? availNames[Math.floor(Math.random() * availNames.length)]
-                    : `電腦選手${currentPlayers.length}`;
-                const botAvatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
-                const botId = 'bot_' + Math.random().toString(36).slice(2, 8);
+                const name = availNames.length > 0 ? availNames[Math.floor(Math.random() * availNames.length)] : `電腦玩家 ${count + 1}`;
+                const avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
 
-                this.wsPlayers[botId] = {
+                players[botId] = {
                     id: botId,
-                    name: botName,
-                    avatar: botAvatar,
+                    name,
+                    avatar,
                     isHost: false,
                     isBot: true,
                     score: 0,
-                    lastGain: 0,
-                    joinedAt: Date.now()
+                    lastGain: 0
                 };
-                this.publishRoomState({ playerStats: { ...this.wsPlayers } });
+                sfx.click();
+                this.publishRoomState({});
             }
 
-            getPlayersList(room) {
-                const stats = room?.playerStats || {};
-                return Object.values(stats).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
-            }
-
-            // ==================== 5. 畫面路由與大廳渲染 ====================
-            handleRoomStateUpdate(room) {
-                if (!room) return;
-                if (room.status === 'lobby') {
-                    this.clearGameTimers();
-                    this.renderLobby(room);
-                    this.showView('view-lobby');
-                } else if (room.status === 'playing') {
-                    const key = `play_${room.gameId}_${room.currentQuestionIndex}`;
-                    if (this.lastRenderedKey !== key) {
-                        this.lastRenderedKey = key;
-                        this.renderQuestionView(room);
+            setDifficulty(diff, shouldSync = true) {
+                if (!DIFFICULTY_META[diff]) return;
+                this.selectedDifficulty = diff;
+                const buttons = document.querySelectorAll('#difficulty-selector .diff-btn');
+                buttons.forEach(btn => {
+                    const active = btn.dataset.diff === diff;
+                    if (active) {
+                        const activeStyle = diff === 'easy'
+                            ? 'bg-emerald-500/30 border-emerald-400 text-emerald-100 shadow-sm'
+                            : diff === 'medium'
+                                ? 'bg-amber-500/30 border-amber-400 text-amber-100 shadow-sm'
+                                : 'bg-fuchsia-500/30 border-fuchsia-400 text-fuchsia-100 shadow-sm';
+                        btn.className = `diff-btn py-2 px-1.5 rounded-xl text-xs font-bold border transition ${activeStyle}`;
+                    } else {
+                        btn.className = 'diff-btn py-2 px-1.5 rounded-xl text-xs font-bold border transition bg-white/5 border-white/10 text-slate-300 hover:bg-white/10';
                     }
-                    this.showView('view-game');
-                } else if (room.status === 'result') {
-                    const key = `res_${room.gameId}_${room.currentQuestionIndex}`;
-                    if (this.lastRenderedKey !== key) {
-                        this.lastRenderedKey = key;
-                        this.renderResultView(room);
-                    }
-                    this.showView('view-result');
-                } else if (room.status === 'finished') {
-                    const key = `fin_${room.gameId}`;
-                    if (this.lastRenderedKey !== key) {
-                        this.lastRenderedKey = key;
-                        this.renderPodiumView(room);
-                    }
-                    this.showView('view-podium');
-                }
-            }
-
-            renderLobby(room) {
-                document.getElementById('lobby-room-code').textContent = room.roomCode;
-                document.getElementById('lobby-room-pass').textContent = room.password;
-                document.getElementById('btn-add-bot').classList.toggle('hidden', !this.isHost);
-
-                const players = this.getPlayersList(room);
-                document.getElementById('lobby-player-count').textContent = `${players.length} / 30 人`;
-
-                const grid = document.getElementById('lobby-players-grid');
-                grid.innerHTML = '';
-                players.forEach(p => {
-                    const card = document.createElement('div');
-                    card.className = `flex items-center gap-2.5 p-2.5 rounded-2xl border ${p.id === this.userId ? 'bg-indigo-500/25 border-indigo-400/50' : 'bg-slate-900/70 border-white/10'}`;
-                    card.innerHTML = `
-                        <div class="w-10 h-10 shrink-0 rounded-xl bg-white/10 flex items-center justify-center text-2xl">${p.avatar}</div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-xs font-bold text-white truncate">${this.escapeHTML(p.name)}</div>
-                            <div class="text-[10px] text-slate-400">${p.isHost ? '👑 房主' : (p.isBot ? '🤖 電腦' : '🎮 玩家')}</div>
-                        </div>
-                    `;
-                    grid.appendChild(card);
                 });
-
-                const hostCtrl = document.getElementById('host-controls-box');
-                const guestWait = document.getElementById('guest-wait-box');
-                const startBtn = document.getElementById('btn-start-game');
-
-                const currentTopic = room.topic || this.selectedTopic || 'all';
-                const currentDiff = room.difficulty || this.selectedDifficulty || 'easy';
-                const topicLabel = TOPIC_LABELS[currentTopic] || currentTopic;
-                const diffLabel = DIFFICULTY_META[currentDiff]?.label || DIFFICULTY_META.easy.label;
-
-                if (this.isHost) {
-                    hostCtrl.classList.remove('hidden');
-                    guestWait.classList.add('hidden');
-                    const topicEl = document.getElementById('topic-select');
-                    if (topicEl && topicEl.value !== currentTopic) topicEl.value = currentTopic;
-                    this.selectedTopic = currentTopic;
-                    this.selectedDifficulty = currentDiff;
-                    this.updateDifficultyButtonsUI();
-                    startBtn.disabled = players.length < 2;
-                    startBtn.innerHTML = players.length < 2
-                        ? `⏳ 需至少 2 人 (${players.length}/2)`
-                        : `🚀 開始對戰 (${players.length}人 · ${DIFFICULTY_META[currentDiff]?.short || '初級'})`;
-                } else {
-                    hostCtrl.classList.add('hidden');
-                    guestWait.classList.remove('hidden');
-                    const badge = document.getElementById('guest-room-settings-badge');
-                    if (badge) badge.textContent = `📚 主題：${topicLabel} ｜ 🎯 難度：${diffLabel}`;
+                if (shouldSync) {
+                    sfx.click();
+                    this.onHostSettingChange();
                 }
             }
 
-            // ==================== 6. 聯網動態出題引擎 ====================
+            onHostSettingChange() {
+                if (!this.isHost || !this.wsState) return;
+                const topicEl = document.getElementById('topic-select');
+                this.selectedTopic = topicEl ? topicEl.value : 'all';
+                this.publishRoomState({
+                    topic: this.selectedTopic,
+                    difficulty: this.selectedDifficulty
+                });
+            }
+
+            // ==================== 6. 題目生成引擎（全網搜題 / Gemini AI / 精選分級題庫） ====================
             async startGame() {
-                if (!this.isHost) return;
-                const players = this.getPlayersList(this.wsState);
-                if (players.length < 2) {
-                    this.showToast("至少需要 2 名玩家才能開始遊戲（可點「加入電腦機器人」測試）！", "warning");
+                if (!this.isHost || !this.wsState) return;
+                const playerCount = Object.keys(this.wsState.players).length;
+                if (playerCount < 2) {
+                    this.showToast("至少需要 2 位玩家才能開始！你可以點「🤖 加入電腦機器人」試玩。", "warning");
                     return;
                 }
 
-                const topicEl = document.getElementById('topic-select');
-                if (topicEl) this.selectedTopic = topicEl.value;
-                const topic = this.selectedTopic || 'all';
-                const diff = this.selectedDifficulty || 'easy';
-                const topicLabel = TOPIC_LABELS[topic] || topic;
-                const diffMeta = DIFFICULTY_META[diff] || DIFFICULTY_META.easy;
-
                 sfx.click();
                 const source = document.getElementById('question-source-select').value;
-                this.showLoading("正在籌備 15 道挑戰題目...", `主題：${topicLabel} ｜ 難度：${diffMeta.label}`);
+                const topic = this.selectedTopic;
+                const diff = this.selectedDifficulty;
+                const topicLabel = TOPIC_LABELS[topic] || topic;
+                const diffLabel = DIFFICULTY_META[diff].label;
+
+                this.showLoading("正在準備 15 道精彩題目...", `主題：${topicLabel} ｜ 難度：${diffLabel}`);
 
                 let questions = [];
-                let sourceBadge = "";
-
                 try {
                     if (source === 'ai') {
-                        questions = await this.fetchAIQuestions(topic, diff);
-                        sourceBadge = `✨ Gemini AI 出題（${topicLabel} · ${diffMeta.short}）`;
+                        questions = await this.fetchAIQuestions(topic, diff, 15);
                     } else if (source === 'web') {
-                        const webRes = await this.fetchLiveWebQuestions(topic, diff);
-                        questions = webRes.questions;
-                        sourceBadge = `${webRes.label}（${topicLabel} · ${diffMeta.short}）`;
-                    } else {
-                        questions = this.getBalancedFallbackQuestions(15, topic, diff);
-                        sourceBadge = `📚 精選分級題庫（${topicLabel} · ${diffMeta.short}）`;
+                        questions = await this.fetchWebQuestions(topic, diff, 15);
                     }
                 } catch (err) {
-                    questions = this.getBalancedFallbackQuestions(15, topic, diff);
-                    sourceBadge = `📚 精選分級題庫（${topicLabel} · ${diffMeta.short}）`;
+                    console.warn("外部搜題失敗，切換至分級備援題庫：", err);
+                    this.showToast("外部連線稍慢，已自動由分級題庫無縫補足！", "info");
                 }
 
-                const resetStats = {};
-                players.forEach(p => {
-                    resetStats[p.id] = { ...p, score: 0, lastGain: 0 };
-                });
+                questions = this.fillQuestionsTo15(questions, topic, diff);
 
-                this.wsPlayers = { ...resetStats };
-                this.wsAnswers = {};
-                this.settlingQuestionIdx = -1;
-                const newGameId = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+                // 重置所有玩家分數
+                Object.values(this.wsState.players).forEach(p => {
+                    p.score = 0;
+                    p.lastGain = 0;
+                });
+                this.hostAnswersMap = {};
+                this.stopHostLobbyHeartbeat();
 
                 this.hideLoading();
-                await this.publishRoomState({
-                    status: 'playing',
-                    topic,
-                    difficulty: diff,
-                    gameId: newGameId,
-                    currentQuestionIndex: 0,
-                    questionStartTime: Date.now(),
-                    sourceLabel: sourceBadge,
-                    questions,
-                    playerStats: resetStats,
-                    roundResult: null
-                });
+                await this.startQuestionRound(questions, 0);
             }
 
-            async translateToTraditionalChinese(text) {
-                if (!text || text.length > 260) return text;
-                const clean = text.trim();
+            async translateTextToZhHK(text) {
+                if (!text || /[\u4e00-\u9fff]/.test(text)) return text;
                 try {
-                    const controller = new AbortController();
-                    const t = setTimeout(() => controller.abort(), 3500);
-                    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-TW&dt=t&q=${encodeURIComponent(clean)}`;
-                    const res = await fetch(url, { signal: controller.signal });
-                    clearTimeout(t);
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (Array.isArray(data?.[0])) {
-                            const translated = data[0].map(seg => seg[0]).join('');
-                            if (translated && translated.trim()) return translated.trim();
-                        }
+                    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 450))}&langpair=en|zh-TW`;
+                    const res = await fetch(url);
+                    if (!res.ok) return text;
+                    const json = await res.json();
+                    const translated = json?.responseData?.translatedText;
+                    if (translated && !translated.includes('MYMEMORY WARNING')) {
+                        return decodeHtmlEntities(translated);
                     }
                 } catch (e) {}
-                return clean;
+                return text;
             }
 
-            async fetchLiveWebQuestions(topic = 'all', difficulty = 'easy') {
-                const diffMeta = DIFFICULTY_META[difficulty] || DIFFICULTY_META.easy;
-                const liveCollected = [];
-                let webSuccessCount = 0;
-
-                const decodeHTML = (str) => {
-                    const txt = document.createElement('textarea');
-                    txt.innerHTML = str;
-                    return txt.value;
+            async fetchWebQuestions(topic, diff, count) {
+                // 對照 OpenTDB 分類 ID
+                const otdbMap = {
+                    "科學": 17, "地理": 22, "神話": 20, "動漫": 31,
+                    "音樂": 12, "藝術": 25, "電玩": 15, "數學": 19
                 };
+                // 僅中文／香港／中華文化／日本／英文直接使用本地高相關度題庫或混合全網
+                const canUseOtdb = (topic === 'all' || otdbMap[topic] !== undefined);
+                if (!canUseOtdb) return [];
 
-                const otdbCategoryMap = {
-                    "科學": [17], "地理": [22], "神話": [20], "動漫": [31],
-                    "音樂": [12], "藝術": [25], "電玩": [15], "日本": [31],
-                    "中華文化": [23], "all": [17, 22, 20, 31, 12, 25, 15, 23]
-                };
+                const fetchCount = topic === 'all' ? 8 : 6;
+                const catParam = otdbMap[topic] ? `&category=${otdbMap[topic]}` : '';
+                const url = `https://opentdb.com/api.php?amount=${fetchCount}&difficulty=${DIFFICULTY_META[diff].otdb}&type=multiple${catParam}`;
 
-                const triviaApiCategoryMap = {
-                    "科學": "science", "地理": "geography", "音樂": "music",
-                    "藝術": "arts_and_literature", "中華文化": "history",
-                    "all": "science,geography,music,arts_and_literature,history,general_knowledge"
-                };
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 5500);
+                try {
+                    const res = await fetch(url, { signal: controller.signal });
+                    clearTimeout(timeout);
+                    if (!res.ok) return [];
+                    const json = await res.json();
+                    if (json.response_code !== 0 || !Array.isArray(json.results)) return [];
 
-                // 動態香港教育局數學題生成器
-                const generateDynamicMath = (count) => {
-                    const list = [];
-                    for (let i = 0; i < count; i++) {
-                        let qText = '', ans = '', d1 = '', d2 = '', d3 = '', exp = '';
-                        if (difficulty === 'easy') {
-                            const mode = i % 4;
-                            if (mode === 0) {
-                                const speed = (Math.floor(Math.random() * 6) + 4) * 10;
-                                const hrs = Math.floor(Math.random() * 4) + 2;
-                                const dist = speed * hrs;
-                                qText = `【小六數學·速率】汽車以每小時 ${speed} 公里的速率行駛 ${hrs} 小時，共行駛了多少公里？`;
-                                ans = `${dist} 公里`; d1 = `${dist + speed} 公里`; d2 = `${Math.max(10, dist - speed)} 公里`; d3 = `${speed + hrs} 公里`;
-                                exp = `距離 = 速率 × 時間 = ${speed} × ${hrs} = ${dist} 公里。`;
-                            } else if (mode === 1) {
-                                const price = (Math.floor(Math.random() * 8) + 2) * 50;
-                                const discount = [7, 8, 9][Math.floor(Math.random() * 3)];
-                                const res = price * discount / 10;
-                                qText = `【小六數學·百分數】一件原價 ${price} 元的物品打 ${discount} 折出售，折後價是多少元？`;
-                                ans = `${res} 元`; d1 = `${price - discount * 10} 元`; d2 = `${res + 20} 元`; d3 = `${price * (10 - discount) / 10} 元`;
-                                exp = `${price} × ${discount * 10}% = ${res} 元。`;
-                            } else if (mode === 2) {
-                                const base = (Math.floor(Math.random() * 8) + 4) * 2;
-                                const height = Math.floor(Math.random() * 9) + 5;
-                                const area = (base * height) / 2;
-                                qText = `【小六數學·幾何】一個底邊長 ${base} 厘米、高 ${height} 厘米的三角形，面積是多少平方厘米？`;
-                                ans = `${area} 平方厘米`; d1 = `${base * height} 平方厘米`; d2 = `${area + base} 平方厘米`; d3 = `${base + height} 平方厘米`;
-                                exp = `三角形面積 = 底 × 高 ÷ 2 = ${area} 平方厘米。`;
-                            } else {
-                                const mid = (Math.floor(Math.random() * 6) + 12) * 5;
-                                const diffVal = (Math.floor(Math.random() * 3) + 1) * 5;
-                                qText = `【小六數學·平均數】三個數字分別為 ${mid - diffVal}、${mid} 和 ${mid + diffVal}，它們的平均數是多少？`;
-                                ans = `${mid}`; d1 = `${mid + diffVal}`; d2 = `${mid - diffVal}`; d3 = `${mid * 3}`;
-                                exp = `平均數 = (${mid - diffVal} + ${mid} + ${mid + diffVal}) ÷ 3 = ${mid}。`;
-                            }
-                        } else if (difficulty === 'medium') {
-                            const x = Math.floor(Math.random() * 11) + 4;
-                            const a = Math.floor(Math.random() * 5) + 3;
-                            const b = Math.floor(Math.random() * 15) + 5;
-                            const rhs = a * x + b;
-                            qText = `【中學數學·代數方程】若 ${a}x + ${b} = ${rhs}，請問未知數 x 等於多少？`;
-                            ans = `x = ${x}`; d1 = `x = ${x + 2}`; d2 = `x = ${Math.max(1, x - 2)}`; d3 = `x = ${x + 4}`;
-                            exp = `${a}x = ${rhs} - ${b} = ${rhs - b}，故 x = ${x}。`;
-                        } else {
-                            const n = Math.floor(Math.random() * 3) + 5;
-                            const total = n * (n - 1) / 2;
-                            qText = `【高級數學·排列組合】從 ${n} 位選手中任選 2 位組成雙打搭檔，共有多少種不同選法？`;
-                            ans = `${total} 種`; d1 = `${n * (n - 1)} 種`; d2 = `${total + n} 種`; d3 = `${n * 2} 種`;
-                            exp = `組合數 C(${n}, 2) = ${n} × ${n - 1} ÷ 2 = ${total} 種。`;
-                        }
-                        list.push({ category: "數學", difficulty, question: qText, options: [ans, d1, d2, d3], correctIndex: 0, explanation: exp });
-                    }
-                    return list;
-                };
-
-                // 線上英文字典即時生題
-                const fetchLiveEnglishWords = async (count) => {
-                    const wordPools = {
-                        easy: [
-                            { word: "library", zh: "圖書館", wrong: ["超級市場", "消防局", "動物園"] },
-                            { word: "umbrella", zh: "雨傘", wrong: ["太陽眼鏡", "背包", "手錶"] },
-                            { word: "adventure", zh: "冒險", wrong: ["功課", "早餐", "假期"] },
-                            { word: "celebrate", zh: "慶祝", wrong: ["忘記", "修理", "借用"] },
-                            { word: "delicious", zh: "美味的", wrong: ["危險的", "吵鬧的", "昂貴的"] }
-                        ],
-                        medium: [
-                            { word: "ambitious", zh: "有抱負的、有野心的", wrong: ["粗心大意的", "害羞內向的", "極度寒冷的"] },
-                            { word: "efficient", zh: "有效率的", wrong: ["古老的", "令人困惑的", "脆弱的"] },
-                            { word: "generous", zh: "慷慨大方的", wrong: ["自私自利的", "暴躁易怒的", "微不足道的"] },
-                            { word: "persist", zh: "堅持不懈", wrong: ["突然放棄", "大聲爭吵", "徹底遺忘"] },
-                            { word: "relevant", zh: "相關的、切題的", wrong: ["遙遠的", "透明的", "多餘的"] }
-                        ],
-                        hard: [
-                            { word: "ubiquitous", zh: "無處不在的", wrong: ["極其罕見的", "難以理解的", "轉瞬即逝的"] },
-                            { word: "pragmatic", zh: "務實的、實用主義的", wrong: ["空想不切實際的", "充滿敵意的", "過於情緒化的"] },
-                            { word: "resilient", zh: "有韌性的、能迅速恢復的", wrong: ["易碎的", "頑固不化的", "漠不關心的"] },
-                            { word: "eloquent", zh: "雄辯的、口才流利的", wrong: ["沉默寡言的", "語無倫次的", "敷衍了事的"] },
-                            { word: "meticulous", zh: "一絲不苟的、極為細心的", wrong: ["馬虎草率的", "魯莽衝動的", "漫無目的的"] }
-                        ]
+                    const results = [];
+                    const catReverse = {
+                        "Science & Nature": "科學", "Science: Mathematics": "數學", "Geography": "地理",
+                        "Mythology": "神話", "Entertainment: Japanese Anime & Manga": "動漫",
+                        "Entertainment: Music": "音樂", "Art": "藝術", "Entertainment: Video Games": "電玩"
                     };
 
-                    const pool = this.shuffleArray(wordPools[difficulty] || wordPools.easy).slice(0, count);
-                    const results = [];
-                    for (const item of pool) {
-                        try {
-                            const ctrl = new AbortController();
-                            const t = setTimeout(() => ctrl.abort(), 3000);
-                            const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(item.word)}`, { signal: ctrl.signal });
-                            clearTimeout(t);
-                            let phonetic = '', defEn = '';
-                            if (res.ok) {
-                                const data = await res.json();
-                                phonetic = data?.[0]?.phonetic ? ` ${data[0].phonetic}` : '';
-                                defEn = data?.[0]?.meanings?.[0]?.definitions?.[0]?.definition || '';
-                                webSuccessCount++;
-                            }
-                            results.push({
-                                category: "英文", difficulty,
-                                question: `英文單字「${item.word}」${phonetic} 的正確中文意思是什麼？`,
-                                options: [item.zh, ...item.wrong],
-                                correctIndex: 0,
-                                explanation: defEn ? `${item.word}（${item.zh}）：${defEn}` : `${item.word} 意指「${item.zh}」。`
-                            });
-                        } catch (e) {
-                            results.push({
-                                category: "英文", difficulty,
-                                question: `英文單字「${item.word}」的正確中文意思是什麼？`,
-                                options: [item.zh, ...item.wrong],
-                                correctIndex: 0,
-                                explanation: `${item.word} 意指「${item.zh}」。`
-                            });
-                        }
-                    }
+                    // 平行翻譯（限量 6 題確保載入速度流暢）
+                    const slice = json.results.slice(0, 6);
+                    await Promise.all(slice.map(async (item) => {
+                        const rawQ = decodeHtmlEntities(item.question);
+                        const rawCorrect = decodeHtmlEntities(item.correct_answer);
+                        const rawIncorrect = item.incorrect_answers.map(decodeHtmlEntities);
+
+                        const [zhQ, zhCorrect, ...zhWrongs] = await Promise.all([
+                            this.translateTextToZhHK(rawQ),
+                            this.translateTextToZhHK(rawCorrect),
+                            ...rawIncorrect.map(w => this.translateTextToZhHK(w))
+                        ]);
+
+                        results.push(normalizeQuestion({
+                            cat: topic === 'all' ? (catReverse[item.category] || "科學") : topic,
+                            diff,
+                            q: zhQ,
+                            opts: [zhCorrect, ...zhWrongs],
+                            ans: 0,
+                            exp: `全網即時題庫（原文答案：${rawCorrect}）`,
+                            source: "🌐 全網即時搜題"
+                        }));
+                    }));
                     return results;
-                };
+                } catch (e) {
+                    clearTimeout(timeout);
+                    return [];
+                }
+            }
 
-                if (topic === '數學') {
-                    const mathQs = generateDynamicMath(8);
-                    webSuccessCount += mathQs.length;
-                    liveCollected.push(...mathQs);
-                } else if (topic === '英文') {
-                    const engQs = await fetchLiveEnglishWords(5);
-                    liveCollected.push(...engQs);
-                } else {
-                    const tasks = [];
-                    const triviaCat = triviaApiCategoryMap[topic];
-                    if (triviaCat) {
-                        tasks.push((async () => {
-                            try {
-                                const ctrl = new AbortController();
-                                const t = setTimeout(() => ctrl.abort(), 4500);
-                                const limit = topic === 'all' ? 7 : 10;
-                                const res = await fetch(`https://the-trivia-api.com/v2/questions?limit=${limit}&difficulties=${diffMeta.trivia}&categories=${triviaCat}`, { signal: ctrl.signal });
-                                clearTimeout(t);
-                                if (!res.ok) return [];
-                                const items = await res.json();
-                                const catLabelMap = { science: "科學", geography: "地理", music: "音樂", arts_and_literature: "藝術", history: "中華文化", general_knowledge: "科學" };
-                                const out = [];
-                                for (const item of items.slice(0, 7)) {
-                                    const qEn = item.question?.text, correctEn = item.correctAnswer, incorrectEn = item.incorrectAnswers || [];
-                                    if (!qEn || !correctEn || incorrectEn.length < 3) continue;
-                                    const packed = `${qEn} ||| ${correctEn} ||| ${incorrectEn[0]} ||| ${incorrectEn[1]} ||| ${incorrectEn[2]}`;
-                                    const packedZh = await this.translateToTraditionalChinese(packed);
-                                    const parts = packedZh.split('|||').map(s => s.trim());
-                                    if (parts.length === 5 && parts.every(p => p.length > 0)) {
-                                        webSuccessCount++;
-                                        out.push({
-                                            category: topic !== 'all' ? topic : (catLabelMap[item.category] || "科學"),
-                                            difficulty,
-                                            question: parts[0],
-                                            options: [parts[1], parts[2], parts[3], parts[4]],
-                                            correctIndex: 0,
-                                            explanation: `全網即時知識庫（${diffMeta.short}）標準答案：${parts[1]}。`
-                                        });
-                                    }
-                                }
-                                return out;
-                            } catch (e) { return []; }
-                        })());
-                    }
-
-                    const otdbCats = otdbCategoryMap[topic];
-                    if (otdbCats && otdbCats.length > 0) {
-                        tasks.push((async () => {
-                            try {
-                                const ctrl = new AbortController();
-                                const t = setTimeout(() => ctrl.abort(), 4500);
-                                const chosenCat = otdbCats[Math.floor(Math.random() * otdbCats.length)];
-                                const amount = topic === 'all' ? 6 : 9;
-                                const res = await fetch(`https://opentdb.com/api.php?amount=${amount}&category=${chosenCat}&difficulty=${diffMeta.otdb}&type=multiple`, { signal: ctrl.signal });
-                                clearTimeout(t);
-                                if (!res.ok) return [];
-                                const data = await res.json();
-                                if (data.response_code !== 0 || !Array.isArray(data.results)) return [];
-                                const idToLabel = { 17: "科學", 22: "地理", 20: "神話", 31: "動漫", 12: "音樂", 25: "藝術", 15: "電玩", 23: "中華文化" };
-                                const out = [];
-                                for (const r of data.results.slice(0, 6)) {
-                                    const qEn = decodeHTML(r.question), cEn = decodeHTML(r.correct_answer), wEn = r.incorrect_answers.map(decodeHTML);
-                                    if (wEn.length < 3) continue;
-                                    const packed = `${qEn} ||| ${cEn} ||| ${wEn[0]} ||| ${wEn[1]} ||| ${wEn[2]}`;
-                                    const packedZh = await this.translateToTraditionalChinese(packed);
-                                    const parts = packedZh.split('|||').map(s => s.trim());
-                                    if (parts.length === 5 && parts.every(p => p.length > 0)) {
-                                        webSuccessCount++;
-                                        out.push({
-                                            category: topic !== 'all' ? topic : (idToLabel[chosenCat] || "科學"),
-                                            difficulty,
-                                            question: parts[0],
-                                            options: [parts[1], parts[2], parts[3], parts[4]],
-                                            correctIndex: 0,
-                                            explanation: `OpenTrivia 全網題庫（${diffMeta.short}）解答：${parts[1]}。`
-                                        });
-                                    }
-                                }
-                                return out;
-                            } catch (e) { return []; }
-                        })());
-                    }
-
-                    if (topic === 'all') {
-                        liveCollected.push(...generateDynamicMath(2));
-                        webSuccessCount += 2;
-                        tasks.push(fetchLiveEnglishWords(2));
-                    }
-
-                    const settled = await Promise.all(tasks);
-                    settled.forEach(arr => liveCollected.push(...arr));
+            async fetchAIQuestions(topic, diff, count) {
+                if (!this.geminiApiKey) {
+                    this.showToast("未設定 Gemini API 金鑰，已自動改用全網搜題與分級題庫！", "info");
+                    return await this.fetchWebQuestions(topic, diff, count);
                 }
 
-                const needed = Math.max(0, 15 - liveCollected.length);
-                const supplements = this.getBalancedFallbackQuestions(needed + 6, topic, difficulty)
-                    .filter(fb => !liveCollected.some(lc => lc.question === fb.question))
-                    .slice(0, needed);
+                const topicDesc = topic === 'all'
+                    ? `綜合以下 13 個範疇隨機出題：${ALL_CATEGORIES.join('、')}`
+                    : `全部題目必須屬於「${topic}」分類`;
 
-                const final15 = this.shuffleArray([...liveCollected, ...supplements]).slice(0, 15).map(q => {
-                    const correctText = q.options[q.correctIndex];
-                    const shuffledOptions = this.shuffleArray(q.options);
-                    return { ...q, options: shuffledOptions, correctIndex: shuffledOptions.indexOf(correctText) };
+                const diffDesc = diff === 'easy'
+                    ? '初級：嚴格以香港教育局（EDB）小學六年級課程為基準，題目清晰易明，使用香港慣用繁體中文術語（如「百分數」、「厘米」、「速率」）。'
+                    : diff === 'medium'
+                        ? '中級：以香港中學課程（中一至中六／DSE）及青少年文化常識為基準。'
+                        : '高級：進階達人挑戰難度，考驗深度知識與跨領域素養。';
+
+                const prompt = `請為多人連線問答遊戲設計 ${count} 道四選一選擇題。
+要求：
+1. ${topicDesc}
+2. ${diffDesc}
+3. 必須使用香港繁體中文（英文科題目可用英文出題）。
+4. 嚴格回傳 JSON 陣列格式，不要任何多餘文字或 Markdown 標記，每題包含：
+   {"cat":"分類名","q":"題目","opts":["選項1","選項2","選項3","選項4"],"ans":0,"exp":"簡短解析"}
+   其中 ans 為正確選項的索引 (0-3)。`;
+
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(this.geminiApiKey)}`;
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
                 });
 
-                return {
-                    questions: final15,
-                    label: webSuccessCount > 0 ? `🌐 全網即時搜題（聯網 ${webSuccessCount} 題）` : `📚 精選分級題庫`
-                };
+                if (!res.ok) throw new Error("Gemini API 請求失敗");
+                const json = await res.json();
+                const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const cleaned = rawText.replace(/```json|```/g, '').trim();
+                const parsed = JSON.parse(cleaned);
+                if (!Array.isArray(parsed)) return [];
+                return parsed.map(item => normalizeQuestion({ ...item, diff, source: "✨ Gemini AI 課程出題" }));
             }
 
-            async fetchAIQuestions(topic = 'all', difficulty = 'easy') {
-                const apiKey = (this.safeGetStorage('qb_gemini_api_key') || "").trim();
+            fillQuestionsTo15(existing, topic, diff) {
+                const finalList = existing.slice(0, 15);
+                const usedQ = new Set(finalList.map(x => x.q));
 
-                const topicInstruction = topic === 'all'
-                    ? `題目需均衡涵蓋以下 13 個範疇：${ALL_CATEGORIES.join('、')}（每題標註對應的範疇名稱）。`
-                    : `所有 15 道題目必須全部屬於「${topic}」範疇（category 欄位一律填寫「${topic}」），題型與角度需多元豐富、不重複。`;
-
-                const difficultyRule = difficulty === 'easy'
-                    ? `難度設定為「初級（參考香港教育局小學六年級課程基準）」：題目須切合香港小六學生的程度與生活常識，例如香港教育局小學中文建議古詩文/成語/修辭、小六英文基礎詞彙與時態介詞、小六數學（百分數、速率、簡易方程、平均數、幾何面積）、小學科學科（光合作用、電路、簡單機械）及人文科（香港十八區、中華文化傳統節日）等。`
-                    : difficulty === 'medium'
-                        ? `難度設定為「中級（參考香港教育局初中至高中課程標準）」：具備一定思考深度、中學學科知識與跨領域常識。`
-                        : `難度設定為「高級（進階達人挑戰）」：包含高中延伸、大學通識、深度細節與各領域達人級知識。`;
-
-                const prompt = `你是一個熟悉香港教育局（EDB）課程指引的專業知識問答出題官。請為多人連線問答遊戲生成 15 道繁體中文（採用香港慣用詞彙，如「百分數」、「厘米」、「港鐵」等）單選題。
-${topicInstruction}
-${difficultyRule}
-每題必須有 4 個繁體中文選項，只有 1 個正確答案，題目需具備知識性與趣味性。
-請嚴格以 JSON 陣列格式回傳（不要包含 markdown 標記或其他多餘文字），格式如下：
-[
-  {
-    "category": "範疇名稱",
-    "question": "題目內容？",
-    "options": ["選項A", "選項B", "選項C", "選項D"],
-    "correctIndex": 0,
-    "explanation": "簡短一句話解析"
-  }
-]`;
-
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-                const payload = {
-                    contents: [{ parts: [{ text: prompt }] }],
-                    generationConfig: { temperature: 0.85, responseMimeType: "application/json" }
+                const pushFromPool = (pool) => {
+                    for (const item of shuffleArray(pool)) {
+                        if (finalList.length >= 15) break;
+                        if (!usedQ.has(item.q)) {
+                            usedQ.add(item.q);
+                            finalList.push(normalizeQuestion(item));
+                        }
+                    }
                 };
 
-                for (let attempt = 0; attempt < 3; attempt++) {
-                    const controller = new AbortController();
-                    const timeoutId = setTimeout(() => controller.abort(), 16000);
-                    try {
-                        const response = await fetch(url, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            signal: controller.signal,
-                            body: JSON.stringify(payload)
-                        });
-                        clearTimeout(timeoutId);
-                        if (!response.ok) throw new Error(`API HTTP ${response.status}`);
-                        const data = await response.json();
-                        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-                        const parsed = JSON.parse(rawText);
-                        if (!Array.isArray(parsed) || parsed.length < 10) throw new Error("題目不足");
+                // 1. 優先符合主題與難度
+                const exactPool = BUILTIN_BANK.filter(q =>
+                    (topic === 'all' || q.cat === topic) && q.diff === diff
+                );
+                pushFromPool(exactPool);
 
-                        const validQuestions = parsed.slice(0, 15).map(item => {
-                            const opts = Array.isArray(item.options) && item.options.length === 4
-                                ? item.options.map(String)
-                                : ["選項A", "選項B", "選項C", "選項D"];
-                            const cIdx = (typeof item.correctIndex === 'number' && item.correctIndex >= 0 && item.correctIndex < 4) ? item.correctIndex : 0;
-                            const correctText = opts[cIdx];
-                            const shuffledOptions = this.shuffleArray(opts);
-                            return {
-                                category: topic !== 'all' ? topic : String(item.category || "綜合"),
-                                difficulty,
-                                question: String(item.question || "知識問答題"),
-                                options: shuffledOptions,
-                                correctIndex: shuffledOptions.indexOf(correctText),
-                                explanation: String(item.explanation || "")
-                            };
-                        });
-                        while (validQuestions.length < 15) {
-                            validQuestions.push(this.getBalancedFallbackQuestions(1, topic, difficulty)[0]);
+                // 2. 若選數學或綜合，動態生成香港課程數學題補足變化
+                if (topic === '數學' || topic === 'all') {
+                    const mathNeed = topic === '數學' ? (15 - finalList.length) : Math.min(3, 15 - finalList.length);
+                    for (let i = 0; i < mathNeed; i++) {
+                        const mq = generateDynamicMathQuestion(diff);
+                        if (!usedQ.has(mq.q)) {
+                            usedQ.add(mq.q);
+                            finalList.push(mq);
                         }
-                        return validQuestions;
-                    } catch (err) {
-                        clearTimeout(timeoutId);
-                        if (attempt < 2) await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
                     }
                 }
 
-                this.showToast("AI 出題暫時無法連線，已自動切換至免金鑰全網即時搜題！", "info");
-                const webRes = await this.fetchLiveWebQuestions(topic, difficulty);
-                return webRes.questions;
+                // 3. 同主題其他難度
+                if (finalList.length < 15 && topic !== 'all') {
+                    pushFromPool(BUILTIN_BANK.filter(q => q.cat === topic));
+                }
+
+                // 4. 綜合所有題庫補足至 15 題
+                if (finalList.length < 15) {
+                    pushFromPool(BUILTIN_BANK.filter(q => q.diff === diff));
+                }
+                if (finalList.length < 15) {
+                    pushFromPool(BUILTIN_BANK);
+                }
+                while (finalList.length < 15) {
+                    finalList.push(generateDynamicMathQuestion(diff));
+                }
+
+                return finalList.slice(0, 15);
             }
 
-            getBalancedFallbackQuestions(count = 15, topic = 'all', difficulty = 'easy') {
-                let pool = FALLBACK_QUESTIONS.slice();
-                if (topic && topic !== 'all') {
-                    const topicMatched = pool.filter(q => q.category === topic);
-                    if (topicMatched.length > 0) pool = topicMatched;
-                }
+            // ==================== 7. 遊戲回合控制與 100~60 分線性遞減計分 ====================
+            clearAllTimers() {
+                if (this.countdownTimer) { clearInterval(this.countdownTimer); this.countdownTimer = null; }
+                if (this.nextAutoTimer) { clearInterval(this.nextAutoTimer); this.nextAutoTimer = null; }
+                this.botAnswerTimers.forEach(t => clearTimeout(t));
+                this.botAnswerTimers = [];
+            }
 
-                const exactDiff = this.shuffleArray(pool.filter(q => q.difficulty === difficulty));
-                const otherDiffSameTopic = this.shuffleArray(pool.filter(q => q.difficulty !== difficulty));
-                let picked = [...exactDiff, ...otherDiffSameTopic];
+            async startQuestionRound(questions, qIndex) {
+                if (!this.isHost) return;
+                this.clearAllTimers();
+                this.hostAnswersMap[qIndex] = {};
 
-                if (picked.length < count) {
-                    const globalSameDiff = this.shuffleArray(FALLBACK_QUESTIONS.filter(q => q.difficulty === difficulty && !picked.includes(q)));
-                    const globalRest = this.shuffleArray(FALLBACK_QUESTIONS.filter(q => !picked.includes(q) && !globalSameDiff.includes(q)));
-                    picked = [...picked, ...globalSameDiff, ...globalRest];
-                }
+                const now = Date.now();
+                await this.publishRoomState({
+                    status: 'question',
+                    questions: questions || this.wsState.questions,
+                    currentQ: qIndex,
+                    questionStartAt: now,
+                    answeredCount: 0,
+                    lastRoundResult: null
+                });
 
-                if (topic === 'all') {
-                    const byCat = {};
-                    ALL_CATEGORIES.forEach(c => { byCat[c] = []; });
-                    picked.forEach(q => {
-                        if (!byCat[q.category]) byCat[q.category] = [];
-                        byCat[q.category].push(q);
-                    });
-                    const balanced = [];
-                    let round = 0;
-                    while (balanced.length < count && round < 10) {
-                        const cats = this.shuffleArray(ALL_CATEGORIES);
-                        for (const c of cats) {
-                            if (balanced.length >= count) break;
-                            if (byCat[c] && byCat[c][round]) balanced.push(byCat[c][round]);
-                        }
-                        round++;
+                // 排程電腦機器人作答
+                this.scheduleBotAnswers(qIndex);
+
+                // 房主端 20 秒倒數自動結算
+                let remaining = this.questionDuration;
+                this.countdownTimer = setInterval(() => {
+                    remaining--;
+                    if (remaining <= 0) {
+                        clearInterval(this.countdownTimer);
+                        this.countdownTimer = null;
+                        this.hostFinishQuestion(qIndex);
                     }
-                    picked = balanced;
-                }
+                }, 1000);
+            }
 
-                return picked.slice(0, count).map(q => {
-                    const correctText = q.options[q.correctIndex];
-                    const shuffledOptions = this.shuffleArray(q.options);
-                    return { ...q, options: shuffledOptions, correctIndex: shuffledOptions.indexOf(correctText) };
+            scheduleBotAnswers(qIndex) {
+                const qObj = this.wsState.questions[qIndex];
+                if (!qObj) return;
+                const bots = Object.values(this.wsState.players).filter(p => p.isBot);
+                bots.forEach(bot => {
+                    const delayMs = 1800 + Math.floor(Math.random() * 9500);
+                    const timer = setTimeout(() => {
+                        if (!this.isHost || !this.wsState || this.wsState.status !== 'question' || this.wsState.currentQ !== qIndex) return;
+                        // 機器人答對率約 65%
+                        const willCorrect = Math.random() < 0.65;
+                        let opt = qObj.ans;
+                        if (!willCorrect) {
+                            const wrongs = [0, 1, 2, 3].filter(i => i !== qObj.ans);
+                            opt = wrongs[Math.floor(Math.random() * wrongs.length)];
+                        }
+                        this.recordHostAnswer(qIndex, bot.id, opt, delayMs);
+                    }, delayMs);
+                    this.botAnswerTimers.push(timer);
                 });
             }
 
-            // ==================== 7. 答題流程與 100→60 線性計分 ====================
-            clearGameTimers() {
-                if (this.timerInterval) { clearInterval(this.timerInterval); this.timerInterval = null; }
-                if (this.resultTimeout) { clearTimeout(this.resultTimeout); this.resultTimeout = null; }
-                this.botTimers.forEach(t => clearTimeout(t));
-                this.botTimers = [];
-            }
+            submitAnswer(optIdx) {
+                if (!this.wsState || this.wsState.status !== 'question') return;
+                if (this.myLockedOption !== null) return;
 
-            renderQuestionView(room) {
-                this.clearGameTimers();
-                this.hasAnsweredCurrent = false;
-                this.myChoice = null;
-                if (this.isHost) this.wsAnswers = {};
-
-                const qIdx = room.currentQuestionIndex;
-                const q = room.questions[qIdx];
-                if (!q) return;
-
-                document.getElementById('game-q-num').textContent = `第 ${qIdx + 1} / ${room.questions.length} 題`;
-                document.getElementById('game-q-cat').textContent = TOPIC_LABELS[q.category] || q.category;
-                document.getElementById('game-source-label').textContent = room.sourceLabel || '';
-                document.getElementById('game-question-text').textContent = q.question;
-                document.getElementById('game-locked-banner').classList.add('hidden');
-
-                const btns = document.querySelectorAll('#game-options-grid .ans-btn');
-                btns.forEach((btn, i) => {
-                    btn.disabled = false;
-                    btn.classList.remove('selected', 'dimmed');
-                    btn.querySelector('.opt-text').textContent = q.options[i] || '';
-                });
-
-                this.updateAnsweredCounterUI();
-
-                // 啟動倒數計時器
-                const startTime = room.questionStartTime || Date.now();
-                const totalMs = this.questionDurationSec * 1000;
-                let lastSecBeep = -1;
-
-                this.timerInterval = setInterval(() => {
-                    const elapsed = Date.now() - startTime;
-                    const remainMs = Math.max(0, totalMs - elapsed);
-                    const remainSec = Math.ceil(remainMs / 1000);
-                    const pct = (remainMs / totalMs) * 100;
-
-                    const bar = document.getElementById('game-timer-bar');
-                    const num = document.getElementById('game-timer-num');
-                    bar.style.width = `${pct}%`;
-                    num.textContent = remainSec;
-
-                    if (remainSec <= 5) {
-                        bar.className = 'timer-bar-fill h-full bg-gradient-to-r from-rose-500 to-red-500 rounded-full';
-                        num.className = 'w-11 h-11 rounded-full bg-slate-900 border-2 border-rose-500 flex items-center justify-center font-black text-lg text-rose-400 shadow-lg';
-                        if (remainSec > 0 && remainSec !== lastSecBeep) {
-                            lastSecBeep = remainSec;
-                            sfx.tick();
-                        }
-                    } else if (remainSec <= 10) {
-                        bar.className = 'timer-bar-fill h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full';
-                        num.className = 'w-11 h-11 rounded-full bg-slate-900 border-2 border-amber-400 flex items-center justify-center font-black text-lg text-amber-300 shadow-lg';
-                    } else {
-                        bar.className = 'timer-bar-fill h-full bg-gradient-to-r from-emerald-400 to-teal-400 rounded-full';
-                        num.className = 'w-11 h-11 rounded-full bg-slate-900 border-2 border-emerald-400 flex items-center justify-center font-black text-lg text-emerald-300 shadow-lg';
-                    }
-
-                    if (remainMs <= 0) {
-                        clearInterval(this.timerInterval);
-                        this.timerInterval = null;
-                        if (this.isHost) this.hostSettleCurrentQuestion();
-                    }
-                }, 100);
-
-                // 房主為電腦機器人排程自動作答
-                if (this.isHost) {
-                    const bots = this.getPlayersList(room).filter(p => p.isBot);
-                    bots.forEach(bot => {
-                        const delay = 1400 + Math.random() * 8500;
-                        const t = setTimeout(() => {
-                            if (!this.wsState || this.wsState.status !== 'playing' || this.wsState.currentQuestionIndex !== qIdx) return;
-                            const isSmartCorrect = Math.random() < 0.72;
-                            const choice = isSmartCorrect ? q.correctIndex : Math.floor(Math.random() * 4);
-                            this.wsAnswers[bot.id] = {
-                                playerId: bot.id,
-                                choice,
-                                elapsedMs: Math.round(delay),
-                                ts: Date.now()
-                            };
-                            this.updateAnsweredCounterUI();
-                            this.checkAllAnswered();
-                        }, delay);
-                        this.botTimers.push(t);
-                    });
-                }
-            }
-
-            submitAnswer(choiceIdx) {
-                if (this.hasAnsweredCurrent || !this.wsState || this.wsState.status !== 'playing') return;
-                this.hasAnsweredCurrent = true;
-                this.myChoice = choiceIdx;
+                this.myLockedOption = optIdx;
                 sfx.lock();
 
+                const elapsedMs = Math.max(50, Date.now() - this.localQuestionStartAt);
+                const qIndex = this.wsState.currentQ;
+
+                // 更新按鈕選中狀態
                 const btns = document.querySelectorAll('#game-options-grid .ans-btn');
-                btns.forEach((btn, i) => {
+                btns.forEach((btn, idx) => {
                     btn.disabled = true;
-                    if (i === choiceIdx) btn.classList.add('selected');
+                    if (idx === optIdx) btn.classList.add('selected');
                     else btn.classList.add('dimmed');
                 });
                 document.getElementById('game-locked-banner').classList.remove('hidden');
 
-                const elapsedMs = Math.max(50, Date.now() - (this.wsState.questionStartTime || Date.now()));
-                const ansObj = { playerId: this.userId, choice: choiceIdx, elapsedMs, ts: Date.now() };
-
                 if (this.isHost) {
-                    this.wsAnswers[this.userId] = ansObj;
-                    this.updateAnsweredCounterUI();
-                    this.checkAllAnswered();
+                    this.recordHostAnswer(qIndex, this.userId, optIdx, elapsedMs);
                 } else if (this.mqttClient && this.mqttClient.connected) {
-                    const topic = `${this.topicPrefix}/${this.roomCode}/answers/${this.wsState.gameId}/${this.wsState.currentQuestionIndex}/${this.userId}`;
-                    this.mqttClient.publish(topic, JSON.stringify(ansObj), { qos: 0, retain: false });
+                    const topic = `${this.topicPrefix}/${this.roomCode}/answers/${qIndex}/${this.userId}`;
+                    this.mqttClient.publish(topic, JSON.stringify({
+                        qIndex,
+                        userId: this.userId,
+                        opt: optIdx,
+                        elapsedMs,
+                        ts: Date.now()
+                    }), { qos: 1, retain: false });
                 }
             }
 
-            updateAnsweredCounterUI() {
-                if (!this.wsState) return;
-                const total = this.getPlayersList(this.wsState).length;
-                const answered = this.isHost ? Object.keys(this.wsAnswers).length : (this.hasAnsweredCurrent ? 1 : 0);
-                const el = document.getElementById('game-answered-count');
-                if (el) el.textContent = this.isHost ? `已作答：${answered} / ${total}` : (this.hasAnsweredCurrent ? '✅ 你已作答' : `參賽人數：${total}`);
+            onHostReceiveAnswer(data) {
+                if (!this.isHost || !this.wsState || this.wsState.status !== 'question') return;
+                if (!data || data.qIndex !== this.wsState.currentQ) return;
+                if (!this.wsState.players[data.userId]) return;
+                this.recordHostAnswer(data.qIndex, data.userId, data.opt, data.elapsedMs || 5000);
             }
 
-            checkAllAnswered() {
-                if (!this.isHost || !this.wsState || this.wsState.status !== 'playing') return;
-                const total = this.getPlayersList(this.wsState).length;
-                if (Object.keys(this.wsAnswers).length >= total) {
-                    this.hostSettleCurrentQuestion();
+            recordHostAnswer(qIndex, userId, opt, elapsedMs) {
+                if (!this.hostAnswersMap[qIndex]) this.hostAnswersMap[qIndex] = {};
+                if (this.hostAnswersMap[qIndex][userId]) return; // 防止重複送出
+
+                this.hostAnswersMap[qIndex][userId] = {
+                    userId,
+                    opt,
+                    elapsedMs: Number(elapsedMs) || 5000
+                };
+
+                const totalPlayers = Object.keys(this.wsState.players).length;
+                const answeredNow = Object.keys(this.hostAnswersMap[qIndex]).length;
+
+                if (answeredNow >= totalPlayers) {
+                    // 全員作答完畢，提前結算
+                    this.clearAllTimers();
+                    setTimeout(() => this.hostFinishQuestion(qIndex), 450);
+                } else {
+                    this.publishRoomState({ answeredCount: answeredNow });
                 }
             }
 
-            async hostSettleCurrentQuestion() {
-                if (!this.isHost || !this.wsState || this.wsState.status !== 'playing') return;
-                const qIdx = this.wsState.currentQuestionIndex;
-                if (this.settlingQuestionIdx === qIdx) return;
-                this.settlingQuestionIdx = qIdx;
+            hostFinishQuestion(qIndex) {
+                if (!this.isHost || !this.wsState || this.wsState.status !== 'question' || this.wsState.currentQ !== qIndex) return;
+                this.clearAllTimers();
 
-                this.clearGameTimers();
-                const q = this.wsState.questions[qIdx];
-                const optionCounts = [0, 0, 0, 0];
-                const correctAnswers = [];
+                const qObj = this.wsState.questions[qIndex];
+                const answersObj = this.hostAnswersMap[qIndex] || {};
+                const dist = [0, 0, 0, 0];
 
-                Object.values(this.wsAnswers).forEach(ans => {
-                    if (ans.choice >= 0 && ans.choice < 4) optionCounts[ans.choice]++;
-                    if (ans.choice === q.correctIndex) correctAnswers.push(ans);
+                // 統計選項分佈與篩選答對者
+                const correctEntries = [];
+                Object.values(answersObj).forEach(entry => {
+                    if (entry.opt >= 0 && entry.opt < 4) dist[entry.opt]++;
+                    if (entry.opt === qObj.ans) correctEntries.push(entry);
                 });
 
-                // 依反應速度排序：最快答對者 100 分，線性遞減至最慢答對者 60 分
-                correctAnswers.sort((a, b) => a.elapsedMs - b.elapsedMs);
-                const gains = {};
-                const speedRanks = {};
-                const n = correctAnswers.length;
-                correctAnswers.forEach((ans, rank) => {
-                    const pts = (n === 1) ? 100 : Math.round(100 - (rank / (n - 1)) * 40);
-                    gains[ans.playerId] = pts;
-                    speedRanks[ans.playerId] = rank + 1;
+                // 依照反應速度由快到慢排序
+                correctEntries.sort((a, b) => a.elapsedMs - b.elapsedMs);
+
+                // 先清空本題得分
+                const roundGains = {};
+                Object.values(this.wsState.players).forEach(p => {
+                    p.lastGain = 0;
+                    roundGains[p.id] = { correct: false, gain: 0, rank: null };
                 });
 
-                const updatedStats = {};
-                Object.values(this.wsState.playerStats).forEach(p => {
-                    const gain = gains[p.id] || 0;
-                    updatedStats[p.id] = {
-                        ...p,
-                        score: (p.score || 0) + gain,
-                        lastGain: gain,
-                        lastSpeedRank: speedRanks[p.id] || 0
-                    };
-                });
-                this.wsPlayers = { ...updatedStats };
-
-                await this.publishRoomState({
-                    status: 'result',
-                    playerStats: updatedStats,
-                    roundResult: {
-                        questionIndex: qIdx,
-                        correctIndex: q.correctIndex,
-                        correctText: q.options[q.correctIndex],
-                        options: q.options,
-                        explanation: q.explanation || '',
-                        optionCounts,
-                        totalCorrect: n
+                // 核心計分規則：最快者 100 分，線性遞減至最慢答對者 60 分
+                const n = correctEntries.length;
+                correctEntries.forEach((entry, rankIdx) => {
+                    const gain = (n === 1)
+                        ? 100
+                        : Math.round(100 - (40 * rankIdx) / (n - 1));
+                    const player = this.wsState.players[entry.userId];
+                    if (player) {
+                        player.score += gain;
+                        player.lastGain = gain;
+                        roundGains[entry.userId] = { correct: true, gain, rank: rankIdx + 1 };
                     }
                 });
 
-                // 5.5 秒後自動進入下一題
-                this.resultTimeout = setTimeout(() => {
-                    this.hostNextQuestion();
-                }, 5500);
+                const lastRoundResult = {
+                    qIndex,
+                    correctOpt: qObj.ans,
+                    correctText: qObj.opts[qObj.ans],
+                    explanation: qObj.exp || '',
+                    options: qObj.opts,
+                    dist,
+                    roundGains
+                };
+
+                this.publishRoomState({
+                    status: 'result',
+                    answeredCount: Object.keys(answersObj).length,
+                    lastRoundResult
+                });
+
+                // 房主自動 6 秒後進入下一題或最終頒獎台
+                let secLeft = 6;
+                const cdEl = document.getElementById('result-next-countdown');
+                if (cdEl) cdEl.textContent = `${secLeft} 秒後進入下一題...`;
+                this.nextAutoTimer = setInterval(() => {
+                    secLeft--;
+                    if (cdEl) cdEl.textContent = secLeft > 0 ? `${secLeft} 秒後進入下一題...` : '切換中...';
+                    if (secLeft <= 0) {
+                        clearInterval(this.nextAutoTimer);
+                        this.nextAutoTimer = null;
+                        this.hostNextQuestion();
+                    }
+                }, 1000);
             }
 
-            async hostNextQuestion() {
-                if (!this.isHost || !this.wsState || this.wsState.status !== 'result') return;
-                this.clearGameTimers();
-                const nextIdx = this.wsState.currentQuestionIndex + 1;
+            hostNextQuestion() {
+                if (!this.isHost || !this.wsState) return;
+                this.clearAllTimers();
+                const nextIdx = this.wsState.currentQ + 1;
                 if (nextIdx >= this.wsState.questions.length) {
-                    await this.publishRoomState({ status: 'finished' });
+                    this.publishRoomState({ status: 'podium' });
                 } else {
-                    this.wsAnswers = {};
-                    await this.publishRoomState({
-                        status: 'playing',
-                        currentQuestionIndex: nextIdx,
-                        questionStartTime: Date.now(),
-                        roundResult: null
-                    });
+                    this.startQuestionRound(this.wsState.questions, nextIdx);
                 }
             }
 
-            async hostBackToLobby() {
+            hostBackToLobby() {
                 if (!this.isHost || !this.wsState) return;
-                sfx.click();
-                this.clearGameTimers();
-                const resetStats = {};
-                Object.values(this.wsPlayers).forEach(p => {
-                    resetStats[p.id] = { ...p, score: 0, lastGain: 0 };
+                this.clearAllTimers();
+                Object.values(this.wsState.players).forEach(p => {
+                    p.score = 0;
+                    p.lastGain = 0;
                 });
-                this.wsPlayers = { ...resetStats };
-                await this.publishRoomState({
+                this.publishRoomState({
                     status: 'lobby',
-                    currentQuestionIndex: 0,
                     questions: [],
-                    roundResult: null,
-                    playerStats: resetStats
+                    currentQ: 0,
+                    lastRoundResult: null
                 });
+                this.startHostLobbyHeartbeat();
             }
 
-            // ==================== 8. 單題結算與最終頒獎台渲染 ====================
-            renderResultView(room) {
-                const res = room.roundResult;
+            // ==================== 8. 畫面渲染引擎 ====================
+            renderState(state) {
+                if (!state) return;
+
+                if (state.status === 'lobby') {
+                    this.currentRenderedPhase = 'lobby';
+                    this.currentRenderedQIndex = -1;
+                    this.renderLobby(state);
+                } else if (state.status === 'question') {
+                    this.renderQuestion(state);
+                } else if (state.status === 'result') {
+                    this.renderResult(state);
+                } else if (state.status === 'podium') {
+                    this.renderPodium(state);
+                }
+            }
+
+            renderLobby(state) {
+                this.showView('lobby');
+                document.getElementById('lobby-room-code').textContent = state.roomCode || '------';
+                document.getElementById('lobby-room-pass').textContent = state.password || '----';
+
+                const playersArr = Object.values(state.players || {});
+                document.getElementById('lobby-player-count').textContent = `${playersArr.length} / 30 人`;
+
+                const grid = document.getElementById('lobby-players-grid');
+                grid.innerHTML = playersArr.map(p => {
+                    const isMe = p.id === this.userId;
+                    return `
+                        <div class="flex items-center gap-2.5 p-2.5 rounded-2xl border ${isMe ? 'bg-indigo-600/25 border-indigo-400/50' : 'bg-slate-900/70 border-white/10'}">
+                            <div class="w-10 h-10 shrink-0 rounded-xl bg-white/10 flex items-center justify-center text-2xl">${escapeHtml(p.avatar)}</div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs sm:text-sm font-bold text-white truncate">
+                                    ${escapeHtml(p.name)} ${isMe ? '<span class="text-indigo-300 text-[10px]">(你)</span>' : ''}
+                                </div>
+                                <div class="text-[10px] text-slate-400">
+                                    ${p.isHost ? '👑 房主' : (p.isBot ? '🤖 電腦機器人' : '🎮 參賽者')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // 切換房主與訪客控制區
+                document.getElementById('host-controls-box').classList.toggle('hidden', !this.isHost);
+                document.getElementById('btn-add-bot').classList.toggle('hidden', !this.isHost);
+                document.getElementById('guest-wait-box').classList.toggle('hidden', this.isHost);
+
+                const startBtn = document.getElementById('btn-start-game');
+                if (startBtn) startBtn.disabled = playersArr.length < 2;
+
+                // 同步顯示主題與難度給非房主玩家
+                const topicLabel = TOPIC_LABELS[state.topic || 'all'] || state.topic;
+                const diffLabel = (DIFFICULTY_META[state.difficulty || 'easy'] || DIFFICULTY_META.easy).label;
+                const badge = document.getElementById('guest-room-settings-badge');
+                if (badge) {
+                    badge.textContent = `📚 主題：${topicLabel} ｜ 🎯 難度：${diffLabel}`;
+                }
+            }
+
+            renderQuestion(state) {
+                this.showView('game');
+                const qIndex = state.currentQ;
+                const qObj = state.questions[qIndex];
+                if (!qObj) return;
+
+                const totalPlayers = Object.keys(state.players || {}).length;
+                document.getElementById('game-answered-count').textContent = `已作答：${state.answeredCount || 0} / ${totalPlayers}`;
+
+                // 避免同一題因已作答人數更新而重複重置倒數與按鈕
+                if (this.currentRenderedPhase === 'question' && this.currentRenderedQIndex === qIndex) {
+                    return;
+                }
+                this.currentRenderedPhase = 'question';
+                this.currentRenderedQIndex = qIndex;
+                this.myLockedOption = null;
+                this.localQuestionStartAt = Date.now();
+
+                document.getElementById('game-q-num').textContent = `第 ${qIndex + 1} / ${state.questions.length} 題`;
+                document.getElementById('game-q-cat').textContent = TOPIC_LABELS[qObj.cat] || qObj.cat;
+                document.getElementById('game-source-label').textContent = qObj.source ? `來源：${qObj.source}` : '';
+                document.getElementById('game-question-text').textContent = qObj.q;
+                document.getElementById('game-locked-banner').classList.add('hidden');
+
+                const btns = document.querySelectorAll('#game-options-grid .ans-btn');
+                btns.forEach((btn, idx) => {
+                    btn.disabled = false;
+                    btn.classList.remove('selected', 'dimmed');
+                    const textEl = btn.querySelector('.opt-text');
+                    if (textEl) textEl.textContent = qObj.opts[idx] || '';
+                });
+
+                // 客戶端流暢倒數進度條
+                if (this.uiTimerInterval) clearInterval(this.uiTimerInterval);
+                const startMs = Date.now();
+                const totalMs = this.questionDuration * 1000;
+                const barEl = document.getElementById('game-timer-bar');
+                const numEl = document.getElementById('game-timer-num');
+                let lastSec = this.questionDuration;
+
+                const updateTimerUI = () => {
+                    if (this.currentRenderedPhase !== 'question' || this.currentRenderedQIndex !== qIndex) {
+                        clearInterval(this.uiTimerInterval);
+                        return;
+                    }
+                    const elapsed = Date.now() - startMs;
+                    const leftMs = Math.max(0, totalMs - elapsed);
+                    const pct = (leftMs / totalMs) * 100;
+                    const sec = Math.ceil(leftMs / 1000);
+
+                    barEl.style.width = `${pct}%`;
+                    numEl.textContent = sec;
+
+                    if (sec <= 5) {
+                        barEl.className = 'timer-bar-fill h-full bg-gradient-to-r from-rose-500 to-red-500 rounded-full';
+                        numEl.className = 'w-11 h-11 rounded-full bg-slate-900 border-2 border-rose-500 flex items-center justify-center font-black text-lg text-rose-400 shadow-lg';
+                        if (sec !== lastSec && sec > 0) sfx.tick();
+                    } else if (sec <= 10) {
+                        barEl.className = 'timer-bar-fill h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full';
+                        numEl.className = 'w-11 h-11 rounded-full bg-slate-900 border-2 border-amber-400 flex items-center justify-center font-black text-lg text-amber-300 shadow-lg';
+                    } else {
+                        barEl.className = 'timer-bar-fill h-full bg-gradient-to-r from-emerald-400 to-teal-400 rounded-full';
+                        numEl.className = 'w-11 h-11 rounded-full bg-slate-900 border-2 border-emerald-400 flex items-center justify-center font-black text-lg text-emerald-300 shadow-lg';
+                    }
+                    lastSec = sec;
+                    if (leftMs <= 0) clearInterval(this.uiTimerInterval);
+                };
+                updateTimerUI();
+                this.uiTimerInterval = setInterval(updateTimerUI, 100);
+            }
+
+            renderResult(state) {
+                if (this.uiTimerInterval) clearInterval(this.uiTimerInterval);
+                this.showView('result');
+
+                const res = state.lastRoundResult;
                 if (!res) return;
 
-                const me = room.playerStats?.[this.userId];
-                const myGain = me?.lastGain || 0;
-                const banner = document.getElementById('result-personal-banner');
-                const title = document.getElementById('result-personal-title');
-                const sub = document.getElementById('result-personal-sub');
+                const isNewResult = (this.currentRenderedPhase !== 'result' || this.currentRenderedQIndex !== res.qIndex);
+                this.currentRenderedPhase = 'result';
+                this.currentRenderedQIndex = res.qIndex;
 
-                if (myGain > 0) {
-                    sfx.correct();
+                // 個人本題成績橫幅
+                const myInfo = res.roundGains?.[this.userId] || { correct: false, gain: 0, rank: null };
+                const banner = document.getElementById('result-personal-banner');
+                const pTitle = document.getElementById('result-personal-title');
+                const pSub = document.getElementById('result-personal-sub');
+
+                if (myInfo.correct) {
                     banner.className = 'rounded-3xl p-4 sm:p-5 text-center border bg-emerald-500/20 border-emerald-400/50 text-emerald-100';
-                    title.textContent = `🎉 答對了！本題獲得 +${myGain} 分`;
-                    sub.textContent = `全場答對速度第 ${me.lastSpeedRank} 名（共 ${res.totalCorrect} 人答對） · 目前總分 ${me.score} 分`;
+                    pTitle.textContent = `🎉 答對了！本題獲得 +${myInfo.gain} 分`;
+                    pSub.textContent = `本題答題速度排名第 ${myInfo.rank} 名（最快 100 分 → 最慢 60 分）`;
+                    if (isNewResult) sfx.correct();
                 } else {
-                    sfx.wrong();
                     banner.className = 'rounded-3xl p-4 sm:p-5 text-center border bg-rose-500/20 border-rose-400/50 text-rose-100';
-                    title.textContent = this.myChoice === null ? '⏰ 時間到未作答（+0 分）' : '❌ 答錯了（+0 分）';
-                    sub.textContent = `別氣餒，下一題搶先作答拿 100 分！目前總分 ${me?.score || 0} 分`;
+                    pTitle.textContent = this.myLockedOption === null ? '⏰ 時間到未作答（+0 分）' : '❌ 差一點點！答錯了（+0 分）';
+                    pSub.textContent = '別氣餒，下一題搶先作答拿 100 分！';
+                    if (isNewResult) sfx.wrong();
                 }
 
-                document.getElementById('result-correct-text').textContent = res.correctText;
-                document.getElementById('result-explanation').textContent = res.explanation;
-
-                // 渲染四選項分佈長條圖
-                const barsEl = document.getElementById('result-bars');
-                barsEl.innerHTML = '';
-                const totalVotes = Math.max(1, res.optionCounts.reduce((a, b) => a + b, 0));
-                const icons = ['▲', '◆', '●', '■'];
+                // 正確答案與解析
+                const shapes = ['▲', '◆', '●', '■'];
                 const barColors = ['bg-rose-500', 'bg-blue-500', 'bg-amber-500', 'bg-emerald-500'];
+                document.getElementById('result-correct-text').textContent = `${shapes[res.correctOpt]} ${res.correctText}`;
+                document.getElementById('result-explanation').textContent = res.explanation || '繼續挑戰下一題！';
 
-                res.options.forEach((optText, i) => {
-                    const count = res.optionCounts[i] || 0;
-                    const pct = Math.round((count / totalVotes) * 100);
-                    const isRight = i === res.correctIndex;
-                    const row = document.createElement('div');
-                    row.className = `p-2.5 rounded-xl border ${isRight ? 'bg-emerald-500/15 border-emerald-400/50' : 'bg-slate-900/60 border-white/10'}`;
-                    row.innerHTML = `
-                        <div class="flex items-center justify-between text-xs font-bold mb-1 gap-2">
-                            <span class="truncate ${isRight ? 'text-emerald-300' : 'text-slate-200'}">${icons[i]} ${this.escapeHTML(optText)} ${isRight ? '✅' : ''}</span>
-                            <span class="shrink-0 text-slate-300">${count} 人 (${pct}%)</span>
-                        </div>
-                        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                            <div class="h-full ${barColors[i]} rounded-full transition-all duration-500" style="width: ${pct}%;"></div>
+                // 選項分佈條形圖
+                const totalVotes = Math.max(1, res.dist.reduce((a, b) => a + b, 0));
+                document.getElementById('result-bars').innerHTML = res.options.map((optText, idx) => {
+                    const cnt = res.dist[idx] || 0;
+                    const pct = Math.round((cnt / totalVotes) * 100);
+                    const isCorrect = idx === res.correctOpt;
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold truncate pr-2 ${isCorrect ? 'text-emerald-300' : 'text-slate-300'}">
+                                    ${shapes[idx]} ${escapeHtml(optText)} ${isCorrect ? '✅' : ''}
+                                </span>
+                                <span class="font-black shrink-0 text-slate-200">${cnt} 人</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full ${barColors[idx]} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
                         </div>
                     `;
-                    barsEl.appendChild(row);
-                });
+                }).join('');
 
-                // 即時排行榜
-                const sorted = Object.values(room.playerStats || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
-                const lb = document.getElementById('result-leaderboard');
-                lb.innerHTML = '';
-                sorted.forEach((p, idx) => {
-                    const row = document.createElement('div');
-                    row.className = `flex items-center justify-between px-3 py-2 rounded-xl border ${p.id === this.userId ? 'bg-indigo-500/25 border-indigo-400/50' : 'bg-slate-900/60 border-white/10'}`;
-                    row.innerHTML = `
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-6 text-center font-black text-xs ${idx < 3 ? 'text-amber-300' : 'text-slate-400'}">#${idx + 1}</span>
-                            <span class="text-xl">${p.avatar}</span>
-                            <span class="text-xs sm:text-sm font-bold text-white truncate">${this.escapeHTML(p.name)}</span>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            ${p.lastGain > 0 ? `<span class="text-[11px] font-black text-emerald-300">+${p.lastGain}</span>` : ''}
-                            <span class="font-black text-sm text-amber-300">${p.score || 0} 分</span>
+                // 即時總分排行榜
+                const sorted = Object.values(state.players || {}).sort((a, b) => b.score - a.score);
+                document.getElementById('result-leaderboard').innerHTML = sorted.map((p, idx) => {
+                    const isMe = p.id === this.userId;
+                    const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                    return `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl border ${isMe ? 'bg-indigo-600/30 border-indigo-400/60' : 'bg-slate-900/60 border-white/10'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 text-center font-black text-sm">${medal}</span>
+                                <span class="text-xl">${escapeHtml(p.avatar)}</span>
+                                <span class="font-bold text-xs sm:text-sm text-white truncate">${escapeHtml(p.name)}</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${p.lastGain > 0 ? `<span class="text-[11px] font-black text-emerald-300">+${p.lastGain}</span>` : ''}
+                                <span class="px-2.5 py-1 rounded-lg bg-white/10 font-black text-xs sm:text-sm text-amber-300">${p.score} 分</span>
+                            </div>
                         </div>
                     `;
-                    lb.appendChild(row);
-                });
+                }).join('');
 
-                const isLast = (room.currentQuestionIndex + 1) >= room.questions.length;
-                document.getElementById('result-next-countdown').textContent = isLast ? '即將揭曉頒獎台...' : '5 秒後自動下一題';
                 const nextBtn = document.getElementById('btn-next-question');
                 nextBtn.classList.toggle('hidden', !this.isHost);
-                nextBtn.textContent = isLast ? '🏆 立即揭曉最終頒獎台' : '⏭️ 立即進入下一題';
+                if (this.isHost) {
+                    const isLast = (state.currentQ + 1 >= state.questions.length);
+                    nextBtn.textContent = isLast ? '🏆 查看最終頒獎台' : '⏭️ 立即進入下一題';
+                }
             }
 
-            renderPodiumView(room) {
-                sfx.fanfare();
-                if (typeof confetti === 'function') {
-                    confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
-                }
+            renderPodium(state) {
+                if (this.uiTimerInterval) clearInterval(this.uiTimerInterval);
+                this.showView('podium');
 
-                const sorted = Object.values(room.playerStats || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
-                const top3El = document.getElementById('podium-top3');
-                top3El.innerHTML = '';
+                const isNew = this.currentRenderedPhase !== 'podium';
+                this.currentRenderedPhase = 'podium';
 
-                // 頒獎台順序：第2名（左）、第1名（中）、第3名（右）
-                const order = [
-                    { rank: 2, player: sorted[1], height: 'h-28 sm:h-32', bg: 'from-slate-400 to-slate-500', medal: '🥈' },
-                    { rank: 1, player: sorted[0], height: 'h-36 sm:h-44', bg: 'from-amber-400 to-yellow-500', medal: '🥇' },
-                    { rank: 3, player: sorted[2], height: 'h-24 sm:h-28', bg: 'from-orange-500 to-amber-700', medal: '🥉' }
-                ];
+                const sorted = Object.values(state.players || {}).sort((a, b) => b.score - a.score);
+                const top1 = sorted[0];
+                const top2 = sorted[1];
+                const top3 = sorted[2];
 
-                order.forEach(slot => {
-                    const col = document.createElement('div');
-                    col.className = 'flex flex-col items-center';
-                    if (slot.player) {
-                        col.innerHTML = `
-                            <div class="text-3xl sm:text-4xl mb-1">${slot.player.avatar}</div>
-                            <div class="text-xs sm:text-sm font-black text-white text-center truncate max-w-[100px] sm:max-w-[140px]">${this.escapeHTML(slot.player.name)}</div>
-                            <div class="text-xs font-bold text-amber-300 mb-2">${slot.player.score || 0} 分</div>
-                            <div class="w-full ${slot.height} rounded-t-2xl bg-gradient-to-b ${slot.bg} flex flex-col items-center justify-start pt-3 shadow-xl">
-                                <span class="text-2xl sm:text-3xl">${slot.medal}</span>
-                                <span class="font-black text-slate-950 text-xs mt-1">第 ${slot.rank} 名</span>
+                const buildPodiumCard = (player, rank, heightClass, bgClass, medal) => {
+                    if (!player) return '<div></div>';
+                    return `
+                        <div class="flex flex-col items-center text-center">
+                            <div class="text-3xl sm:text-5xl mb-1">${escapeHtml(player.avatar)}</div>
+                            <div class="font-black text-xs sm:text-sm text-white truncate max-w-full px-1">${escapeHtml(player.name)}</div>
+                            <div class="text-[11px] sm:text-xs font-bold text-amber-300 mb-2">${player.score} 分</div>
+                            <div class="w-full ${heightClass} ${bgClass} rounded-t-2xl border-t border-x border-white/25 flex flex-col items-center justify-center shadow-xl">
+                                <span class="text-2xl sm:text-3xl">${medal}</span>
+                                <span class="font-black text-xs text-white/90">第 ${rank} 名</span>
                             </div>
-                        `;
-                    }
-                    top3El.appendChild(col);
-                });
-
-                const fullEl = document.getElementById('podium-full-list');
-                fullEl.innerHTML = '';
-                sorted.forEach((p, idx) => {
-                    const row = document.createElement('div');
-                    row.className = `flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${p.id === this.userId ? 'bg-indigo-500/25 border-indigo-400/50' : 'bg-slate-900/60 border-white/10'}`;
-                    row.innerHTML = `
-                        <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-7 text-center font-black text-sm ${idx < 3 ? 'text-amber-300' : 'text-slate-400'}">#${idx + 1}</span>
-                            <span class="text-2xl">${p.avatar}</span>
-                            <span class="text-sm font-bold text-white truncate">${this.escapeHTML(p.name)}</span>
                         </div>
-                        <span class="font-black text-base text-amber-300 shrink-0">${p.score || 0} 分</span>
                     `;
-                    fullEl.appendChild(row);
-                });
+                };
+
+                document.getElementById('podium-top3').innerHTML = `
+                    ${buildPodiumCard(top2, 2, 'h-24 sm:h-28', 'bg-gradient-to-b from-slate-400/50 to-slate-700/70', '🥈')}
+                    ${buildPodiumCard(top1, 1, 'h-32 sm:h-40', 'bg-gradient-to-b from-amber-400/70 to-amber-700/80', '🥇')}
+                    ${buildPodiumCard(top3, 3, 'h-20 sm:h-24', 'bg-gradient-to-b from-orange-500/50 to-orange-900/70', '🥉')}
+                `;
+
+                document.getElementById('podium-full-list').innerHTML = sorted.map((p, idx) => {
+                    const isMe = p.id === this.userId;
+                    return `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl border ${isMe ? 'bg-indigo-600/30 border-indigo-400/60' : 'bg-slate-900/60 border-white/10'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 text-center font-black text-sm text-slate-300">#${idx + 1}</span>
+                                <span class="text-xl">${escapeHtml(p.avatar)}</span>
+                                <span class="font-bold text-sm text-white truncate">${escapeHtml(p.name)} ${isMe ? '(你)' : ''}</span>
+                            </div>
+                            <span class="font-black text-sm text-amber-300 shrink-0">${p.score} 分</span>
+                        </div>
+                    `;
+                }).join('');
 
                 document.getElementById('btn-play-again').classList.toggle('hidden', !this.isHost);
-            }
 
-            // ==================== 工具函式 ====================
-            shuffleArray(arr) {
-                const copy = arr.slice();
-                for (let i = copy.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                if (isNew) {
+                    sfx.fanfare();
+                    if (typeof confetti === 'function') {
+                        confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+                        setTimeout(() => confetti({ particleCount: 60, spread: 100, origin: { y: 0.5 } }), 500);
+                    }
                 }
-                return copy;
-            }
-
-            escapeHTML(str) {
-                return String(str || '').replace(/[&<>"']/g, m => ({
-                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-                })[m]);
             }
         }
 
         // 啟動應用程式
-        let app;
-        window.onload = function () {
-            app = new QuizBattleApp();
-        };
+        const app = new QuizBattleApp();
     </script>
 </body>
 </html>
