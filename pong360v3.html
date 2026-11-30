@@ -69,6 +69,18 @@
             animation: floatSlow 3.2s ease-in-out infinite;
         }
 
+        @keyframes inputErrorFlash {
+            0%, 100% { border-color: rgba(244, 63, 94, 0.95); box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.45); transform: translateX(0); }
+            20% { transform: translateX(-5px); }
+            40% { transform: translateX(5px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .input-error-flash {
+            animation: inputErrorFlash 0.45s ease-in-out 2;
+            border-color: #f43f5e !important;
+        }
+
         @keyframes centerBannerPop {
             0% { opacity: 0; transform: scale(0.72); }
             18% { opacity: 1; transform: scale(1.06); }
@@ -101,7 +113,7 @@
             transition: opacity 0.12s ease, transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
         }
         .corner-hint.is-active {
-            opacity: 0.95 !important;
+            opacity: 0.96 !important;
             transform: scale(1.12);
             background-color: rgba(34, 211, 238, 0.38);
             border-color: rgba(255, 255, 255, 0.85);
@@ -142,10 +154,10 @@
             <h3 id="confirm-title" class="text-xl font-black text-white mb-2" data-i18n="confirmTitle">確認操作</h3>
             <p id="confirm-message" class="text-sm text-purple-200 mb-6 leading-relaxed"></p>
             <div class="flex gap-3 justify-center">
-                <button id="confirm-cancel-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-sm transition" data-i18n="cancel">
+                <button id="confirm-cancel-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-sm transition" data-i18n="cancel">
                     取消
                 </button>
-                <button id="confirm-ok-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-400 font-black text-sm text-white shadow-lg transition" data-i18n="confirm">
+                <button id="confirm-ok-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-400 font-black text-sm text-white shadow-lg transition" data-i18n="confirm">
                     確定
                 </button>
             </div>
@@ -154,7 +166,7 @@
 
     <!-- ==================== 頂部導覽列（進入對戰時自動隱藏以盡用畫面） ==================== -->
     <header id="main-header" class="w-full max-w-5xl mx-auto px-4 pt-3 pb-2 flex items-center justify-between gap-2 z-20">
-        <div class="flex items-center gap-2.5 cursor-pointer" onclick="app.confirmLeaveToHome()">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.app && window.app.confirmLeaveToHome()">
             <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-400 via-fuchsia-500 to-amber-400 flex items-center justify-center text-xl shadow-lg">
                 🏓
             </div>
@@ -173,11 +185,11 @@
                 <span id="conn-status-text" class="text-purple-100">即時多人連線就緒</span>
             </div>
             <!-- 語言切換按鈕 (中/EN) -->
-            <button id="btn-lang" onclick="app.toggleLanguage()" class="px-3 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-xs font-black text-amber-200 transition" title="切換語言 / Switch Language">
+            <button id="btn-lang" type="button" onclick="window.app && window.app.toggleLanguage()" class="px-3 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-xs font-black text-amber-200 transition" title="切換語言 / Switch Language">
                 🌐 EN
             </button>
             <!-- 音效開關按鈕 -->
-            <button id="btn-mute" onclick="app.toggleMute()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-base transition" title="開關音效">
+            <button id="btn-mute" type="button" onclick="window.app && window.app.toggleMute()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-base transition" title="開關音效">
                 🔊
             </button>
         </div>
@@ -240,10 +252,10 @@
 
                     <!-- 分頁切換 -->
                     <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-950/60 mb-5 border border-white/10">
-                        <button id="tab-create" onclick="app.switchHomeTab('create')" class="py-2.5 rounded-xl font-black text-sm transition bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow" data-i18n="tabCreate">
+                        <button id="tab-create" type="button" onclick="window.app && window.app.switchHomeTab('create')" class="py-2.5 rounded-xl font-black text-sm transition bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow" data-i18n="tabCreate">
                             ✨ 創建新房間
                         </button>
-                        <button id="tab-join" onclick="app.switchHomeTab('join')" class="py-2.5 rounded-xl font-black text-sm transition text-purple-200 hover:bg-white/10" data-i18n="tabJoin">
+                        <button id="tab-join" type="button" onclick="window.app && window.app.switchHomeTab('join')" class="py-2.5 rounded-xl font-black text-sm transition text-purple-200 hover:bg-white/10" data-i18n="tabJoin">
                             🔑 輸入密碼加入
                         </button>
                     </div>
@@ -274,7 +286,7 @@
                             </div>
                         </div>
 
-                        <button id="btn-create-room" onclick="app.createRoom()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 text-slate-950 font-black text-base sm:text-lg btn-3d mt-2" data-i18n="btnCreateRoom">
+                        <button id="btn-create-room" type="button" onclick="window.app && window.app.createRoom()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 text-slate-950 font-black text-base sm:text-lg btn-3d mt-2" data-i18n="btnCreateRoom">
                             🚀 立即創建對戰房間
                         </button>
                     </div>
@@ -299,7 +311,7 @@
                             </div>
                         </div>
 
-                        <button id="btn-join-room" onclick="app.joinRoom()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 text-slate-950 font-black text-base sm:text-lg btn-3d mt-2" data-i18n="btnJoinRoom">
+                        <button id="btn-join-room" type="button" onclick="window.app && window.app.joinRoom()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 text-slate-950 font-black text-base sm:text-lg btn-3d mt-2" data-i18n="btnJoinRoom">
                             🎯 驗證密碼並進入房間
                         </button>
                     </div>
@@ -331,7 +343,7 @@
                             <span id="lobby-room-code" class="text-4xl sm:text-5xl font-black tracking-[0.18em] text-amber-300 drop-shadow">
                                 000000
                             </span>
-                            <button onclick="app.copyRoomInfo()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="複製房號、密碼與邀請連結" data-i18n="btnCopyInvite">
+                            <button id="btn-copy-invite" type="button" onclick="window.app && window.app.copyRoomInfo()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="複製房號、密碼與邀請連結" data-i18n="btnCopyInvite">
                                 📋 複製邀請
                             </button>
                         </div>
@@ -340,7 +352,7 @@
                         </p>
                     </div>
 
-                    <button onclick="app.confirmLeaveToHome()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-rose-200 text-xs sm:text-sm font-bold transition" data-i18n="btnLeaveRoom">
+                    <button type="button" onclick="window.app && window.app.confirmLeaveToHome()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-rose-200 text-xs sm:text-sm font-bold transition" data-i18n="btnLeaveRoom">
                         🚪 離開房間
                     </button>
                 </div>
@@ -350,7 +362,7 @@
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                         <div class="flex items-center gap-2">
                             <label for="lobby-speed-select" class="text-xs sm:text-sm font-bold text-amber-300 whitespace-nowrap" data-i18n="lobbySpeedLabel">🏓 初始球速：</label>
-                            <select id="lobby-speed-select" onchange="app.updateLobbySpeed(this.value)" class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-slate-900 border border-white/20 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            <select id="lobby-speed-select" onchange="window.app && window.app.updateLobbySpeed(this.value)" class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-slate-900 border border-white/20 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
                                 <option value="slow" data-i18n="speed_slow">🌿 慢速（輕鬆暖身）</option>
                                 <option value="normal" data-i18n="speed_normal">⚡ 標準（流暢競技）</option>
                                 <option value="fast" data-i18n="speed_fast">🔥 快速（極限反應）</option>
@@ -358,10 +370,10 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2 justify-end">
-                            <button onclick="app.addBotPlayer()" class="px-3.5 py-2.5 rounded-xl bg-purple-600/70 hover:bg-purple-500/80 border border-purple-400/30 text-xs sm:text-sm font-bold transition flex items-center gap-1.5" data-i18n="btnAddBot">
+                            <button id="btn-add-bot" type="button" onclick="window.app && window.app.addBotPlayer()" class="px-3.5 py-2.5 rounded-xl bg-purple-600/70 hover:bg-purple-500/80 border border-purple-400/30 text-xs sm:text-sm font-bold transition flex items-center gap-1.5" data-i18n="btnAddBot">
                                 🤖 加入電腦機器人
                             </button>
-                            <button onclick="app.startGame()" id="btn-start-game" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-sm sm:text-base shadow-lg btn-3d" data-i18n="btnStartGame">
+                            <button id="btn-start-game" type="button" onclick="window.app && window.app.startGame()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-sm sm:text-base shadow-lg btn-3d" data-i18n="btnStartGame">
                                 🚀 開始 5 分制對決！
                             </button>
                         </div>
@@ -392,11 +404,11 @@
         <!-- ==================== 畫面 3：全螢幕 360° Pong 競技場（盡用畫面空間） ==================== -->
         <section id="view-game" class="hidden fixed inset-0 w-screen h-[100dvh] flex flex-col overflow-hidden z-30">
             <!-- 極簡超薄頂部 HUD 列 (~44px) -->
-            <div id="game-hud" class="h-11 w-full px-2 sm:px-3 flex items-center justify-between gap-2 bg-slate-950/75 backdrop-blur-md border-b border-white/10 shrink-0 z-20">
-                <!-- 左側：連擊進度、速度等級與圈層徽章 -->
+            <div id="game-hud" class="h-11 w-full px-2 sm:px-3 flex items-center justify-between gap-1.5 sm:gap-2 bg-slate-950/80 backdrop-blur-md border-b border-white/10 shrink-0 z-20">
+                <!-- 左側：連擊進度、速度等級與所屬圈層徽章 -->
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <div id="hud-rally-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-950/85 border border-cyan-400/30 text-[11px] sm:text-xs font-black text-cyan-200 whitespace-nowrap">
-                        ⚡ <span id="hud-rally-text">連擊 0/10 · Lv.1 (x1.00)</span>
+                    <div id="hud-rally-pill" class="flex items-center gap-1 px-2 py-1 rounded-xl bg-indigo-950/85 border border-cyan-400/30 text-[11px] sm:text-xs font-black text-cyan-200 whitespace-nowrap">
+                        ⚡ <span id="hud-rally-text">連擊 0/10 · Lv.1</span>
                     </div>
                     <div id="hud-ring-pill" class="hidden items-center gap-1 px-2 py-1 rounded-xl bg-fuchsia-950/85 border border-fuchsia-400/40 text-[11px] sm:text-xs font-black text-fuchsia-200 whitespace-nowrap">
                         🎯 <span id="hud-ring-text">內圈</span>
@@ -409,14 +421,14 @@
                 </div>
 
                 <!-- 右側：靜音 / 房主結束 / 離開小按鈕 -->
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button id="hud-btn-mute" onclick="app.toggleMute()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-sm transition" title="開關音效">
+                <div class="flex items-center gap-1 shrink-0">
+                    <button id="hud-btn-mute" type="button" onclick="window.app && window.app.toggleMute()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-sm transition" title="開關音效">
                         🔊
                     </button>
-                    <button id="game-host-return-btn" onclick="app.confirmHostReturnLobby()" class="hidden px-2.5 h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/35 text-amber-200 text-xs font-bold transition whitespace-nowrap" data-i18n="btnEndMatchShort">
+                    <button id="game-host-return-btn" type="button" onclick="window.app && window.app.confirmHostReturnLobby()" class="hidden px-2 h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/35 text-amber-200 text-xs font-bold transition whitespace-nowrap" data-i18n="btnEndMatchShort">
                         ⏹ 回大廳
                     </button>
-                    <button onclick="app.confirmLeaveToHome()" class="w-8 h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-rose-200 flex items-center justify-center text-sm font-bold transition" title="離開房間">
+                    <button type="button" onclick="window.app && window.app.confirmLeaveToHome()" class="w-8 h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-rose-200 flex items-center justify-center text-sm font-bold transition" title="離開房間">
                         🚪
                     </button>
                 </div>
@@ -427,9 +439,9 @@
                 <!-- 動態計算最大正方形面積的 HTML5 Canvas -->
                 <canvas id="pong-canvas"></canvas>
 
-                <!-- 連續 10 擊加速懸浮提示 -->
-                <div id="speed-alert-overlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center z-20">
-                    <div id="speed-alert-box" class="px-5 py-2.5 rounded-2xl bg-amber-400/95 text-slate-950 font-black text-base sm:text-xl shadow-[0_0_40px_rgba(251,191,36,0.75)] border-2 border-white">
+                <!-- 中央事件橫幅（每 10 擊加速 / 多圈輪替共用） -->
+                <div id="center-alert-overlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center z-20 px-4">
+                    <div id="center-alert-box" class="px-5 py-2.5 rounded-2xl bg-amber-400/95 text-slate-950 font-black text-base sm:text-xl shadow-[0_0_40px_rgba(251,191,36,0.75)] border-2 border-white text-center">
                         ⚡ 連續 10 擊！球速提升 Lv.2
                     </div>
                 </div>
@@ -441,90 +453,24 @@
                         <div id="round-overlay-win" class="text-sm sm:text-base font-extrabold text-emerald-300"></div>
                         <div id="round-overlay-lose" class="text-sm sm:text-base font-extrabold text-rose-400 mt-0.5"></div>
                         <div id="round-overlay-ring" class="hidden text-xs font-extrabold text-fuchsia-300 mt-1"></div>
-                        <div id="round-overlay-reset" class="text-[11px] font-bold text-cyan-300/90 mt-1">🔄 下一球回復原始速度</div>
+                        <div id="round-overlay-reset" class="text-[11px] font-bold text-cyan-300/90 mt-1">🔄 重開球將回復最原本速度</div>
                     </div>
                 </div>
 
                 <!-- 角落半透明「逆時針 / 順時針」旋轉方向提示（不佔用畫布高度） -->
-                <div id="hint-left" class="corner-hint pointer-events-none absolute bottom-3 left-3 px-2.5 py-2 rounded-2xl bg-slate-950/55 border border-white/20 flex flex-col items-center justify-center text-white/75 opacity-75 z-10 min-w-[54px]">
+                <div id="hint-left" class="corner-hint pointer-events-none absolute bottom-3 left-3 px-2.5 py-2 rounded-2xl bg-slate-950/55 border border-white/20 flex flex-col items-center justify-center text-white/80 opacity-80 z-10 min-w-[54px]">
                     <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
                         <path d="M3 3v5h5" />
                     </svg>
                     <span class="text-[10px] font-black tracking-tight leading-none mt-0.5" data-i18n="dirCCW">逆時針</span>
                 </div>
-                <div id="hint-right" class="corner-hint pointer-events-none absolute bottom-3 right-3 px-2.5 py-2 rounded-2xl bg-slate-950/55 border border-white/20 flex flex-col items-center justify-center text-white/75 opacity-75 z-10 min-w-[54px]">
+                <div id="hint-right" class="corner-hint pointer-events-none absolute bottom-3 right-3 px-2.5 py-2 rounded-2xl bg-slate-950/55 border border-white/20 flex flex-col items-center justify-center text-white/80 opacity-80 z-10 min-w-[54px]">
                     <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
                         <path d="M21 3v5h-5" />
                     </svg>
                     <span class="text-[10px] font-black tracking-tight leading-none mt-0.5" data-i18n="dirCW">順時針</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== 畫面 3：全螢幕 360° Pong 競技場（盡用畫面空間） ==================== -->
-        <section id="view-game" class="hidden fixed inset-0 w-screen h-[100dvh] flex flex-col overflow-hidden z-30">
-            <!-- 極簡超薄頂部 HUD 列 (~44px) -->
-            <div id="game-hud" class="h-11 w-full px-2 sm:px-3 flex items-center justify-between gap-1.5 sm:gap-2 bg-slate-950/80 backdrop-blur-md border-b border-white/10 shrink-0 z-20">
-                <!-- 左側：當前所屬圈層徽章 + 連擊速度 -->
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <span id="hud-ring-badge" class="px-2 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-[11px] sm:text-xs font-black text-cyan-200 whitespace-nowrap">
-                        ⭕ 主圈
-                    </span>
-                    <div id="hud-rally-pill" class="flex items-center gap-1 px-2 py-1 rounded-xl bg-indigo-950/85 border border-cyan-400/30 text-[11px] sm:text-xs font-black text-cyan-200 whitespace-nowrap">
-                        ⚡ <span id="hud-rally-text">0/20 · Lv.1</span>
-                    </div>
-                </div>
-
-                <!-- 中間：精簡玩家分數橫向滾動條 -->
-                <div id="game-scoreboard" class="flex-1 flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-1">
-                    <!-- 由 JS 動態填入 -->
-                </div>
-
-                <!-- 右側：靜音 / 房主結束 / 離開小按鈕 -->
-                <div class="flex items-center gap-1 shrink-0">
-                    <button id="hud-btn-mute" onclick="app.toggleMute()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-sm transition" title="開關音效">
-                        🔊
-                    </button>
-                    <button id="game-host-return-btn" onclick="app.confirmHostReturnLobby()" class="hidden px-2 h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/35 text-amber-200 text-xs font-bold transition whitespace-nowrap" data-i18n="btnEndMatchShort">
-                        ⏹ 回大廳
-                    </button>
-                    <button onclick="app.confirmLeaveToHome()" class="w-8 h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-rose-200 flex items-center justify-center text-sm font-bold transition" title="離開房間">
-                        🚪
-                    </button>
-                </div>
-            </div>
-
-            <!-- 全螢幕遊戲與左右觸控區（盡用剩餘所有視窗面積） -->
-            <div id="game-stage" class="flex-1 w-full relative flex items-center justify-center overflow-hidden p-1">
-                <!-- 動態計算最大正方形面積的 HTML5 Canvas -->
-                <canvas id="pong-canvas"></canvas>
-
-                <!-- 中央事件橫幅（20 擊加速 / 內外圈輪替共用，不阻塞操作） -->
-                <div id="center-alert-overlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center z-20 px-4">
-                    <div id="center-alert-box" class="px-5 py-2.5 rounded-2xl bg-amber-400/95 text-slate-950 font-black text-base sm:text-xl shadow-[0_0_40px_rgba(251,191,36,0.75)] border-2 border-white text-center">
-                        ⚡ 連續 20 擊！球速提升 Lv.2
-                    </div>
-                </div>
-
-                <!-- 出界結算懸浮橫幅 -->
-                <div id="round-overlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center p-4 z-20">
-                    <div class="bg-slate-950/90 backdrop-blur-md border-2 border-white/25 rounded-3xl px-5 py-4 text-center shadow-2xl max-w-[88%] animate-pop">
-                        <div id="round-overlay-title" class="text-lg sm:text-xl font-black text-amber-300 mb-1">💥 球已出界！</div>
-                        <div id="round-overlay-win" class="text-sm sm:text-base font-extrabold text-emerald-300"></div>
-                        <div id="round-overlay-lose" class="text-sm sm:text-base font-extrabold text-rose-400 mt-0.5"></div>
-                        <div id="round-overlay-net" class="hidden text-xs sm:text-sm font-bold text-amber-200 mt-1"></div>
-                        <div id="round-overlay-reset" class="text-[11px] font-bold text-cyan-300/90 mt-1.5">🔄 重開球將回復原始速度</div>
-                    </div>
-                </div>
-
-                <!-- 角落半透明左右操作提示（不佔用畫布高度） -->
-                <div id="hint-left" class="corner-hint pointer-events-none absolute bottom-3 left-3 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-950/45 border border-white/20 flex items-center justify-center text-white/65 text-lg font-black opacity-65 z-10">
-                    ◀
-                </div>
-                <div id="hint-right" class="corner-hint pointer-events-none absolute bottom-3 right-3 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-950/45 border border-white/20 flex items-center justify-center text-white/65 text-lg font-black opacity-65 z-10">
-                    ▶
                 </div>
             </div>
         </section>
@@ -581,13 +527,13 @@
 
                 <!-- 底部操作 -->
                 <div class="flex flex-wrap items-center justify-center gap-3">
-                    <button id="podium-host-restart-btn" onclick="app.returnToLobby()" class="hidden px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-base btn-3d" data-i18n="btnBackLobby">
+                    <button id="podium-host-restart-btn" type="button" onclick="window.app && window.app.returnToLobby()" class="hidden px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-base btn-3d" data-i18n="btnBackLobby">
                         🔄 回到大廳再戰一局
                     </button>
                     <span id="podium-guest-wait-text" class="hidden text-sm font-bold text-cyan-300" data-i18n="guestWaitRestart">
                         ⏳ 等待房主決定是否再戰一局...
                     </span>
-                    <button onclick="app.confirmLeaveToHome()" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-bold transition" data-i18n="btnBackHome">
+                    <button type="button" onclick="window.app && window.app.confirmLeaveToHome()" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-bold transition" data-i18n="btnBackHome">
                         🏠 返回首頁
                     </button>
                 </div>
@@ -597,8 +543,17 @@
 
     <script>
         // =========================================================================
-        // 0. 雙語介面字典 (繁體中文 / English)
+        // 0. 遊戲核心常數與雙語字典
         // =========================================================================
+        const ARENA_SIZE = 800;
+        const CENTER_X = 400;
+        const CENTER_Y = 400;
+        const BALL_RADIUS = 11;
+        const PADDLE_THICKNESS = 14;
+        const WIN_SCORE = 5;
+        const MAX_PLAYERS = 15;
+        const HITS_PER_SPEEDUP = 10;
+
         const I18N = {
             zh: {
                 pageTitle: "360° 霓虹 Pong 大亂鬥 - 即時多人連線競技場",
@@ -606,10 +561,11 @@
                 appSubtitle: "即時多人多圈彈球競技場",
                 connReady: "即時多人連線就緒",
                 connConnected: "已連線",
+                connOfflineMode: "本機離線模式",
                 connCreating: "正在建立房間...",
                 connSearching: "搜尋房間中...",
                 connOffline: "網路中斷，重連中...",
-                connFailed: "連線失敗，請重試",
+                connFailed: "連線失敗",
                 confirmTitle: "確認操作",
                 cancel: "取消",
                 confirm: "確定",
@@ -633,12 +589,15 @@
                 speedShort_slow: "🌿 慢速球速",
                 speedShort_normal: "⚡ 標準球速",
                 speedShort_fast: "🔥 快速球速",
+                lobbyRings1: "⭕ 單圈競技 (2~5人)",
+                lobbyRings2: "🎯 雙圈輪替 (6~10人)",
+                lobbyRings3: "🌀 三圈輪替 (11~15人)",
                 rulesTitle: "🏆 5 分制進階規則：",
                 rule1: "• 支援 2~15 人：6~10 人分內外兩圈、11~15 人分三圈（內圈較短），每回合重開球自動輪替圈層。",
                 rule2: "• 單向穿透反彈（僅橫棒向內白線側反彈）；每連續接球 10 次球速提升，出界重開球回復原速。",
                 rule3: "• 四邊出界時「最後碰球者 +1 分」、「最接近球者 -1 分」，先達 5 分稱王！",
                 btnCreateRoom: "🚀 立即創建對戰房間",
-                btnCreatingRoom: "⏳ 正在建立雲端對戰房間...",
+                btnCreatingRoom: "⏳ 正在建立對戰房間...",
                 joinCodeLabel: "6 位數房間號碼",
                 joinCodePlaceholder: "輸入 6 位數房號（例如 482910）",
                 joinPwdLabel: "房間密碼",
@@ -654,7 +613,7 @@
                 lobbySpeedLabel: "🏓 初始球速：",
                 btnAddBot: "🤖 加入電腦機器人",
                 btnStartGame: "🚀 開始 5 分制對決！",
-                hostHint: "💡 需至少 2 名玩家才可開戰（單人試玩請點「加入電腦機器人」）。開戰後自動切換全螢幕，6人起雙圈、11人起三圈輪替，先達 5 分奪冠！",
+                hostHint: "💡 支援 2~15 人同場（6~10 人自動分內外兩圈、11~15 人分三圈），單人試玩可多次點擊「加入電腦機器人」體驗多圈輪替！",
                 guestWaitBanner: "⏳ 已成功進入房間！請等待房主按下「開始 5 分制對決」...",
                 playersListTitle: "參賽選手清單（最多 15 人 · 6人起雙圈 / 11人起三圈）",
                 btnEndMatchShort: "⏹ 回大廳",
@@ -680,15 +639,18 @@
                 resetSpeedLine: "🔄 重開球將回復最原本速度",
                 ringRotate2: "🔁 下一球自動內外圈互換！",
                 ringRotate3: "🔁 下一球自動三圈輪替！",
+                ringRotate2Alert: "🔄 內外圈互換！",
+                ringRotate3Alert: "🔄 三圈輪替！",
                 ringInner: "內圈",
                 ringMid: "中圈",
                 ringOuter: "外圈",
                 dirCCW: "逆時針",
                 dirCW: "順時針",
-                hudRally: (hitsMod, lv, mult) => `連擊 ${hitsMod}/${HITS_PER_SPEEDUP} · Lv.${lv} (x${mult})`,
+                hudRally: (hitsMod, lv) => `連擊 ${hitsMod}/${HITS_PER_SPEEDUP} · Lv.${lv}`,
                 speedUpAlert: (hits, lv) => `⚡ 連續 ${hits} 擊！球速提升 Lv.${lv}`,
                 podiumStat: (hits) => `成功擊球 ${hits} 次`,
-                serveText: "發球準備..."
+                serveText: "發球準備...",
+                offlineFallbackToast: "已切換本機模式，可加入電腦機器人開戰！"
             },
             en: {
                 pageTitle: "360° Neon Pong Battle - Real-time Multiplayer Arena",
@@ -696,6 +658,7 @@
                 appSubtitle: "Multi-Ring 360° Multiplayer Arena",
                 connReady: "Multiplayer Ready",
                 connConnected: "Connected",
+                connOfflineMode: "Local Offline Mode",
                 connCreating: "Creating room...",
                 connSearching: "Searching room...",
                 connOffline: "Offline, reconnecting...",
@@ -723,12 +686,15 @@
                 speedShort_slow: "🌿 Slow Speed",
                 speedShort_normal: "⚡ Standard Speed",
                 speedShort_fast: "🔥 Fast Speed",
+                lobbyRings1: "⭕ Single Ring (2–5)",
+                lobbyRings2: "🎯 Dual Rings (6–10)",
+                lobbyRings3: "🌀 Triple Rings (11–15)",
                 rulesTitle: "🏆 5-Point Match Rules:",
                 rule1: "• Up to 15 players: 6–10 split into 2 rings, 11–15 into 3 rings (shorter inner paddles), auto-rotating each round.",
                 rule2: "• One-way pass-through (only inward glowing side bounces); every 10 consecutive catches boosts speed & resets on serve.",
                 rule3: "• Out of bounds: Last hitter +1 pt, closest paddle -1 pt. First to 5 wins!",
                 btnCreateRoom: "🚀 Create Battle Room",
-                btnCreatingRoom: "⏳ Creating cloud room...",
+                btnCreatingRoom: "⏳ Creating room...",
                 joinCodeLabel: "6-Digit Room Code",
                 joinCodePlaceholder: "Enter 6-digit code (e.g. 482910)",
                 joinPwdLabel: "Room Password",
@@ -770,21 +736,21 @@
                 resetSpeedLine: "🔄 Ball speed resets to original on next serve",
                 ringRotate2: "🔁 Inner & Outer rings swap next round!",
                 ringRotate3: "🔁 All 3 rings rotate next round!",
+                ringRotate2Alert: "🔄 Rings Swapped!",
+                ringRotate3Alert: "🔄 3-Ring Rotation!",
                 ringInner: "Inner",
                 ringMid: "Middle",
                 ringOuter: "Outer",
                 dirCCW: "CCW",
                 dirCW: "CW",
-                hudRally: (hitsMod, lv, mult) => `Rally ${hitsMod}/${HITS_PER_SPEEDUP} · Lv.${lv} (x${mult})`,
+                hudRally: (hitsMod, lv) => `Rally ${hitsMod}/${HITS_PER_SPEEDUP} · Lv.${lv}`,
                 speedUpAlert: (hits, lv) => `⚡ ${hits} HITS! SPEED UP Lv.${lv}`,
                 podiumStat: (hits) => `${hits} paddle hits`,
-                serveText: "GET READY..."
+                serveText: "GET READY...",
+                offlineFallbackToast: "Switched to Local Mode! Add bots to start playing."
             }
         };
 
-        // =========================================================================
-        // 1. 基礎常數：頭像、15 位機器人、15 色盤、800x800 競技場尺寸與 MQTT 節點
-        // =========================================================================
         const AVATARS = [
             "🦊", "🐼", "🦁", "🐸", "🐱", "🐶",
             "🦄", "🐉", "🦉", "🐧", "🐙", "🦋",
@@ -799,39 +765,16 @@
         ];
 
         const PLAYER_COLORS = [
-            "#22d3ee", // Cyan
-            "#fbbf24", // Amber
-            "#e879f9", // Fuchsia
-            "#34d399", // Emerald
-            "#38bdf8", // Sky
-            "#fb923c", // Orange
-            "#a78bfa", // Violet
-            "#fb7185", // Rose
-            "#a3e635", // Lime
-            "#f472b6", // Pink
-            "#2dd4bf", // Teal
-            "#facc15", // Yellow
-            "#818cf8", // Indigo
-            "#4ade80", // Green
-            "#f87171"  // Red
+            "#22d3ee", "#fbbf24", "#e879f9", "#34d399", "#38bdf8",
+            "#fb923c", "#a78bfa", "#fb7185", "#a3e635", "#f472b6",
+            "#2dd4bf", "#facc15", "#818cf8", "#4ade80", "#f87171"
         ];
 
-        // 基礎球速設定（慢速 / 標準 / 快速）；每連續 10 擊提升 +22% 基礎速度（最高 x2.6）
         const SPEED_PRESETS = {
             slow:   { baseSpeed: 245, paddleSpeed: 2.50 },
             normal: { baseSpeed: 315, paddleSpeed: 2.90 },
             fast:   { baseSpeed: 395, paddleSpeed: 3.35 }
         };
-
-        // 邏輯座標系：800x800 正方形，支援 1~3 圈動態分層
-        const ARENA_SIZE = 800;
-        const CENTER_X = 400;
-        const CENTER_Y = 400;
-        const BALL_RADIUS = 11;
-        const PADDLE_THICKNESS = 14;
-        const WIN_SCORE = 5;
-        const MAX_PLAYERS = 15;
-        const HITS_PER_SPEEDUP = 10;
 
         const MQTT_BROKERS = [
             { name: "節點1", enName: "Node 1", url: "wss://broker.emqx.io:8084/mqtt" },
@@ -853,217 +796,371 @@
             if (d > Math.PI) d -= Math.PI * 2;
             return d;
         }
-        // 依玩家人數決定圈數、各圈半徑（近距離分層）與橫棒半角（內圈較短）
+        function drawRoundRect(ctx, x, y, w, h, r) {
+            if (typeof ctx.roundRect === 'function') {
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, r);
+                return;
+            }
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+        }
+        // 依玩家人數決定圈數、各圈半徑（近距離分層）與橫棒半角（基礎縮短 1/3，內圈較短）
         function getRingConfig(count) {
             if (count <= 5) {
-                return {
-                    ringCount: 1,
-                    radii: [325],
-                    halfArcs: [0.135]
-                };
+                return { ringCount: 1, radii: [325], halfArcs: [0.135] };
             }
             if (count <= 10) {
-                // 6~10 人：內外兩圈距離近，內圈橫棒較短以平衡防守與漏球機會
-                return {
-                    ringCount: 2,
-                    radii: [262, 330],
-                    halfArcs: [0.115, 0.145]
-                };
+                return { ringCount: 2, radii: [262, 330], halfArcs: [0.115, 0.145] };
             }
-            // 11~15 人：內、中、外三圈近距分層，由內向外遞增
-            return {
-                ringCount: 3,
-                radii: [212, 272, 332],
-                halfArcs: [0.105, 0.125, 0.145]
-            };
+            return { ringCount: 3, radii: [212, 272, 332], halfArcs: [0.105, 0.125, 0.145] };
         }
 
         // =========================================================================
-        // 2. Web Audio API 合成音效引擎（含 10 擊加速上升音效）
+        // 1. Web Audio API 合成音效引擎（零外部音檔依賴）
         // =========================================================================
-// ... existing code ... -->
-            // ==================== 9. 360° Pong 核心物理（1~3 圈輪替 + 單向穿透 + 每 10 擊加速 + AI 個性變數） ====================
-            async startGame() {
-                if (!this.isHost || !this.roomData) return;
-                sfx.click();
-
-                const playersArr = Object.values(this.roomData.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
-                if (playersArr.length < 2) {
-                    this.showToast(
-                        this.lang === 'en' ? "Need at least 2 players! Click 'Add Bot' for solo practice." : "至少需要 2 名玩家才可開戰！單人試玩請先點「🤖 加入電腦機器人」",
-                        "warning"
-                    );
-                    return;
-                }
-
-                const newGameId = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-                const resetStats = {};
-                playersArr.forEach((p, idx) => {
-                    resetStats[p.id] = {
-                        id: p.id,
-                        name: p.name,
-                        avatar: p.avatar,
-                        isBot: !!p.isBot,
-                        joinedAt: p.joinedAt || Date.now(),
-                        color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
-                        score: 0,
-                        hits: 0
-                    };
-                });
-
-                this.playerInputs = {};
-                await this.publishRoomState({
-                    status: 'playing',
-                    gameId: newGameId,
-                    playerStats: resetStats
-                });
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
             }
+            ensureCtx() {
+                if (this.muted) return null;
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) this.ctx = new AudioCtx();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                    return this.ctx;
+                } catch (e) {
+                    return null;
+                }
+            }
+            tone(freq, duration = 0.12, type = 'sine', vol = 0.13, delay = 0) {
+                const ctx = this.ensureCtx();
+                if (!ctx) return;
+                try {
+                    const now = ctx.currentTime + delay;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration);
+                } catch (e) {}
+            }
+            click() { this.tone(620, 0.055, 'triangle', 0.09); }
+            join() { this.tone(523, 0.09, 'sine', 0.11, 0); this.tone(784, 0.13, 'sine', 0.11, 0.08); }
+            serve() { this.tone(440, 0.08, 'triangle', 0.12, 0); this.tone(880, 0.14, 'triangle', 0.12, 0.07); }
+            hit() { this.tone(520 + Math.random() * 140, 0.07, 'triangle', 0.14); }
+            speedUp() {
+                this.tone(587.33, 0.09, 'sawtooth', 0.10, 0);
+                this.tone(783.99, 0.09, 'sawtooth', 0.11, 0.07);
+                this.tone(1174.66, 0.22, 'triangle', 0.14, 0.14);
+            }
+            ringRotate() {
+                this.tone(392, 0.08, 'sine', 0.11, 0);
+                this.tone(587.33, 0.12, 'sine', 0.11, 0.07);
+            }
+            score() {
+                this.tone(523.25, 0.1, 'triangle', 0.13, 0);
+                this.tone(659.25, 0.1, 'triangle', 0.13, 0.08);
+                this.tone(783.99, 0.18, 'triangle', 0.14, 0.16);
+            }
+            lose() {
+                this.tone(240, 0.16, 'sawtooth', 0.1, 0);
+                this.tone(175, 0.26, 'sawtooth', 0.1, 0.14);
+            }
+            podium() {
+                const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+                const delays = [0, 0.11, 0.22, 0.34, 0.50, 0.62];
+                notes.forEach((n, i) => this.tone(n, 0.24, 'triangle', 0.14, delays[i]));
+            }
+        }
+        const sfx = new SoundFX();
 
-            initMatchState(data) {
-                const playersArr = Object.values(data.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
-                const count = Math.max(2, playersArr.length);
-                const ringCfg = getRingConfig(count);
-                const speedMode = SPEED_PRESETS[data.speedMode] ? data.speedMode : 'normal';
-                const preset = SPEED_PRESETS[speedMode];
+        // =========================================================================
+        // 2. 主應用程式：360° 霓虹 Pong 大亂鬥 (Pong360App)
+        // =========================================================================
+        class Pong360App {
+            constructor() {
+                this.lang = 'zh';
+                this.userId = '';
+                this.selectedAvatar = AVATARS[0];
+                this.isHost = false;
+                this.isOfflineMode = false;
+                this.roomCode = null;
+                this.roomData = null;
 
-                // 均勻分配各玩家到對應圈層，同圈內再等角展開
-                const ringBuckets = Array.from({ length: ringCfg.ringCount }, () => []);
-                playersArr.forEach((p, idx) => {
-                    ringBuckets[idx % ringCfg.ringCount].push(p);
-                });
+                // MQTT 連線狀態
+                this.mqttClient = null;
+                this.activeBrokerName = '';
+                this.wsState = null;
+                this.wsPlayers = {};
+                this.playerInputs = {};
+                this.lastPingReplyAt = 0;
 
-                const paddles = [];
-                ringBuckets.forEach((bucket, ringIdx) => {
-                    const bLen = Math.max(1, bucket.length);
-                    const ringOffset = ringIdx * (Math.PI / bLen);
-                    bucket.forEach((p, slotIdx) => {
-                        const globalIdx = playersArr.findIndex(x => x.id === p.id);
-                        const initAngle = normAngle((slotIdx / bLen) * Math.PI * 2 - Math.PI / 2 + ringOffset);
-                        const initR = ringCfg.radii[ringIdx];
-                        paddles.push({
-                            id: p.id,
-                            name: p.name,
-                            avatar: p.avatar,
-                            isBot: !!p.isBot,
-                            color: p.color || PLAYER_COLORS[globalIdx % PLAYER_COLORS.length],
-                            ringIndex: ringIdx,
-                            visualR: initR,
-                            angle: initAngle,
-                            targetAngle: initAngle,
-                            score: p.score || 0,
-                            hits: p.hits || 0,
-                            hitFlash: 0,
-                            // 獨立 AI 個性變數：速度係數、反應延遲、瞄準誤差、預測偏好、容忍死區與巡邏狀態
-                            botSpeedFactor: 0.85 + Math.random() * 0.20,
-                            botReactionMs: 110 + Math.random() * 230,
-                            botAimBias: (Math.random() - 0.5) * 0.14,
-                            botPredScale: 0.65 + Math.random() * 0.55,
-                            botDeadzone: 0.035 + Math.random() * 0.05,
-                            botJitter: (Math.random() - 0.5) * 0.10,
-                            botNextJitterAt: 0,
-                            botDecisionAt: 0,
-                            botCachedDir: 0,
-                            botPauseUntil: 0,
-                            botPatrolDir: Math.random() < 0.5 ? 1 : -1,
-                            botPatrolUntil: 0
-                        });
-                    });
-                });
+                // 本機控制狀態（-1 = 逆時針, 0 = 停, 1 = 順時針）
+                this.localDir = 0;
+                this.keyLeft = false;
+                this.keyRight = false;
+                this.touchLeft = false;
+                this.touchRight = false;
+                this.activePointers = new Map();
+                this.lastSentDir = 0;
+                this.lastInputSentAt = 0;
 
+                // 畫布與物理迴圈狀態
+                this.canvas = null;
+                this.ctx = null;
+                this.rafId = null;
+                this.lastFrameTime = 0;
+                this.lastBroadcastAt = 0;
+                this.game = null;
                 this.particles = [];
                 this.shockwaves = [];
                 this.ballTrail = [];
                 this.lastHitFxId = 0;
                 this.lastSpeedFxId = 0;
+                this.lastRingRotateFxId = 0;
                 this.lastRoundOverlayId = 0;
+                this.centerAlertTimer = null;
+                this.lastRenderedStageKey = '';
+                this.confettiAnimId = null;
 
-                this.game = {
-                    speedMode,
-                    preset,
-                    ringCount: ringCfg.ringCount,
-                    ringRadii: ringCfg.radii,
-                    ringHalfArcs: ringCfg.halfArcs,
-                    paddles,
-                    ball: {
-                        x: CENTER_X,
-                        y: CENTER_Y,
-                        vx: 0,
-                        vy: 0,
-                        speed: preset.baseSpeed,
-                        r: BALL_RADIUS
-                    },
-                    rallyHits: 0,
-                    speedLevel: 1,
-                    lastHitterId: null,
-                    phase: 'serve', // 'serve' | 'rally' | 'round_over'
-                    phaseTimer: 1.25,
-                    serveAngle: Math.random() * Math.PI * 2,
-                    hitFxId: 0,
-                    speedFxId: 0,
-                    roundOverlayId: 0,
-                    roundInfo: null,
-                    endingToPodium: false
+                this.initUserSession();
+                this.initUI();
+                this.initControls();
+            }
+
+            t(key) {
+                const dict = I18N[this.lang] || I18N.zh;
+                return dict[key] !== undefined ? dict[key] : (I18N.zh[key] || key);
+            }
+
+            toggleLanguage() {
+                sfx.click();
+                this.lang = this.lang === 'zh' ? 'en' : 'zh';
+                try { localStorage.setItem('pong360_lang', this.lang); } catch (e) {}
+                this.applyLanguage();
+            }
+
+            applyLanguage() {
+                document.documentElement.lang = this.lang === 'en' ? 'en' : 'zh-Hant';
+                document.title = this.t('pageTitle');
+
+                const langBtn = document.getElementById('btn-lang');
+                if (langBtn) langBtn.textContent = this.lang === 'zh' ? '🌐 EN' : '🌐 中';
+
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    const val = this.t(key);
+                    if (typeof val === 'string') el.textContent = val;
+                });
+
+                document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                    const key = el.getAttribute('data-i18n-placeholder');
+                    const val = this.t(key);
+                    if (typeof val === 'string') el.setAttribute('placeholder', val);
+                });
+
+                if (this.roomCode && this.isOfflineMode) {
+                    this.setConnStatus(this.t('connOfflineMode'), 'amber');
+                } else if (this.roomCode && this.activeBrokerName) {
+                    this.setConnStatus(`${this.t('connConnected')} · ${this.activeBrokerName}`, 'emerald');
+                } else {
+                    this.setConnStatus(this.t('connReady'), 'emerald');
+                }
+
+                if (this.roomData) {
+                    if (this.roomData.status === 'lobby') this.renderLobby(this.roomData);
+                    else if (this.roomData.status === 'playing') this.updateRallyHud();
+                    else if (this.roomData.status === 'podium') this.renderPodium(this.roomData, true);
+                }
+            }
+
+            initUserSession() {
+                try {
+                    let storedUid = sessionStorage.getItem('pong360_uid');
+                    if (!storedUid) {
+                        storedUid = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+                        sessionStorage.setItem('pong360_uid', storedUid);
+                    }
+                    this.userId = storedUid;
+                } catch (e) {
+                    this.userId = 'u_' + Math.random().toString(36).slice(2, 12);
+                }
+
+                try {
+                    const savedLang = localStorage.getItem('pong360_lang');
+                    if (savedLang === 'en' || savedLang === 'zh') this.lang = savedLang;
+
+                    const savedName = localStorage.getItem('pong360_nickname');
+                    const nameEl = document.getElementById('input-nickname');
+                    if (savedName && nameEl) nameEl.value = savedName;
+
+                    const savedAvatar = localStorage.getItem('pong360_avatar');
+                    if (savedAvatar && AVATARS.includes(savedAvatar)) {
+                        this.selectedAvatar = savedAvatar;
+                    }
+                } catch (e) {}
+            }
+
+            initUI() {
+                this.canvas = document.getElementById('pong-canvas');
+                this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+
+                this.renderAvatarGrid();
+                this.applyLanguage();
+
+                // 雙重保險綁定核心按鈕事件（防 onclick 失效）
+                const bindSafeClick = (id, handler) => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.onclick = null;
+                        el.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            handler();
+                        });
+                    }
                 };
+                bindSafeClick('btn-create-room', () => this.createRoom());
+                bindSafeClick('btn-join-room', () => this.joinRoom());
+                bindSafeClick('btn-add-bot', () => this.addBotPlayer());
+                bindSafeClick('btn-start-game', () => this.startGame());
+                bindSafeClick('btn-copy-invite', () => this.copyRoomInfo());
 
-                document.getElementById('round-overlay')?.classList.add('hidden');
-                document.getElementById('speed-alert-overlay')?.classList.add('hidden');
-                this.updateGameHudControls();
-                this.updateRallyHud();
-                this.renderScoreboard();
-            }
-
-            getRingLabel(ringIndex, ringCount) {
-                if (ringCount <= 1) return '';
-                if (ringCount === 2) return ringIndex === 0 ? this.t('ringInner') : this.t('ringOuter');
-                return ringIndex === 0 ? this.t('ringInner') : (ringIndex === 1 ? this.t('ringMid') : this.t('ringOuter'));
-            }
-
-            updateGameHudControls() {
-                const endBtn = document.getElementById('game-host-return-btn');
-                if (endBtn) {
-                    if (this.isHost) endBtn.classList.remove('hidden');
-                    else endBtn.classList.add('hidden');
-                }
-            }
-
-            updateRallyHud() {
-                if (!this.game) return;
-                const g = this.game;
-                const hitsMod = g.rallyHits % HITS_PER_SPEEDUP;
-                const mult = Math.min(2.6, 1 + (g.speedLevel - 1) * 0.22).toFixed(2);
-                const txtEl = document.getElementById('hud-rally-text');
-                const pillEl = document.getElementById('hud-rally-pill');
-                if (txtEl) {
-                    txtEl.textContent = this.t('hudRally')(hitsMod, g.speedLevel, mult);
-                }
-                if (pillEl) {
-                    if (g.speedLevel >= 3) {
-                        pillEl.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-950/90 border border-rose-400/60 text-[11px] sm:text-xs font-black text-rose-200 whitespace-nowrap shadow-[0_0_12px_rgba(244,63,94,0.4)]";
-                    } else if (g.speedLevel === 2) {
-                        pillEl.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-950/90 border border-amber-400/60 text-[11px] sm:text-xs font-black text-amber-200 whitespace-nowrap";
-                    } else {
-                        pillEl.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-950/85 border border-cyan-400/30 text-[11px] sm:text-xs font-black text-cyan-200 whitespace-nowrap";
+                // 自動帶入邀請連結中的房號
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const roomFromUrl = (params.get('room') || '').replace(/\D/g, '').slice(0, 6);
+                    if (roomFromUrl.length === 6) {
+                        const codeEl = document.getElementById('input-join-code');
+                        if (codeEl) codeEl.value = roomFromUrl;
+                        this.switchHomeTab('join');
+                        this.showToast(
+                            this.lang === 'en'
+                                ? `Room ${roomFromUrl} loaded! Enter nickname & password to join.`
+                                : `已自動帶入房號 ${roomFromUrl}，請輸入暱稱與房間密碼加入！`,
+                            "info"
+                        );
                     }
-                }
+                } catch (e) {}
 
-                // 多圈模式時顯示自己目前所處圈層
-                const ringPill = document.getElementById('hud-ring-pill');
-                const ringTxt = document.getElementById('hud-ring-text');
-                if (ringPill && ringTxt) {
-                    const me = g.paddles.find(p => p.id === this.userId);
-                    if (g.ringCount > 1 && me) {
-                        ringPill.classList.remove('hidden');
-                        ringPill.classList.add('flex');
-                        ringTxt.textContent = this.getRingLabel(me.ringIndex, g.ringCount);
-                    } else {
-                        ringPill.classList.add('hidden');
-                        ringPill.classList.remove('flex');
+                document.getElementById('input-join-password')?.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') this.joinRoom();
+                });
+                document.getElementById('input-create-password')?.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') this.createRoom();
+                });
+
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && this.isHost && !this.isOfflineMode && this.roomCode && this.wsState && this.mqttClient?.connected) {
+                        this.republishHostPresence();
                     }
+                });
+
+                window.addEventListener('resize', () => this.resizeCanvas());
+                window.addEventListener('beforeunload', () => this.gracefulDisconnect());
+            }
+
+            // ==================== 3. 觸控與鍵盤控制（全螢幕左半逆時針 / 右半順時針） ====================
+            initControls() {
+                window.addEventListener('keydown', (e) => {
+                    if (!this.roomData || this.roomData.status !== 'playing') return;
+                    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                        this.keyLeft = true;
+                        this.recomputeLocalDir();
+                    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                        this.keyRight = true;
+                        this.recomputeLocalDir();
+                    }
+                });
+
+                window.addEventListener('keyup', (e) => {
+                    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                        this.keyLeft = false;
+                        this.recomputeLocalDir();
+                    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                        this.keyRight = false;
+                        this.recomputeLocalDir();
+                    }
+                });
+
+                const stage = document.getElementById('game-stage');
+                if (stage) {
+                    const updatePointers = () => {
+                        let left = false;
+                        let right = false;
+                        this.activePointers.forEach((side) => {
+                            if (side === -1) left = true;
+                            if (side === 1) right = true;
+                        });
+                        this.touchLeft = left;
+                        this.touchRight = right;
+                        this.recomputeLocalDir();
+                    };
+
+                    const getSideFromClientX = (clientX) => (clientX < window.innerWidth / 2 ? -1 : 1);
+
+                    stage.addEventListener('pointerdown', (e) => {
+                        if (!this.roomData || this.roomData.status !== 'playing') return;
+                        e.preventDefault();
+                        this.activePointers.set(e.pointerId, getSideFromClientX(e.clientX));
+                        updatePointers();
+                    });
+
+                    stage.addEventListener('pointermove', (e) => {
+                        if (!this.activePointers.has(e.pointerId)) return;
+                        this.activePointers.set(e.pointerId, getSideFromClientX(e.clientX));
+                        updatePointers();
+                    });
+
+                    const clearPointer = (e) => {
+                        if (this.activePointers.has(e.pointerId)) {
+                            this.activePointers.delete(e.pointerId);
+                            updatePointers();
+                        }
+                    };
+                    window.addEventListener('pointerup', clearPointer);
+                    window.addEventListener('pointercancel', clearPointer);
+                }
+            }
+
+            recomputeLocalDir() {
+                const left = this.keyLeft || this.touchLeft;
+                const right = this.keyRight || this.touchRight;
+                let dir = 0;
+                if (left && !right) dir = -1;
+                else if (right && !left) dir = 1;
+
+                this.localDir = dir;
+
+                const hintL = document.getElementById('hint-left');
+                const hintR = document.getElementById('hint-right');
+                if (hintL) hintL.classList.toggle('is-active', dir === -1);
+                if (hintR) hintR.classList.toggle('is-active', dir === 1);
+
+                if (!this.isHost && !this.isOfflineMode && this.roomCode && this.roomData?.status === 'playing' && dir !== this.lastSentDir) {
+                    this.sendGuestInput(dir);
                 }
             }
 
             sendGuestInput(dir) {
-                if (!this.mqttClient || !this.roomCode || this.isHost) return;
+                if (!this.mqttClient || !this.roomCode || this.isHost || this.isOfflineMode) return;
                 this.lastSentDir = dir;
                 this.lastInputSentAt = performance.now();
                 try {
@@ -1075,7 +1172,16 @@
                 } catch (e) {}
             }
 
-            // ==================== 5. 通用 UI 工具與全螢幕畫布最大化 ====================
+            // ==================== 4. 通用 UI 工具與全螢幕畫布最大化 ====================
+            flashInputError(el) {
+                if (!el) return;
+                el.classList.remove('input-error-flash');
+                void el.offsetWidth;
+                el.classList.add('input-error-flash');
+                el.focus();
+                setTimeout(() => el.classList.remove('input-error-flash'), 950);
+            }
+
             showView(viewId) {
                 const views = ['view-home', 'view-lobby', 'view-game', 'view-podium'];
                 views.forEach(id => {
@@ -1154,23 +1260,26 @@
                     el.style.opacity = '0';
                     el.style.transform = 'translateY(-8px)';
                     setTimeout(() => el.remove(), 320);
-                }, 3400);
+                }, 3600);
             }
 
             showConfirm(title, message, onOk) {
                 const modal = document.getElementById('confirm-modal');
-                document.getElementById('confirm-title').textContent = title;
-                document.getElementById('confirm-message').textContent = message;
+                if (!modal) return;
+                const tEl = document.getElementById('confirm-title');
+                const mEl = document.getElementById('confirm-message');
+                if (tEl) tEl.textContent = title;
+                if (mEl) mEl.textContent = message;
                 const okBtn = document.getElementById('confirm-ok-btn');
                 const cancelBtn = document.getElementById('confirm-cancel-btn');
 
                 const cleanup = () => {
                     modal.classList.add('hidden');
-                    okBtn.onclick = null;
-                    cancelBtn.onclick = null;
+                    if (okBtn) okBtn.onclick = null;
+                    if (cancelBtn) cancelBtn.onclick = null;
                 };
-                cancelBtn.onclick = () => { sfx.click(); cleanup(); };
-                okBtn.onclick = () => { sfx.click(); cleanup(); if (onOk) onOk(); };
+                if (cancelBtn) cancelBtn.onclick = () => { sfx.click(); cleanup(); };
+                if (okBtn) okBtn.onclick = () => { sfx.click(); cleanup(); if (onOk) onOk(); };
                 modal.classList.remove('hidden');
             }
 
@@ -1210,12 +1319,12 @@
                             : 'bg-white/5 hover:bg-white/15 border border-white/10'
                     }`;
                     btn.textContent = emoji;
-                    btn.onclick = () => {
+                    btn.addEventListener('click', () => {
                         sfx.click();
                         this.selectedAvatar = emoji;
                         try { localStorage.setItem('pong360_avatar', emoji); } catch (e) {}
                         this.renderAvatarGrid();
-                    };
+                    });
                     grid.appendChild(btn);
                 });
             }
@@ -1226,6 +1335,7 @@
                 const tabJoin = document.getElementById('tab-join');
                 const panelCreate = document.getElementById('panel-create');
                 const panelJoin = document.getElementById('panel-join');
+                if (!tabCreate || !tabJoin || !panelCreate || !panelJoin) return;
 
                 if (tab === 'create') {
                     tabCreate.className = "py-2.5 rounded-xl font-black text-sm transition bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow";
@@ -1245,7 +1355,7 @@
                 const name = el ? el.value.trim() : '';
                 if (!name) {
                     this.showToast(this.lang === 'en' ? "Please enter your nickname first!" : "請先輸入你的參賽暱稱！", "warning");
-                    el?.focus();
+                    this.flashInputError(el);
                     return null;
                 }
                 try { localStorage.setItem('pong360_nickname', name); } catch (e) {}
@@ -1303,7 +1413,7 @@
                 });
             }
 
-            // ==================== 6. MQTT 多人連線引擎 (三節點並行 + Retained + Ping 喚醒) ====================
+            // ==================== 5. MQTT 多人連線引擎（並行競速 3.5 秒 + 無縫離線備援） ====================
             getTopicState(code) { return `${TOPIC_PREFIX}/${code}/state`; }
             getTopicPing(code) { return `${TOPIC_PREFIX}/${code}/ping`; }
             getTopicPlayer(code, uid) { return `${TOPIC_PREFIX}/${code}/p/${uid}`; }
@@ -1313,7 +1423,7 @@
             getTopicGameFrame(code) { return `${TOPIC_PREFIX}/${code}/g`; }
 
             republishHostPresence() {
-                if (!this.isHost || !this.mqttClient || !this.roomCode || !this.wsState) return;
+                if (!this.isHost || this.isOfflineMode || !this.mqttClient || !this.roomCode || !this.wsState) return;
                 try {
                     this.mqttClient.publish(this.getTopicState(this.roomCode), JSON.stringify(this.wsState), { qos: 1, retain: true });
                     Object.entries(this.wsPlayers || {}).forEach(([uid, p]) => {
@@ -1322,72 +1432,85 @@
                 } catch (e) {}
             }
 
-            connectSingleBroker(broker, timeoutMs = 6500) {
+            // 三節點並行競速連線（3.5 秒逾時，最快成功者勝出，其餘立即關閉）
+            connectBrokerRaceForHost(timeoutMs = 3500) {
                 return new Promise((resolve, reject) => {
                     if (typeof mqtt === 'undefined') {
-                        reject(new Error('MQTT 函式庫尚未載入，請確認網路連線'));
+                        reject(new Error('MQTT 函式庫未載入'));
                         return;
                     }
                     let settled = false;
-                    const clientId = `p360_${this.userId}_${Math.random().toString(36).slice(2, 7)}`;
-                    let client = null;
-                    try {
-                        client = mqtt.connect(broker.url, {
-                            clientId,
-                            clean: true,
-                            connectTimeout: timeoutMs,
-                            reconnectPeriod: 3500,
-                            keepalive: 30
-                        });
-                    } catch (err) {
-                        reject(err);
-                        return;
-                    }
+                    let failCount = 0;
+                    const clients = [];
 
-                    const timer = setTimeout(() => {
+                    const cleanupOthers = (keepClient) => {
+                        clients.forEach(c => {
+                            if (c !== keepClient) {
+                                try { c.end(true); } catch (e) {}
+                            }
+                        });
+                    };
+
+                    const overallTimer = setTimeout(() => {
                         if (!settled) {
                             settled = true;
-                            try { client.end(true); } catch (e) {}
-                            reject(new Error(`${broker.name} 連線逾時`));
+                            cleanupOthers(null);
+                            reject(new Error('連線逾時'));
                         }
                     }, timeoutMs);
 
-                    client.once('connect', () => {
-                        if (!settled) {
-                            settled = true;
-                            clearTimeout(timer);
-                            resolve({ client, broker });
-                        }
-                    });
+                    MQTT_BROKERS.forEach((broker) => {
+                        let failedThis = false;
+                        const markFail = () => {
+                            if (failedThis || settled) return;
+                            failedThis = true;
+                            failCount++;
+                            if (failCount >= MQTT_BROKERS.length) {
+                                settled = true;
+                                clearTimeout(overallTimer);
+                                cleanupOthers(null);
+                                reject(new Error('所有節點均無法連線'));
+                            }
+                        };
 
-                    client.once('error', (err) => {
-                        if (!settled) {
-                            settled = true;
-                            clearTimeout(timer);
-                            try { client.end(true); } catch (e) {}
-                            reject(err);
+                        try {
+                            const clientId = `p360_${this.userId}_${Math.random().toString(36).slice(2, 7)}`;
+                            const client = mqtt.connect(broker.url, {
+                                clientId,
+                                clean: true,
+                                connectTimeout: timeoutMs,
+                                reconnectPeriod: 0,
+                                keepalive: 30
+                            });
+                            clients.push(client);
+
+                            client.once('connect', () => {
+                                if (settled) {
+                                    try { client.end(true); } catch (e) {}
+                                    return;
+                                }
+                                settled = true;
+                                clearTimeout(overallTimer);
+                                client.options.reconnectPeriod = 3500;
+                                cleanupOthers(client);
+                                resolve({ client, broker });
+                            });
+
+                            client.once('error', () => {
+                                try { client.end(true); } catch (e) {}
+                                markFail();
+                            });
+                        } catch (e) {
+                            markFail();
                         }
                     });
                 });
             }
 
-            async connectBrokerForHost() {
-                for (const broker of MQTT_BROKERS) {
-                    try {
-                        return await this.connectSingleBroker(broker, 6000);
-                    } catch (e) {
-                        console.warn(`[Host] ${broker.name} failed, switching...`, e);
-                    }
-                }
-                throw new Error(this.lang === 'en'
-                    ? "Unable to connect to cloud nodes. Please check your network."
-                    : "目前網路環境無法連上雲端對戰節點，請確認未封鎖 WebSocket (WSS) 後重試");
-            }
-
-            findRoomAcrossBrokers(code, waitStateMs = 5500) {
+            findRoomAcrossBrokers(code, waitStateMs = 5000) {
                 return new Promise((resolve, reject) => {
                     if (typeof mqtt === 'undefined') {
-                        reject(new Error(this.lang === 'en' ? 'Connection library not ready. Please refresh.' : '連線元件尚未就緒，請重新整理網頁'));
+                        reject(new Error(this.lang === 'en' ? 'Connection library not ready.' : '連線元件尚未就緒，請檢查網路'));
                         return;
                     }
 
@@ -1450,7 +1573,7 @@
                             client = mqtt.connect(broker.url, {
                                 clientId,
                                 clean: true,
-                                connectTimeout: 7500,
+                                connectTimeout: 6000,
                                 reconnectPeriod: 0,
                                 keepalive: 30
                             });
@@ -1460,7 +1583,7 @@
                             return;
                         }
 
-                        connectTimer = setTimeout(() => markDone(client), 8000);
+                        connectTimer = setTimeout(() => markDone(client), 6500);
 
                         client.on('connect', () => {
                             if (resolved) {
@@ -1484,7 +1607,7 @@
                                         if (!resolved && !doneThis && client.connected) {
                                             try { client.publish(pingTopic, '2', { qos: 0, retain: false }); } catch (e) {}
                                         }
-                                    }, 1800);
+                                    }, 1600);
                                 } catch (e) {}
                             });
                         });
@@ -1680,36 +1803,30 @@
                 this.renderRoomState(this.roomData);
             }
 
+            // 絕不卡死等待 callback：先立即更新本機畫面，有連線時背景送出
             publishRoomState(patch) {
-                return new Promise((resolve) => {
-                    if (!this.mqttClient || !this.roomCode) {
-                        resolve();
-                        return;
-                    }
-                    this.wsState = { ...(this.wsState || {}), ...patch };
-                    const payload = JSON.stringify(this.wsState);
-                    this.mqttClient.publish(this.getTopicState(this.roomCode), payload, { qos: 1, retain: true }, () => {
-                        this.rebuildAndRenderRoom();
-                        resolve();
-                    });
-                });
+                this.wsState = { ...(this.wsState || {}), ...patch };
+                this.rebuildAndRenderRoom();
+                if (!this.isOfflineMode && this.mqttClient && this.roomCode) {
+                    try {
+                        this.mqttClient.publish(this.getTopicState(this.roomCode), JSON.stringify(this.wsState), { qos: 1, retain: true });
+                    } catch (e) {}
+                }
+                return Promise.resolve();
             }
 
             publishPlayerNode(uid, playerObj) {
-                return new Promise((resolve) => {
-                    if (!this.mqttClient || !this.roomCode) {
-                        resolve();
-                        return;
-                    }
-                    const payload = playerObj ? JSON.stringify(playerObj) : '';
-                    this.mqttClient.publish(this.getTopicPlayer(this.roomCode, uid), payload, { qos: 1, retain: true }, () => {
-                        resolve();
-                    });
-                });
+                if (!this.isOfflineMode && this.mqttClient && this.roomCode) {
+                    try {
+                        const payload = playerObj ? JSON.stringify(playerObj) : '';
+                        this.mqttClient.publish(this.getTopicPlayer(this.roomCode, uid), payload, { qos: 1, retain: true });
+                    } catch (e) {}
+                }
+                return Promise.resolve();
             }
 
             gracefulDisconnect() {
-                if (!this.mqttClient || !this.roomCode) return;
+                if (this.isOfflineMode || !this.mqttClient || !this.roomCode) return;
                 try {
                     if (this.isHost) {
                         this.mqttClient.publish(
@@ -1734,6 +1851,7 @@
                 }, 150);
 
                 this.isHost = false;
+                this.isOfflineMode = false;
                 this.roomCode = null;
                 this.roomData = null;
                 this.wsState = null;
@@ -1747,7 +1865,7 @@
                 this.showView('view-home');
             }
 
-            // ==================== 7. 創建與加入房間 ====================
+            // ==================== 6. 創建與加入房間 ====================
             async createRoom() {
                 sfx.click();
                 const nickname = this.getValidatedNickname();
@@ -1757,63 +1875,75 @@
                 const password = pwdInput ? pwdInput.value.trim() : '';
                 if (!password) {
                     this.showToast(this.lang === 'en' ? "Please set a room password!" : "請設定一組房間密碼！", "warning");
-                    pwdInput?.focus();
+                    this.flashInputError(pwdInput);
                     return;
                 }
 
                 const speedMode = document.getElementById('select-ball-speed')?.value || 'normal';
                 const btn = document.getElementById('btn-create-room');
-                btn.disabled = true;
-                btn.textContent = this.t('btnCreatingRoom');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = this.t('btnCreatingRoom');
+                }
                 this.setConnStatus(this.t('connCreating'), 'amber');
 
+                const code = String(Math.floor(100000 + Math.random() * 900000));
+                let connectedConn = null;
+
                 try {
-                    const { client, broker } = await this.connectBrokerForHost();
-                    const code = String(Math.floor(100000 + Math.random() * 900000));
+                    connectedConn = await this.connectBrokerRaceForHost(3500);
+                } catch (err) {
+                    console.warn('[CreateRoom] WebSocket 不可用或逾時，自動切換本機離線模式:', err);
+                }
 
-                    this.isHost = true;
-                    this.roomCode = code;
-                    this.activeBrokerName = this.lang === 'en' ? broker.enName : broker.name;
-                    this.wsPlayers = {};
-                    this.playerInputs = {};
-                    this.lastRenderedStageKey = '';
+                this.isHost = true;
+                this.roomCode = code;
+                this.wsPlayers = {};
+                this.playerInputs = {};
+                this.lastRenderedStageKey = '';
 
-                    const hostPlayer = {
-                        id: this.userId,
-                        name: nickname,
-                        avatar: this.selectedAvatar,
-                        isBot: false,
-                        joinedAt: Date.now(),
-                        score: 0,
-                        hits: 0,
-                        color: PLAYER_COLORS[0]
-                    };
-                    this.wsPlayers[this.userId] = hostPlayer;
+                const hostPlayer = {
+                    id: this.userId,
+                    name: nickname,
+                    avatar: this.selectedAvatar,
+                    isBot: false,
+                    joinedAt: Date.now(),
+                    score: 0,
+                    hits: 0,
+                    color: PLAYER_COLORS[0]
+                };
+                this.wsPlayers[this.userId] = hostPlayer;
 
-                    this.wsState = {
-                        roomCode: code,
-                        password: password,
-                        hostId: this.userId,
-                        speedMode: speedMode,
-                        status: 'lobby',
-                        gameId: Date.now().toString(36),
-                        playerStats: { [this.userId]: hostPlayer }
-                    };
+                this.wsState = {
+                    roomCode: code,
+                    password: password,
+                    hostId: this.userId,
+                    speedMode: speedMode,
+                    status: 'lobby',
+                    gameId: Date.now().toString(36),
+                    playerStats: { [this.userId]: hostPlayer }
+                };
 
-                    this.attachRoomListeners(client, code);
-                    await this.publishPlayerNode(this.userId, hostPlayer);
-                    await this.publishRoomState(this.wsState);
-
+                if (connectedConn && connectedConn.client) {
+                    this.isOfflineMode = false;
+                    this.activeBrokerName = this.lang === 'en' ? connectedConn.broker.enName : connectedConn.broker.name;
+                    this.attachRoomListeners(connectedConn.client, code);
+                    this.publishPlayerNode(this.userId, hostPlayer);
+                    this.publishRoomState(this.wsState);
                     this.setConnStatus(`${this.t('connConnected')} · ${this.activeBrokerName}`, 'emerald');
                     this.showToast(
                         this.lang === 'en' ? `Room ${code} created! Share the invite with friends.` : `房間 ${code} 建立成功！快複製邀請給好友吧`,
                         "success"
                     );
-                } catch (err) {
-                    console.error(err);
-                    this.setConnStatus(this.t('connFailed'), 'rose');
-                    this.showToast(err.message || (this.lang === 'en' ? "Failed to create room" : "建立房間失敗，請稍後再試"), "error");
-                } finally {
+                } else {
+                    this.isOfflineMode = true;
+                    this.activeBrokerName = '';
+                    this.publishRoomState(this.wsState);
+                    this.setConnStatus(this.t('connOfflineMode'), 'amber');
+                    this.showToast(this.t('offlineFallbackToast'), "warning");
+                }
+
+                if (btn) {
                     btn.disabled = false;
                     btn.textContent = this.t('btnCreateRoom');
                 }
@@ -1831,22 +1961,24 @@
 
                 if (code.length !== 6) {
                     this.showToast(this.lang === 'en' ? "Please enter a valid 6-digit room code!" : "請輸入正確的 6 位數房間號碼！", "warning");
-                    codeInput?.focus();
+                    this.flashInputError(codeInput);
                     return;
                 }
                 if (!password) {
                     this.showToast(this.lang === 'en' ? "Please enter the room password!" : "請輸入房間密碼！", "warning");
-                    pwdInput?.focus();
+                    this.flashInputError(pwdInput);
                     return;
                 }
 
                 const btn = document.getElementById('btn-join-room');
-                btn.disabled = true;
-                btn.textContent = this.t('btnJoiningRoom');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = this.t('btnJoiningRoom');
+                }
                 this.setConnStatus(this.t('connSearching'), 'amber');
 
                 try {
-                    const { client, broker, initialState } = await this.findRoomAcrossBrokers(code, 5500);
+                    const { client, broker, initialState } = await this.findRoomAcrossBrokers(code, 5000);
 
                     if (initialState.password !== password) {
                         try { client.end(true); } catch (e) {}
@@ -1866,6 +1998,7 @@
                     }
 
                     this.isHost = (initialState.hostId === this.userId);
+                    this.isOfflineMode = false;
                     this.roomCode = code;
                     this.activeBrokerName = this.lang === 'en' ? broker.enName : broker.name;
                     this.wsState = initialState;
@@ -1884,9 +2017,9 @@
                     this.wsPlayers[this.userId] = myPlayer;
 
                     this.attachRoomListeners(client, code);
-                    await this.publishPlayerNode(this.userId, myPlayer);
+                    this.publishPlayerNode(this.userId, myPlayer);
 
-                    await new Promise(r => setTimeout(r, 240));
+                    await new Promise(r => setTimeout(r, 220));
                     this.rebuildAndRenderRoom();
 
                     this.setConnStatus(`${this.t('connConnected')} · ${this.activeBrokerName}`, 'emerald');
@@ -1897,18 +2030,20 @@
                     this.setConnStatus(this.t('connReady'), 'emerald');
                     this.showToast(err.message || (this.lang === 'en' ? "Failed to join room" : "加入房間失敗"), "error");
                 } finally {
-                    btn.disabled = false;
-                    btn.textContent = this.t('btnJoinRoom');
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = this.t('btnJoinRoom');
+                    }
                 }
             }
 
-            async updateLobbySpeed(val) {
+            updateLobbySpeed(val) {
                 if (!this.isHost || !this.roomData) return;
                 sfx.click();
-                await this.publishRoomState({ speedMode: val });
+                this.publishRoomState({ speedMode: val });
             }
 
-            async addBotPlayer() {
+            addBotPlayer() {
                 if (!this.isHost || !this.roomData) return;
                 sfx.click();
 
@@ -1937,14 +2072,14 @@
                 };
 
                 this.wsPlayers[botId] = botPlayer;
-                await this.publishPlayerNode(botId, botPlayer);
+                this.publishPlayerNode(botId, botPlayer);
 
                 const updatedStats = { ...(this.wsState.playerStats || {}), [botId]: botPlayer };
-                await this.publishRoomState({ playerStats: updatedStats });
+                this.publishRoomState({ playerStats: updatedStats });
                 this.showToast(this.lang === 'en' ? `🤖 ${botName} joined the lobby!` : `🤖 ${botName} 已加入對戰大廳！`, "success");
             }
 
-            // ==================== 8. 畫面狀態分發 ====================
+            // ==================== 7. 畫面狀態分發 ====================
             renderRoomState(data) {
                 if (!data) return;
                 const stageKey = `${data.status}_${data.gameId}`;
@@ -1975,19 +2110,22 @@
             }
 
             renderLobby(data) {
-                document.getElementById('lobby-room-code').textContent = data.roomCode;
-                document.getElementById('lobby-room-password').textContent = data.password;
+                const codeEl = document.getElementById('lobby-room-code');
+                const pwdEl = document.getElementById('lobby-room-password');
+                if (codeEl) codeEl.textContent = data.roomCode;
+                if (pwdEl) pwdEl.textContent = data.password;
 
                 const speedKey = SPEED_PRESETS[data.speedMode] ? data.speedMode : 'normal';
-                document.getElementById('lobby-speed-badge').textContent = this.t(`speedShort_${speedKey}`);
+                const speedBadge = document.getElementById('lobby-speed-badge');
+                if (speedBadge) speedBadge.textContent = this.t(`speedShort_${speedKey}`);
                 const speedSel = document.getElementById('lobby-speed-select');
                 if (speedSel) speedSel.value = speedKey;
 
                 const playersArr = Object.values(data.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
                 const count = playersArr.length;
-                document.getElementById('lobby-player-count').textContent = String(count);
+                const countEl = document.getElementById('lobby-player-count');
+                if (countEl) countEl.textContent = String(count);
 
-                // 動態顯示單圈／雙圈／三圈預告徽章
                 const ringsBadge = document.getElementById('lobby-rings-badge');
                 if (ringsBadge) {
                     if (count <= 5) ringsBadge.textContent = this.t('lobbyRings1');
@@ -1998,14 +2136,15 @@
                 const hostControls = document.getElementById('host-controls');
                 const guestBanner = document.getElementById('guest-waiting-banner');
                 if (this.isHost) {
-                    hostControls.classList.remove('hidden');
-                    guestBanner.classList.add('hidden');
+                    hostControls?.classList.remove('hidden');
+                    guestBanner?.classList.add('hidden');
                 } else {
-                    hostControls.classList.add('hidden');
-                    guestBanner.classList.remove('hidden');
+                    hostControls?.classList.add('hidden');
+                    guestBanner?.classList.remove('hidden');
                 }
 
                 const grid = document.getElementById('lobby-players-grid');
+                if (!grid) return;
                 grid.innerHTML = '';
                 playersArr.forEach((p, idx) => {
                     const isRoomHost = p.id === data.hostId;
@@ -2031,8 +2170,8 @@
                 });
             }
 
-            // ==================== 9. 多圈 360° Pong 核心物理（動態多圈 + 自動輪替 + 單向穿透） ====================
-            async startGame() {
+            // ==================== 8. 360° 多圈 Pong 核心物理引擎 ====================
+            startGame() {
                 if (!this.isHost || !this.roomData) return;
                 sfx.click();
 
@@ -2061,58 +2200,62 @@
                 });
 
                 this.playerInputs = {};
-                await this.publishRoomState({
+                this.publishRoomState({
                     status: 'playing',
                     gameId: newGameId,
                     playerStats: resetStats
                 });
             }
 
-            // 依 roundRotationOffset 重新分配每位玩家所在的圈層並均勻排列起始角度
-            assignRingsForRound(g) {
-                const numRings = g.rings.length;
-                const buckets = Array.from({ length: numRings }, () => []);
-
-                g.paddles.forEach(p => {
-                    p.ringIndex = (p.seatOrder + g.roundRotationOffset) % numRings;
-                    buckets[p.ringIndex].push(p);
-                });
-
-                buckets.forEach((ringPaddles, rIdx) => {
-                    const cnt = Math.max(1, ringPaddles.length);
-                    // 錯開不同圈層的初始角度，視覺與接球空間更平衡
-                    const phaseOffset = -Math.PI / 2 + (rIdx * Math.PI) / cnt;
-                    ringPaddles.forEach((p, i) => {
-                        const ang = normAngle((i / cnt) * Math.PI * 2 + phaseOffset);
-                        p.angle = ang;
-                        p.targetAngle = ang;
-                    });
-                });
-            }
-
             initMatchState(data) {
                 const playersArr = Object.values(data.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
                 const count = Math.max(2, playersArr.length);
-                const rings = buildRingConfigs(count);
+                const ringCfg = getRingConfig(count);
                 const speedMode = SPEED_PRESETS[data.speedMode] ? data.speedMode : 'normal';
                 const preset = SPEED_PRESETS[speedMode];
 
-                const paddles = playersArr.map((p, idx) => ({
-                    id: p.id,
-                    seatOrder: idx,
-                    name: p.name,
-                    avatar: p.avatar,
-                    isBot: !!p.isBot,
-                    color: p.color || PLAYER_COLORS[idx % PLAYER_COLORS.length],
-                    ringIndex: 0,
-                    angle: 0,
-                    targetAngle: 0,
-                    score: p.score || 0,
-                    hits: p.hits || 0,
-                    hitFlash: 0,
-                    botJitter: (Math.random() - 0.5) * 0.055,
-                    botNextJitterAt: 0
-                }));
+                const ringBuckets = Array.from({ length: ringCfg.ringCount }, () => []);
+                playersArr.forEach((p, idx) => {
+                    ringBuckets[idx % ringCfg.ringCount].push(p);
+                });
+
+                const paddles = [];
+                ringBuckets.forEach((bucket, ringIdx) => {
+                    const bLen = Math.max(1, bucket.length);
+                    const ringOffset = ringIdx * (Math.PI / bLen);
+                    bucket.forEach((p, slotIdx) => {
+                        const globalIdx = playersArr.findIndex(x => x.id === p.id);
+                        const initAngle = normAngle((slotIdx / bLen) * Math.PI * 2 - Math.PI / 2 + ringOffset);
+                        const initR = ringCfg.radii[ringIdx];
+                        paddles.push({
+                            id: p.id,
+                            name: p.name,
+                            avatar: p.avatar,
+                            isBot: !!p.isBot,
+                            color: p.color || PLAYER_COLORS[globalIdx % PLAYER_COLORS.length],
+                            ringIndex: ringIdx,
+                            visualR: initR,
+                            angle: initAngle,
+                            targetAngle: initAngle,
+                            score: p.score || 0,
+                            hits: p.hits || 0,
+                            hitFlash: 0,
+                            // 獨立 AI 個性變數（移動速度、反應延遲、瞄準誤差、預測偏好、容忍死區與巡邏）
+                            botSpeedFactor: 0.85 + Math.random() * 0.20,
+                            botReactionMs: 110 + Math.random() * 230,
+                            botAimBias: (Math.random() - 0.5) * 0.14,
+                            botPredScale: 0.65 + Math.random() * 0.55,
+                            botDeadzone: 0.035 + Math.random() * 0.05,
+                            botJitter: (Math.random() - 0.5) * 0.10,
+                            botNextJitterAt: 0,
+                            botDecisionAt: 0,
+                            botCachedDir: 0,
+                            botPauseUntil: 0,
+                            botPatrolDir: Math.random() < 0.5 ? 1 : -1,
+                            botPatrolUntil: 0
+                        });
+                    });
+                });
 
                 this.particles = [];
                 this.shockwaves = [];
@@ -2125,9 +2268,10 @@
                 this.game = {
                     speedMode,
                     preset,
-                    rings,
+                    ringCount: ringCfg.ringCount,
+                    ringRadii: ringCfg.radii,
+                    ringHalfArcs: ringCfg.halfArcs,
                     paddles,
-                    roundRotationOffset: 0,
                     ball: {
                         x: CENTER_X,
                         y: CENTER_Y,
@@ -2139,7 +2283,7 @@
                     rallyHits: 0,
                     speedLevel: 1,
                     lastHitterId: null,
-                    phase: 'serve', // 'serve' | 'rally' | 'round_over'
+                    phase: 'serve',
                     phaseTimer: 1.25,
                     serveAngle: Math.random() * Math.PI * 2,
                     hitFxId: 0,
@@ -2150,14 +2294,17 @@
                     endingToPodium: false
                 };
 
-                this.assignRingsForRound(this.game);
-
                 document.getElementById('round-overlay')?.classList.add('hidden');
                 document.getElementById('center-alert-overlay')?.classList.add('hidden');
                 this.updateGameHudControls();
-                this.updateLocalRingHud();
                 this.updateRallyHud();
                 this.renderScoreboard();
+            }
+
+            getRingLabel(ringIndex, ringCount) {
+                if (ringCount <= 1) return '';
+                if (ringCount === 2) return ringIndex === 0 ? this.t('ringInner') : this.t('ringOuter');
+                return ringIndex === 0 ? this.t('ringInner') : (ringIndex === 1 ? this.t('ringMid') : this.t('ringOuter'));
             }
 
             updateGameHudControls() {
@@ -2168,27 +2315,13 @@
                 }
             }
 
-            // 更新頂部 HUD 的本地玩家圈層徽章（內圈 / 中圈 / 外圈 / 主圈）
-            updateLocalRingHud() {
-                if (!this.game) return;
-                const badge = document.getElementById('hud-ring-badge');
-                if (!badge) return;
-                const me = this.game.paddles.find(p => p.id === this.userId);
-                if (!me) return;
-                const ringCfg = this.game.rings[me.ringIndex] || this.game.rings[0];
-                badge.className = `px-2 py-1 rounded-xl border text-[11px] sm:text-xs font-black whitespace-nowrap ${ringCfg.badgeCls}`;
-                badge.textContent = `${ringCfg.icon} ${this.t(ringCfg.key)}`;
-            }
-
             updateRallyHud() {
                 if (!this.game) return;
                 const g = this.game;
                 const hitsMod = g.rallyHits % HITS_PER_SPEEDUP;
                 const txtEl = document.getElementById('hud-rally-text');
                 const pillEl = document.getElementById('hud-rally-pill');
-                if (txtEl) {
-                    txtEl.textContent = this.t('hudRally')(hitsMod, g.speedLevel);
-                }
+                if (txtEl) txtEl.textContent = this.t('hudRally')(hitsMod, g.speedLevel);
                 if (pillEl) {
                     if (g.speedLevel >= 3) {
                         pillEl.className = "flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-950/90 border border-rose-400/60 text-[11px] sm:text-xs font-black text-rose-200 whitespace-nowrap shadow-[0_0_12px_rgba(244,63,94,0.4)]";
@@ -2196,6 +2329,20 @@
                         pillEl.className = "flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-950/90 border border-amber-400/60 text-[11px] sm:text-xs font-black text-amber-200 whitespace-nowrap";
                     } else {
                         pillEl.className = "flex items-center gap-1 px-2 py-1 rounded-xl bg-indigo-950/85 border border-cyan-400/30 text-[11px] sm:text-xs font-black text-cyan-200 whitespace-nowrap";
+                    }
+                }
+
+                const ringPill = document.getElementById('hud-ring-pill');
+                const ringTxt = document.getElementById('hud-ring-text');
+                if (ringPill && ringTxt) {
+                    const me = g.paddles.find(p => p.id === this.userId);
+                    if (g.ringCount > 1 && me) {
+                        ringPill.classList.remove('hidden');
+                        ringPill.classList.add('flex');
+                        ringTxt.textContent = this.getRingLabel(me.ringIndex, g.ringCount);
+                    } else {
+                        ringPill.classList.add('hidden');
+                        ringPill.classList.remove('flex');
                     }
                 }
             }
@@ -2260,7 +2407,7 @@
             }
 
             triggerRingRotateAlert() {
-                if (!this.game || this.game.rings.length <= 1) return;
+                if (!this.game || this.game.ringCount <= 1) return;
                 sfx.ringRotate();
                 this.shockwaves.push({
                     x: CENTER_X,
@@ -2270,7 +2417,7 @@
                     alpha: 0.9,
                     color: '#22d3ee'
                 });
-                const msg = this.game.rings.length === 2 ? this.t('ringRotate2Alert') : this.t('ringRotate3Alert');
+                const msg = this.game.ringCount === 2 ? this.t('ringRotate2Alert') : this.t('ringRotate3Alert');
                 this.showCenterAlert(msg, 'cyan');
             }
 
@@ -2286,8 +2433,7 @@
                     if (this.game) {
                         if (this.isHost) {
                             this.stepHostSimulation(dt, now);
-                            // ~24Hz 精簡同步廣播
-                            if (now - this.lastBroadcastAt >= 42) {
+                            if (!this.isOfflineMode && now - this.lastBroadcastAt >= 42) {
                                 this.lastBroadcastAt = now;
                                 this.broadcastGameFrame();
                             }
@@ -2317,12 +2463,11 @@
                 }
             }
 
-            // 房主權威 60fps 模擬
             stepHostSimulation(dt, now) {
                 const g = this.game;
                 const paddles = g.paddles;
 
-                // 1) 更新所有玩家 360° 橫棒位置（僅同圈互不重疊；不同圈可自由錯身；AI 套用獨立速度係數）
+                // 1) 更新橫棒（同圈互不重疊；不同圈自由滑動；平順過渡半徑）
                 paddles.forEach(p => {
                     const targetR = g.ringRadii[p.ringIndex] || g.ringRadii[0];
                     p.visualR += (targetR - p.visualR) * Math.min(1, dt * 10);
@@ -2358,7 +2503,7 @@
                     }
                 });
 
-                // 2) 發球階段：重開球嚴格回復最原本速度（rallyHits = 0, speedLevel = 1, baseSpeed）
+                // 2) 發球階段：重開球嚴格回復原始速度
                 if (g.phase === 'serve') {
                     g.phaseTimer -= dt;
                     g.ball.x = CENTER_X;
@@ -2389,14 +2534,16 @@
                             this.finishMatchToPodium();
                             return;
                         }
-                        // 多圈模式：每回合重開球自動內外圈輪替
+
+                        // 多圈模式：每回合自動輪替圈層
                         if (g.ringCount > 1) {
                             paddles.forEach(p => {
                                 p.ringIndex = (p.ringIndex + 1) % g.ringCount;
                             });
+                            g.ringRotateFxId += 1;
+                            this.triggerRingRotateAlert();
                         }
 
-                        // 重開下一球：回復最原本速度並清空連擊
                         g.phase = 'serve';
                         g.phaseTimer = 1.25;
                         g.serveAngle = Math.random() * Math.PI * 2;
@@ -2416,7 +2563,7 @@
                     return;
                 }
 
-                // 4) 球體高精準子步進（防止高速穿過短橫棒）
+                // 4) 高精準子步進
                 const subSteps = 3;
                 const subDt = dt / subSteps;
                 for (let s = 0; s < subSteps; s++) {
@@ -2425,7 +2572,6 @@
 
                     this.resolvePaddleCollisions(g);
 
-                    // 四方邊緣出界偵測（上、下、左、右）
                     const b = g.ball;
                     if (b.x - b.r <= 0 || b.x + b.r >= ARENA_SIZE || b.y - b.r <= 0 || b.y + b.r >= ARENA_SIZE) {
                         this.handleOutOfBounds(g);
@@ -2434,17 +2580,14 @@
                 }
             }
 
-            // 電腦機器人 AI：加入獨立反應延遲、預測差異、瞄準誤差與球遠離時的微幅巡邏／停頓
             computeBotDir(bot, g, now) {
                 if (g.phase === 'round_over') return 0;
 
-                // 依照每位機器人的反應週期做決策節流，避免多個 AI 同步抽動
                 if (now < bot.botDecisionAt) {
                     return bot.botCachedDir;
                 }
                 bot.botDecisionAt = now + bot.botReactionMs * (0.7 + Math.random() * 0.65);
 
-                // 週期性微調瞄準抖動
                 if (now > bot.botNextJitterAt) {
                     bot.botJitter = (Math.random() - 0.5) * 0.14;
                     bot.botNextJitterAt = now + 380 + Math.random() * 680;
@@ -2454,7 +2597,6 @@
                 let desiredDir = 0;
 
                 if (g.phase === 'serve') {
-                    // 發球準備時，部分機器人稍微分散站位或提早預判，不全部擠向同一點
                     const serveOffset = bot.botAimBias * 2.2 + bot.botJitter;
                     const diff = signedAngleDiff(bot.angle, normAngle(g.serveAngle + serveOffset));
                     desiredDir = Math.abs(diff) < bot.botDeadzone + 0.04 ? 0 : (diff > 0 ? 1 : -1);
@@ -2464,13 +2606,10 @@
                     const dy = b.y - CENTER_Y;
                     const dist = Math.hypot(dx, dy);
                     const speed = Math.hypot(b.vx, b.vy) || 1;
-
-                    // 計算球是否正在飛向此機器人所在的扇區與外方向
                     const radialOutSpeed = dist > 1 ? (dx * b.vx + dy * b.vy) / dist : 0;
                     const ballAngle = Math.atan2(dy, dx);
                     const angularDistNow = Math.abs(signedAngleDiff(bot.angle, ballAngle));
 
-                    // 若球正往反方向飛遠且不在威脅區內，允許偶爾小幅巡邏或短暫停頓
                     if (radialOutSpeed < -40 && angularDistNow > 0.75) {
                         if (now < bot.botPauseUntil) {
                             desiredDir = 0;
@@ -2491,7 +2630,6 @@
                             }
                         }
                     } else {
-                        // 積極防守：依個人預測係數推算球抵達所屬圓軌的攔截角
                         const rawTime = (myRingR - dist) / speed;
                         const timeToOrbit = Math.max(0, Math.min(0.48, rawTime * bot.botPredScale));
                         const predX = b.x + b.vx * timeToOrbit;
@@ -2506,7 +2644,7 @@
                 return desiredDir;
             }
 
-            // 球與多圈短橫棒碰撞：單向穿透（僅向內側反彈向外飛來的球）+ 每連續 10 擊加速
+            // 單向穿透碰撞（僅向內側反彈向外飛來的球）+ 每 10 擊加速
             resolvePaddleCollisions(g) {
                 const b = g.ball;
                 const hitRadius = b.r + PADDLE_THICKNESS * 0.5;
@@ -2520,8 +2658,6 @@
                     const cosA = Math.cos(p.angle);
                     const sinA = Math.sin(p.angle);
 
-                    // 單向穿透核心檢查：只有當球正「朝外飛向橫棒內側」（速度在向外法線分量 > 0）才判定反彈
-                    // 外圈反彈回中央的球（向內移動）將直接穿透前方內圈／中圈橫棒！
                     const velOutward = b.vx * cosA + b.vy * sinA;
                     if (velOutward <= 0) continue;
 
@@ -2548,11 +2684,9 @@
                         const inwardX = -cosA;
                         const inwardY = -sinA;
 
-                        // 必須從橫棒「向內側」撞入才反彈，防止背面擦邊誤彈
                         const dotInward = nx * inwardX + ny * inwardY;
                         if (dotInward < -0.25) continue;
 
-                        // 推離橫棒內側防沾黏
                         b.x = closestX + inwardX * (hitRadius + 1.5);
                         b.y = closestY + inwardY * (hitRadius + 1.5);
 
@@ -2560,7 +2694,6 @@
                         const baseInwardAngle = Math.atan2(inwardY, inwardX);
                         const reflectAngle = baseInwardAngle - offsetRatio * 0.72;
 
-                        // 累計本回合連續接球次數；每滿 10 次提升球速等級！
                         g.rallyHits += 1;
                         let didSpeedUp = false;
                         if (g.rallyHits % HITS_PER_SPEEDUP === 0) {
@@ -2594,7 +2727,6 @@
                 }
             }
 
-            // 出界結算：最接近出界球者 -1 分，最後碰球者 +1 分
             handleOutOfBounds(g) {
                 const b = g.ball;
                 const exitX = Math.max(0, Math.min(ARENA_SIZE, b.x));
@@ -2636,7 +2768,7 @@
                 this.showRoundOverlay(g.roundInfo);
                 this.renderScoreboard();
                 this.playRoundSound(g.roundInfo);
-                this.broadcastGameFrame();
+                if (!this.isOfflineMode) this.broadcastGameFrame();
             }
 
             playRoundSound(info) {
@@ -2659,9 +2791,9 @@
                 const winner = info.winnerId ? this.game.paddles.find(p => p.id === info.winnerId) : null;
                 const loser = info.loserId ? this.game.paddles.find(p => p.id === info.loserId) : null;
 
-                titleEl.textContent = this.t('outTitle');
-                winEl.textContent = winner ? this.t('winLine')(winner.avatar, winner.name) : this.t('noHitterLine');
-                loseEl.textContent = loser ? this.t('loseLine')(loser.avatar, loser.name) : '';
+                if (titleEl) titleEl.textContent = this.t('outTitle');
+                if (winEl) winEl.textContent = winner ? this.t('winLine')(winner.avatar, winner.name) : this.t('noHitterLine');
+                if (loseEl) loseEl.textContent = loser ? this.t('loseLine')(loser.avatar, loser.name) : '';
 
                 if (ringEl) {
                     if (this.game.ringCount === 2) {
@@ -2678,7 +2810,7 @@
                 overlay.classList.remove('hidden');
             }
 
-            async finishMatchToPodium() {
+            finishMatchToPodium() {
                 if (!this.isHost || !this.game) return;
                 const finalStats = {};
                 this.game.paddles.forEach(p => {
@@ -2692,15 +2824,14 @@
                         hits: p.hits
                     };
                 });
-                await this.publishRoomState({
+                this.publishRoomState({
                     status: 'podium',
                     playerStats: finalStats
                 });
             }
 
-            // 房主以精簡格式廣播影格（~24Hz）
             broadcastGameFrame() {
-                if (!this.isHost || !this.mqttClient || !this.roomCode || !this.game) return;
+                if (!this.isHost || this.isOfflineMode || !this.mqttClient || !this.roomCode || !this.game) return;
                 const g = this.game;
                 const payload = {
                     ph: g.phase,
@@ -2708,7 +2839,6 @@
                     sa: Math.round(g.serveAngle * 1000) / 1000,
                     rh: g.rallyHits,
                     sl: g.speedLevel,
-                    rr: g.roundRotationOffset,
                     rf: g.ringRotateFxId,
                     b: [
                         Math.round(g.ball.x * 10) / 10,
@@ -2734,7 +2864,6 @@
                 } catch (e) {}
             }
 
-            // 訪客套用房主影格
             applyIncomingFrame(frame) {
                 if (!this.game || !frame) return;
                 const g = this.game;
@@ -2742,6 +2871,7 @@
                 const prevRally = g.rallyHits;
                 const prevLv = g.speedLevel;
                 let ringChanged = false;
+                let scoreChanged = false;
 
                 g.phase = frame.ph;
                 g.phaseTimer = frame.pt;
@@ -2758,7 +2888,6 @@
                     g.ball.vy = frame.b[3];
                 }
 
-                let scoreChanged = false;
                 if (Array.isArray(frame.p)) {
                     frame.p.forEach(([pid, ang, sc, ht, rIdx]) => {
                         const pad = g.paddles.find(x => x.id === pid);
@@ -2781,33 +2910,8 @@
                     this.updateRallyHud();
                 }
 
-                let scoreChanged = false;
-                let myRingChanged = false;
-                if (Array.isArray(frame.p)) {
-                    frame.p.forEach(([pid, ang, rIdx, sc, ht]) => {
-                        const pad = g.paddles.find(x => x.id === pid);
-                        if (pad) {
-                            if (pad.ringIndex !== rIdx) {
-                                pad.ringIndex = rIdx;
-                                pad.angle = ang; // 切換圈層時立即對齊新起始角
-                                if (pid === this.userId) myRingChanged = true;
-                            }
-                            pad.targetAngle = ang;
-                            if (pad.score !== sc) {
-                                pad.score = sc;
-                                scoreChanged = true;
-                            }
-                            pad.hits = ht;
-                        }
-                    });
-                }
-
-                if (myRingChanged) this.updateLocalRingHud();
-                if (prevRally !== g.rallyHits || prevLv !== g.speedLevel) this.updateRallyHud();
-
                 if (frame.rf && frame.rf !== this.lastRingRotateFxId) {
                     this.lastRingRotateFxId = frame.rf;
-                    this.updateLocalRingHud();
                     this.triggerRingRotateAlert();
                 }
 
@@ -2845,7 +2949,6 @@
                 if (scoreChanged) this.renderScoreboard();
             }
 
-            // 訪客端平滑插值
             stepGuestInterpolation(dt) {
                 const g = this.game;
                 const lerpFactor = Math.min(1, dt * 20);
@@ -2863,7 +2966,7 @@
                 }
             }
 
-            // ==================== 10. 粒子、震波與 800x800 多圈霓虹競技場繪製 ====================
+            // ==================== 9. 粒子、震波與 800x800 多圈霓虹競技場繪製 ====================
             spawnHitParticles(x, y, color, count = 12) {
                 for (let i = 0; i < count; i++) {
                     const a = Math.random() * Math.PI * 2;
@@ -2948,7 +3051,9 @@
                 ctx.fillText('OUT', 28, 22);
                 ctx.fillText('OUT', ARENA_SIZE - 28, 22);
                 ctx.fillText('OUT', 28, ARENA_SIZE - 12);
-                // 3) 360° 多圈環形軌道虛線（依 1~3 圈動態繪製）
+                ctx.fillText('OUT', ARENA_SIZE - 28, ARENA_SIZE - 12);
+
+                // 3) 360° 多圈環形軌道虛線
                 g.ringRadii.forEach((r, idx) => {
                     ctx.save();
                     ctx.strokeStyle = idx === g.ringRadii.length - 1
@@ -2998,7 +3103,7 @@
                 }
                 ctx.restore();
 
-                // 5) 10 擊加速霓虹衝擊波
+                // 5) 霓虹衝擊波
                 this.shockwaves.forEach(sw => {
                     ctx.save();
                     ctx.globalAlpha = sw.alpha;
@@ -3012,7 +3117,7 @@
                     ctx.restore();
                 });
 
-                // 6) 出界結算連線（出界點 ↔ 最接近玩家）
+                // 6) 出界結算連線
                 if (g.phase === 'round_over' && g.roundInfo) {
                     const { exitX, exitY, loserId } = g.roundInfo;
                     const loser = g.paddles.find(p => p.id === loserId);
@@ -3039,7 +3144,7 @@
                     ctx.restore();
                 }
 
-                // 7) 繪製所有玩家的 360° 橫棒（內圈較短；向內側繪製發光白線標示單向反彈面）
+                // 7) 繪製所有玩家的 360° 橫棒（向內側繪製發光白線標示單向反彈面）
                 g.paddles.forEach(p => {
                     const isMe = p.id === this.userId;
                     const ringR = p.visualR || g.ringRadii[p.ringIndex] || g.ringRadii[0];
@@ -3060,11 +3165,10 @@
 
                     const w = halfLen * 2;
                     const h = PADDLE_THICKNESS;
-                    ctx.beginPath();
-                    ctx.roundRect(-halfLen, -h / 2, w, h, h / 2);
+                    drawRoundRect(ctx, -halfLen, -h / 2, w, h, h / 2);
                     ctx.fill();
 
-                    // 向內側發光反彈面（局部座標 y = +h/2 指向圓心）
+                    // 向內側發光反彈面
                     ctx.shadowBlur = 8;
                     ctx.shadowColor = '#ffffff';
                     ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
@@ -3079,13 +3183,11 @@
                         ctx.shadowBlur = 0;
                         ctx.strokeStyle = '#ffffff';
                         ctx.lineWidth = 2.4;
-                        ctx.beginPath();
-                        ctx.roundRect(-halfLen, -h / 2, w, h, h / 2);
+                        drawRoundRect(ctx, -halfLen, -h / 2, w, h, h / 2);
                         ctx.stroke();
                     }
                     ctx.restore();
 
-                    // 在橫棒外側繪製玩家頭像（多圈時微調偏移避免重疊）
                     const avatarOffset = g.ringCount >= 3 ? 22 : (g.ringCount === 2 ? 25 : 30);
                     const avatarDist = ringR + avatarOffset;
                     const ax = CENTER_X + avatarDist * cosA;
@@ -3135,7 +3237,7 @@
                     ctx.restore();
                 }
 
-                // 9) 球體運動軌跡殘影
+                // 9) 球體軌跡殘影
                 for (let i = 0; i < this.ballTrail.length; i++) {
                     const tr = this.ballTrail[i];
                     const ratio = (i + 1) / this.ballTrail.length;
@@ -3163,7 +3265,7 @@
                 ctx.stroke();
                 ctx.restore();
 
-                // 11) 擊球／出界粒子特效
+                // 11) 粒子特效
                 this.particles.forEach(pt => {
                     ctx.save();
                     ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
@@ -3177,7 +3279,7 @@
                 ctx.restore();
             }
 
-            // ==================== 11. 頒獎台與紙花慶祝 ====================
+            // ==================== 10. 頒獎台與紙花慶祝 ====================
             getSortedPlayers(playersObj) {
                 return Object.values(playersObj).sort((a, b) => {
                     if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
@@ -3200,9 +3302,12 @@
                         return;
                     }
                     if (card) card.classList.remove('invisible');
-                    document.getElementById(`podium-${rank}-avatar`).textContent = player.avatar || '🏅';
-                    document.getElementById(`podium-${rank}-name`).textContent = player.name || '-';
-                    document.getElementById(`podium-${rank}-score`).textContent = `${player.score || 0} ${ptsUnit}`;
+                    const avEl = document.getElementById(`podium-${rank}-avatar`);
+                    const nmEl = document.getElementById(`podium-${rank}-name`);
+                    const scEl = document.getElementById(`podium-${rank}-score`);
+                    if (avEl) avEl.textContent = player.avatar || '🏅';
+                    if (nmEl) nmEl.textContent = player.name || '-';
+                    if (scEl) scEl.textContent = `${player.score || 0} ${ptsUnit}`;
                 };
 
                 setSlot(1, sorted[0]);
@@ -3210,44 +3315,46 @@
                 setSlot(3, sorted[2]);
 
                 const listEl = document.getElementById('final-rankings-list');
-                listEl.innerHTML = '';
-                sorted.forEach((p, idx) => {
-                    const isMe = p.id === this.userId;
-                    const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-                    const row = document.createElement('div');
-                    row.className = `flex items-center justify-between p-3 rounded-2xl border ${
-                        isMe ? 'bg-amber-400/20 border-amber-400/60' : 'bg-white/5 border-white/10'
-                    }`;
-                    row.innerHTML = `
-                        <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-8 text-center font-black text-sm">${medal}</span>
-                            <span class="text-2xl">${this.escapeHtml(p.avatar)}</span>
-                            <div class="min-w-0">
-                                <div class="text-sm font-black text-white truncate">${this.escapeHtml(p.name)}</div>
-                                <div class="text-[11px] text-purple-300">${this.t('podiumStat')(p.hits || 0)}</div>
+                if (listEl) {
+                    listEl.innerHTML = '';
+                    sorted.forEach((p, idx) => {
+                        const isMe = p.id === this.userId;
+                        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                        const row = document.createElement('div');
+                        row.className = `flex items-center justify-between p-3 rounded-2xl border ${
+                            isMe ? 'bg-amber-400/20 border-amber-400/60' : 'bg-white/5 border-white/10'
+                        }`;
+                        row.innerHTML = `
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-8 text-center font-black text-sm">${medal}</span>
+                                <span class="text-2xl">${this.escapeHtml(p.avatar)}</span>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-black text-white truncate">${this.escapeHtml(p.name)}</div>
+                                    <div class="text-[11px] text-purple-300">${this.t('podiumStat')(p.hits || 0)}</div>
+                                </div>
                             </div>
-                        </div>
-                        <div class="text-lg font-black text-amber-300 shrink-0">${p.score || 0} ${ptsUnit}</div>
-                    `;
-                    listEl.appendChild(row);
-                });
+                            <div class="text-lg font-black text-amber-300 shrink-0">${p.score || 0} ${ptsUnit}</div>
+                        `;
+                        listEl.appendChild(row);
+                    });
+                }
 
                 const restartBtn = document.getElementById('podium-host-restart-btn');
                 const guestWait = document.getElementById('podium-guest-wait-text');
                 if (this.isHost) {
-                    restartBtn.classList.remove('hidden');
-                    guestWait.classList.add('hidden');
+                    restartBtn?.classList.remove('hidden');
+                    guestWait?.classList.add('hidden');
                 } else {
-                    restartBtn.classList.add('hidden');
-                    guestWait.classList.remove('hidden');
+                    restartBtn?.classList.add('hidden');
+                    guestWait?.classList.remove('hidden');
                 }
             }
 
-            async returnToLobby() {
+            returnToLobby() {
                 if (!this.isHost || !this.roomData) return;
                 sfx.click();
                 this.stopGameLoop();
-                await this.publishRoomState({
+                this.publishRoomState({
                     status: 'lobby',
                     gameId: Date.now().toString(36)
                 });
@@ -3307,10 +3414,10 @@
             }
         }
 
-        // 啟動應用程式
-        window.onload = function () {
+        // 立即於 DOM 就緒時啟動應用程式
+        document.addEventListener('DOMContentLoaded', () => {
             window.app = new Pong360App();
-        };
+        });
     </script>
 </body>
 </html>
