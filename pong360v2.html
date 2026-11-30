@@ -69,15 +69,15 @@
             animation: floatSlow 3.2s ease-in-out infinite;
         }
 
-        @keyframes speedBannerPop {
-            0% { opacity: 0; transform: scale(0.7); }
-            18% { opacity: 1; transform: scale(1.08); }
+        @keyframes centerBannerPop {
+            0% { opacity: 0; transform: scale(0.72); }
+            18% { opacity: 1; transform: scale(1.06); }
             30% { opacity: 1; transform: scale(1); }
             80% { opacity: 1; transform: scale(1); }
-            100% { opacity: 0; transform: scale(1.12); }
+            100% { opacity: 0; transform: scale(1.1); }
         }
-        .animate-speed-alert {
-            animation: speedBannerPop 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        .animate-center-banner {
+            animation: centerBannerPop 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         /* 全螢幕遊戲背景與畫布 */
@@ -92,7 +92,7 @@
             display: block;
             border-radius: 1rem;
             background: radial-gradient(circle at center, #140c30 0%, #090517 100%);
-            box-shadow: 0 0 36px rgba(244, 63, 94, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 36px rgba(244, 63, 94, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.08);
             touch-action: none;
         }
 
@@ -162,7 +162,7 @@
                 <h1 class="text-lg sm:text-xl font-black tracking-tight leading-none bg-gradient-to-r from-cyan-300 via-white to-fuchsia-300 bg-clip-text text-transparent" data-i18n="appTitle">
                     360° 霓虹 Pong 大亂鬥
                 </h1>
-                <p class="text-[11px] text-purple-300 font-semibold" data-i18n="appSubtitle">即時多人環形彈球競技場</p>
+                <p class="text-[11px] text-purple-300 font-semibold" data-i18n="appSubtitle">即時多人多圈彈球競技場</p>
             </div>
         </div>
 
@@ -190,13 +190,13 @@
         <section id="view-home" class="w-full max-w-4xl animate-pop">
             <div class="text-center mb-6 sm:mb-8">
                 <span class="inline-block px-4 py-1.5 rounded-full bg-cyan-400/20 text-cyan-300 border border-cyan-400/30 text-xs sm:text-sm font-bold mb-3" data-i18n="heroBadge">
-                    🏓 全螢幕 360° 競技 · 每 20 擊加速 · 5 分制極限對決
+                    🏓 最多 15 人 1~3 圈輪替 · 每 10 擊加速 · 5 分制對決
                 </span>
                 <h2 class="text-3xl sm:text-5xl font-black tracking-tight mb-2 drop-shadow-md" data-i18n="heroHeading">
                     召集好友，展開 360° Pong 亂鬥！
                 </h2>
                 <p class="text-sm sm:text-base text-purple-200 max-w-2xl mx-auto" data-i18n="heroDesc">
-                    四方邊緣全為出界區！按螢幕左／右半邊控制精簡橫棒 360° 繞圈接球（互不重疊），每連續 20 擊加速，重開球回復原速，先達 5 分奪冠！
+                    四方邊緣全為出界區！按螢幕左半（逆時針 ↺）／右半（順時針 ↻）移動橫棒，超過 5 人自動分層多圈並單向穿透，每 10 擊加速、重開球回復原速！
                 </p>
             </div>
 
@@ -228,7 +228,7 @@
                     </div>
 
                     <p class="text-[11px] text-purple-300/80 mt-4 pt-3 border-t border-white/10" data-i18n="crossDeviceHint">
-                        💡 跨裝置連線免註冊，支援全螢幕左右觸控長按與電腦鍵盤（← / → 或 A / D）同場競技。
+                        💡 跨裝置連線免註冊，支援全螢幕左半（逆時針 ↺）／右半（順時針 ↻）觸控長按，以及鍵盤 ← / → 或 A / D。
                     </p>
                 </div>
 
@@ -268,8 +268,8 @@
 
                             <div class="p-3.5 rounded-2xl bg-indigo-950/50 border border-indigo-400/25 text-xs text-purple-200 space-y-1">
                                 <p class="font-bold text-amber-300" data-i18n="rulesTitle">🏆 5 分制進階規則：</p>
-                                <p data-i18n="rule1">• 精簡短橫棒 360° 繞圈移動，玩家間互不重疊，考驗精準卡位！</p>
-                                <p data-i18n="rule2">• 每連續成功接球 20 次，球速大幅提升；出界重開球後回復最原本速度。</p>
+                                <p data-i18n="rule1">• 支援 2~15 人：6~10 人分內外兩圈、11~15 人分三圈（內圈較短），每回合重開球自動輪替圈層。</p>
+                                <p data-i18n="rule2">• 單向穿透反彈（僅橫棒向內白線側反彈）；每連續接球 10 次球速提升，出界重開球回復原速。</p>
                                 <p data-i18n="rule3">• 四邊出界時「最後碰球者 +1 分」、「最接近球者 -1 分」，先達 5 分稱王！</p>
                             </div>
                         </div>
@@ -320,8 +320,11 @@
                             <span id="lobby-speed-badge" class="px-2.5 py-0.5 rounded-lg bg-fuchsia-400/20 text-fuchsia-200 text-xs font-bold">
                                 ⚡ 標準球速
                             </span>
+                            <span id="lobby-rings-badge" class="px-2.5 py-0.5 rounded-lg bg-cyan-400/20 text-cyan-200 text-xs font-bold border border-cyan-400/30">
+                                ⭕ 單圈競技
+                            </span>
                             <span class="px-2.5 py-0.5 rounded-lg bg-emerald-400/20 text-emerald-300 text-xs font-bold">
-                                👥 <span id="lobby-player-count">1</span> / 10 <span data-i18n="playerUnit">人</span>
+                                👥 <span id="lobby-player-count">1</span> / 15 <span data-i18n="playerUnit">人</span>
                             </span>
                         </div>
                         <div class="flex items-center justify-center md:justify-start gap-3">
@@ -365,7 +368,7 @@
                     </div>
 
                     <p class="text-xs text-purple-300" data-i18n="hostHint">
-                        💡 需至少 2 名玩家才可開戰（單人試玩請點「加入電腦機器人」）。開戰後將自動切換全螢幕競技場，先達 5 分奪冠！
+                        💡 支援 2~15 人同場（6~10 人自動分內外兩圈、11~15 人分三圈），單人試玩可多次點擊「加入電腦機器人」體驗多圈輪替！
                     </p>
                 </div>
 
@@ -378,7 +381,7 @@
 
                 <!-- 玩家名單網格 -->
                 <div>
-                    <h3 class="text-sm font-bold text-purple-200 mb-3" data-i18n="playersListTitle">參賽選手清單（最多 10 人）</h3>
+                    <h3 class="text-sm font-bold text-purple-200 mb-3" data-i18n="playersListTitle">參賽選手清單（最多 15 人 · 6人起雙圈 / 11人起三圈）</h3>
                     <div id="lobby-players-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 max-h-[340px] overflow-y-auto custom-scroll p-1">
                         <!-- 由 JS 動態填入 -->
                     </div>
@@ -390,9 +393,14 @@
         <section id="view-game" class="hidden fixed inset-0 w-screen h-[100dvh] flex flex-col overflow-hidden z-30">
             <!-- 極簡超薄頂部 HUD 列 (~44px) -->
             <div id="game-hud" class="h-11 w-full px-2 sm:px-3 flex items-center justify-between gap-2 bg-slate-950/75 backdrop-blur-md border-b border-white/10 shrink-0 z-20">
-                <!-- 左側：連擊進度與速度等級 -->
-                <div id="hud-rally-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-950/85 border border-cyan-400/30 text-[11px] sm:text-xs font-black text-cyan-200 shrink-0 whitespace-nowrap">
-                    ⚡ <span id="hud-rally-text">連擊 0/20 · 速度 x1.00</span>
+                <!-- 左側：連擊進度、速度等級與圈層徽章 -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <div id="hud-rally-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-950/85 border border-cyan-400/30 text-[11px] sm:text-xs font-black text-cyan-200 whitespace-nowrap">
+                        ⚡ <span id="hud-rally-text">連擊 0/10 · Lv.1 (x1.00)</span>
+                    </div>
+                    <div id="hud-ring-pill" class="hidden items-center gap-1 px-2 py-1 rounded-xl bg-fuchsia-950/85 border border-fuchsia-400/40 text-[11px] sm:text-xs font-black text-fuchsia-200 whitespace-nowrap">
+                        🎯 <span id="hud-ring-text">內圈</span>
+                    </div>
                 </div>
 
                 <!-- 中間：精簡玩家分數橫向滾動條 -->
@@ -419,9 +427,83 @@
                 <!-- 動態計算最大正方形面積的 HTML5 Canvas -->
                 <canvas id="pong-canvas"></canvas>
 
-                <!-- 連續 20 擊加速懸浮提示 -->
+                <!-- 連續 10 擊加速懸浮提示 -->
                 <div id="speed-alert-overlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center z-20">
                     <div id="speed-alert-box" class="px-5 py-2.5 rounded-2xl bg-amber-400/95 text-slate-950 font-black text-base sm:text-xl shadow-[0_0_40px_rgba(251,191,36,0.75)] border-2 border-white">
+                        ⚡ 連續 10 擊！球速提升 Lv.2
+                    </div>
+                </div>
+
+                <!-- 出界結算懸浮橫幅 -->
+                <div id="round-overlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center p-4 z-20">
+                    <div class="bg-slate-950/90 backdrop-blur-md border-2 border-white/25 rounded-3xl px-5 py-4 text-center shadow-2xl max-w-[88%] animate-pop">
+                        <div id="round-overlay-title" class="text-lg sm:text-xl font-black text-amber-300 mb-1">💥 球已出界！</div>
+                        <div id="round-overlay-win" class="text-sm sm:text-base font-extrabold text-emerald-300"></div>
+                        <div id="round-overlay-lose" class="text-sm sm:text-base font-extrabold text-rose-400 mt-0.5"></div>
+                        <div id="round-overlay-ring" class="hidden text-xs font-extrabold text-fuchsia-300 mt-1"></div>
+                        <div id="round-overlay-reset" class="text-[11px] font-bold text-cyan-300/90 mt-1">🔄 下一球回復原始速度</div>
+                    </div>
+                </div>
+
+                <!-- 角落半透明「逆時針 / 順時針」旋轉方向提示（不佔用畫布高度） -->
+                <div id="hint-left" class="corner-hint pointer-events-none absolute bottom-3 left-3 px-2.5 py-2 rounded-2xl bg-slate-950/55 border border-white/20 flex flex-col items-center justify-center text-white/75 opacity-75 z-10 min-w-[54px]">
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                        <path d="M3 3v5h5" />
+                    </svg>
+                    <span class="text-[10px] font-black tracking-tight leading-none mt-0.5" data-i18n="dirCCW">逆時針</span>
+                </div>
+                <div id="hint-right" class="corner-hint pointer-events-none absolute bottom-3 right-3 px-2.5 py-2 rounded-2xl bg-slate-950/55 border border-white/20 flex flex-col items-center justify-center text-white/75 opacity-75 z-10 min-w-[54px]">
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+                        <path d="M21 3v5h-5" />
+                    </svg>
+                    <span class="text-[10px] font-black tracking-tight leading-none mt-0.5" data-i18n="dirCW">順時針</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 3：全螢幕 360° Pong 競技場（盡用畫面空間） ==================== -->
+        <section id="view-game" class="hidden fixed inset-0 w-screen h-[100dvh] flex flex-col overflow-hidden z-30">
+            <!-- 極簡超薄頂部 HUD 列 (~44px) -->
+            <div id="game-hud" class="h-11 w-full px-2 sm:px-3 flex items-center justify-between gap-1.5 sm:gap-2 bg-slate-950/80 backdrop-blur-md border-b border-white/10 shrink-0 z-20">
+                <!-- 左側：當前所屬圈層徽章 + 連擊速度 -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="hud-ring-badge" class="px-2 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-[11px] sm:text-xs font-black text-cyan-200 whitespace-nowrap">
+                        ⭕ 主圈
+                    </span>
+                    <div id="hud-rally-pill" class="flex items-center gap-1 px-2 py-1 rounded-xl bg-indigo-950/85 border border-cyan-400/30 text-[11px] sm:text-xs font-black text-cyan-200 whitespace-nowrap">
+                        ⚡ <span id="hud-rally-text">0/20 · Lv.1</span>
+                    </div>
+                </div>
+
+                <!-- 中間：精簡玩家分數橫向滾動條 -->
+                <div id="game-scoreboard" class="flex-1 flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-1">
+                    <!-- 由 JS 動態填入 -->
+                </div>
+
+                <!-- 右側：靜音 / 房主結束 / 離開小按鈕 -->
+                <div class="flex items-center gap-1 shrink-0">
+                    <button id="hud-btn-mute" onclick="app.toggleMute()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-sm transition" title="開關音效">
+                        🔊
+                    </button>
+                    <button id="game-host-return-btn" onclick="app.confirmHostReturnLobby()" class="hidden px-2 h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/35 text-amber-200 text-xs font-bold transition whitespace-nowrap" data-i18n="btnEndMatchShort">
+                        ⏹ 回大廳
+                    </button>
+                    <button onclick="app.confirmLeaveToHome()" class="w-8 h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-rose-200 flex items-center justify-center text-sm font-bold transition" title="離開房間">
+                        🚪
+                    </button>
+                </div>
+            </div>
+
+            <!-- 全螢幕遊戲與左右觸控區（盡用剩餘所有視窗面積） -->
+            <div id="game-stage" class="flex-1 w-full relative flex items-center justify-center overflow-hidden p-1">
+                <!-- 動態計算最大正方形面積的 HTML5 Canvas -->
+                <canvas id="pong-canvas"></canvas>
+
+                <!-- 中央事件橫幅（20 擊加速 / 內外圈輪替共用，不阻塞操作） -->
+                <div id="center-alert-overlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center z-20 px-4">
+                    <div id="center-alert-box" class="px-5 py-2.5 rounded-2xl bg-amber-400/95 text-slate-950 font-black text-base sm:text-xl shadow-[0_0_40px_rgba(251,191,36,0.75)] border-2 border-white text-center">
                         ⚡ 連續 20 擊！球速提升 Lv.2
                     </div>
                 </div>
@@ -432,7 +514,8 @@
                         <div id="round-overlay-title" class="text-lg sm:text-xl font-black text-amber-300 mb-1">💥 球已出界！</div>
                         <div id="round-overlay-win" class="text-sm sm:text-base font-extrabold text-emerald-300"></div>
                         <div id="round-overlay-lose" class="text-sm sm:text-base font-extrabold text-rose-400 mt-0.5"></div>
-                        <div id="round-overlay-reset" class="text-[11px] font-bold text-cyan-300/90 mt-1.5">🔄 下一球回復原始速度</div>
+                        <div id="round-overlay-net" class="hidden text-xs sm:text-sm font-bold text-amber-200 mt-1"></div>
+                        <div id="round-overlay-reset" class="text-[11px] font-bold text-cyan-300/90 mt-1.5">🔄 重開球將回復原始速度</div>
                     </div>
                 </div>
 
@@ -520,7 +603,7 @@
             zh: {
                 pageTitle: "360° 霓虹 Pong 大亂鬥 - 即時多人連線競技場",
                 appTitle: "360° 霓虹 Pong 大亂鬥",
-                appSubtitle: "即時多人環形彈球競技場",
+                appSubtitle: "即時多人多圈彈球競技場",
                 connReady: "即時多人連線就緒",
                 connConnected: "已連線",
                 connCreating: "正在建立房間...",
@@ -530,14 +613,14 @@
                 confirmTitle: "確認操作",
                 cancel: "取消",
                 confirm: "確定",
-                heroBadge: "🏓 全螢幕 360° 競技 · 每 20 擊加速 · 5 分制極限對決",
+                heroBadge: "🏓 最多 15 人 1~3 圈輪替 · 每 10 擊加速 · 5 分制對決",
                 heroHeading: "召集好友，展開 360° Pong 亂鬥！",
-                heroDesc: "四方邊緣全為出界區！按螢幕左／右半邊控制精簡橫棒 360° 繞圈接球（互不重疊），每連續 20 擊加速，重開球回復原速，先達 5 分奪冠！",
+                heroDesc: "四方邊緣全為出界區！按螢幕左半（逆時針 ↺）／右半（順時針 ↻）移動橫棒，超過 5 人自動分層多圈並單向穿透，每 10 擊加速、重開球回復原速！",
                 step1Title: "步驟一：設定你的參賽角色",
                 nicknameLabel: "你的暱稱（最多 12 字）",
                 nicknamePlaceholder: "輸入酷炫暱稱...",
                 avatarLabel: "挑選專屬頭像",
-                crossDeviceHint: "💡 跨裝置連線免註冊，支援全螢幕左右觸控長按與電腦鍵盤（← / → 或 A / D）同場競技。",
+                crossDeviceHint: "💡 跨裝置連線免註冊，支援全螢幕左半（逆時針 ↺）／右半（順時針 ↻）觸控長按，以及鍵盤 ← / → 或 A / D。",
                 step2Title: "步驟二：創建或加入對戰房間",
                 tabCreate: "✨ 創建新房間",
                 tabJoin: "🔑 輸入密碼加入",
@@ -551,8 +634,8 @@
                 speedShort_normal: "⚡ 標準球速",
                 speedShort_fast: "🔥 快速球速",
                 rulesTitle: "🏆 5 分制進階規則：",
-                rule1: "• 精簡短橫棒 360° 繞圈移動，玩家間互不重疊，考驗精準卡位！",
-                rule2: "• 每連續成功接球 20 次，球速大幅提升；出界重開球後回復最原本速度。",
+                rule1: "• 支援 2~15 人：6~10 人分內外兩圈、11~15 人分三圈（內圈較短），每回合重開球自動輪替圈層。",
+                rule2: "• 單向穿透反彈（僅橫棒向內白線側反彈）；每連續接球 10 次球速提升，出界重開球回復原速。",
                 rule3: "• 四邊出界時「最後碰球者 +1 分」、「最接近球者 -1 分」，先達 5 分稱王！",
                 btnCreateRoom: "🚀 立即創建對戰房間",
                 btnCreatingRoom: "⏳ 正在建立雲端對戰房間...",
@@ -571,9 +654,9 @@
                 lobbySpeedLabel: "🏓 初始球速：",
                 btnAddBot: "🤖 加入電腦機器人",
                 btnStartGame: "🚀 開始 5 分制對決！",
-                hostHint: "💡 需至少 2 名玩家才可開戰（單人試玩請點「加入電腦機器人」）。開戰後將自動切換全螢幕競技場，先達 5 分奪冠！",
+                hostHint: "💡 需至少 2 名玩家才可開戰（單人試玩請點「加入電腦機器人」）。開戰後自動切換全螢幕，6人起雙圈、11人起三圈輪替，先達 5 分奪冠！",
                 guestWaitBanner: "⏳ 已成功進入房間！請等待房主按下「開始 5 分制對決」...",
-                playersListTitle: "參賽選手清單（最多 10 人）",
+                playersListTitle: "參賽選手清單（最多 15 人 · 6人起雙圈 / 11人起三圈）",
                 btnEndMatchShort: "⏹ 回大廳",
                 podiumBadge: "🎊 5 分制 360° Pong 激戰圓滿落幕",
                 podiumTitle: "🏆 環形球王頒獎台 🏆",
@@ -595,7 +678,14 @@
                 noHitterLine: "⚪ 無人擊球（直接出界）",
                 loseLine: (avatar, name) => `💀 最接近球：${avatar} ${name}  -1 分`,
                 resetSpeedLine: "🔄 重開球將回復最原本速度",
-                hudRally: (hitsMod, lv, mult) => `連擊 ${hitsMod}/20 · Lv.${lv} (x${mult})`,
+                ringRotate2: "🔁 下一球自動內外圈互換！",
+                ringRotate3: "🔁 下一球自動三圈輪替！",
+                ringInner: "內圈",
+                ringMid: "中圈",
+                ringOuter: "外圈",
+                dirCCW: "逆時針",
+                dirCW: "順時針",
+                hudRally: (hitsMod, lv, mult) => `連擊 ${hitsMod}/${HITS_PER_SPEEDUP} · Lv.${lv} (x${mult})`,
                 speedUpAlert: (hits, lv) => `⚡ 連續 ${hits} 擊！球速提升 Lv.${lv}`,
                 podiumStat: (hits) => `成功擊球 ${hits} 次`,
                 serveText: "發球準備..."
@@ -603,7 +693,7 @@
             en: {
                 pageTitle: "360° Neon Pong Battle - Real-time Multiplayer Arena",
                 appTitle: "360° Neon Pong",
-                appSubtitle: "Real-time 360° Multiplayer Arena",
+                appSubtitle: "Multi-Ring 360° Multiplayer Arena",
                 connReady: "Multiplayer Ready",
                 connConnected: "Connected",
                 connCreating: "Creating room...",
@@ -613,14 +703,14 @@
                 confirmTitle: "Confirm Action",
                 cancel: "Cancel",
                 confirm: "Confirm",
-                heroBadge: "🏓 Full-Screen 360° · +Speed Every 20 Hits · First to 5",
+                heroBadge: "🏓 Up to 15 Players · 1~3 Rotating Rings · +Speed Every 10 Hits",
                 heroHeading: "Gather Friends for 360° Neon Pong!",
-                heroDesc: "All 4 edges are OUT! Hold left/right half of screen to orbit shorter paddles 360° without overlapping. Speed boosts every 20 hits & resets on serve!",
+                heroDesc: "All 4 edges are OUT! Hold left (CCW ↺) / right (CW ↻) half of screen to orbit paddles. 6+ players split into rotating multi-rings with inward-only bounce. Speed boosts every 10 hits!",
                 step1Title: "Step 1: Customize Your Player",
                 nicknameLabel: "Your Nickname (Max 12 chars)",
                 nicknamePlaceholder: "Enter a cool nickname...",
                 avatarLabel: "Choose Your Avatar",
-                crossDeviceHint: "💡 No sign-up needed. Play seamlessly with full-screen left/right touch or keyboard (← / → or A / D).",
+                crossDeviceHint: "💡 No sign-up needed. Hold left (CCW ↺) / right (CW ↻) half of screen, or use ← / → (A / D).",
                 step2Title: "Step 2: Create or Join a Room",
                 tabCreate: "✨ Create Room",
                 tabJoin: "🔑 Join with Code",
@@ -634,8 +724,8 @@
                 speedShort_normal: "⚡ Standard Speed",
                 speedShort_fast: "🔥 Fast Speed",
                 rulesTitle: "🏆 5-Point Match Rules:",
-                rule1: "• Shorter paddles orbit 360° without overlapping — precision matters!",
-                rule2: "• Every 20 consecutive catches boosts ball speed; serving resets to original speed.",
+                rule1: "• Up to 15 players: 6–10 split into 2 rings, 11–15 into 3 rings (shorter inner paddles), auto-rotating each round.",
+                rule2: "• One-way pass-through (only inward glowing side bounces); every 10 consecutive catches boosts speed & resets on serve.",
                 rule3: "• Out of bounds: Last hitter +1 pt, closest paddle -1 pt. First to 5 wins!",
                 btnCreateRoom: "🚀 Create Battle Room",
                 btnCreatingRoom: "⏳ Creating cloud room...",
@@ -654,9 +744,9 @@
                 lobbySpeedLabel: "🏓 Base Speed:",
                 btnAddBot: "🤖 Add Bot",
                 btnStartGame: "🚀 Start 5-Pt Match!",
-                hostHint: "💡 Min 2 players to start (click Add Bot for solo practice). Launches into full-screen arena; first to 5 wins!",
+                hostHint: "💡 Min 2 players to start (click Add Bot to practice). Auto-splits into 2 rings (6–10) or 3 rings (11–15) rotating every round. First to 5 wins!",
                 guestWaitBanner: "⏳ Joined! Waiting for the host to start the 5-point match...",
-                playersListTitle: "Players in Lobby (Max 10)",
+                playersListTitle: "Players in Lobby (Max 15 · 6+ Dual Ring / 11+ Triple Ring)",
                 btnEndMatchShort: "⏹ Lobby",
                 podiumBadge: "🎊 5-Point 360° Pong Match Complete",
                 podiumTitle: "🏆 Champions Podium 🏆",
@@ -678,7 +768,14 @@
                 noHitterLine: "⚪ No paddle hit before exit",
                 loseLine: (avatar, name) => `💀 Closest: ${avatar} ${name}  -1 pt`,
                 resetSpeedLine: "🔄 Ball speed resets to original on next serve",
-                hudRally: (hitsMod, lv, mult) => `Rally ${hitsMod}/20 · Lv.${lv} (x${mult})`,
+                ringRotate2: "🔁 Inner & Outer rings swap next round!",
+                ringRotate3: "🔁 All 3 rings rotate next round!",
+                ringInner: "Inner",
+                ringMid: "Middle",
+                ringOuter: "Outer",
+                dirCCW: "CCW",
+                dirCW: "CW",
+                hudRally: (hitsMod, lv, mult) => `Rally ${hitsMod}/${HITS_PER_SPEEDUP} · Lv.${lv} (x${mult})`,
                 speedUpAlert: (hits, lv) => `⚡ ${hits} HITS! SPEED UP Lv.${lv}`,
                 podiumStat: (hits) => `${hits} paddle hits`,
                 serveText: "GET READY..."
@@ -686,7 +783,7 @@
         };
 
         // =========================================================================
-        // 1. 基礎常數：頭像、機器人、色盤、800x800 競技場尺寸與 MQTT 節點
+        // 1. 基礎常數：頭像、15 位機器人、15 色盤、800x800 競技場尺寸與 MQTT 節點
         // =========================================================================
         const AVATARS = [
             "🦊", "🐼", "🦁", "🐸", "🐱", "🐶",
@@ -697,7 +794,8 @@
 
         const BOT_NAMES = [
             "閃電狐", "量子貓", "霓虹熊", "極速鴨", "星際兔",
-            "光速龍", "旋風狼", "神準鷹", "彈球鯨", "殘影狸"
+            "光速龍", "旋風狼", "神準鷹", "彈球鯨", "殘影狸",
+            "幻影豹", "脈衝鹿", "電弧象", "流星蛙", "超新星鳳"
         ];
 
         const PLAYER_COLORS = [
@@ -710,26 +808,30 @@
             "#a78bfa", // Violet
             "#fb7185", // Rose
             "#a3e635", // Lime
-            "#f472b6"  // Pink
+            "#f472b6", // Pink
+            "#2dd4bf", // Teal
+            "#facc15", // Yellow
+            "#818cf8", // Indigo
+            "#4ade80", // Green
+            "#f87171"  // Red
         ];
 
-        // 基礎球速設定（慢速 / 標準 / 快速）；每連續 20 擊提升 +25% 基礎速度（最高 x2.5）
+        // 基礎球速設定（慢速 / 標準 / 快速）；每連續 10 擊提升 +22% 基礎速度（最高 x2.6）
         const SPEED_PRESETS = {
             slow:   { baseSpeed: 245, paddleSpeed: 2.50 },
             normal: { baseSpeed: 315, paddleSpeed: 2.90 },
             fast:   { baseSpeed: 395, paddleSpeed: 3.35 }
         };
 
-        // 邏輯座標系：800x800 正方形，環形軌道半徑 R = 325，讓活動空間更開闊
+        // 邏輯座標系：800x800 正方形，支援 1~3 圈動態分層
         const ARENA_SIZE = 800;
         const CENTER_X = 400;
         const CENTER_Y = 400;
-        const ORBIT_R = 325;
         const BALL_RADIUS = 11;
         const PADDLE_THICKNESS = 14;
         const WIN_SCORE = 5;
-        const MAX_PLAYERS = 10;
-        const HITS_PER_SPEEDUP = 20;
+        const MAX_PLAYERS = 15;
+        const HITS_PER_SPEEDUP = 10;
 
         const MQTT_BROKERS = [
             { name: "節點1", enName: "Node 1", url: "wss://broker.emqx.io:8084/mqtt" },
@@ -737,7 +839,7 @@
             { name: "節點3", enName: "Node 3", url: "wss://test.mosquitto.org:8081" }
         ];
 
-        const TOPIC_PREFIX = "pong360/v2";
+        const TOPIC_PREFIX = "pong360/v3";
 
         // 角度數學工具
         function normAngle(a) {
@@ -751,333 +853,211 @@
             if (d > Math.PI) d -= Math.PI * 2;
             return d;
         }
-        // 橫棒比標準版縮短 1/3：基礎半角 0.135 rad（總弧度 0.27 rad，弦長約 87px）
-        function getHalfArcForCount(count) {
-            if (count <= 7) return 0.135;
-            return 0.115;
+        // 依玩家人數決定圈數、各圈半徑（近距離分層）與橫棒半角（內圈較短）
+        function getRingConfig(count) {
+            if (count <= 5) {
+                return {
+                    ringCount: 1,
+                    radii: [325],
+                    halfArcs: [0.135]
+                };
+            }
+            if (count <= 10) {
+                // 6~10 人：內外兩圈距離近，內圈橫棒較短以平衡防守與漏球機會
+                return {
+                    ringCount: 2,
+                    radii: [262, 330],
+                    halfArcs: [0.115, 0.145]
+                };
+            }
+            // 11~15 人：內、中、外三圈近距分層，由內向外遞增
+            return {
+                ringCount: 3,
+                radii: [212, 272, 332],
+                halfArcs: [0.105, 0.125, 0.145]
+            };
         }
 
         // =========================================================================
-        // 2. Web Audio API 合成音效引擎（含 20 擊加速上升音效）
+        // 2. Web Audio API 合成音效引擎（含 10 擊加速上升音效）
         // =========================================================================
-        class SoundFX {
-            constructor() {
-                this.ctx = null;
-                this.muted = false;
-            }
-            ensureCtx() {
-                if (this.muted) return null;
-                try {
-                    if (!this.ctx) {
-                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                        if (AudioCtx) this.ctx = new AudioCtx();
-                    }
-                    if (this.ctx && this.ctx.state === 'suspended') {
-                        this.ctx.resume();
-                    }
-                    return this.ctx;
-                } catch (e) {
-                    return null;
+// ... existing code ... -->
+            // ==================== 9. 360° Pong 核心物理（1~3 圈輪替 + 單向穿透 + 每 10 擊加速 + AI 個性變數） ====================
+            async startGame() {
+                if (!this.isHost || !this.roomData) return;
+                sfx.click();
+
+                const playersArr = Object.values(this.roomData.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+                if (playersArr.length < 2) {
+                    this.showToast(
+                        this.lang === 'en' ? "Need at least 2 players! Click 'Add Bot' for solo practice." : "至少需要 2 名玩家才可開戰！單人試玩請先點「🤖 加入電腦機器人」",
+                        "warning"
+                    );
+                    return;
                 }
-            }
-            tone(freq, duration = 0.12, type = 'sine', vol = 0.14, delay = 0) {
-                const ctx = this.ensureCtx();
-                if (!ctx) return;
-                try {
-                    const now = ctx.currentTime + delay;
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = type;
-                    osc.frequency.setValueAtTime(freq, now);
-                    gain.gain.setValueAtTime(vol, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + duration);
-                } catch (e) {}
-            }
-            click() { this.tone(620, 0.055, 'triangle', 0.09); }
-            join() { this.tone(523, 0.09, 'sine', 0.11, 0); this.tone(784, 0.13, 'sine', 0.11, 0.08); }
-            hit() {
-                this.tone(520 + Math.random() * 140, 0.06, 'triangle', 0.15, 0);
-                this.tone(880, 0.038, 'sine', 0.075, 0.014);
-            }
-            speedUp() {
-                this.tone(440, 0.09, 'triangle', 0.15, 0);
-                this.tone(587.33, 0.09, 'triangle', 0.15, 0.06);
-                this.tone(880, 0.12, 'triangle', 0.16, 0.12);
-                this.tone(1174.66, 0.24, 'sine', 0.17, 0.19);
-            }
-            serve() {
-                this.tone(440, 0.08, 'sine', 0.1, 0);
-                this.tone(660, 0.12, 'triangle', 0.12, 0.06);
-            }
-            score() {
-                this.tone(587.33, 0.1, 'triangle', 0.14, 0);
-                this.tone(880, 0.16, 'triangle', 0.15, 0.08);
-            }
-            lose() {
-                this.tone(260, 0.15, 'sawtooth', 0.11, 0);
-                this.tone(175, 0.25, 'sawtooth', 0.11, 0.12);
-            }
-            podium() {
-                const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
-                const delays = [0, 0.11, 0.22, 0.34, 0.50, 0.62];
-                notes.forEach((n, i) => this.tone(n, 0.24, 'triangle', 0.14, delays[i]));
-            }
-        }
-        const sfx = new SoundFX();
 
-        // =========================================================================
-        // 3. 主應用程式：360° 霓虹 Pong 大亂鬥 (Pong360App)
-        // =========================================================================
-        class Pong360App {
-            constructor() {
-                this.lang = 'zh';
-                this.userId = '';
-                this.selectedAvatar = AVATARS[0];
-                this.isHost = false;
-                this.roomCode = null;
-                this.roomData = null;
+                const newGameId = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+                const resetStats = {};
+                playersArr.forEach((p, idx) => {
+                    resetStats[p.id] = {
+                        id: p.id,
+                        name: p.name,
+                        avatar: p.avatar,
+                        isBot: !!p.isBot,
+                        joinedAt: p.joinedAt || Date.now(),
+                        color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
+                        score: 0,
+                        hits: 0
+                    };
+                });
 
-                // MQTT 連線狀態
-                this.mqttClient = null;
-                this.activeBrokerName = '';
-                this.wsState = null;
-                this.wsPlayers = {};
-                this.lastPingReplyAt = 0;
-                this.lastRenderedStageKey = '';
-
-                // 輸入控制狀態（鍵盤 + 全螢幕左右半邊觸控）
-                this.keyLeft = false;
-                this.keyRight = false;
-                this.touchLeft = false;
-                this.touchRight = false;
-                this.localDir = 0;
-                this.lastSentDir = 0;
-                this.lastInputSentAt = 0;
-
-                // 即時遊戲狀態
                 this.playerInputs = {};
-                this.game = null;
+                await this.publishRoomState({
+                    status: 'playing',
+                    gameId: newGameId,
+                    playerStats: resetStats
+                });
+            }
+
+            initMatchState(data) {
+                const playersArr = Object.values(data.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+                const count = Math.max(2, playersArr.length);
+                const ringCfg = getRingConfig(count);
+                const speedMode = SPEED_PRESETS[data.speedMode] ? data.speedMode : 'normal';
+                const preset = SPEED_PRESETS[speedMode];
+
+                // 均勻分配各玩家到對應圈層，同圈內再等角展開
+                const ringBuckets = Array.from({ length: ringCfg.ringCount }, () => []);
+                playersArr.forEach((p, idx) => {
+                    ringBuckets[idx % ringCfg.ringCount].push(p);
+                });
+
+                const paddles = [];
+                ringBuckets.forEach((bucket, ringIdx) => {
+                    const bLen = Math.max(1, bucket.length);
+                    const ringOffset = ringIdx * (Math.PI / bLen);
+                    bucket.forEach((p, slotIdx) => {
+                        const globalIdx = playersArr.findIndex(x => x.id === p.id);
+                        const initAngle = normAngle((slotIdx / bLen) * Math.PI * 2 - Math.PI / 2 + ringOffset);
+                        const initR = ringCfg.radii[ringIdx];
+                        paddles.push({
+                            id: p.id,
+                            name: p.name,
+                            avatar: p.avatar,
+                            isBot: !!p.isBot,
+                            color: p.color || PLAYER_COLORS[globalIdx % PLAYER_COLORS.length],
+                            ringIndex: ringIdx,
+                            visualR: initR,
+                            angle: initAngle,
+                            targetAngle: initAngle,
+                            score: p.score || 0,
+                            hits: p.hits || 0,
+                            hitFlash: 0,
+                            // 獨立 AI 個性變數：速度係數、反應延遲、瞄準誤差、預測偏好、容忍死區與巡邏狀態
+                            botSpeedFactor: 0.85 + Math.random() * 0.20,
+                            botReactionMs: 110 + Math.random() * 230,
+                            botAimBias: (Math.random() - 0.5) * 0.14,
+                            botPredScale: 0.65 + Math.random() * 0.55,
+                            botDeadzone: 0.035 + Math.random() * 0.05,
+                            botJitter: (Math.random() - 0.5) * 0.10,
+                            botNextJitterAt: 0,
+                            botDecisionAt: 0,
+                            botCachedDir: 0,
+                            botPauseUntil: 0,
+                            botPatrolDir: Math.random() < 0.5 ? 1 : -1,
+                            botPatrolUntil: 0
+                        });
+                    });
+                });
+
                 this.particles = [];
                 this.shockwaves = [];
                 this.ballTrail = [];
                 this.lastHitFxId = 0;
                 this.lastSpeedFxId = 0;
                 this.lastRoundOverlayId = 0;
-                this.speedAlertTimer = null;
-                this.rafId = null;
-                this.lastFrameTime = 0;
-                this.lastBroadcastAt = 0;
-                this.confettiAnimId = null;
 
-                this.canvas = null;
-                this.ctx = null;
+                this.game = {
+                    speedMode,
+                    preset,
+                    ringCount: ringCfg.ringCount,
+                    ringRadii: ringCfg.radii,
+                    ringHalfArcs: ringCfg.halfArcs,
+                    paddles,
+                    ball: {
+                        x: CENTER_X,
+                        y: CENTER_Y,
+                        vx: 0,
+                        vy: 0,
+                        speed: preset.baseSpeed,
+                        r: BALL_RADIUS
+                    },
+                    rallyHits: 0,
+                    speedLevel: 1,
+                    lastHitterId: null,
+                    phase: 'serve', // 'serve' | 'rally' | 'round_over'
+                    phaseTimer: 1.25,
+                    serveAngle: Math.random() * Math.PI * 2,
+                    hitFxId: 0,
+                    speedFxId: 0,
+                    roundOverlayId: 0,
+                    roundInfo: null,
+                    endingToPodium: false
+                };
 
-                this.initUserSession();
-                this.initUI();
-                this.initControls();
+                document.getElementById('round-overlay')?.classList.add('hidden');
+                document.getElementById('speed-alert-overlay')?.classList.add('hidden');
+                this.updateGameHudControls();
+                this.updateRallyHud();
+                this.renderScoreboard();
             }
 
-            t(key) {
-                const dict = I18N[this.lang] || I18N.zh;
-                return dict[key] !== undefined ? dict[key] : (I18N.zh[key] || key);
+            getRingLabel(ringIndex, ringCount) {
+                if (ringCount <= 1) return '';
+                if (ringCount === 2) return ringIndex === 0 ? this.t('ringInner') : this.t('ringOuter');
+                return ringIndex === 0 ? this.t('ringInner') : (ringIndex === 1 ? this.t('ringMid') : this.t('ringOuter'));
             }
 
-            toggleLanguage() {
-                sfx.click();
-                this.lang = this.lang === 'zh' ? 'en' : 'zh';
-                try { localStorage.setItem('pong360_lang', this.lang); } catch (e) {}
-                this.applyLanguage();
-            }
-
-            applyLanguage() {
-                document.documentElement.lang = this.lang === 'en' ? 'en' : 'zh-Hant';
-                document.title = this.t('pageTitle');
-
-                const langBtn = document.getElementById('btn-lang');
-                if (langBtn) langBtn.textContent = this.lang === 'zh' ? '🌐 EN' : '🌐 中';
-
-                document.querySelectorAll('[data-i18n]').forEach(el => {
-                    const key = el.getAttribute('data-i18n');
-                    const val = this.t(key);
-                    if (typeof val === 'string') el.textContent = val;
-                });
-
-                document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-                    const key = el.getAttribute('data-i18n-placeholder');
-                    const val = this.t(key);
-                    if (typeof val === 'string') el.setAttribute('placeholder', val);
-                });
-
-                if (this.roomCode && this.activeBrokerName) {
-                    this.setConnStatus(`${this.t('connConnected')} · ${this.activeBrokerName}`, 'emerald');
-                } else {
-                    this.setConnStatus(this.t('connReady'), 'emerald');
-                }
-
-                if (this.roomData) {
-                    if (this.roomData.status === 'lobby') this.renderLobby(this.roomData);
-                    else if (this.roomData.status === 'playing') this.updateRallyHud();
-                    else if (this.roomData.status === 'podium') this.renderPodium(this.roomData, true);
+            updateGameHudControls() {
+                const endBtn = document.getElementById('game-host-return-btn');
+                if (endBtn) {
+                    if (this.isHost) endBtn.classList.remove('hidden');
+                    else endBtn.classList.add('hidden');
                 }
             }
 
-            initUserSession() {
-                try {
-                    let storedUid = sessionStorage.getItem('pong360_session_uid');
-                    if (!storedUid) {
-                        storedUid = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-                        sessionStorage.setItem('pong360_session_uid', storedUid);
+            updateRallyHud() {
+                if (!this.game) return;
+                const g = this.game;
+                const hitsMod = g.rallyHits % HITS_PER_SPEEDUP;
+                const mult = Math.min(2.6, 1 + (g.speedLevel - 1) * 0.22).toFixed(2);
+                const txtEl = document.getElementById('hud-rally-text');
+                const pillEl = document.getElementById('hud-rally-pill');
+                if (txtEl) {
+                    txtEl.textContent = this.t('hudRally')(hitsMod, g.speedLevel, mult);
+                }
+                if (pillEl) {
+                    if (g.speedLevel >= 3) {
+                        pillEl.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-950/90 border border-rose-400/60 text-[11px] sm:text-xs font-black text-rose-200 whitespace-nowrap shadow-[0_0_12px_rgba(244,63,94,0.4)]";
+                    } else if (g.speedLevel === 2) {
+                        pillEl.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-950/90 border border-amber-400/60 text-[11px] sm:text-xs font-black text-amber-200 whitespace-nowrap";
+                    } else {
+                        pillEl.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-950/85 border border-cyan-400/30 text-[11px] sm:text-xs font-black text-cyan-200 whitespace-nowrap";
                     }
-                    this.userId = storedUid;
-                } catch (e) {
-                    this.userId = 'u_' + Math.random().toString(36).slice(2, 12);
                 }
 
-                try {
-                    const savedLang = localStorage.getItem('pong360_lang');
-                    if (savedLang === 'en' || savedLang === 'zh') this.lang = savedLang;
-
-                    const savedName = localStorage.getItem('pong360_nickname');
-                    if (savedName) {
-                        const nameEl = document.getElementById('input-nickname');
-                        if (nameEl) nameEl.value = savedName;
-                    }
-                    const savedAvatar = localStorage.getItem('pong360_avatar');
-                    if (savedAvatar && AVATARS.includes(savedAvatar)) {
-                        this.selectedAvatar = savedAvatar;
-                    }
-                } catch (e) {}
-            }
-
-            initUI() {
-                this.canvas = document.getElementById('pong-canvas');
-                this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
-                this.renderAvatarGrid();
-                this.applyLanguage();
-
-                try {
-                    const params = new URLSearchParams(window.location.search);
-                    const roomFromUrl = (params.get('room') || '').replace(/\D/g, '').slice(0, 6);
-                    if (roomFromUrl.length === 6) {
-                        document.getElementById('input-join-code').value = roomFromUrl;
-                        this.switchHomeTab('join');
-                        this.showToast(
-                            this.lang === 'en'
-                                ? `Room ${roomFromUrl} loaded! Enter nickname & password to join.`
-                                : `已自動帶入房號 ${roomFromUrl}，請輸入暱稱與房間密碼加入！`,
-                            "info"
-                        );
-                    }
-                } catch (e) {}
-
-                document.getElementById('input-join-password')?.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') this.joinRoom();
-                });
-                document.getElementById('input-create-password')?.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') this.createRoom();
-                });
-
-                document.addEventListener('visibilitychange', () => {
-                    if (!document.hidden && this.isHost && this.roomCode && this.wsState && this.mqttClient?.connected) {
-                        this.republishHostPresence();
-                    }
-                });
-
-                window.addEventListener('resize', () => this.resizeCanvas());
-                window.addEventListener('orientationchange', () => setTimeout(() => this.resizeCanvas(), 120));
-                window.addEventListener('beforeunload', () => this.gracefulDisconnect());
-            }
-
-            // ==================== 4. 全螢幕左右半邊觸控 + 鍵盤操控 ====================
-            initControls() {
-                const recompute = () => this.recomputeLocalDir();
-
-                // 鍵盤左右方向鍵與 A / D
-                window.addEventListener('keydown', (e) => {
-                    if (!this.roomData || this.roomData.status !== 'playing') return;
-                    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-                        e.preventDefault();
-                        this.keyLeft = true;
-                        recompute();
-                    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-                        e.preventDefault();
-                        this.keyRight = true;
-                        recompute();
-                    }
-                });
-                window.addEventListener('keyup', (e) => {
-                    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-                        this.keyLeft = false;
-                        recompute();
-                    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-                        this.keyRight = false;
-                        recompute();
-                    }
-                });
-                window.addEventListener('blur', () => {
-                    this.keyLeft = this.keyRight = this.touchLeft = this.touchRight = false;
-                    recompute();
-                });
-
-                // 整個遊戲舞台（全螢幕剩餘區域）支援左右半邊長按操控，支援多點觸控與滑鼠拖曳
-                const stage = document.getElementById('game-stage');
-                if (stage) {
-                    const activePointers = new Map();
-                    const syncPointers = () => {
-                        let left = false, right = false;
-                        activePointers.forEach(side => {
-                            if (side === 'left') left = true;
-                            else right = true;
-                        });
-                        this.touchLeft = left;
-                        this.touchRight = right;
-                        recompute();
-                    };
-                    const getSide = (clientX) => (clientX < window.innerWidth / 2 ? 'left' : 'right');
-
-                    stage.addEventListener('pointerdown', (e) => {
-                        if (!this.roomData || this.roomData.status !== 'playing') return;
-                        e.preventDefault();
-                        sfx.ensureCtx();
-                        activePointers.set(e.pointerId, getSide(e.clientX));
-                        syncPointers();
-                    });
-                    stage.addEventListener('pointermove', (e) => {
-                        if (!activePointers.has(e.pointerId)) return;
-                        e.preventDefault();
-                        activePointers.set(e.pointerId, getSide(e.clientX));
-                        syncPointers();
-                    });
-                    const clearPtr = (e) => {
-                        if (activePointers.has(e.pointerId)) {
-                            activePointers.delete(e.pointerId);
-                            syncPointers();
-                        }
-                    };
-                    stage.addEventListener('pointerup', clearPtr);
-                    stage.addEventListener('pointercancel', clearPtr);
-                    stage.addEventListener('pointerleave', clearPtr);
-                }
-            }
-
-            recomputeLocalDir() {
-                const left = this.keyLeft || this.touchLeft;
-                const right = this.keyRight || this.touchRight;
-                const dir = (right ? 1 : 0) - (left ? 1 : 0);
-                this.localDir = dir;
-
-                // 角落半透明方向提示高亮回饋
-                document.getElementById('hint-left')?.classList.toggle('is-active', left);
-                document.getElementById('hint-right')?.classList.toggle('is-active', right);
-
-                if (this.roomData?.status === 'playing') {
-                    this.playerInputs[this.userId] = dir;
-                    if (!this.isHost && dir !== this.lastSentDir) {
-                        this.sendGuestInput(dir);
+                // 多圈模式時顯示自己目前所處圈層
+                const ringPill = document.getElementById('hud-ring-pill');
+                const ringTxt = document.getElementById('hud-ring-text');
+                if (ringPill && ringTxt) {
+                    const me = g.paddles.find(p => p.id === this.userId);
+                    if (g.ringCount > 1 && me) {
+                        ringPill.classList.remove('hidden');
+                        ringPill.classList.add('flex');
+                        ringTxt.textContent = this.getRingLabel(me.ringIndex, g.ringCount);
+                    } else {
+                        ringPill.classList.add('hidden');
+                        ringPill.classList.remove('flex');
                     }
                 }
             }
@@ -1095,7 +1075,7 @@
                 } catch (e) {}
             }
 
-            // ==================== 5. 通用 UI 工具與全螢幕畫布最大化計算 ====================
+            // ==================== 5. 通用 UI 工具與全螢幕畫布最大化 ====================
             showView(viewId) {
                 const views = ['view-home', 'view-lobby', 'view-game', 'view-podium'];
                 views.forEach(id => {
@@ -1107,7 +1087,6 @@
 
                 const mainHeader = document.getElementById('main-header');
                 if (viewId === 'view-game') {
-                    // 進入遊戲：隱藏主頂部導覽列並鎖定視窗捲動，盡用 100% 畫面
                     mainHeader?.classList.add('hidden');
                     document.body.classList.add('overflow-hidden');
                     requestAnimationFrame(() => this.resizeCanvas());
@@ -1120,7 +1099,6 @@
                 if (viewId !== 'view-podium') this.stopConfetti();
             }
 
-            // 動態計算最大正方形面積，填滿 HUD 下方的所有可視空間
             resizeCanvas() {
                 if (!this.canvas || !this.ctx) return;
                 const viewGame = document.getElementById('view-game');
@@ -1287,8 +1265,8 @@
                 }
 
                 const text = this.lang === 'en'
-                    ? `🏓 Join my 360° Neon Pong Battle!\n🚪 Room: ${this.roomCode}\n🔑 Password: ${this.roomData.password}\n🔗 Link: ${shareUrl}`
-                    : `🏓 來玩《360° 霓虹 Pong 大亂鬥》5分制對決！\n🚪 房號：${this.roomCode}\n🔑 密碼：${this.roomData.password}\n🔗 連結：${shareUrl}`;
+                    ? `🏓 Join my 360° Neon Pong Battle (2–15 Players)!\n🚪 Room: ${this.roomCode}\n🔑 Password: ${this.roomData.password}\n🔗 Link: ${shareUrl}`
+                    : `🏓 來玩《360° 霓虹 Pong 大亂鬥》多圈 5 分制對決！\n🚪 房號：${this.roomCode}\n🔑 密碼：${this.roomData.password}\n🔗 連結：${shareUrl}`;
 
                 try {
                     const ta = document.createElement('textarea');
@@ -2006,7 +1984,16 @@
                 if (speedSel) speedSel.value = speedKey;
 
                 const playersArr = Object.values(data.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
-                document.getElementById('lobby-player-count').textContent = String(playersArr.length);
+                const count = playersArr.length;
+                document.getElementById('lobby-player-count').textContent = String(count);
+
+                // 動態顯示單圈／雙圈／三圈預告徽章
+                const ringsBadge = document.getElementById('lobby-rings-badge');
+                if (ringsBadge) {
+                    if (count <= 5) ringsBadge.textContent = this.t('lobbyRings1');
+                    else if (count <= 10) ringsBadge.textContent = this.t('lobbyRings2');
+                    else ringsBadge.textContent = this.t('lobbyRings3');
+                }
 
                 const hostControls = document.getElementById('host-controls');
                 const guestBanner = document.getElementById('guest-waiting-banner');
@@ -2044,7 +2031,7 @@
                 });
             }
 
-            // ==================== 9. 360° Pong 核心物理（短橫棒 + 每 20 擊加速 + 重開球回原速） ====================
+            // ==================== 9. 多圈 360° Pong 核心物理（動態多圈 + 自動輪替 + 單向穿透） ====================
             async startGame() {
                 if (!this.isHost || !this.roomData) return;
                 sfx.click();
@@ -2081,25 +2068,49 @@
                 });
             }
 
+            // 依 roundRotationOffset 重新分配每位玩家所在的圈層並均勻排列起始角度
+            assignRingsForRound(g) {
+                const numRings = g.rings.length;
+                const buckets = Array.from({ length: numRings }, () => []);
+
+                g.paddles.forEach(p => {
+                    p.ringIndex = (p.seatOrder + g.roundRotationOffset) % numRings;
+                    buckets[p.ringIndex].push(p);
+                });
+
+                buckets.forEach((ringPaddles, rIdx) => {
+                    const cnt = Math.max(1, ringPaddles.length);
+                    // 錯開不同圈層的初始角度，視覺與接球空間更平衡
+                    const phaseOffset = -Math.PI / 2 + (rIdx * Math.PI) / cnt;
+                    ringPaddles.forEach((p, i) => {
+                        const ang = normAngle((i / cnt) * Math.PI * 2 + phaseOffset);
+                        p.angle = ang;
+                        p.targetAngle = ang;
+                    });
+                });
+            }
+
             initMatchState(data) {
                 const playersArr = Object.values(data.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
                 const count = Math.max(2, playersArr.length);
-                const halfArc = getHalfArcForCount(count);
+                const rings = buildRingConfigs(count);
                 const speedMode = SPEED_PRESETS[data.speedMode] ? data.speedMode : 'normal';
                 const preset = SPEED_PRESETS[speedMode];
 
                 const paddles = playersArr.map((p, idx) => ({
                     id: p.id,
+                    seatOrder: idx,
                     name: p.name,
                     avatar: p.avatar,
                     isBot: !!p.isBot,
                     color: p.color || PLAYER_COLORS[idx % PLAYER_COLORS.length],
-                    angle: normAngle((idx / count) * Math.PI * 2 - Math.PI / 2),
-                    targetAngle: normAngle((idx / count) * Math.PI * 2 - Math.PI / 2),
+                    ringIndex: 0,
+                    angle: 0,
+                    targetAngle: 0,
                     score: p.score || 0,
                     hits: p.hits || 0,
                     hitFlash: 0,
-                    botJitter: (Math.random() - 0.5) * 0.06,
+                    botJitter: (Math.random() - 0.5) * 0.055,
                     botNextJitterAt: 0
                 }));
 
@@ -2108,13 +2119,15 @@
                 this.ballTrail = [];
                 this.lastHitFxId = 0;
                 this.lastSpeedFxId = 0;
+                this.lastRingRotateFxId = 0;
                 this.lastRoundOverlayId = 0;
 
                 this.game = {
                     speedMode,
                     preset,
-                    halfArc,
+                    rings,
                     paddles,
+                    roundRotationOffset: 0,
                     ball: {
                         x: CENTER_X,
                         y: CENTER_Y,
@@ -2131,14 +2144,18 @@
                     serveAngle: Math.random() * Math.PI * 2,
                     hitFxId: 0,
                     speedFxId: 0,
+                    ringRotateFxId: 0,
                     roundOverlayId: 0,
                     roundInfo: null,
                     endingToPodium: false
                 };
 
+                this.assignRingsForRound(this.game);
+
                 document.getElementById('round-overlay')?.classList.add('hidden');
-                document.getElementById('speed-alert-overlay')?.classList.add('hidden');
+                document.getElementById('center-alert-overlay')?.classList.add('hidden');
                 this.updateGameHudControls();
+                this.updateLocalRingHud();
                 this.updateRallyHud();
                 this.renderScoreboard();
             }
@@ -2151,23 +2168,34 @@
                 }
             }
 
+            // 更新頂部 HUD 的本地玩家圈層徽章（內圈 / 中圈 / 外圈 / 主圈）
+            updateLocalRingHud() {
+                if (!this.game) return;
+                const badge = document.getElementById('hud-ring-badge');
+                if (!badge) return;
+                const me = this.game.paddles.find(p => p.id === this.userId);
+                if (!me) return;
+                const ringCfg = this.game.rings[me.ringIndex] || this.game.rings[0];
+                badge.className = `px-2 py-1 rounded-xl border text-[11px] sm:text-xs font-black whitespace-nowrap ${ringCfg.badgeCls}`;
+                badge.textContent = `${ringCfg.icon} ${this.t(ringCfg.key)}`;
+            }
+
             updateRallyHud() {
                 if (!this.game) return;
                 const g = this.game;
                 const hitsMod = g.rallyHits % HITS_PER_SPEEDUP;
-                const mult = Math.min(2.5, 1 + (g.speedLevel - 1) * 0.25).toFixed(2);
                 const txtEl = document.getElementById('hud-rally-text');
                 const pillEl = document.getElementById('hud-rally-pill');
                 if (txtEl) {
-                    txtEl.textContent = this.t('hudRally')(hitsMod, g.speedLevel, mult);
+                    txtEl.textContent = this.t('hudRally')(hitsMod, g.speedLevel);
                 }
                 if (pillEl) {
                     if (g.speedLevel >= 3) {
-                        pillEl.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-950/90 border border-rose-400/60 text-[11px] sm:text-xs font-black text-rose-200 shrink-0 whitespace-nowrap shadow-[0_0_12px_rgba(244,63,94,0.4)]";
+                        pillEl.className = "flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-950/90 border border-rose-400/60 text-[11px] sm:text-xs font-black text-rose-200 whitespace-nowrap shadow-[0_0_12px_rgba(244,63,94,0.4)]";
                     } else if (g.speedLevel === 2) {
-                        pillEl.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-950/90 border border-amber-400/60 text-[11px] sm:text-xs font-black text-amber-200 shrink-0 whitespace-nowrap";
+                        pillEl.className = "flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-950/90 border border-amber-400/60 text-[11px] sm:text-xs font-black text-amber-200 whitespace-nowrap";
                     } else {
-                        pillEl.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-950/85 border border-cyan-400/30 text-[11px] sm:text-xs font-black text-cyan-200 shrink-0 whitespace-nowrap";
+                        pillEl.className = "flex items-center gap-1 px-2 py-1 rounded-xl bg-indigo-950/85 border border-cyan-400/30 text-[11px] sm:text-xs font-black text-cyan-200 whitespace-nowrap";
                     }
                 }
             }
@@ -2184,16 +2212,38 @@
                     const isLeader = p.score > 0 && p.score === maxScore;
                     const pill = document.createElement('div');
                     pill.className = `flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] sm:text-xs font-bold shrink-0 ${
-                        isMe ? 'bg-white/20 border-white/70 shadow' : 'bg-slate-900/75 border-white/15'
+                        isMe ? 'bg-white/20 border-white/75 shadow' : 'bg-slate-900/75 border-white/15'
                     }`;
                     pill.innerHTML = `
                         <span class="w-2 h-2 rounded-full shrink-0" style="background:${p.color}; box-shadow:0 0 6px ${p.color};"></span>
                         <span class="text-sm leading-none">${this.escapeHtml(p.avatar)}</span>
-                        <span class="hidden sm:inline max-w-[60px] truncate text-white">${this.escapeHtml(p.name)}</span>
+                        <span class="hidden md:inline max-w-[54px] truncate text-white">${this.escapeHtml(p.name)}</span>
                         <span class="px-1 rounded font-black ${isLeader ? 'bg-amber-400 text-slate-950' : 'text-amber-300'}">${p.score}</span>
                     `;
                     el.appendChild(pill);
                 });
+            }
+
+            showCenterAlert(text, theme = 'amber') {
+                const overlay = document.getElementById('center-alert-overlay');
+                const box = document.getElementById('center-alert-box');
+                if (!overlay || !box) return;
+
+                const themeCls = theme === 'cyan'
+                    ? 'bg-cyan-400/95 text-slate-950 shadow-[0_0_40px_rgba(34,211,238,0.75)]'
+                    : 'bg-amber-400/95 text-slate-950 shadow-[0_0_40px_rgba(251,191,36,0.75)]';
+
+                box.className = `px-5 py-2.5 rounded-2xl font-black text-base sm:text-xl border-2 border-white text-center ${themeCls}`;
+                box.textContent = text;
+                overlay.classList.remove('hidden');
+                box.classList.remove('animate-center-banner');
+                void box.offsetWidth;
+                box.classList.add('animate-center-banner');
+
+                if (this.centerAlertTimer) clearTimeout(this.centerAlertTimer);
+                this.centerAlertTimer = setTimeout(() => {
+                    overlay.classList.add('hidden');
+                }, 1680);
             }
 
             triggerSpeedUpAlert(hits, level) {
@@ -2206,21 +2256,22 @@
                     alpha: 1,
                     color: '#fbbf24'
                 });
+                this.showCenterAlert(this.t('speedUpAlert')(hits, level), 'amber');
+            }
 
-                const overlay = document.getElementById('speed-alert-overlay');
-                const box = document.getElementById('speed-alert-box');
-                if (!overlay || !box) return;
-
-                box.textContent = this.t('speedUpAlert')(hits, level);
-                overlay.classList.remove('hidden');
-                box.classList.remove('animate-speed-alert');
-                void box.offsetWidth; // 重新觸發 CSS 動畫
-                box.classList.add('animate-speed-alert');
-
-                if (this.speedAlertTimer) clearTimeout(this.speedAlertTimer);
-                this.speedAlertTimer = setTimeout(() => {
-                    overlay.classList.add('hidden');
-                }, 1650);
+            triggerRingRotateAlert() {
+                if (!this.game || this.game.rings.length <= 1) return;
+                sfx.ringRotate();
+                this.shockwaves.push({
+                    x: CENTER_X,
+                    y: CENTER_Y,
+                    r: 40,
+                    maxR: ARENA_SIZE * 0.56,
+                    alpha: 0.9,
+                    color: '#22d3ee'
+                });
+                const msg = this.game.rings.length === 2 ? this.t('ringRotate2Alert') : this.t('ringRotate3Alert');
+                this.showCenterAlert(msg, 'cyan');
             }
 
             startGameLoop() {
@@ -2260,9 +2311,9 @@
                     cancelAnimationFrame(this.rafId);
                     this.rafId = null;
                 }
-                if (this.speedAlertTimer) {
-                    clearTimeout(this.speedAlertTimer);
-                    this.speedAlertTimer = null;
+                if (this.centerAlertTimer) {
+                    clearTimeout(this.centerAlertTimer);
+                    this.centerAlertTimer = null;
                 }
             }
 
@@ -2270,11 +2321,12 @@
             stepHostSimulation(dt, now) {
                 const g = this.game;
                 const paddles = g.paddles;
-                // 嚴格不重疊最小角距：2 * halfArc + 0.03 rad
-                const minSep = g.halfArc * 2 + 0.03;
 
-                // 1) 更新所有玩家 360° 橫棒位置（互不重疊、不互相穿透）
+                // 1) 更新所有玩家 360° 橫棒位置（僅同圈互不重疊；不同圈可自由錯身；AI 套用獨立速度係數）
                 paddles.forEach(p => {
+                    const targetR = g.ringRadii[p.ringIndex] || g.ringRadii[0];
+                    p.visualR += (targetR - p.visualR) * Math.min(1, dt * 10);
+
                     let dir = 0;
                     if (p.isBot) {
                         dir = this.computeBotDir(p, g, now);
@@ -2285,10 +2337,14 @@
                     }
 
                     if (dir !== 0) {
-                        let desiredDelta = dir * g.preset.paddleSpeed * dt;
+                        const speedScale = p.isBot ? p.botSpeedFactor : 1.0;
+                        const halfArc = g.ringHalfArcs[p.ringIndex] || g.ringHalfArcs[0];
+                        const minSep = halfArc * 2 + 0.03;
+                        let desiredDelta = dir * g.preset.paddleSpeed * speedScale * dt;
+
                         for (let j = 0; j < paddles.length; j++) {
                             const other = paddles[j];
-                            if (other.id === p.id) continue;
+                            if (other.id === p.id || other.ringIndex !== p.ringIndex) continue;
                             const diff = signedAngleDiff(p.angle, other.angle);
                             if (desiredDelta > 0 && diff > 0) {
                                 const avail = Math.max(0, diff - minSep);
@@ -2333,9 +2389,16 @@
                             this.finishMatchToPodium();
                             return;
                         }
+                        // 多圈模式：每回合重開球自動內外圈輪替
+                        if (g.ringCount > 1) {
+                            paddles.forEach(p => {
+                                p.ringIndex = (p.ringIndex + 1) % g.ringCount;
+                            });
+                        }
+
                         // 重開下一球：回復最原本速度並清空連擊
                         g.phase = 'serve';
-                        g.phaseTimer = 1.15;
+                        g.phaseTimer = 1.25;
                         g.serveAngle = Math.random() * Math.PI * 2;
                         g.lastHitterId = null;
                         g.roundInfo = null;
@@ -2371,46 +2434,99 @@
                 }
             }
 
-            // 電腦機器人 AI：預判球飛抵圓軌的攔截角並帶有輕微擬真誤差
+            // 電腦機器人 AI：加入獨立反應延遲、預測差異、瞄準誤差與球遠離時的微幅巡邏／停頓
             computeBotDir(bot, g, now) {
                 if (g.phase === 'round_over') return 0;
+
+                // 依照每位機器人的反應週期做決策節流，避免多個 AI 同步抽動
+                if (now < bot.botDecisionAt) {
+                    return bot.botCachedDir;
+                }
+                bot.botDecisionAt = now + bot.botReactionMs * (0.7 + Math.random() * 0.65);
+
+                // 週期性微調瞄準抖動
                 if (now > bot.botNextJitterAt) {
-                    bot.botJitter = (Math.random() - 0.5) * 0.085;
-                    bot.botNextJitterAt = now + 320 + Math.random() * 420;
+                    bot.botJitter = (Math.random() - 0.5) * 0.14;
+                    bot.botNextJitterAt = now + 380 + Math.random() * 680;
                 }
 
-                let targetAngle;
+                const myRingR = g.ringRadii[bot.ringIndex] || g.ringRadii[0];
+                let desiredDir = 0;
+
                 if (g.phase === 'serve') {
-                    targetAngle = g.serveAngle;
+                    // 發球準備時，部分機器人稍微分散站位或提早預判，不全部擠向同一點
+                    const serveOffset = bot.botAimBias * 2.2 + bot.botJitter;
+                    const diff = signedAngleDiff(bot.angle, normAngle(g.serveAngle + serveOffset));
+                    desiredDir = Math.abs(diff) < bot.botDeadzone + 0.04 ? 0 : (diff > 0 ? 1 : -1);
                 } else {
                     const b = g.ball;
                     const dx = b.x - CENTER_X;
                     const dy = b.y - CENTER_Y;
                     const dist = Math.hypot(dx, dy);
                     const speed = Math.hypot(b.vx, b.vy) || 1;
-                    const timeToOrbit = Math.max(0, Math.min(0.42, (ORBIT_R - dist) / speed));
-                    const predX = b.x + b.vx * timeToOrbit;
-                    const predY = b.y + b.vy * timeToOrbit;
-                    targetAngle = Math.atan2(predY - CENTER_Y, predX - CENTER_X);
+
+                    // 計算球是否正在飛向此機器人所在的扇區與外方向
+                    const radialOutSpeed = dist > 1 ? (dx * b.vx + dy * b.vy) / dist : 0;
+                    const ballAngle = Math.atan2(dy, dx);
+                    const angularDistNow = Math.abs(signedAngleDiff(bot.angle, ballAngle));
+
+                    // 若球正往反方向飛遠且不在威脅區內，允許偶爾小幅巡邏或短暫停頓
+                    if (radialOutSpeed < -40 && angularDistNow > 0.75) {
+                        if (now < bot.botPauseUntil) {
+                            desiredDir = 0;
+                        } else if (now < bot.botPatrolUntil) {
+                            desiredDir = bot.botPatrolDir;
+                        } else {
+                            const roll = Math.random();
+                            if (roll < 0.35) {
+                                bot.botPauseUntil = now + 260 + Math.random() * 420;
+                                desiredDir = 0;
+                            } else if (roll < 0.68) {
+                                bot.botPatrolDir = Math.random() < 0.5 ? 1 : -1;
+                                bot.botPatrolUntil = now + 220 + Math.random() * 380;
+                                desiredDir = bot.botPatrolDir;
+                            } else {
+                                const diff = signedAngleDiff(bot.angle, normAngle(ballAngle + bot.botAimBias));
+                                desiredDir = Math.abs(diff) < bot.botDeadzone ? 0 : (diff > 0 ? 1 : -1);
+                            }
+                        }
+                    } else {
+                        // 積極防守：依個人預測係數推算球抵達所屬圓軌的攔截角
+                        const rawTime = (myRingR - dist) / speed;
+                        const timeToOrbit = Math.max(0, Math.min(0.48, rawTime * bot.botPredScale));
+                        const predX = b.x + b.vx * timeToOrbit;
+                        const predY = b.y + b.vy * timeToOrbit;
+                        const targetAngle = Math.atan2(predY - CENTER_Y, predX - CENTER_X);
+                        const diff = signedAngleDiff(bot.angle, normAngle(targetAngle + bot.botAimBias + bot.botJitter));
+                        desiredDir = Math.abs(diff) < bot.botDeadzone ? 0 : (diff > 0 ? 1 : -1);
+                    }
                 }
 
-                const diff = signedAngleDiff(bot.angle, normAngle(targetAngle + bot.botJitter));
-                if (Math.abs(diff) < 0.04) return 0;
-                return diff > 0 ? 1 : -1;
+                bot.botCachedDir = desiredDir;
+                return desiredDir;
             }
 
-            // 球與精簡短橫棒碰撞 + 每連續 20 擊加速機制
+            // 球與多圈短橫棒碰撞：單向穿透（僅向內側反彈向外飛來的球）+ 每連續 10 擊加速
             resolvePaddleCollisions(g) {
                 const b = g.ball;
-                const halfLen = ORBIT_R * g.halfArc;
                 const hitRadius = b.r + PADDLE_THICKNESS * 0.5;
 
                 for (let i = 0; i < g.paddles.length; i++) {
                     const p = g.paddles[i];
+                    const ringR = g.ringRadii[p.ringIndex] || g.ringRadii[0];
+                    const halfArc = g.ringHalfArcs[p.ringIndex] || g.ringHalfArcs[0];
+                    const halfLen = ringR * halfArc;
+
                     const cosA = Math.cos(p.angle);
                     const sinA = Math.sin(p.angle);
-                    const px = CENTER_X + ORBIT_R * cosA;
-                    const py = CENTER_Y + ORBIT_R * sinA;
+
+                    // 單向穿透核心檢查：只有當球正「朝外飛向橫棒內側」（速度在向外法線分量 > 0）才判定反彈
+                    // 外圈反彈回中央的球（向內移動）將直接穿透前方內圈／中圈橫棒！
+                    const velOutward = b.vx * cosA + b.vy * sinA;
+                    if (velOutward <= 0) continue;
+
+                    const px = CENTER_X + ringR * cosA;
+                    const py = CENTER_Y + ringR * sinA;
                     const tx = -sinA;
                     const ty = cosA;
 
@@ -2432,32 +2548,26 @@
                         const inwardX = -cosA;
                         const inwardY = -sinA;
 
-                        // 推離橫棒防沾黏
-                        b.x = closestX + nx * (hitRadius + 1.5);
-                        b.y = closestY + ny * (hitRadius + 1.5);
+                        // 必須從橫棒「向內側」撞入才反彈，防止背面擦邊誤彈
+                        const dotInward = nx * inwardX + ny * inwardY;
+                        if (dotInward < -0.25) continue;
+
+                        // 推離橫棒內側防沾黏
+                        b.x = closestX + inwardX * (hitRadius + 1.5);
+                        b.y = closestY + inwardY * (hitRadius + 1.5);
 
                         const offsetRatio = Math.max(-1, Math.min(1, clampedT / halfLen));
-                        const dotInward = nx * inwardX + ny * inwardY;
-                        let reflectAngle;
+                        const baseInwardAngle = Math.atan2(inwardY, inwardX);
+                        const reflectAngle = baseInwardAngle - offsetRatio * 0.72;
 
-                        if (dotInward >= -0.15) {
-                            const baseInwardAngle = Math.atan2(inwardY, inwardX);
-                            reflectAngle = baseInwardAngle - offsetRatio * 0.72;
-                        } else {
-                            const vn = b.vx * nx + b.vy * ny;
-                            const rvx = b.vx - 2 * vn * nx;
-                            const rvy = b.vy - 2 * vn * ny;
-                            reflectAngle = Math.atan2(rvy, rvx);
-                        }
-
-                        // 累計本回合連續接球次數；只有每滿 20 次才加速！
+                        // 累計本回合連續接球次數；每滿 10 次提升球速等級！
                         g.rallyHits += 1;
                         let didSpeedUp = false;
                         if (g.rallyHits % HITS_PER_SPEEDUP === 0) {
                             g.speedLevel += 1;
                             g.ball.speed = Math.min(
-                                g.preset.baseSpeed * 2.5,
-                                g.preset.baseSpeed * (1 + (g.speedLevel - 1) * 0.25)
+                                g.preset.baseSpeed * 2.6,
+                                g.preset.baseSpeed * (1 + (g.speedLevel - 1) * 0.22)
                             );
                             g.speedFxId += 1;
                             didSpeedUp = true;
@@ -2497,8 +2607,9 @@
                 let closestPlayer = null;
                 let minDist = Infinity;
                 g.paddles.forEach(p => {
-                    const px = CENTER_X + ORBIT_R * Math.cos(p.angle);
-                    const py = CENTER_Y + ORBIT_R * Math.sin(p.angle);
+                    const ringR = g.ringRadii[p.ringIndex] || g.ringRadii[0];
+                    const px = CENTER_X + ringR * Math.cos(p.angle);
+                    const py = CENTER_Y + ringR * Math.sin(p.angle);
                     const d = Math.hypot(exitX - px, exitY - py);
                     if (d < minDist) {
                         minDist = d;
@@ -2512,7 +2623,7 @@
                 if (winnerPlayer) winnerPlayer.score += 1;
 
                 g.phase = 'round_over';
-                g.phaseTimer = 1.65;
+                g.phaseTimer = 1.75;
                 g.roundOverlayId += 1;
                 g.roundInfo = {
                     winnerId: winnerPlayer ? winnerPlayer.id : null,
@@ -2541,6 +2652,7 @@
                 const titleEl = document.getElementById('round-overlay-title');
                 const winEl = document.getElementById('round-overlay-win');
                 const loseEl = document.getElementById('round-overlay-lose');
+                const ringEl = document.getElementById('round-overlay-ring');
                 const resetEl = document.getElementById('round-overlay-reset');
                 if (!overlay) return;
 
@@ -2550,6 +2662,18 @@
                 titleEl.textContent = this.t('outTitle');
                 winEl.textContent = winner ? this.t('winLine')(winner.avatar, winner.name) : this.t('noHitterLine');
                 loseEl.textContent = loser ? this.t('loseLine')(loser.avatar, loser.name) : '';
+
+                if (ringEl) {
+                    if (this.game.ringCount === 2) {
+                        ringEl.textContent = this.t('ringRotate2');
+                        ringEl.classList.remove('hidden');
+                    } else if (this.game.ringCount >= 3) {
+                        ringEl.textContent = this.t('ringRotate3');
+                        ringEl.classList.remove('hidden');
+                    } else {
+                        ringEl.classList.add('hidden');
+                    }
+                }
                 if (resetEl) resetEl.textContent = this.t('resetSpeedLine');
                 overlay.classList.remove('hidden');
             }
@@ -2584,6 +2708,8 @@
                     sa: Math.round(g.serveAngle * 1000) / 1000,
                     rh: g.rallyHits,
                     sl: g.speedLevel,
+                    rr: g.roundRotationOffset,
+                    rf: g.ringRotateFxId,
                     b: [
                         Math.round(g.ball.x * 10) / 10,
                         Math.round(g.ball.y * 10) / 10,
@@ -2599,7 +2725,8 @@
                         p.id,
                         Math.round(p.angle * 1000) / 1000,
                         p.score,
-                        p.hits
+                        p.hits,
+                        p.ringIndex
                     ])
                 };
                 try {
@@ -2614,6 +2741,7 @@
                 const prevPhase = g.phase;
                 const prevRally = g.rallyHits;
                 const prevLv = g.speedLevel;
+                let ringChanged = false;
 
                 g.phase = frame.ph;
                 g.phaseTimer = frame.pt;
@@ -2632,9 +2760,38 @@
 
                 let scoreChanged = false;
                 if (Array.isArray(frame.p)) {
-                    frame.p.forEach(([pid, ang, sc, ht]) => {
+                    frame.p.forEach(([pid, ang, sc, ht, rIdx]) => {
                         const pad = g.paddles.find(x => x.id === pid);
                         if (pad) {
+                            pad.targetAngle = ang;
+                            if (pad.score !== sc) {
+                                pad.score = sc;
+                                scoreChanged = true;
+                            }
+                            pad.hits = ht;
+                            if (typeof rIdx === 'number' && pad.ringIndex !== rIdx) {
+                                pad.ringIndex = rIdx;
+                                ringChanged = true;
+                            }
+                        }
+                    });
+                }
+
+                if (prevRally !== g.rallyHits || prevLv !== g.speedLevel || ringChanged) {
+                    this.updateRallyHud();
+                }
+
+                let scoreChanged = false;
+                let myRingChanged = false;
+                if (Array.isArray(frame.p)) {
+                    frame.p.forEach(([pid, ang, rIdx, sc, ht]) => {
+                        const pad = g.paddles.find(x => x.id === pid);
+                        if (pad) {
+                            if (pad.ringIndex !== rIdx) {
+                                pad.ringIndex = rIdx;
+                                pad.angle = ang; // 切換圈層時立即對齊新起始角
+                                if (pid === this.userId) myRingChanged = true;
+                            }
                             pad.targetAngle = ang;
                             if (pad.score !== sc) {
                                 pad.score = sc;
@@ -2645,8 +2802,13 @@
                     });
                 }
 
-                if (prevRally !== g.rallyHits || prevLv !== g.speedLevel) {
-                    this.updateRallyHud();
+                if (myRingChanged) this.updateLocalRingHud();
+                if (prevRally !== g.rallyHits || prevLv !== g.speedLevel) this.updateRallyHud();
+
+                if (frame.rf && frame.rf !== this.lastRingRotateFxId) {
+                    this.lastRingRotateFxId = frame.rf;
+                    this.updateLocalRingHud();
+                    this.triggerRingRotateAlert();
                 }
 
                 if (frame.sf && frame.sf !== this.lastSpeedFxId) {
@@ -2690,6 +2852,8 @@
                 g.paddles.forEach(p => {
                     const diff = signedAngleDiff(p.angle, p.targetAngle);
                     p.angle = normAngle(p.angle + diff * lerpFactor);
+                    const targetR = g.ringRadii[p.ringIndex] || g.ringRadii[0];
+                    p.visualR += (targetR - p.visualR) * Math.min(1, dt * 10);
                 });
                 if (g.phase === 'rally') {
                     g.ball.x = Math.max(0, Math.min(ARENA_SIZE, g.ball.x + g.ball.vx * dt));
@@ -2699,7 +2863,7 @@
                 }
             }
 
-            // ==================== 10. 粒子、震波與 800x800 霓虹競技場繪製 ====================
+            // ==================== 10. 粒子、震波與 800x800 多圈霓虹競技場繪製 ====================
             spawnHitParticles(x, y, color, count = 12) {
                 for (let i = 0; i < count; i++) {
                     const a = Math.random() * Math.PI * 2;
@@ -2761,7 +2925,7 @@
 
                 // 1) 背景與微網格
                 ctx.clearRect(0, 0, ARENA_SIZE, ARENA_SIZE);
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.032)';
                 ctx.lineWidth = 1;
                 for (let pos = 80; pos < ARENA_SIZE; pos += 80) {
                     ctx.beginPath(); ctx.moveTo(pos, 0); ctx.lineTo(pos, ARENA_SIZE); ctx.stroke();
@@ -2778,27 +2942,28 @@
                 ctx.strokeRect(3.5, 3.5, ARENA_SIZE - 7, ARENA_SIZE - 7);
                 ctx.restore();
 
-                // 角落 OUT 警示字樣
                 ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
                 ctx.font = 'bold 12px Inter, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('OUT', 28, 22);
                 ctx.fillText('OUT', ARENA_SIZE - 28, 22);
                 ctx.fillText('OUT', 28, ARENA_SIZE - 12);
-                ctx.fillText('OUT', ARENA_SIZE - 28, ARENA_SIZE - 12);
+                // 3) 360° 多圈環形軌道虛線（依 1~3 圈動態繪製）
+                g.ringRadii.forEach((r, idx) => {
+                    ctx.save();
+                    ctx.strokeStyle = idx === g.ringRadii.length - 1
+                        ? 'rgba(167, 139, 250, 0.30)'
+                        : 'rgba(56, 189, 248, 0.24)';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([9, 11]);
+                    ctx.beginPath();
+                    ctx.arc(CENTER_X, CENTER_Y, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.restore();
+                });
 
-                // 3) 360° 環形軌道虛線
-                ctx.save();
-                ctx.strokeStyle = 'rgba(167, 139, 250, 0.28)';
-                ctx.lineWidth = 2;
-                ctx.setLineDash([9, 11]);
-                ctx.beginPath();
-                ctx.arc(CENTER_X, CENTER_Y, ORBIT_R, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.setLineDash([]);
-                ctx.restore();
-
-                // 4) 中央 20 擊進度環與當前速度等級
+                // 4) 中央 10 擊進度環與當前速度等級
                 const hitsMod = g.rallyHits % HITS_PER_SPEEDUP;
                 const progress = hitsMod / HITS_PER_SPEEDUP;
                 const ringR = 54;
@@ -2826,14 +2991,14 @@
                     ctx.textBaseline = 'middle';
                     ctx.fillStyle = g.speedLevel >= 2 ? 'rgba(253, 224, 71, 0.72)' : 'rgba(255, 255, 255, 0.42)';
                     ctx.font = '900 22px Inter, sans-serif';
-                    ctx.fillText(`${hitsMod}/20`, CENTER_X, CENTER_Y - 7);
+                    ctx.fillText(`${hitsMod}/${HITS_PER_SPEEDUP}`, CENTER_X, CENTER_Y - 7);
                     ctx.font = '700 12px Inter, sans-serif';
                     ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
                     ctx.fillText(`Lv.${g.speedLevel}`, CENTER_X, CENTER_Y + 14);
                 }
                 ctx.restore();
 
-                // 5) 20 擊加速霓虹衝擊波
+                // 5) 10 擊加速霓虹衝擊波
                 this.shockwaves.forEach(sw => {
                     ctx.save();
                     ctx.globalAlpha = sw.alpha;
@@ -2852,8 +3017,9 @@
                     const { exitX, exitY, loserId } = g.roundInfo;
                     const loser = g.paddles.find(p => p.id === loserId);
                     if (loser) {
-                        const lx = CENTER_X + ORBIT_R * Math.cos(loser.angle);
-                        const ly = CENTER_Y + ORBIT_R * Math.sin(loser.angle);
+                        const loserR = loser.visualR || g.ringRadii[loser.ringIndex] || g.ringRadii[0];
+                        const lx = CENTER_X + loserR * Math.cos(loser.angle);
+                        const ly = CENTER_Y + loserR * Math.sin(loser.angle);
                         ctx.save();
                         ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
                         ctx.lineWidth = 3.5;
@@ -2873,14 +3039,16 @@
                     ctx.restore();
                 }
 
-                // 7) 繪製所有玩家的 360° 精簡短橫棒
-                const halfLen = ORBIT_R * g.halfArc;
+                // 7) 繪製所有玩家的 360° 橫棒（內圈較短；向內側繪製發光白線標示單向反彈面）
                 g.paddles.forEach(p => {
                     const isMe = p.id === this.userId;
+                    const ringR = p.visualR || g.ringRadii[p.ringIndex] || g.ringRadii[0];
+                    const halfArc = g.ringHalfArcs[p.ringIndex] || g.ringHalfArcs[0];
+                    const halfLen = ringR * halfArc;
                     const cosA = Math.cos(p.angle);
                     const sinA = Math.sin(p.angle);
-                    const px = CENTER_X + ORBIT_R * cosA;
-                    const py = CENTER_Y + ORBIT_R * sinA;
+                    const px = CENTER_X + ringR * cosA;
+                    const py = CENTER_Y + ringR * sinA;
 
                     ctx.save();
                     ctx.translate(px, py);
@@ -2896,20 +3064,34 @@
                     ctx.roundRect(-halfLen, -h / 2, w, h, h / 2);
                     ctx.fill();
 
+                    // 向內側發光反彈面（局部座標 y = +h/2 指向圓心）
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = '#ffffff';
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+                    ctx.lineWidth = 3;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(-halfLen + 5, h / 2 - 1);
+                    ctx.lineTo(halfLen - 5, h / 2 - 1);
+                    ctx.stroke();
+
                     if (isMe) {
                         ctx.shadowBlur = 0;
                         ctx.strokeStyle = '#ffffff';
-                        ctx.lineWidth = 2.8;
+                        ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        ctx.roundRect(-halfLen, -h / 2, w, h, h / 2);
                         ctx.stroke();
                     }
                     ctx.restore();
 
-                    // 在橫棒外側繪製玩家頭像
-                    const avatarDist = ORBIT_R + 30;
+                    // 在橫棒外側繪製玩家頭像（多圈時微調偏移避免重疊）
+                    const avatarOffset = g.ringCount >= 3 ? 22 : (g.ringCount === 2 ? 25 : 30);
+                    const avatarDist = ringR + avatarOffset;
                     const ax = CENTER_X + avatarDist * cosA;
                     const ay = CENTER_Y + avatarDist * sinA;
                     ctx.save();
-                    ctx.font = isMe ? '24px sans-serif' : '20px sans-serif';
+                    ctx.font = isMe ? '22px sans-serif' : (g.ringCount >= 3 ? '16px sans-serif' : '19px sans-serif');
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
                     ctx.fillText(p.avatar, ax, ay);
@@ -2917,7 +3099,7 @@
                         ctx.strokeStyle = '#ffffff';
                         ctx.lineWidth = 1.6;
                         ctx.beginPath();
-                        ctx.arc(ax, ay, 16, 0, Math.PI * 2);
+                        ctx.arc(ax, ay, 14, 0, Math.PI * 2);
                         ctx.stroke();
                     }
                     ctx.restore();
@@ -2925,7 +3107,7 @@
 
                 // 8) 發球方向指示箭頭
                 if (g.phase === 'serve') {
-                    const arrowLen = 78 + Math.sin(now * 0.015) * 10;
+                    const arrowLen = 72 + Math.sin(now * 0.015) * 10;
                     const ax = CENTER_X + Math.cos(g.serveAngle) * arrowLen;
                     const ay = CENTER_Y + Math.sin(g.serveAngle) * arrowLen;
                     ctx.save();
@@ -2938,7 +3120,7 @@
                     ctx.lineTo(ax, ay);
                     ctx.stroke();
 
-                    const headLen = 15;
+                    const headLen = 14;
                     ctx.beginPath();
                     ctx.moveTo(ax, ay);
                     ctx.lineTo(ax - headLen * Math.cos(g.serveAngle - 0.5), ay - headLen * Math.sin(g.serveAngle - 0.5));
@@ -2946,10 +3128,10 @@
                     ctx.closePath();
                     ctx.fill();
 
-                    ctx.font = '900 18px "Noto Sans TC", Inter, sans-serif';
+                    ctx.font = '900 17px "Noto Sans TC", Inter, sans-serif';
                     ctx.fillStyle = '#fde68a';
                     ctx.textAlign = 'center';
-                    ctx.fillText(this.t('serveText'), CENTER_X, CENTER_Y - 70);
+                    ctx.fillText(this.t('serveText'), CENTER_X, CENTER_Y - 64);
                     ctx.restore();
                 }
 
