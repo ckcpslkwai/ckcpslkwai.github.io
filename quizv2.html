@@ -708,6 +708,8 @@
                 // 房間與身分狀態
                 this.roomCode = null;
                 this.isHost = false;
+                this.isJoined = false;
+                this.hostConfirmedMe = false;
                 this.topicPrefix = 'hk_quiz_battle_v3';
 
                 // MQTT 連線與同步狀態
@@ -717,6 +719,7 @@
                 this.wsPlayers = {};
                 this.wsAnswers = {};
                 this.playerSyncDebounceTimer = null;
+                this.joinRetryTimer = null;
 
                 // 房主出題設定
                 this.selectedTopic = 'all';
@@ -731,6 +734,13 @@
                 this.myChoice = null;
                 this.lastRenderedKey = '';
                 this.settlingQuestionIdx = -1;
+
+                // 手機切換分頁或鎖屏喚醒時自動重新訂閱同步
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible' && this.roomCode && this.isJoined) {
+                        this.resubscribeCurrentRoom();
+                    }
+                });
 
                 this.initSetupUI();
             }
@@ -909,29 +919,52 @@
                 for (const b of brokers) {
                     try {
                         const ok = await new Promise((resolve) => {
+                            let settled = false;
                             const client = mqtt.connect(b.url, {
                                 clientId: 'qb_' + this.userId + '_' + Math.random().toString(16).slice(2, 6),
                                 clean: true,
+                                keepalive: 25,
                                 connectTimeout: 4500,
                                 reconnectPeriod: 0
                             });
                             const timer = setTimeout(() => {
-                                try { client.end(true); } catch (e) {}
-                                resolve(false);
+                                if (!settled) {
+                                    settled = true;
+                                    try { client.end(true); } catch (e) {}
+                                    resolve(false);
+                                }
                             }, 5000);
 
                             client.on('connect', () => {
-                                clearTimeout(timer);
-                                this.mqttClient = client;
-                                this.activeBrokerName = b.name;
-                                this.updateConnBadge('online', `已連線 (${b.name})`);
-                                this.bindMqttMessageHandler();
-                                resolve(true);
+                                if (!settled) {
+                                    settled = true;
+                                    clearTimeout(timer);
+                                    // 連線成功後啟用自動重連，避免手機背景切換或網路波動後斷線失聯
+                                    client.options.reconnectPeriod = 2500;
+                                    this.mqttClient = client;
+                                    this.activeBrokerName = b.name;
+                                    this.updateConnBadge('online', `已連線 (${b.name})`);
+                                    this.bindMqttMessageHandler();
+                                    resolve(true);
+                                } else {
+                                    // 自動重連成功後重新訂閱房間頻道
+                                    this.updateConnBadge('online', `已連線 (${b.name})`);
+                                    this.resubscribeCurrentRoom();
+                                }
+                            });
+                            client.on('reconnect', () => {
+                                if (settled) this.updateConnBadge('connecting', '重新連線中...');
+                            });
+                            client.on('offline', () => {
+                                if (settled) this.updateConnBadge('offline', '連線中斷');
                             });
                             client.on('error', () => {
-                                clearTimeout(timer);
-                                try { client.end(true); } catch (e) {}
-                                resolve(false);
+                                if (!settled) {
+                                    settled = true;
+                                    clearTimeout(timer);
+                                    try { client.end(true); } catch (e) {}
+                                    resolve(false);
+                                }
                             });
                         });
                         if (ok) return true;
@@ -942,6 +975,49 @@
                 throw new Error("無法連線至公共多人伺服器，請確認網路環境允許 WebSocket");
             }
 
+            resubscribeCurrentRoom() {
+                if (!this.mqttClient || !this.mqttClient.connected || !this.roomCode || !this.isJoined) return;
+                const base = `${this.topicPrefix}/${this.roomCode}`;
+                if (this.isHost) {
+                    this.mqttClient.subscribe(`${base}/players/+`, { qos: 1 });
+                    this.mqttClient.subscribe(`${base}/answers/#`, { qos: 1 });
+                } else {
+                    this.mqttClient.subscribe(`${base}/state`, { qos: 1 });
+                    if (this.wsState && this.wsState.status === 'lobby') {
+                        this.publishGuestPresence(this.roomCode);
+                    }
+                }
+            }
+
+            publishGuestPresence(code) {
+                if (!this.mqttClient || !this.mqttClient.connected || this.isHost) return;
+                const me = {
+                    id: this.userId,
+                    name: this.nickname,
+                    avatar: this.avatar,
+                    isHost: false,
+                    isBot: false,
+                    score: 0,
+                    lastGain: 0,
+                    joinedAt: this.joinedAtTs || Date.now()
+                };
+                this.mqttClient.publish(`${this.topicPrefix}/${code}/players/${this.userId}`, JSON.stringify(me), { qos: 1, retain: true });
+            }
+
+            startJoinHandshakeRetry(code) {
+                if (this.joinRetryTimer) clearInterval(this.joinRetryTimer);
+                let attempts = 0;
+                this.joinRetryTimer = setInterval(() => {
+                    attempts++;
+                    if (!this.roomCode || this.isHost || this.hostConfirmedMe || attempts > 12 || (this.wsState && this.wsState.status !== 'lobby')) {
+                        clearInterval(this.joinRetryTimer);
+                        this.joinRetryTimer = null;
+                        return;
+                    }
+                    this.publishGuestPresence(code);
+                }, 2000);
+            }
+
             bindMqttMessageHandler() {
                 if (!this.mqttClient) return;
                 this.mqttClient.on('message', (topic, payloadBuf) => {
@@ -950,6 +1026,7 @@
                         // 明確以 UTF-8 解碼，防止行動裝置或非標準環境亂碼
                         const decoder = new TextDecoder('utf-8');
                         const text = (payloadBuf instanceof Uint8Array) ? decoder.decode(payloadBuf) : String(payloadBuf);
+                        if (!text || !text.trim()) return;
                         msg = JSON.parse(text);
                     } catch (e) {
                         return;
@@ -957,7 +1034,32 @@
 
                     const base = `${this.topicPrefix}/${this.roomCode}`;
                     if (topic === `${base}/state`) {
-                        if (!this.isHost) {
+                        if (!this.isHost && this.isJoined) {
+                            if (msg.playerStats && msg.playerStats[this.userId]) {
+                                this.hostConfirmedMe = true;
+                                if (this.joinRetryTimer) {
+                                    clearInterval(this.joinRetryTimer);
+                                    this.joinRetryTimer = null;
+                                }
+                            } else if (msg.status === 'lobby') {
+                                // 若房主尚未處理到剛送出的加入請求，保留本地端自己的顯示並補發一次
+                                msg = {
+                                    ...msg,
+                                    playerStats: {
+                                        ...(msg.playerStats || {}),
+                                        [this.userId]: {
+                                            id: this.userId,
+                                            name: this.nickname,
+                                            avatar: this.avatar,
+                                            isHost: false,
+                                            isBot: false,
+                                            score: 0,
+                                            lastGain: 0,
+                                            joinedAt: this.joinedAtTs || Date.now()
+                                        }
+                                    }
+                                };
+                            }
                             this.wsState = msg;
                             this.handleRoomStateUpdate(msg);
                         }
@@ -1004,7 +1106,7 @@
                 this.wsState = { ...this.wsState, ...patch, updatedAt: Date.now() };
                 const topic = `${this.topicPrefix}/${this.roomCode}/state`;
                 if (this.mqttClient && this.mqttClient.connected) {
-                    this.mqttClient.publish(topic, JSON.stringify(this.wsState), { qos: 0, retain: true });
+                    this.mqttClient.publish(topic, JSON.stringify(this.wsState), { qos: 1, retain: true });
                 }
                 this.handleRoomStateUpdate(this.wsState);
             }
@@ -1037,6 +1139,8 @@
                     const code = String(Math.floor(100000 + Math.random() * 900000));
                     this.roomCode = code;
                     this.isHost = true;
+                    this.isJoined = true;
+                    this.hostConfirmedMe = true;
 
                     const hostPlayer = {
                         id: this.userId,
@@ -1069,8 +1173,8 @@
                     };
 
                     const base = `${this.topicPrefix}/${code}`;
-                    this.mqttClient.subscribe(`${base}/players/+`);
-                    this.mqttClient.subscribe(`${base}/answers/#`);
+                    this.mqttClient.subscribe(`${base}/players/+`, { qos: 1 });
+                    this.mqttClient.subscribe(`${base}/answers/#`, { qos: 1 });
 
                     await this.publishRoomState({});
                     this.hideLoading();
@@ -1101,6 +1205,8 @@
                     await this.connectMQTT();
                     this.roomCode = code;
                     this.isHost = false;
+                    this.isJoined = false;
+                    this.hostConfirmedMe = false;
                     const stateTopic = `${this.topicPrefix}/${code}/state`;
 
                     // 訂閱房間狀態並等待保留訊息驗證密碼
@@ -1110,6 +1216,7 @@
                             if (t !== stateTopic || resolved) return;
                             try {
                                 const text = new TextDecoder('utf-8').decode(buf);
+                                if (!text || !text.trim()) return;
                                 const data = JSON.parse(text);
                                 resolved = true;
                                 clearTimeout(timer);
@@ -1123,9 +1230,9 @@
                                 this.mqttClient.removeListener('message', onMsg);
                                 resolve(null);
                             }
-                        }, 4000);
+                        }, 4500);
                         this.mqttClient.on('message', onMsg);
-                        this.mqttClient.subscribe(stateTopic);
+                        this.mqttClient.subscribe(stateTopic, { qos: 1 });
                     });
 
                     if (!roomState || !roomState.roomCode) {
@@ -1153,20 +1260,32 @@
                         return;
                     }
 
-                    // 廣播加入玩家節點
+                    // 驗證成功，標記已加入並立即將自己合併顯示於大廳名單，同時透過 QoS 1 與重試機制通知房主
+                    this.isJoined = true;
+                    this.joinedAtTs = Date.now();
                     const me = {
                         id: this.userId,
                         name: this.nickname,
                         avatar: this.avatar,
                         isHost: false,
                         isBot: false,
-                        joinedAt: Date.now()
+                        score: 0,
+                        lastGain: 0,
+                        joinedAt: this.joinedAtTs
                     };
-                    this.mqttClient.publish(`${this.topicPrefix}/${code}/players/${this.userId}`, JSON.stringify(me), { qos: 0, retain: true });
+                    this.publishGuestPresence(code);
+                    this.startJoinHandshakeRetry(code);
 
-                    this.wsState = roomState;
+                    const mergedState = {
+                        ...roomState,
+                        playerStats: {
+                            ...(roomState.playerStats || {}),
+                            [this.userId]: me
+                        }
+                    };
+                    this.wsState = mergedState;
                     this.hideLoading();
-                    this.handleRoomStateUpdate(roomState);
+                    this.handleRoomStateUpdate(mergedState);
                     this.showToast(`成功加入房間 ${code}！`, "success");
                 } catch (err) {
                     this.hideLoading();
@@ -1177,10 +1296,15 @@
             leaveRoom() {
                 sfx.click();
                 this.clearGameTimers();
+                if (this.joinRetryTimer) {
+                    clearInterval(this.joinRetryTimer);
+                    this.joinRetryTimer = null;
+                }
                 if (this.mqttClient && this.mqttClient.connected && this.roomCode) {
                     const base = `${this.topicPrefix}/${this.roomCode}`;
-                    if (!this.isHost) {
-                        this.mqttClient.publish(`${base}/players/${this.userId}`, JSON.stringify({ id: this.userId, left: true }), { qos: 0, retain: false });
+                    if (!this.isHost && this.isJoined) {
+                        this.mqttClient.publish(`${base}/players/${this.userId}`, JSON.stringify({ id: this.userId, left: true }), { qos: 1, retain: false });
+                        this.mqttClient.publish(`${base}/players/${this.userId}`, '', { qos: 0, retain: true });
                     }
                     this.mqttClient.unsubscribe(`${base}/state`);
                     this.mqttClient.unsubscribe(`${base}/players/+`);
@@ -1188,6 +1312,8 @@
                 }
                 this.roomCode = null;
                 this.isHost = false;
+                this.isJoined = false;
+                this.hostConfirmedMe = false;
                 this.wsState = null;
                 this.wsPlayers = {};
                 this.wsAnswers = {};
