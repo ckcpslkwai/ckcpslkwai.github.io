@@ -283,7 +283,7 @@
                             </div>
 
                             <div class="p-3.5 rounded-2xl bg-cyan-950/40 border border-cyan-400/25 text-xs text-cyan-100 leading-relaxed">
-                                🌐 系統將自動並行搜尋三個全球加密節點，即使房主正在切換 App 傳送邀請訊息也能秒速進房！
+                                🌐 系統將自動並行搜尋三個全球加密節點並主動喚醒房主，即使房主正在切換 App 傳送邀請訊息也能秒速進房！
                             </div>
                         </div>
 
@@ -837,6 +837,7 @@
                 this.wsState = null;       // 房間核心狀態 (房主維護 / 訪客同步)
                 this.wsPlayers = {};       // 獨立玩家節點彙總 { uid: playerObj }
                 this.wsAnswers = {};       // 當前題作答節點彙總 { uid: answerObj }
+                this.lastPingReplyAt = 0;  // 房主回應探測節流時間
 
                 // 遊戲計時與畫面防重複渲染追蹤
                 this.questionTimerInterval = null;
@@ -899,6 +900,13 @@
                 });
                 document.getElementById('input-create-password')?.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') this.createRoom();
+                });
+
+                // 房主切回瀏覽器分頁時，自動補發一次房間狀態，防止雲端節點清除保留訊息
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && this.isHost && this.roomCode && this.wsState && this.mqttClient?.connected) {
+                        this.republishHostPresence();
+                    }
                 });
 
                 window.addEventListener('beforeunload', () => {
@@ -1114,14 +1122,26 @@
                 });
             }
 
-            // ==================== 4. MQTT 多人連線引擎 (原版保留，未作改動) ====================
+            // ==================== 4. MQTT 多人連線引擎 (三節點並行 + Retained + 主動 Ping 喚醒) ====================
             getTopicState(code) { return `${TOPIC_PREFIX}/${code}/state`; }
+            getTopicPing(code) { return `${TOPIC_PREFIX}/${code}/ping`; }
             getTopicPlayer(code, uid) { return `${TOPIC_PREFIX}/${code}/p/${uid}`; }
             getTopicPlayersWildcard(code) { return `${TOPIC_PREFIX}/${code}/p/+`; }
             getTopicAnswer(code, gameId, qIdx, uid) { return `${TOPIC_PREFIX}/${code}/a/${gameId}/${qIdx}/${uid}`; }
             getTopicAnswersWildcard(code) { return `${TOPIC_PREFIX}/${code}/a/#`; }
 
-            connectSingleBroker(broker, timeoutMs = 5500) {
+            // 房主補發房間狀態與目前所有玩家節點
+            republishHostPresence() {
+                if (!this.isHost || !this.mqttClient || !this.roomCode || !this.wsState) return;
+                try {
+                    this.mqttClient.publish(this.getTopicState(this.roomCode), JSON.stringify(this.wsState), { qos: 1, retain: true });
+                    Object.entries(this.wsPlayers || {}).forEach(([uid, p]) => {
+                        this.mqttClient.publish(this.getTopicPlayer(this.roomCode, uid), JSON.stringify(p), { qos: 1, retain: true });
+                    });
+                } catch (e) {}
+            }
+
+            connectSingleBroker(broker, timeoutMs = 6500) {
                 return new Promise((resolve, reject) => {
                     if (typeof mqtt === 'undefined') {
                         reject(new Error('MQTT 函式庫尚未載入，請確認網路連線'));
@@ -1173,7 +1193,7 @@
             async connectBrokerForHost() {
                 for (const broker of MQTT_BROKERS) {
                     try {
-                        const conn = await this.connectSingleBroker(broker, 5000);
+                        const conn = await this.connectSingleBroker(broker, 6000);
                         return conn;
                     } catch (e) {
                         console.warn(`[Host] ${broker.name} 連線失敗，切換下一個節點...`, e);
@@ -1182,7 +1202,8 @@
                 throw new Error("目前網路環境無法連上雲端對戰節點，請確認未封鎖 WebSocket (WSS) 後重試");
             }
 
-            findRoomAcrossBrokers(code, waitStateMs = 4500) {
+            // 訪客尋房：並行探測三節點，結合 Retained 與主動 Ping 喚醒房主，且連線與等房分開計時
+            findRoomAcrossBrokers(code, waitStateMs = 5500) {
                 return new Promise((resolve, reject) => {
                     if (typeof mqtt === 'undefined') {
                         reject(new Error('連線元件尚未就緒，請重新整理網頁'));
@@ -1194,6 +1215,7 @@
                     let connectedBrokersCount = 0;
                     const probeClients = [];
                     const stateTopic = this.getTopicState(code);
+                    const pingTopic = this.getTopicPing(code);
 
                     const finishFailIfAllDone = () => {
                         if (resolved) return;
@@ -1216,9 +1238,20 @@
 
                     MQTT_BROKERS.forEach((broker) => {
                         let doneThis = false;
+                        let connectTimer = null;
+                        let stateTimer = null;
+                        let retryPingTimer = null;
+
+                        const clearBrokerTimers = () => {
+                            if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
+                            if (stateTimer) { clearTimeout(stateTimer); stateTimer = null; }
+                            if (retryPingTimer) { clearTimeout(retryPingTimer); retryPingTimer = null; }
+                        };
+
                         const markDone = (client) => {
                             if (doneThis) return;
                             doneThis = true;
+                            clearBrokerTimers();
                             completedProbes++;
                             if (!resolved && client) {
                                 try { client.end(true); } catch (e) {}
@@ -1232,7 +1265,7 @@
                             client = mqtt.connect(broker.url, {
                                 clientId,
                                 clean: true,
-                                connectTimeout: 4500,
+                                connectTimeout: 7500,
                                 reconnectPeriod: 0,
                                 keepalive: 30
                             });
@@ -1242,21 +1275,39 @@
                             return;
                         }
 
-                        const probeTimer = setTimeout(() => {
+                        // 階段一：連線握手逾時（8 秒）
+                        connectTimer = setTimeout(() => {
                             markDone(client);
-                        }, waitStateMs);
+                        }, 8000);
 
                         client.on('connect', () => {
                             if (resolved) {
+                                clearBrokerTimers();
                                 try { client.end(true); } catch (e) {}
                                 return;
                             }
                             connectedBrokersCount++;
+                            if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
+
+                            // 階段二：連上後重新計算等房時間（5.5 秒）
+                            stateTimer = setTimeout(() => {
+                                markDone(client);
+                            }, waitStateMs);
+
                             client.subscribe(stateTopic, { qos: 1 }, (err) => {
                                 if (err) {
-                                    clearTimeout(probeTimer);
                                     markDone(client);
+                                    return;
                                 }
+                                // 主動發送 Ping 喚醒在線房主補發狀態（防止公共節點遺失 Retained 訊息）
+                                try {
+                                    client.publish(pingTopic, '1', { qos: 0, retain: false });
+                                    retryPingTimer = setTimeout(() => {
+                                        if (!resolved && !doneThis && client.connected) {
+                                            try { client.publish(pingTopic, '2', { qos: 0, retain: false }); } catch (e) {}
+                                        }
+                                    }, 1800);
+                                } catch (e) {}
                             });
                         });
 
@@ -1268,7 +1319,7 @@
                                 const parsed = JSON.parse(raw);
                                 if (parsed && parsed.roomCode === code && parsed.status !== 'closed') {
                                     resolved = true;
-                                    clearTimeout(probeTimer);
+                                    clearBrokerTimers();
                                     client.options.reconnectPeriod = 3500;
                                     closeOthers(client);
                                     resolve({ client, broker, initialState: parsed });
@@ -1277,7 +1328,6 @@
                         });
 
                         client.on('error', () => {
-                            clearTimeout(probeTimer);
                             markDone(client);
                         });
                     });
@@ -1288,17 +1338,24 @@
                 this.mqttClient = client;
 
                 const subscribeAll = () => {
-                    client.subscribe([
+                    const topics = [
                         this.getTopicState(code),
                         this.getTopicPlayersWildcard(code),
                         this.getTopicAnswersWildcard(code)
-                    ], { qos: 1 });
+                    ];
+                    if (this.isHost) {
+                        topics.push(this.getTopicPing(code));
+                    }
+                    client.subscribe(topics, { qos: 1 });
                 };
 
                 subscribeAll();
                 client.on('connect', () => {
                     this.setConnStatus(`已連線 · ${this.activeBrokerName}`, 'emerald');
                     subscribeAll();
+                    if (this.isHost) {
+                        this.republishHostPresence();
+                    }
                 });
 
                 client.on('offline', () => {
@@ -1314,8 +1371,21 @@
 
             handleIncomingMqttMessage(topic, text) {
                 const stateTopic = this.getTopicState(this.roomCode);
+                const pingTopic = this.getTopicPing(this.roomCode);
                 const playerPrefix = `${TOPIC_PREFIX}/${this.roomCode}/p/`;
                 const answerPrefix = `${TOPIC_PREFIX}/${this.roomCode}/a/`;
+
+                // 0) 房主收到訪客尋房 Ping：立即補發房間狀態與玩家名單
+                if (topic === pingTopic) {
+                    if (this.isHost && this.wsState && this.wsState.status !== 'closed') {
+                        const now = Date.now();
+                        if (now - this.lastPingReplyAt > 400) {
+                            this.lastPingReplyAt = now;
+                            this.republishHostPresence();
+                        }
+                    }
+                    return;
+                }
 
                 if (topic === stateTopic) {
                     if (!text) return;
@@ -1523,7 +1593,7 @@
                 this.showView('view-home');
             }
 
-            // ==================== 5. 創建房間與加入房間 (原版保留，未作改動) ====================
+            // ==================== 5. 創建房間與加入房間 ====================
             async createRoom() {
                 sfx.click();
                 const nickname = this.getValidatedNickname();
@@ -1627,7 +1697,7 @@
                 this.setConnStatus('搜尋房間中...', 'amber');
 
                 try {
-                    const { client, broker, initialState } = await this.findRoomAcrossBrokers(code, 4800);
+                    const { client, broker, initialState } = await this.findRoomAcrossBrokers(code, 5500);
 
                     if (initialState.password !== password) {
                         try { client.end(true); } catch (e) {}
@@ -1937,7 +2007,6 @@
                 });
             }
 
-            // 依難度動態生成數學題（easy: 小三 / medium: 中三 / hard: 成人）
             generateDynamicMathQuestion(difficulty = 'medium') {
                 const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
                 const buildUniqueOptions = (correctNum, unit = '') => {
@@ -1956,7 +2025,6 @@
 
                 let item;
                 if (difficulty === 'easy') {
-                    // 小三數學：加減乘除、簡單倍數與時間換算
                     const type = randInt(0, 3);
                     if (type === 0) {
                         const a = randInt(12, 48), b = randInt(15, 45);
@@ -1996,7 +2064,6 @@
                         };
                     }
                 } else if (difficulty === 'medium') {
-                    // 中三數學：一元一次方程、百分數折扣、三角形面積、多邊形內角和
                     const type = randInt(0, 3);
                     if (type === 0) {
                         const original = randInt(4, 16) * 50;
@@ -2038,7 +2105,6 @@
                         };
                     }
                 } else {
-                    // 進階成人數學：二階差數列、複利/等差求和
                     const type = randInt(0, 1);
                     if (type === 0) {
                         const base = randInt(2, 9), d1 = randInt(2, 5), inc = randInt(2, 4);
@@ -2107,12 +2173,10 @@
                 }
             }
 
-            // 依主題與難度從全網搜題（本地文化主題優先使用精選分級題庫）
             async fetchLiveWebQuestions(topic = 'all', difficulty = 'medium') {
                 const diffInfo = DIFFICULTY_META[difficulty] || DIFFICULTY_META.medium;
                 const topicLabel = topic === 'all' ? '綜合所有題目' : topic;
 
-                // 本地／中文專屬主題直接以精選分級題庫出題，確保貼合香港與中華／日本文化
                 const localOnlyTopics = ['中文文學', '香港知識', '中華文化', '日本文化'];
                 if (localOnlyTopics.includes(topic)) {
                     this.updateLoadingProgress(100, `正在載入「${topicLabel}」${diffInfo.short}題庫...`, "為你精選最貼合主題的繁體中文題目！");
@@ -2123,7 +2187,6 @@
                     };
                 }
 
-                // 純數學主題直接混合動態數學題與題庫
                 if (topic === '趣味數學') {
                     this.updateLoadingProgress(100, `正在生成 15 道${diffInfo.short}數學挑戰題...`, "即時運算全新題目！");
                     await new Promise(r => setTimeout(r, 350));
@@ -2268,7 +2331,6 @@
                 if (vocabQuestion) finalQuestions.push(vocabQuestion);
 
                 if (topic === 'all') {
-                    // 綜合模式：補入動態數學題 + 本地特色題（香港、中華文化、日本、中文、電玩）
                     finalQuestions.push(this.generateDynamicMathQuestion(difficulty));
                     const localPool = FALLBACK_QUESTION_BANK
                         .filter(q => ['香港知識', '中華文化', '日本文化', '中文文學', '電玩遊戲'].includes(q.category))
@@ -2302,7 +2364,6 @@
                 };
             }
 
-            // 內建分級題庫組裝（支援單一主題或綜合所有主題，優先配對所選難度）
             buildBalancedBuiltinQuestions(topic = 'all', difficulty = 'medium', includeDynamicMath = true) {
                 const seenSet = new Set(this.getSeenQuestionKeys());
                 const result = [];
@@ -2313,11 +2374,8 @@
                     }
                 }
 
-                // 1) 同主題 + 同難度
                 const tier1 = FALLBACK_QUESTION_BANK.filter(q => (topic === 'all' || q.category === topic) && q.difficulty === difficulty);
-                // 2) 同主題 + 其他難度（若該單一主題題目不足 15 題時平滑補充）
                 const tier2 = FALLBACK_QUESTION_BANK.filter(q => (topic === 'all' || q.category === topic) && q.difficulty !== difficulty);
-                // 3) 若仍不足 15 題，從其他主題同難度補足
                 const tier3 = FALLBACK_QUESTION_BANK.filter(q => topic !== 'all' && q.category !== topic && q.difficulty === difficulty);
 
                 const sortFresh = (arr) => [...arr].sort((a, b) => {
@@ -2978,5 +3036,3 @@
     </script>
 </body>
 </html>
-
-```
