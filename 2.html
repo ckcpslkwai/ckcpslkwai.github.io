@@ -913,7 +913,7 @@
         const TOPIC_PREFIX = "qb26/v3";
 
         // 專有名詞對照表（翻譯前保護人名、作品名、地名不被機器誤譯）
-        const PROPER_NOUN_GLOSSARY = {"The Legend of Zelda: Breath of the Wild": "《薩爾達傳說：曠野之息》", "The Legend of Zelda: Tears of the Kingdom": "《薩爾達傳說：王國之淚》", "The Legend of Zelda: Ocarina of Time": "《薩爾達傳說：時之笛》", "The Legend of Zelda": "《薩爾達傳說》", "Super Mario Bros.": "《超級瑪利歐兄弟》", "Super Mario Odyssey": "《超級瑪利歐 奧德賽》", "Super Mario": "《超級瑪利歐》", "Mario Kart": "《瑪利歐賽車》", "Mario": "瑪利歐", "Luigi": "路易吉", "Princess Peach": "碧姬公主", "Bowser": "庫巴", "Donkey Kong": "咚奇剛", "Kirby": "卡比", "Samus Aran": "薩姆斯·亞蘭", "Metroid": "《銀河戰士》", "Hyrule": "海拉魯", "Ganondorf": "加儂多夫", "Ganon": "加儂", "Zelda": "薩爾達", "Pikachu": "比卡超", "Pokemon": "《寶可夢》", "Pokémon": "《寶可夢》", "Charizard": "噴火龍", "Mewtwo": "超夢", "Elden Ring": "《艾爾登法環》", "Dark Souls": "《黑暗靈魂》", "Bloodborne": "《血源詛咒》", "Sekiro": "《隻狼》", "FromSoftware": "FromSoftware", "Hidetaka Miyazaki": "宮崎英高", "Shigeru Miyamoto": "宮本茂", "Hideo Kojima": "小島秀夫", "Metal Gear Solid": "《潛龍諜影》", "Final Fantasy VII": "《最終幻想 VII》", "Final Fantasy": "《最終幻想》", "Cloud Strife": "克勞德", "Sephiroth": "賽菲羅斯", "Tifa Lockhart": "蒂法", "Dragon Quest": "《勇者鬥惡龍》", "Monster Hunter": "《魔物獵人》", "Resident Evil": "《惡靈古堡》", "Street Fighter": "《快打旋風》", "Devil May Cry": "《惡魔獵人》", "Mega Man": "洛克人", "Sonic the Hedgehog": "音速小子索尼克", "Grand Theft Auto": "《俠盜獵車手》", "Red Dead Redemption": "《碧血狂殺》", "The Witcher 3": "《巫師 3》", "The Witcher": "《巫師》", "Geralt of Rivia": "傑洛特", "God of War": "《戰神》", "Kratos": "克雷多斯", "The Last of Us": "《最後生還者》", "Uncharted": "《秘境探險》", "Hollow Knight": "《空洞騎士》", "Minecraft": "《Minecraft》", "Creeper": "苦力怕", "Tetris": "《俄羅斯方塊》", "Pac-Man": "《食鬼》（Pac-Man）", "Overwatch": "《鬥陣特攻》", "League of Legends": "《英雄聯盟》", "World of Warcraft": "《魔獸世界》", "StarCraft": "《星海爭霸》", "Diablo": "《暗黑破壞神》", "Half-Life": "《戰慄時空》", "Portal": "《傳送門》", "Counter-Strike": "《絕對武力》", "Call of Duty": "《決勝時刻》", "Assassin's Creed": "《刺客教條》", "Persona 5": "《女神異聞錄 5》", "Cyberpunk 2077": "《電馭叛客 2077》", "Skyrim": "《上古卷軸 V：無界天際》", "The Elder Scrolls": "《上古卷軸》", "Fallout": "《異塵餘生》", "Hogwarts Legacy": "《霍格華茲的傳承》", "Baldur's Gate": "《柏德之門》", "Nintendo": "任天堂", "PlayStation": "PlayStation", "Game Boy": "Game Boy", "Konami": "科樂美（Konami）", "Capcom": "卡普空（Capcom）", "Square Enix": "史克威爾艾尼克斯（Square Enix）", "Bandai Namco": "萬代南夢宮", "Spirited Away": "《千與千尋》", "My Neighbor Totoro": "《龍貓》", "Princess Mononoke": "《魔法公主》", "Howl's Moving Castle": "《霍爾的移動城堡》", "Kiki's Delivery Service": "《魔女宅急便》", "Studio Ghibli": "吉卜力工作室", "Hayao Miyazaki": "宮崎駿", "Makoto Shinkai": "新海誠", "Your Name": "《你的名字。》", "One Piece": "《海賊王》", "Monkey D. Luffy": "蒙其·D·魯夫", "Roronoa Zoro": "羅羅亞·索隆", "Going Merry": "前進梅利號", "Thousand Sunny": "千陽號", "Naruto": "《火影忍者》", "Naruto Uzumaki": "漩渦鳴人", "Sasuke Uchiha": "宇智波佐助", "Dragon Ball": "《龍珠》", "Son Goku": "孫悟空", "Vegeta": "貝吉達", "Attack on Titan": "《進擊的巨人》", "Eren Yeager": "艾連·葉卡", "Levi Ackerman": "里維兵長", "Demon Slayer": "《鬼滅之刃》", "Tanjiro Kamado": "竈門炭治郎", "Nezuko Kamado": "竈門禰豆子", "Fullmetal Alchemist": "《鋼之鍊金術師》", "Edward Elric": "愛德華·愛力克", "Alphonse Elric": "阿爾馮斯·愛力克", "Death Note": "《死亡筆記本》", "Light Yagami": "夜神月", "Ryuk": "路克", "Neon Genesis Evangelion": "《新世紀福音戰士》", "Hideaki Anno": "庵野秀明", "Shinji Ikari": "碇真嗣", "Cowboy Bebop": "《星際牛仔》", "Spike Spiegel": "史派克", "Steins;Gate": "《命運石之門》", "Hunter x Hunter": "《獵人》", "Jujutsu Kaisen": "《咒術迴戰》", "Satoru Gojo": "五條悟", "My Hero Academia": "《我的英雄學院》", "Slam Dunk": "《男兒當入樽》", "Detective Conan": "《名偵探柯南》", "Case Closed": "《名偵探柯南》", "Doraemon": "《多啦A夢》", "Sailor Moon": "《美少女戰士》", "Bleach": "《死神》", "Sword Art Online": "《刀劍神域》", "JoJo's Bizarre Adventure": "《JoJo的奇妙冒險》", "Code Geass": "《反叛的魯路修》", "Lelouch": "魯路修", "Gundam": "鋼彈（高達）", "Akira": "《阿基拉》", "Ghost in the Shell": "《攻殼機動隊》", "Frieren": "芙莉蓮", "Spy x Family": "《間諜家家酒》", "Chainsaw Man": "《鏈鋸人》", "One-Punch Man": "《一拳超人》", "Saitama": "埼玉", "Eiichiro Oda": "尾田榮一郎", "Akira Toriyama": "鳥山明", "Osamu Tezuka": "手塚治蟲", "Zeus": "宙斯", "Athena": "雅典娜", "Poseidon": "波賽頓", "Hades": "黑帝斯", "Apollo": "阿波羅", "Artemis": "阿耳忒彌斯", "Aphrodite": "阿芙蘿黛蒂", "Hermes": "荷米斯", "Prometheus": "普羅米修斯", "Icarus": "伊卡洛斯", "Medusa": "美杜莎", "Achilles": "阿基里斯", "Odysseus": "奧德修斯", "Hercules": "海克力斯", "Heracles": "海克力斯", "Perseus": "珀爾修斯", "Cerberus": "刻耳柏洛斯", "Minotaur": "米諾陶洛斯", "Odin": "奧丁", "Thor": "索爾", "Loki": "洛基", "Mjolnir": "妙爾尼爾", "Sleipnir": "斯萊布尼爾", "Yggdrasil": "世界樹", "Ragnarok": "諸神黃昏", "Valhalla": "英靈殿", "Anubis": "阿努比斯", "Osiris": "歐西里斯", "Horus": "荷魯斯", "Amaterasu": "天照大神", "Susanoo": "須佐之男", "Shiva": "濕婆", "Vishnu": "毗濕奴", "Brahma": "梵天", "Leonardo da Vinci": "達文西", "Mona Lisa": "《蒙娜麗莎》", "The Last Supper": "《最後的晚餐》", "Michelangelo": "米開朗基羅", "Vincent van Gogh": "梵谷", "The Starry Night": "《星夜》", "Claude Monet": "莫內", "Pablo Picasso": "畢卡索", "Guernica": "《格爾尼卡》", "Salvador Dali": "達利", "Salvador Dalí": "達利", "The Persistence of Memory": "《記憶的堅持》", "Edvard Munch": "孟克", "The Scream": "《吶喊》", "Johannes Vermeer": "維梅爾", "Girl with a Pearl Earring": "《戴珍珠耳環的少女》", "Andy Warhol": "安迪·沃荷", "Katsushika Hokusai": "葛飾北齋", "The Great Wave off Kanagawa": "《神奈川沖浪裏》", "Ludwig van Beethoven": "貝多芬", "Beethoven": "貝多芬", "Wolfgang Amadeus Mozart": "莫札特", "Mozart": "莫札特", "Johann Sebastian Bach": "巴哈", "Frederic Chopin": "蕭邦", "Frédéric Chopin": "蕭邦", "Antonio Vivaldi": "韋瓦第", "Pyotr Ilyich Tchaikovsky": "柴可夫斯基", "Tchaikovsky": "柴可夫斯基", "The Beatles": "披頭四", "Freddie Mercury": "佛萊迪·墨裘瑞", "Michael Jackson": "麥可·傑克森", "William Shakespeare": "莎士比亞", "Shakespeare": "莎士比亞", "Albert Einstein": "愛因斯坦", "Isaac Newton": "牛頓", "Marie Curie": "居禮夫人", "Charles Darwin": "達爾文", "Galileo Galilei": "伽利略", "Nikola Tesla": "尼古拉·特斯拉", "Stephen Hawking": "霍金", "Mount Everest": "珠穆朗瑪峰", "Mount Fuji": "富士山", "Mariana Trench": "馬里亞納海溝", "Amazon River": "亞馬遜河", "Nile River": "尼羅河", "Vatican City": "梵蒂岡", "Canberra": "坎培拉", "Istanbul": "伊斯坦堡", "Suez Canal": "蘇伊士運河", "Panama Canal": "巴拿馬運河", "Hong Kong": "香港", "Tokyo": "東京", "Kyoto": "京都", "Osaka": "大阪"};
+        const PROPER_NOUN_GLOSSARY = {"The Legend of Zelda: Breath of the Wild": "《薩爾達傳說：曠野之息》", "The Legend of Zelda: Tears of the Kingdom": "《薩爾達傳說：王國之淚》", "The Legend of Zelda: Ocarina of Time": "《薩爾達傳說：時之笛》", "The Legend of Zelda": "《薩爾達傳說》", "Super Mario Bros.": "《超級瑪利歐兄弟》", "Super Mario Odyssey": "《超級瑪利歐 奧德賽》", "Super Mario": "《超級瑪利歐》", "Mario Kart": "《瑪利歐賽車》", "Mario": "瑪利歐", "Luigi": "路易吉", "Princess Peach": "碧姬公主", "Bowser": "庫巴", "Donkey Kong": "咚奇剛", "Kirby": "卡比", "Samus Aran": "薩姆斯·亞蘭", "Metroid": "《銀河戰士》", "Hyrule": "海拉魯", "Ganondorf": "加儂多夫", "Ganon": "加儂", "Zelda": "薩爾達", "Pikachu": "比卡超", "Pokemon": "《寶可夢》", "Pokémon": "《寶可夢》", "Charizard": "噴火龍", "Mewtwo": "超夢", "Elden Ring": "《艾爾登法環》", "Dark Souls": "《黑暗靈魂》", "Bloodborne": "《血源詛咒》", "Sekiro": "《隻狼》", "FromSoftware": "FromSoftware", "Hidetaka Miyazaki": "宮崎英高", "Shigeru Miyamoto": "宮本茂", "Hideo Kojima": "小島秀夫", "Metal Gear Solid": "《潛龍諜影》", "Final Fantasy VII": "《最終幻想 VII》", "Final Fantasy": "《最終幻想》", "Cloud Strife": "克勞德", "Sephiroth": "賽菲羅斯", "Tifa Lockhart": "蒂法", "Dragon Quest": "《勇者鬥惡龍》", "Monster Hunter": "《魔物獵人》", "Resident Evil": "《惡靈古堡》", "Street Fighter": "《快打旋風》", "Devil May Cry": "《惡魔獵人》", "Mega Man": "洛克人", "Sonic the Hedgehog": "音速小子索尼克", "Grand Theft Auto": "《俠盜獵車手》", "Red Dead Redemption": "《碧血狂殺》", "The Witcher 3": "《巫師 3》", "The Witcher": "《巫師》", "Geralt of Rivia": "傑洛特", "God of War": "《戰神》", "Kratos": "克雷多斯", "The Last of Us": "《最後生還者》", "Uncharted": "《秘境探險》", "Hollow Knight": "《空洞騎士》", "Minecraft": "《Minecraft》", "Creeper": "苦力怕", "Tetris": "《俄羅斯方塊》", "Pac-Man": "《食鬼》（Pac-Man）", "Overwatch": "《鬥陣特攻》", "League of Legends": "《英雄聯盟》", "World of Warcraft": "《魔獸世界》", "StarCraft": "《星海爭霸》", "Diablo": "《暗黑破壞神》", "Half-Life": "《戰慄時空》", "Portal": "《傳送門》", "Counter-Strike": "《絕對武力》", "Call of Duty": "《決勝時刻》", "Assassin's Creed": "《刺客教條》", "Persona 5": "《女神異聞錄 5》", "Cyberpunk 2077": "《電馭叛客 2077》", "Skyrim": "《上古卷軸 V：無界天際》", "The Elder Scrolls": "《上古卷軸》", "Fallout": "《異塵餘生》", "Hogwarts Legacy": "《霍格華茲的傳承》", "Baldur's Gate": "《柏德之門》", "Nintendo": "任天堂", "PlayStation": "PlayStation", "Game Boy": "Game Boy", "Konami": "科樂美（Konami）", "Capcom": "卡普空（Capcom）", "Square Enix": "史克威爾艾尼克斯（Square Enix）", "Bandai Namco": "萬代南夢宮", "Spirited Away": "《千與千尋》", "My Neighbor Totoro": "《龍貓》", "Princess Mononoke": "《魔法公主》", "Howl's Moving Castle": "《霍爾的移動城堡》", "Kiki's Delivery Service": "《魔女宅急便》", "Studio Ghibli": "吉卜力工作室", "Hayao Miyazaki": "宮崎駿", "Makoto Shinkai": "新海誠", "Your Name": "《你的名字。》", "One Piece": "《海賊王》", "Monkey D. Luffy": "蒙其·D·路飛", "Roronoa Zoro": "卓洛", "Going Merry": "前進梅利號", "Thousand Sunny": "千陽號", "Naruto": "《火影忍者》", "Naruto Uzumaki": "漩渦鳴人", "Sasuke Uchiha": "宇智波佐助", "Dragon Ball": "《龍珠》", "Son Goku": "孫悟空", "Vegeta": "貝吉達", "Attack on Titan": "《進擊的巨人》", "Eren Yeager": "艾連·葉卡", "Levi Ackerman": "里維兵長", "Demon Slayer": "《鬼滅之刃》", "Tanjiro Kamado": "竈門炭治郎", "Nezuko Kamado": "竈門禰豆子", "Fullmetal Alchemist": "《鋼之鍊金術師》", "Edward Elric": "愛德華·愛力克", "Alphonse Elric": "阿爾馮斯·愛力克", "Death Note": "《死亡筆記本》", "Light Yagami": "夜神月", "Ryuk": "路克", "Neon Genesis Evangelion": "《新世紀福音戰士》", "Hideaki Anno": "庵野秀明", "Shinji Ikari": "碇真嗣", "Cowboy Bebop": "《星際牛仔》", "Spike Spiegel": "史派克", "Steins;Gate": "《命運石之門》", "Hunter x Hunter": "《獵人》", "Jujutsu Kaisen": "《咒術迴戰》", "Satoru Gojo": "五條悟", "My Hero Academia": "《我的英雄學院》", "Slam Dunk": "《男兒當入樽》", "Detective Conan": "《名偵探柯南》", "Case Closed": "《名偵探柯南》", "Doraemon": "《多啦A夢》", "Sailor Moon": "《美少女戰士》", "Bleach": "《死神》", "Sword Art Online": "《刀劍神域》", "JoJo's Bizarre Adventure": "《JoJo的奇妙冒險》", "Code Geass": "《反叛的魯路修》", "Lelouch": "魯路修", "Gundam": "鋼彈（高達）", "Akira": "《阿基拉》", "Ghost in the Shell": "《攻殼機動隊》", "Frieren": "芙莉蓮", "Spy x Family": "《間諜家家酒》", "Chainsaw Man": "《鏈鋸人》", "One-Punch Man": "《一拳超人》", "Saitama": "埼玉", "Eiichiro Oda": "尾田榮一郎", "Akira Toriyama": "鳥山明", "Osamu Tezuka": "手塚治蟲", "Zeus": "宙斯", "Athena": "雅典娜", "Poseidon": "波賽頓", "Hades": "黑帝斯", "Apollo": "阿波羅", "Artemis": "阿耳忒彌斯", "Aphrodite": "阿芙蘿黛蒂", "Hermes": "荷米斯", "Prometheus": "普羅米修斯", "Icarus": "伊卡洛斯", "Medusa": "美杜莎", "Achilles": "阿基里斯", "Odysseus": "奧德修斯", "Hercules": "海克力斯", "Heracles": "海克力斯", "Perseus": "珀爾修斯", "Cerberus": "刻耳柏洛斯", "Minotaur": "米諾陶洛斯", "Odin": "奧丁", "Thor": "索爾", "Loki": "洛基", "Mjolnir": "妙爾尼爾", "Sleipnir": "斯萊布尼爾", "Yggdrasil": "世界樹", "Ragnarok": "諸神黃昏", "Valhalla": "英靈殿", "Anubis": "阿努比斯", "Osiris": "歐西里斯", "Horus": "荷魯斯", "Amaterasu": "天照大神", "Susanoo": "須佐之男", "Shiva": "濕婆", "Vishnu": "毗濕奴", "Brahma": "梵天", "Leonardo da Vinci": "達文西", "Mona Lisa": "《蒙娜麗莎》", "The Last Supper": "《最後的晚餐》", "Michelangelo": "米開朗基羅", "Vincent van Gogh": "梵谷", "The Starry Night": "《星夜》", "Claude Monet": "莫內", "Pablo Picasso": "畢卡索", "Guernica": "《格爾尼卡》", "Salvador Dali": "達利", "Salvador Dalí": "達利", "The Persistence of Memory": "《記憶的堅持》", "Edvard Munch": "孟克", "The Scream": "《吶喊》", "Johannes Vermeer": "維梅爾", "Girl with a Pearl Earring": "《戴珍珠耳環的少女》", "Andy Warhol": "安迪·沃荷", "Katsushika Hokusai": "葛飾北齋", "The Great Wave off Kanagawa": "《神奈川沖浪裏》", "Ludwig van Beethoven": "貝多芬", "Beethoven": "貝多芬", "Wolfgang Amadeus Mozart": "莫札特", "Mozart": "莫札特", "Johann Sebastian Bach": "巴哈", "Frederic Chopin": "蕭邦", "Frédéric Chopin": "蕭邦", "Antonio Vivaldi": "韋瓦第", "Pyotr Ilyich Tchaikovsky": "柴可夫斯基", "Tchaikovsky": "柴可夫斯基", "The Beatles": "披頭四", "Freddie Mercury": "佛萊迪·墨裘瑞", "Michael Jackson": "麥可·傑克森", "William Shakespeare": "莎士比亞", "Shakespeare": "莎士比亞", "Albert Einstein": "愛因斯坦", "Isaac Newton": "牛頓", "Marie Curie": "居禮夫人", "Charles Darwin": "達爾文", "Galileo Galilei": "伽利略", "Nikola Tesla": "尼古拉·特斯拉", "Stephen Hawking": "霍金", "Mount Everest": "珠穆朗瑪峰", "Mount Fuji": "富士山", "Mariana Trench": "馬里亞納海溝", "Amazon River": "亞馬遜河", "Nile River": "尼羅河", "Vatican City": "梵蒂岡", "Canberra": "坎培拉", "Istanbul": "伊斯坦堡", "Suez Canal": "蘇伊士運河", "Panama Canal": "巴拿馬運河", "Hong Kong": "香港", "Tokyo": "東京", "Kyoto": "京都", "Osaka": "大阪", "Luffy": "路飛", "Zoro": "卓洛", "Sanji": "山治", "Nami": "奈美", "Usopp": "烏索普", "Tony Tony Chopper": "索柏", "Nico Robin": "妮歌·魯賓", "Straw Hat Pirates": "草帽海賊團", "Devil Fruit": "惡魔果實", "Gum-Gum Fruit": "橡膠果實", "Grand Line": "偉大航道", "Konoha": "木葉忍者村", "Hidden Leaf Village": "木葉忍者村", "Sharingan": "寫輪眼", "Rasengan": "螺旋丸", "Chidori": "千鳥", "Akatsuki": "曉組織", "Kakashi Hatake": "旗木卡卡西", "Itachi Uchiha": "宇智波鼬", "Sakura Haruno": "春野櫻", "Kamehameha": "龜波氣功", "Super Saiyan": "超級撒亞人", "Saiyan": "撒亞人", "Frieza": "菲利", "Piccolo": "笛子魔童", "Krillin": "無限（克林）", "Bulma": "莊子（布瑪）", "Capsule Corp": "萬能膠囊公司", "Shinigami": "死神", "Zanpakuto": "斬魄刀", "Bankai": "卍解", "Ichigo Kurosaki": "黑崎一護", "Soul Society": "屍魂界", "Alchemy": "鍊金術", "Philosopher's Stone": "賢者之石", "Homunculus": "人造人", "Roy Mustang": "羅伊·馬斯坦古", "Survey Corps": "調查兵團", "Titan": "巨人", "Mikasa Ackerman": "米卡莎·阿卡曼", "Armin Arlert": "阿爾敏", "Nichirin": "日輪刀", "Hashira": "柱", "Muzan Kibutsuji": "鬼舞辻無慘", "Zenitsu Agatsuma": "我妻善逸", "Inosuke Hashibira": "嘴平伊之助", "Domain Expansion": "領域展開", "Yuji Itadori": "虎杖悠仁", "Megumi Fushiguro": "伏黑惠", "Sukuna": "兩面宿儺", "Nen": "念能力", "Gon Freecss": "小岡", "Killua Zoldyck": "基路亞", "Kurapika": "古拿比加", "Hisoka": "希索加", "Phantom Troupe": "幻影旅團", "Hanamichi Sakuragi": "櫻木花道", "Kaede Rukawa": "流川楓", "Shohoku": "湘北高中", "Stand": "替身", "Jotaro Kujo": "空條承太郎", "Dio Brando": "迪奧·布蘭度", "Kirito": "桐人", "Asuna": "亞絲娜", "Aincrad": "艾恩葛朗特", "Nobita": "大雄", "Shizuka": "靜香", "Gian": "胖虎", "Suneo": "小夫", "Koro-sensei": "殺老師", "Assassination Classroom": "《暗殺教室》", "Bakuman": "《爆漫王。》", "Fate/stay night": "《Fate/stay night》", "Saber": "Saber", "Archer": "Archer", "Excalibur": "誓約勝利之劍", "Holy Grail War": "聖杯戰爭", "Yubaba": "湯婆婆", "No-Face": "無臉男", "Haku": "白龍", "Chihiro": "千尋", "Evangelion": "EVA", "NERV": "NERV", "Rei Ayanami": "綾波麗", "Asuka Langley": "明日香", "Geass": "Geass", "Quirk": "個性", "All Might": "歐爾麥特", "Izuku Midoriya": "綠谷出久", "Katsuki Bakugo": "爆豪勝己", "Anya Forger": "安妮亞", "Loid Forger": "洛伊德", "Yor Forger": "約兒", "Denji": "淀治", "Pochita": "波奇塔"};
         const SORTED_GLOSSARY_ENTRIES = Object.entries(PROPER_NOUN_GLOSSARY)
             .sort((a, b) => b[0].length - a[0].length);
         const GLOSSARY_EXACT_MAP = new Map(
@@ -925,7 +925,7 @@
 
 
         // 精選十三領域 × 15 題 = 195 題完整分級題庫（每主題均含 5 初 / 5 中 / 5 進階）
-        const FALLBACK_QUESTION_BANK = [{"category": "中文文學", "difficulty": "easy", "question": "唐詩《靜夜思》中，「舉頭望明月」的下一句是什麼？", "options": ["低頭思故鄉", "疑是地上霜", "春眠不覺曉", "紅掌撥清波"], "answer": 0, "explanation": "李白《靜夜思》：「床前明月光，疑是地上霜。舉頭望明月，低頭思故鄉。」"}, {"category": "中文文學", "difficulty": "easy", "question": "成語「畫蛇添足」是用來比喻什麼行為？", "options": ["多此一舉反而不當", "畫畫非常有天分", "做事非常細心", "跑步速度很快"], "answer": 0, "explanation": "「畫蛇添足」比喻做了多餘的事，不但無益，反而弄巧成拙。"}, {"category": "中文文學", "difficulty": "easy", "question": "以下哪一個詞語是「快樂」的反義詞？", "options": ["悲傷", "開心", "高興", "愉快"], "answer": 0, "explanation": "「悲傷」與「快樂」意思相反，其餘三項皆為近義詞。"}, {"category": "中文文學", "difficulty": "easy", "question": "《西遊記》中，孫悟空在花果山水簾洞自封的稱號是什麼？", "options": ["平天大聖", "齊天大聖", "通天大聖", "覆海大聖"], "answer": 1, "explanation": "孫悟空不滿天庭封他為弼馬溫，返回花果山後自稱「齊天大聖」。"}, {"category": "中文文學", "difficulty": "easy", "question": "唐詩《春曉》中，「春眠不覺曉，處處聞啼鳥」的下一句是什麼？", "options": ["夜來風雨聲", "白日依山盡", "粒粒皆辛苦", "誰知盤中飧"], "answer": 0, "explanation": "孟浩然《春曉》：「春眠不覺曉，處處聞啼鳥。夜來風雨聲，花落知多少。」"}, {"category": "中文文學", "difficulty": "medium", "question": "唐代詩人中，哪一位被後世尊稱為「詩聖」？", "options": ["李白", "杜甫", "白居易", "王維"], "answer": 1, "explanation": "杜甫的詩作深刻反映社會動盪與民生疾苦，被譽為「詩史」，本人尊稱「詩聖」。"}, {"category": "中文文學", "difficulty": "medium", "question": "「先天下之憂而憂，後天下之樂而樂」出自哪一篇宋代名作？", "options": ["《醉翁亭記》", "《岳陽樓記》", "《赤壁賦》", "《出師表》"], "answer": 1, "explanation": "此千古名句出自北宋范仲淹的《岳陽樓記》，展現士大夫的胸襟與抱負。"}, {"category": "中文文學", "difficulty": "medium", "question": "「但願人長久，千里共嬋娟」出自宋代詞人蘇軾的哪一首詞？", "options": ["《念奴嬌·赤壁懷古》", "《水調歌頭·明月幾時有》", "《江城子·密州出獵》", "《定風波》"], "answer": 1, "explanation": "此句出自《水調歌頭》，詞中以「嬋娟」代指明月，寄託對遠方弟弟蘇轍的思念。"}, {"category": "中文文學", "difficulty": "medium", "question": "古典名著《三國演義》中，「草船借箭」這計策是誰設計執行的？", "options": ["周瑜", "諸葛亮", "司馬懿", "郭嘉"], "answer": 1, "explanation": "諸葛亮利用大霧天氣，駕駛綁滿草人的船隻接近曹營，巧妙借得十萬餘支箭。"}, {"category": "中文文學", "difficulty": "medium", "question": "宋代散文家周敦頤的《愛蓮說》中，他讚美蓮花「出淤泥而不染」，用以比喻哪一種人？", "options": ["君子", "隱士", "富貴者", "將軍"], "answer": 0, "explanation": "《愛蓮說》以菊喻隱逸者、牡丹喻富貴者、蓮喻潔身自愛的君子。"}, {"category": "中文文學", "difficulty": "hard", "question": "《紅樓夢》中，「木石前盟」指的是哪兩位人物的前世緣分？", "options": ["賈寶玉與林黛玉", "賈寶玉與薛寶釵", "賈璉與王熙鳳", "甄士隱與賈雨村"], "answer": 0, "explanation": "「木石前盟」指神瑛侍者（賈寶玉）與絳珠仙草（林黛玉）的灌溉之恩與眼淚之約。"}, {"category": "中文文學", "difficulty": "hard", "question": "成語「洛陽紙貴」最初是為了形容哪一位文學家的作品大受歡迎？", "options": ["左思《三都賦》", "司馬相如《子虛賦》", "曹植《洛神賦》", "王勃《滕王閣序》"], "answer": 0, "explanation": "西晉左思耗時十年寫成《三都賦》，豪貴之家競相傳抄，導致洛陽紙價上漲。"}, {"category": "中文文學", "difficulty": "hard", "question": "唐宋八大家之中，被譽為「文起八代之衰」的古文運動領袖是誰？", "options": ["柳宗元", "歐陽脩", "韓愈", "蘇軾"], "answer": 2, "explanation": "蘇軾在《潮州韓文公廟碑》中讚譽韓愈「文起八代之衰，而道濟天下之溺」。"}, {"category": "中文文學", "difficulty": "hard", "question": "元曲四大家中，創作著名悲劇《竇娥冤》的戲曲家是哪一位？", "options": ["關漢卿", "馬致遠", "白樸", "鄭光祖"], "answer": 0, "explanation": "關漢卿是元代雜劇奠基人，《感天動地竇娥冤》為其代表作。"}, {"category": "中文文學", "difficulty": "hard", "question": "魯迅於 1918 年發表、被視為中國現代文學史上第一篇白話小說的作品是？", "options": ["《狂人日記》", "《阿Q正傳》", "《孔乙己》", "《吶喊》"], "answer": 0, "explanation": "《狂人日記》刊登於《新青年》，揭開中國現代白話小說序幕。"}, {"category": "英文單字", "difficulty": "easy", "question": "英文單字「Library」的中文意思是什麼？", "options": ["圖書館", "超級市場", "消防局", "運動場"], "answer": 0, "explanation": "Library 是圖書館，小學英文常見地點詞彙。"}, {"category": "英文單字", "difficulty": "easy", "question": "以下哪一個英文單字代表「星期三」？", "options": ["Tuesday", "Wednesday", "Thursday", "Saturday"], "answer": 1, "explanation": "Wednesday 代表星期三。"}, {"category": "英文單字", "difficulty": "easy", "question": "「My sister ____ to school every morning.」空格應填入哪一個動詞？", "options": ["go", "goes", "going", "went"], "answer": 1, "explanation": "主詞 My sister 為第三人稱單數，現在簡單式動詞須加 -es，故填 goes。"}, {"category": "英文單字", "difficulty": "easy", "question": "英文單字「Breakfast」指的是哪一餐？", "options": ["早餐", "午餐", "下午茶", "晚餐"], "answer": 0, "explanation": "Breakfast 意為早餐（break + fast，打破夜間禁食）。"}, {"category": "英文單字", "difficulty": "easy", "question": "以下哪一個英文單字的意思是「大象」？", "options": ["Elephant", "Giraffe", "Kangaroo", "Penguin"], "answer": 0, "explanation": "Elephant 是大象，Giraffe 是長頸鹿，Kangaroo 是袋鼠，Penguin 是企鵝。"}, {"category": "英文單字", "difficulty": "medium", "question": "英文片語「Break a leg」在演藝與日常生活中通常表示什麼意思？", "options": ["祝你好運", "小心滑倒", "趕快逃跑", "放棄比賽"], "answer": 0, "explanation": "在劇場傳統中反話說「Break a leg」來祝福演出順利、好運降臨。"}, {"category": "英文單字", "difficulty": "medium", "question": "英文諺語「Once in a blue moon」形容一件事情發生的頻率是？", "options": ["千載難逢、極為罕見", "每天晚上都會發生", "每月滿月時發生", "毫無預警地頻繁發生"], "answer": 0, "explanation": "同一個月出現兩次滿月相當罕見，故比喻極少發生的事情。"}, {"category": "英文單字", "difficulty": "medium", "question": "英文單字「Environment」在初中英文課程中代表什麼？", "options": ["環境", "實驗", "政府", "娛樂"], "answer": 0, "explanation": "Environment 意為環境，常用於環保與科學主題。"}, {"category": "英文單字", "difficulty": "medium", "question": "英文片語「Piece of cake」用來形容一件事情怎麼樣？", "options": ["輕而易舉、非常簡單", "非常昂貴", "十分美味", "令人頭痛"], "answer": 0, "explanation": "A piece of cake 比喻事情像吃一塊蛋糕般容易。"}, {"category": "英文單字", "difficulty": "medium", "question": "英文單字「Generous」用來形容一個人具有什麼性格？", "options": ["慷慨大方的", "害羞內向的", "粗心大意的", "固執己見的"], "answer": 0, "explanation": "Generous 意為慷慨的、樂於分享的。"}, {"category": "英文單字", "difficulty": "hard", "question": "英文單字「Serendipity」最貼近以下哪一項中文含義？", "options": ["意外發現的美好巧合", "長途旅行的疲憊", "難以解開的謎題", "莊嚴隆重的儀式"], "answer": 0, "explanation": "Serendipity 指在無心插柳的情況下，幸運地發現珍貴或美好的事物。"}, {"category": "英文單字", "difficulty": "hard", "question": "英文單字「Ephemeral」用來形容事物具有什麼特性？", "options": ["短暫如朝露的", "永恆不朽的", "極其沉重的", "色彩繽紛的"], "answer": 0, "explanation": "Ephemeral 源自希臘語，意指生命週期極短、轉瞬即逝的事物。"}, {"category": "英文單字", "difficulty": "hard", "question": "英文片語「Bite the bullet」的意思最接近以下哪一句成語？", "options": ["咬緊牙關硬著頭皮做", "自食惡果", "畫蛇添足", "一箭雙鵰"], "answer": 0, "explanation": "源自昔日戰地傷兵在無麻醉手術時咬住子彈忍痛，現指勇敢面對困難。"}, {"category": "英文單字", "difficulty": "hard", "question": "英文單字「Ubiquitous」最準確的中文解釋是什麼？", "options": ["無處不在的", "獨一無二的", "模稜兩可的", "令人費解的"], "answer": 0, "explanation": "Ubiquitous 意指隨處可見、無所不在的（例如智慧型手機）。"}, {"category": "英文單字", "difficulty": "hard", "question": "英文單字「Pragmatic」形容一種處事態度，意思是？", "options": ["務實的、講求實際的", "空想的、不切實際的", "悲觀消極的", "衝動魯莽的"], "answer": 0, "explanation": "Pragmatic 強調根據現實條件與實際成效來解決問題。"}, {"category": "趣味數學", "difficulty": "easy", "question": "1 公里（km）等於多少米（m）？", "options": ["100 米", "500 米", "1000 米", "10000 米"], "answer": 2, "explanation": "長度單位換算：1 公里 = 1000 米（香港小學三年級數學課程）。"}, {"category": "趣味數學", "difficulty": "easy", "question": "一個正方形有 4 條相等的邊，如果每條邊長 6 厘米，它的周界是多少厘米？", "options": ["12 厘米", "18 厘米", "24 厘米", "36 厘米"], "answer": 2, "explanation": "正方形周界 = 邊長 × 4 = 6 × 4 = 24 厘米。"}, {"category": "趣味數學", "difficulty": "easy", "question": "1 公斤（kg）等於多少克（g）？", "options": ["10 克", "100 克", "1000 克", "5000 克"], "answer": 2, "explanation": "重量單位換算：1 公斤 = 1000 克。"}, {"category": "趣味數學", "difficulty": "easy", "question": "一個直角（Right angle）是多少度？", "options": ["45 度", "90 度", "180 度", "360 度"], "answer": 1, "explanation": "直角等於 90 度，例如正方形與長方形的四個角都是直角。"}, {"category": "趣味數學", "difficulty": "easy", "question": "平年（非閏年）的二月有多少天？", "options": ["28 天", "29 天", "30 天", "31 天"], "answer": 0, "explanation": "平年二月有 28 天，閏年二月有 29 天。"}, {"category": "趣味數學", "difficulty": "medium", "question": "在質數的世界裡，唯一一個「偶數」質數是哪一個數字？", "options": ["0", "2", "4", "6"], "answer": 1, "explanation": "2 只能被 1 和自己整除，其他大於 2 的偶數都能被 2 整除。"}, {"category": "趣味數學", "difficulty": "medium", "question": "直角三角形中，兩條直角邊分別為 3 厘米和 4 厘米，斜邊長度是多少厘米？（畢氏定理）", "options": ["5 厘米", "6 厘米", "7 厘米", "8 厘米"], "answer": 0, "explanation": "根據畢氏定理：3² + 4² = 9 + 16 = 25，開方得斜邊長 5 厘米。"}, {"category": "趣味數學", "difficulty": "medium", "question": "擲一粒公平的六面骰子，擲出「偶數」（2、4 或 6）的機率是多少？", "options": ["1/2", "1/3", "1/6", "2/3"], "answer": 0, "explanation": "六面中有 3 面是偶數，機率為 3/6 = 1/2。"}, {"category": "趣味數學", "difficulty": "medium", "question": "任何非零實數的 0 次方（例如 5⁰）等於多少？", "options": ["0", "1", "5", "無意義"], "answer": 1, "explanation": "根據指數定律，任何非零數的 0 次方均等於 1。"}, {"category": "趣味數學", "difficulty": "medium", "question": "一個圓的直徑是 10 厘米，它的半徑是多少厘米？", "options": ["5 厘米", "10 厘米", "20 厘米", "31.4 厘米"], "answer": 0, "explanation": "半徑為直徑的一半，10 ÷ 2 = 5 厘米。"}, {"category": "趣味數學", "difficulty": "hard", "question": "若時鐘顯示為「3 點 15 分」，請問時針與分針之間的夾角是多少度？", "options": ["0 度", "7.5 度", "15 度", "22.5 度"], "answer": 1, "explanation": "分針在 90°，時針在 90° + 7.5° = 97.5°，故夾角為 7.5 度。"}, {"category": "趣味數學", "difficulty": "hard", "question": "一個標準正十二面體總共有多少個面？", "options": ["10 個正方形", "12 個正五邊形", "12 個正三角形", "12 個正六邊形"], "answer": 1, "explanation": "正十二面體屬於柏拉圖立體之一，由 12 個全等的正五邊形構成。"}, {"category": "趣味數學", "difficulty": "hard", "question": "著名的費氏數列（1, 1, 2, 3, 5, 8, 13, 21, ...）中，下一個數字是多少？", "options": ["29", "32", "34", "36"], "answer": 2, "explanation": "每一項皆為前兩項之和：13 + 21 = 34。"}, {"category": "趣味數學", "difficulty": "hard", "question": "在黃金比例 φ（Phi）的近似值中，最接近以下哪一個數值？", "options": ["1.414", "1.618", "2.718", "3.142"], "answer": 1, "explanation": "黃金比例 φ = (1 + √5) / 2 ≈ 1.6180339...。"}, {"category": "趣味數學", "difficulty": "hard", "question": "在三維空間中，凸多面體的歐拉公式「V - E + F」（頂點數 − 邊數 + 面數）恆等於多少？", "options": ["0", "1", "2", "4"], "answer": 2, "explanation": "歐拉多面體公式指出任何凸多面體皆滿足 V - E + F = 2（如正方體 8 - 12 + 6 = 2）。"}, {"category": "自然科學", "difficulty": "easy", "question": "在標準大氣壓力下，水在攝氏多少度會沸騰變成水蒸氣？", "options": ["0°C", "50°C", "100°C", "200°C"], "answer": 2, "explanation": "水的沸點是 100°C，冰點是 0°C（香港小學常識科基礎內容）。"}, {"category": "自然科學", "difficulty": "easy", "question": "以下哪一種動物屬於「哺乳類」動物？", "options": ["鯨魚", "企鵝", "青蛙", "鱷魚"], "answer": 0, "explanation": "鯨魚用肺呼吸、胎生並以乳汁哺育幼崽，屬於哺乳類動物。"}, {"category": "自然科學", "difficulty": "easy", "question": "昆蟲的身體通常分為頭、胸、腹三部分，而且長有多少隻腳？", "options": ["4 隻", "6 隻", "8 隻", "10 隻"], "answer": 1, "explanation": "昆蟲有 6 隻腳（3 對足）；蜘蛛有 8 隻腳，屬於蛛形綱而非昆蟲。"}, {"category": "自然科學", "difficulty": "easy", "question": "磁鐵的兩個相同磁極（例如 N 極對 N 極）互相靠近時會怎樣？", "options": ["互相排斥", "互相吸引", "變成無磁性", "立刻發熱"], "answer": 0, "explanation": "磁鐵的特性是「同極相斥、異極相吸」。"}, {"category": "自然科學", "difficulty": "easy", "question": "植物主要依靠哪一個器官從泥土中吸收水分和養分？", "options": ["根", "花", "果實", "種子"], "answer": 0, "explanation": "植物的根負責固定植物並吸收土壤中的水分與礦物質。"}, {"category": "自然科學", "difficulty": "medium", "question": "植物行光合作用時，主要是透過葉片中的哪一種色素來吸收光能？", "options": ["葉綠素", "血紅素", "黑色素", "花青素"], "answer": 0, "explanation": "葉綠素能吸收光能，將二氧化碳和水轉化為葡萄糖並釋放氧氣。"}, {"category": "自然科學", "difficulty": "medium", "question": "化學元素週期表中，元素符號「Au」代表的是哪一種貴金屬？", "options": ["銀", "金", "銅", "鉑"], "answer": 1, "explanation": "Au 來自拉丁文 Aurum，代表黃金。"}, {"category": "自然科學", "difficulty": "medium", "question": "地球大氣層中，體積比例佔最多（約 78%）的是哪一種氣體？", "options": ["氮氣", "氧氣", "二氧化碳", "氫氣"], "answer": 0, "explanation": "空氣中約 78% 是氮氣，約 21% 是氧氣。"}, {"category": "自然科學", "difficulty": "medium", "question": "太陽系八大行星之中，體積最大且擁有著名「大紅斑」的是哪一顆？", "options": ["土星", "木星", "海王星", "天王星"], "answer": 1, "explanation": "木星是太陽系最大的氣態巨行星，大紅斑是一個持續數百年的巨型風暴。"}, {"category": "自然科學", "difficulty": "medium", "question": "在初中科學酸鹼度（pH 值）量表中，純水在室溫下的 pH 值為多少？", "options": ["0", "7", "10", "14"], "answer": 1, "explanation": "pH 7 為中性，小於 7 為酸性，大於 7 為鹼性。"}, {"category": "自然科學", "difficulty": "hard", "question": "聲音在以下哪一種介質中的傳播速度最快？", "options": ["真空", "空氣", "純水", "鋼鐵"], "answer": 3, "explanation": "聲波靠分子振動傳遞，固體（鋼鐵）分子緊密且彈性模量高，聲速超過每秒 5000 米。"}, {"category": "自然科學", "difficulty": "hard", "question": "人體內表層面積最大、總重量最重的器官是什麼？", "options": ["肝臟", "皮膚", "小腸", "肺臟"], "answer": 1, "explanation": "皮膚是人體面積最大、重量最重的器官，負責保護與調節體溫。"}, {"category": "自然科學", "difficulty": "hard", "question": "細胞中被稱為「發電廠」、負責產生大部分 ATP 能量的胞器是什麼？", "options": ["粒線體", "高基氏體", "溶小體", "核糖體"], "answer": 0, "explanation": "粒線體透過細胞呼吸作用將養分轉化為三磷酸腺苷（ATP）。"}, {"category": "自然科學", "difficulty": "hard", "question": "在物理學中，用來衡量電阻的國際標準單位（SI 單位）是什麼？", "options": ["歐姆（Ω）", "伏特（V）", "安培（A）", "瓦特（W）"], "answer": 0, "explanation": "電阻單位為歐姆（Ω），以德國物理學家喬治·歐姆命名。"}, {"category": "自然科學", "difficulty": "hard", "question": "愛因斯坦的質能互換公式 E = mc² 中，字母「c」代表什麼物理常數？", "options": ["真空中的光速", "地球重力加速度", "普朗克常數", "音速"], "answer": 0, "explanation": "c 代表真空中的光速，約為每秒 299,792,458 公尺。"}, {"category": "世界地理", "difficulty": "easy", "question": "地球表面覆蓋面積最大的是陸地還是海洋？", "options": ["海洋（約佔七成）", "陸地（約佔七成）", "兩者各佔一半", "冰川佔最多"], "answer": 0, "explanation": "地球表面約 71% 是海洋，約 29% 是陸地。"}, {"category": "世界地理", "difficulty": "easy", "question": "太陽每天早上從哪一個方向升起？", "options": ["東方", "西方", "南方", "北方"], "answer": 0, "explanation": "地球由西向東自轉，因此太陽每天從東方升起、西方落下。"}, {"category": "世界地理", "difficulty": "easy", "question": "全球七大洲之中，面積最大、人口最多的是哪一個洲？", "options": ["亞洲", "歐洲", "非洲", "大洋洲"], "answer": 0, "explanation": "亞洲是世界面積最大、人口最多的洲，香港亦位於亞洲。"}, {"category": "世界地理", "difficulty": "easy", "question": "世界著名的「金字塔」位於非洲哪一個國家？", "options": ["埃及", "肯亞", "南非", "摩洛哥"], "answer": 0, "explanation": "古埃及法老興建的吉薩金字塔群位於埃及開羅近郊。"}, {"category": "世界地理", "difficulty": "easy", "question": "地球上最寒冷、棲息著大量企鵝的大陸是哪裡？", "options": ["南極洲", "北美洲", "南美洲", "歐洲"], "answer": 0, "explanation": "南極洲終年被冰雪覆蓋，是野生企鵝的主要棲息地。"}, {"category": "世界地理", "difficulty": "medium", "question": "流經南美洲、流域面積與總流量皆居世界第一的河流是？", "options": ["尼羅河", "亞馬遜河", "長江", "密西西比河"], "answer": 1, "explanation": "亞馬遜河擁有全球最大的流域面積與淡水流量。"}, {"category": "世界地理", "difficulty": "medium", "question": "世界上陸地面積最小的主權國家是哪一個？", "options": ["摩納哥", "梵蒂岡", "聖馬利諾", "列支敦斯登"], "answer": 1, "explanation": "梵蒂岡位於義大利羅馬市內，面積僅約 0.44 平方公里。"}, {"category": "世界地理", "difficulty": "medium", "question": "世界上最深的海洋海溝「馬里亞納海溝」位於哪一個大洋？", "options": ["大西洋", "印度洋", "太平洋", "北冰洋"], "answer": 2, "explanation": "馬里亞納海溝位於西太平洋，最深處深達約 10,900 多公尺。"}, {"category": "世界地理", "difficulty": "medium", "question": "世界最高峰「珠穆朗瑪峰」（聖母峰）位於哪一條山脈？", "options": ["喜馬拉雅山脈", "阿爾卑斯山脈", "安第斯山脈", "落基山脈"], "answer": 0, "explanation": "珠穆朗瑪峰位於中國與尼泊爾邊界的喜馬拉雅山脈，海拔約 8,848.86 米。"}, {"category": "世界地理", "difficulty": "medium", "question": "地球上將南北半球平分的 0 度緯線稱為什麼？", "options": ["赤道", "本初子午線", "北回歸線", "國際換日線"], "answer": 0, "explanation": "赤道為緯度 0 度，將地球分為北半球與南半球。"}, {"category": "世界地理", "difficulty": "hard", "question": "澳洲的正式首都是以下哪一座城市？", "options": ["雪梨（悉尼）", "墨爾本", "坎培拉", "布里斯本"], "answer": 2, "explanation": "為化解雪梨與墨爾本的首都之爭，澳洲新建規劃城市「坎培拉」作為首都。"}, {"category": "世界地理", "difficulty": "hard", "question": "橫跨歐亞兩洲、扼守黑海與地中海咽喉的著名城市是？", "options": ["雅典", "伊斯坦堡", "開羅", "威尼斯"], "answer": 1, "explanation": "土耳其伊斯坦堡被博斯普魯斯海峽一分為二，橫跨歐亞兩大洲。"}, {"category": "世界地理", "difficulty": "hard", "question": "世界上唯一一個同時被「一個國家」完全包圍的「國中之國」且面積遠大於梵蒂岡的是？", "options": ["賴索托", "瑞士", "盧森堡", "不丹"], "answer": 0, "explanation": "非洲的賴索托（Lesotho）四周完全被南非共和國包圍。"}, {"category": "世界地理", "difficulty": "hard", "question": "連結地中海與紅海、大幅縮短歐亞航程的著名人工運河是？", "options": ["蘇伊士運河", "巴拿馬運河", "基爾運河", "京杭大運河"], "answer": 0, "explanation": "位於埃及的蘇伊士運河於 1869 年通航，連接地中海與紅海。"}, {"category": "世界地理", "difficulty": "hard", "question": "地球上陸地海拔最低的鹹水湖「死海」，位於哪兩個國家交界處？", "options": ["以色列與約旦", "埃及與利比亞", "土耳其與希臘", "伊朗與伊拉克"], "answer": 0, "explanation": "死海湖面低於海平面逾 430 公尺，位於約旦裂谷的以色列與約旦之間。"}, {"category": "世界神話", "difficulty": "easy", "question": "中國神話中，傳說中「補天」的女神是誰？", "options": ["女媧", "嫦娥", "織女", "媽祖"], "answer": 0, "explanation": "女媧煉五色石補蒼天，拯救人間免於洪水猛獸之災。"}, {"category": "世界神話", "difficulty": "easy", "question": "中國神話中，喝下長生不老藥後飛上月亮的仙女是誰？", "options": ["嫦娥", "精衛", "白素貞", "孟姜女"], "answer": 0, "explanation": "「嫦娥奔月」是中秋節最著名的神話故事。"}, {"category": "世界神話", "difficulty": "easy", "question": "中國神話中，射下天上九個太陽拯救百姓的英雄是誰？", "options": ["后羿", "大禹", "盤古", "神農"], "answer": 0, "explanation": "傳說遠古天空出現十個太陽，神射手后羿射落九日，留下一個照耀大地。"}, {"category": "世界神話", "difficulty": "easy", "question": "中國神話中，用巨斧劈開混沌、開天闢地的巨人是誰？", "options": ["盤古", "誇父", "共工", "伏羲"], "answer": 0, "explanation": "「盤古開天」講述盤古劈開天地並化為山川日月。"}, {"category": "世界神話", "difficulty": "easy", "question": "希臘神話中，掌管天空與雷電的眾神之王是誰？", "options": ["宙斯", "波賽頓", "阿波羅", "黑帝斯"], "answer": 0, "explanation": "宙斯（Zeus）是奧林匹斯十二主神之首，手持雷霆。"}, {"category": "世界神話", "difficulty": "medium", "question": "希臘神話中，智慧與戰略女神雅典娜的象徵動物是什麼？", "options": ["孔雀", "貓頭鷹", "雄鷹", "白鴿"], "answer": 1, "explanation": "貓頭鷹象徵雅典娜的智慧、洞察力與理性。"}, {"category": "世界神話", "difficulty": "medium", "question": "古埃及神話中，擁有「胡狼頭」並掌管木乃伊製作與引導亡靈的神明是誰？", "options": ["荷魯斯", "阿努比斯", "拉", "歐西里斯"], "answer": 1, "explanation": "阿努比斯以黑胡狼頭人身現身，負責守護墓葬與引導亡靈。"}, {"category": "世界神話", "difficulty": "medium", "question": "希臘神話中，因為飛得太靠近太陽導致蠟翼融化而墜海的人物是？", "options": ["伊卡洛斯", "奧德修斯", "珀爾修斯", "阿基里斯"], "answer": 0, "explanation": "伊卡洛斯忘記父親代達羅斯的叮囑飛近太陽，蠟翼融化墜落愛琴海。"}, {"category": "世界神話", "difficulty": "medium", "question": "北歐神話中，手持雷神之鎚「妙爾尼爾」（Mjölnir）的雷神是誰？", "options": ["索爾（Thor）", "洛基（Loki）", "提爾（Tyr）", "海姆達爾"], "answer": 0, "explanation": "索爾是北歐神話的雷電與力量之神，以雷神之鎚守護阿斯嘉特。"}, {"category": "世界神話", "difficulty": "medium", "question": "希臘神話中，頭上長滿毒蛇、凡直視她雙眼就會變成石頭的怪物是？", "options": ["美杜莎", "米諾陶洛斯", "刻耳柏洛斯", "史芬克斯"], "answer": 0, "explanation": "美杜莎（Medusa）是戈爾工三姊妹之一，後被英雄珀爾修斯利用鏡盾斬首。"}, {"category": "世界神話", "difficulty": "hard", "question": "北歐神話中，諸神之父奧丁（Odin）所騎乘的駿馬「斯萊布尼爾」有幾條腿？", "options": ["四條腿", "六條腿", "八條腿", "兩條腿加雙翼"], "answer": 2, "explanation": "斯萊布尼爾是一匹擁有八條腿的灰色神駿，能奔馳於九界之間。"}, {"category": "世界神話", "difficulty": "hard", "question": "希臘神話中，因盜取天火贈予人類而遭宙斯懲罰、每日被巨鷹啄食肝臟的泰坦神是？", "options": ["普羅米修斯", "阿特拉斯", "克羅諾斯", "厄庇墨透斯"], "answer": 0, "explanation": "普羅米修斯盜火給人類帶來文明，被綁在高加索山受苦，後由海克力斯解救。"}, {"category": "世界神話", "difficulty": "hard", "question": "北歐神話中，象徵世界毀滅與重生的最終決戰稱為什麼？", "options": ["諸神黃昏（Ragnarök）", "英靈殿（Valhalla）", "世界樹（Yggdrasil）", "彩虹橋（Bifröst）"], "answer": 0, "explanation": "諸神黃昏是北歐神話中諸神與巨人族的終末之戰，戰後世界沉沒再迎來新生。"}, {"category": "世界神話", "difficulty": "hard", "question": "美索不達米亞神話史詩《吉爾伽美什史詩》中，主角吉爾伽美什是哪一座古城的國王？", "options": ["烏魯克（Uruk）", "巴比倫", "特洛伊", "底比斯"], "answer": 0, "explanation": "《吉爾伽美什史詩》是人類現存最古老的史詩之一，主角為蘇美古城烏魯克之王。"}, {"category": "世界神話", "difficulty": "hard", "question": "印度神話的三大主神「三相神」（Trimurti）中，負責「毀滅與再生」的神明是？", "options": ["濕婆（Shiva）", "梵天（Brahma）", "毗濕奴（Vishnu）", "因陀羅（Indra）"], "answer": 0, "explanation": "梵天主創造、毗濕奴主維護、濕婆主毀滅與再生。"}, {"category": "經典動漫", "difficulty": "easy", "question": "《多啦A夢》中，多啦A夢最喜歡吃的食物是什麼？", "options": ["銅鑼燒（豆沙包）", "拉麵", "壽司", "漢堡包"], "answer": 0, "explanation": "多啦A夢最愛吃甜滋滋的銅鑼燒（香港稱豆沙包）。"}, {"category": "經典動漫", "difficulty": "easy", "question": "《寶可夢》（寵物小精靈）中，小智最初最著名的電屬性夥伴是哪一隻？", "options": ["比卡超（皮卡丘）", "噴火龍", "傑尼龜", "妙蛙種子"], "answer": 0, "explanation": "比卡超是小智的招牌搭檔，屬於電屬性。"}, {"category": "經典動漫", "difficulty": "easy", "question": "《蠟筆小新》中，野原新之助家裡養的白色小狗叫什麼名字？", "options": ["小白", "小黑", "旺財", "布丁"], "answer": 0, "explanation": "小白是小新在紙箱裡撿回來收養的聰明小狗。"}, {"category": "經典動漫", "difficulty": "easy", "question": "吉卜力動畫《龍貓》中，姊妹倆在巴士站撐傘遇見的巨大毛茸茸森林精靈是？", "options": ["龍貓（多多洛）", "無臉男", "波妞", "卡西法"], "answer": 0, "explanation": "《龍貓》是宮崎駿 1988 年經典之作，龍貓成為吉卜力工作室的招牌標誌。"}, {"category": "經典動漫", "difficulty": "easy", "question": "《櫻桃小丸子》中，小丸子讀小學幾年級？", "options": ["三年級", "一年級", "五年級", "六年級"], "answer": 0, "explanation": "小丸子是靜岡縣清水市入江小學三年四班的學生。"}, {"category": "經典動漫", "difficulty": "medium", "question": "吉卜力動畫《神隱少女》（千與千尋）中，千尋被湯婆婆奪走原名後被改叫什麼？", "options": ["小千", "小尋", "小白", "小玲"], "answer": 0, "explanation": "湯婆婆抹去「尋」字只留「千」字，想藉此讓她遺忘真實身分。"}, {"category": "經典動漫", "difficulty": "medium", "question": "動畫《鬼滅之刃》中，主角竈門炭治郎最初習得的呼吸法是？", "options": ["炎之呼吸", "雷之呼吸", "水之呼吸", "霞之呼吸"], "answer": 2, "explanation": "炭治郎經由鱗瀧左近次指導習得「水之呼吸」。"}, {"category": "經典動漫", "difficulty": "medium", "question": "在《航海王》（One Piece）中，草帽海賊團第一艘陪伴大家啟航的海賊船叫什麼名字？", "options": ["千陽號", "前進梅利號", "白鯨號", "奧羅·傑克森號"], "answer": 1, "explanation": "前進梅利號是可雅贈送給草帽一夥的愛船。"}, {"category": "經典動漫", "difficulty": "medium", "question": "《名偵探柯南》中，江戶川柯南原本的高中生偵探真實姓名是什麼？", "options": ["服部平次", "工藤新一", "黑羽快斗", "赤井秀一"], "answer": 1, "explanation": "工藤新一被黑衣組織灌下 APTX-4869 而縮小，化名江戶川柯南。"}, {"category": "經典動漫", "difficulty": "medium", "question": "漫畫《火影忍者》中，主角漩渦鳴人最著名的招牌忍術除了「影分身之術」，還有哪一招？", "options": ["螺旋丸", "千鳥", "龜派氣功", "橡膠槍"], "answer": 0, "explanation": "螺旋丸由四代目火影波風湊開發，經自來也傳授給鳴人。"}, {"category": "經典動漫", "difficulty": "hard", "question": "經典漫畫《灌籃高手》中，湘北高中王牌流川楓的球衣背號是幾號？", "options": ["10 號", "11 號", "14 號", "7 號"], "answer": 1, "explanation": "櫻木花道是 10 號、流川楓是 11 號、三井壽是 14 號、宮城良田是 7 號。"}, {"category": "經典動漫", "difficulty": "hard", "question": "《鋼之鍊金術師》中，愛德華與阿爾馮斯兄弟為了復活母親觸犯了哪一項鍊金術最大禁忌？", "options": ["人體鍊成", "國土鍊成", "賢者之石分解", "時間逆轉"], "answer": 0, "explanation": "兩人進行人體鍊成失敗，愛德華失去左腳與右手，阿爾失去整個身體。"}, {"category": "經典動漫", "difficulty": "hard", "question": "《死亡筆記本》中，將筆記本掉落在人間、特別愛吃蘋果的死神叫什麼名字？", "options": ["路克（Ryuk）", "雷姆（Rem）", "梅羅（Mello）", "尼亞（Near）"], "answer": 0, "explanation": "死神路克因覺得死神界太無聊而將死亡筆記本丟到人間，被夜神月拾獲。"}, {"category": "經典動漫", "difficulty": "hard", "question": "新海誠執導、2016 年風靡亞洲的動畫電影《你的名字。》中，男女主角交換身體的名字分別是？", "options": ["立花瀧與宮水三葉", "森嶋帆高與天野陽菜", "遠野貴樹與篠原明里", "岩戶鈴芽與宗像草太"], "answer": 0, "explanation": "東京高中生立花瀧與糸守町少女宮水三葉在夢中互換身體，展開跨越時空的羈絆。"}, {"category": "經典動漫", "difficulty": "hard", "question": "經典科幻動畫《新世紀福音戰士》（EVA）的總導演是哪一位日本動畫大師？", "options": ["庵野秀明", "富野由悠季", "押井守", "今敏"], "answer": 0, "explanation": "庵野秀明執導的《新世紀福音戰士》於 1995 年首播，深刻影響整個日本動畫產業。"}, {"category": "音樂殿堂", "difficulty": "easy", "question": "在音樂簡譜中，數字「1、2、3」對應的唱名是什麼？", "options": ["Do、Re、Mi", "Fa、Sol、La", "Sol、La、Si", "Mi、Fa、Sol"], "answer": 0, "explanation": "簡譜 1 到 7 分別對應 Do、Re、Mi、Fa、Sol、La、Si。"}, {"category": "音樂殿堂", "difficulty": "easy", "question": "以下哪一種樂器屬於「敲擊樂器」（打擊樂器）？", "options": ["木琴", "小提琴", "長笛", "小號"], "answer": 0, "explanation": "木琴透過琴槌敲擊木片發聲，屬於敲擊樂器。"}, {"category": "音樂殿堂", "difficulty": "easy", "question": "一支標準的小提琴總共有多少條琴弦？", "options": ["4 條", "6 條", "8 條", "12 條"], "answer": 0, "explanation": "小提琴有 4 條弦，由低至高定音為 G、D、A、E。"}, {"category": "音樂殿堂", "difficulty": "easy", "question": "著名兒歌《小星星》（Twinkle, Twinkle, Little Star）開頭六個音的唱名是？", "options": ["Do Do Sol Sol La La", "Do Re Mi Fa Sol La", "Mi Re Do Re Mi Mi", "Sol Sol Mi Mi Fa Fa"], "answer": 0, "explanation": "《小星星》開頭旋律為 1 1 5 5 6 6 5（Do Do Sol Sol La La Sol）。"}, {"category": "音樂殿堂", "difficulty": "easy", "question": "在管弦樂團中，站在樂團最前方手持指揮棒引導全團演奏的人稱為什麼？", "options": ["指揮家", "調音師", "填詞人", "錄音師"], "answer": 0, "explanation": "指揮家負責掌握樂曲的速度、強弱與各聲部的協調。"}, {"category": "音樂殿堂", "difficulty": "medium", "question": "被尊稱為「樂聖」、在失聰後仍創作出《第九號交響曲〈合唱〉》的作曲家是？", "options": ["莫札特", "貝多芬", "巴哈", "蕭邦"], "answer": 1, "explanation": "貝多芬在失聰後完成不朽名作《第九號交響曲》。"}, {"category": "音樂殿堂", "difficulty": "medium", "question": "一架現代標準音樂會鋼琴，總共有幾個琴鍵（白鍵與黑鍵合計）？", "options": ["76 鍵", "84 鍵", "88 鍵", "96 鍵"], "answer": 2, "explanation": "現代標準鋼琴共有 52 個白鍵與 36 個黑鍵，合計 88 個琴鍵。"}, {"category": "音樂殿堂", "difficulty": "medium", "question": "波蘭作曲家蕭邦（Chopin）以精湛的單一樂器創作聞名，被譽為「什麼詩人」？", "options": ["小提琴詩人", "鋼琴詩人", "歌劇詩人", "交響樂詩人"], "answer": 1, "explanation": "蕭邦一生絕大多數作品都是為鋼琴而作，被尊稱為「鋼琴詩人」。"}, {"category": "音樂殿堂", "difficulty": "medium", "question": "中國傳統拉弦樂器「二胡」有幾條琴弦？", "options": ["2 條", "4 條", "7 條", "21 條"], "answer": 0, "explanation": "二胡顧名思義有 2 條弦（內弦與外弦），弓毛夾於兩弦之間拉奏。"}, {"category": "音樂殿堂", "difficulty": "medium", "question": "義大利作曲家韋瓦第（Vivaldi）最家喻戶曉的小提琴協奏曲組曲叫什麼名字？", "options": ["《四季》", "《天鵝湖》", "《命運》", "《卡農》"], "answer": 0, "explanation": "韋瓦第的《四季》分為〈春〉、〈夏〉、〈秋〉、〈冬〉四首協奏曲。"}, {"category": "音樂殿堂", "difficulty": "hard", "question": "在樂譜記號中，義大利文縮寫「pp」（pianissimo）代表演奏者應該如何彈奏？", "options": ["非常小聲（極弱）", "非常大聲（極強）", "逐漸加快速度", "立即停止演奏"], "answer": 0, "explanation": "p 代表 piano（弱），pp 為 pianissimo，表示非常輕柔、極弱的音量。"}, {"category": "音樂殿堂", "difficulty": "hard", "question": "在古典音樂中，現代國際標準音高「A4」（中央 C 上方的 A 音）的頻率定為多少赫茲（Hz）？", "options": ["440 Hz", "256 Hz", "528 Hz", "380 Hz"], "answer": 0, "explanation": "ISO 16 標準將音樂會定音基準 A4 規定為 440 Hz。"}, {"category": "音樂殿堂", "difficulty": "hard", "question": "香港粵語流行樂壇傳奇填詞人「兩個偉文」以外，與黃偉文並稱「詞壇雙壁」的是哪一位？", "options": ["林夕", "盧國沾", "鄭國江", "黎彼得"], "answer": 0, "explanation": "林夕與黃偉文（合稱「兩個偉文」，因林夕原名梁偉文）創作了無數粵語金曲。"}, {"category": "音樂殿堂", "difficulty": "hard", "question": "在樂理中，由「C、E、G」三個音同時彈奏所組成的是哪一種和弦？", "options": ["C 大三和弦", "C 小三和弦", "G 大三和弦", "F 大三和弦"], "answer": 0, "explanation": "C（根音）、E（大三度）、G（純五度）構成 C 大三和弦（C Major）。"}, {"category": "音樂殿堂", "difficulty": "hard", "question": "英國搖滾天團「披頭四」（The Beatles）誕生於英國哪一座港口城市？", "options": ["利物浦", "曼徹斯特", "倫敦", "愛丁堡"], "answer": 0, "explanation": "約翰·藍儂與保羅·麥卡尼等人於 1960 年在利物浦組成 The Beatles。"}, {"category": "藝術鑑賞", "difficulty": "easy", "question": "在顏料三原色中，將「紅色」與「黃色」混合後會變成什麼顏色？", "options": ["橙色", "綠色", "紫色", "藍色"], "answer": 0, "explanation": "紅加黃得橙、黃加藍得綠、紅加藍得紫。"}, {"category": "藝術鑑賞", "difficulty": "easy", "question": "在顏料三原色中，將「藍色」與「黃色」混合後會變成什麼顏色？", "options": ["綠色", "橙色", "紫色", "啡色"], "answer": 0, "explanation": "藍色與黃色顏料混合後會調出綠色。"}, {"category": "藝術鑑賞", "difficulty": "easy", "question": "中國傳統「水墨畫」主要使用哪一種工具在宣紙上作畫？", "options": ["毛筆與墨汁", "油畫筆與松節油", "粉彩筆", "噴漆罐"], "answer": 0, "explanation": "中國水墨畫以毛筆沾墨與水，在宣紙上表現濃淡乾濕的韻味。"}, {"category": "藝術鑑賞", "difficulty": "easy", "question": "以下哪一種顏色通常被歸類為「冷色調」？", "options": ["藍色", "紅色", "橙色", "黃色"], "answer": 0, "explanation": "藍、青等色讓人聯想到海水與冰雪，屬於冷色；紅、橙、黃屬於暖色。"}, {"category": "藝術鑑賞", "difficulty": "easy", "question": "摺紙藝術（Origami）最經典、象徵和平與祝福的摺紙造型是什麼？", "options": ["紙鶴", "紙船", "紙飛機", "紙盒"], "answer": 0, "explanation": "千紙鶴在亞洲文化中象徵祈福、健康與世界和平。"}, {"category": "藝術鑑賞", "difficulty": "medium", "question": "文藝復興三傑中，同時創作了《蒙娜麗莎》與《最後的晚餐》的藝術大師是誰？", "options": ["米開朗基羅", "拉斐爾", "達文西", "波提切利"], "answer": 2, "explanation": "李奧納多·達文西創作了《蒙娜麗莎》與《最後的晚餐》。"}, {"category": "藝術鑑賞", "difficulty": "medium", "question": "名畫《星夜》（The Starry Night）是哪一位後印象派畫家的傑作？", "options": ["莫內", "梵谷", "畢卡索", "高更"], "answer": 1, "explanation": "文森·梵谷於 1889 年創作《星夜》，筆觸充滿流動感。"}, {"category": "藝術鑑賞", "difficulty": "medium", "question": "以描繪《睡蓮》系列與光影變化聞名的法國「印象派」代表畫家是？", "options": ["莫內（Monet）", "畢卡索（Picasso）", "達利（Dalí）", "米勒（Millet）"], "answer": 0, "explanation": "克勞德·莫內的《印象·日出》甚至成為「印象派」名稱的由來。"}, {"category": "藝術鑑賞", "difficulty": "medium", "question": "北宋張擇端創作、生動描繪汴京繁華市井生活與虹橋景色的國寶級長卷畫作是？", "options": ["《清明上河圖》", "《富春山居圖》", "《千里江山圖》", "《韓熙載夜宴圖》"], "answer": 0, "explanation": "《清明上河圖》長逾五米，是中國風俗畫的巔峰之作。"}, {"category": "藝術鑑賞", "difficulty": "medium", "question": "文藝復興大師米開朗基羅所雕刻、高達五米多的著名大理石雕像是哪一件？", "options": ["《大衛像》", "《沉思者》", "《斷臂維納斯》", "《自由女神像》"], "answer": 0, "explanation": "米開朗基羅於佛羅倫斯完成的《大衛像》展現了極致的人體解剖美學。"}, {"category": "藝術鑑賞", "difficulty": "hard", "question": "以《記憶的堅持》中「融化的軟時鐘」聞名世界的超現實主義畫家是哪一位？", "options": ["達利", "馬諦斯", "克林姆", "安迪·沃荷"], "answer": 0, "explanation": "西班牙畫家薩爾瓦多·達利以奇幻夢境般的超現實主義風格聞名。"}, {"category": "藝術鑑賞", "difficulty": "hard", "question": "表現主義名畫《吶喊》（The Scream）是哪一位挪威畫家的代表作？", "options": ["愛德華·孟克", "古斯塔夫·克林姆", "馬克·夏卡爾", "保羅·塞尚"], "answer": 0, "explanation": "孟克以扭曲的線條與焦慮的橘紅天空表現現代人的精神恐慌。"}, {"category": "藝術鑑賞", "difficulty": "hard", "question": "畢卡索為了抗議 1937 年西班牙內戰中納粹空軍轟炸小鎮而創作的反戰立體派巨作是？", "options": ["《格爾尼卡》（Guernica）", "《亞維農的少女》", "《夢》", "《哭泣的女人》"], "answer": 0, "explanation": "《格爾尼卡》以黑白灰三色強烈控訴戰爭帶來的毀滅與苦難。"}, {"category": "藝術鑑賞", "difficulty": "hard", "question": "荷蘭黃金時代畫家維梅爾（Vermeer）最負盛名、被譽為「北方蒙娜麗莎」的畫作是？", "options": ["《戴珍珠耳環的少女》", "《夜巡》", "《倒牛奶的女僕》", "《向日葵》"], "answer": 0, "explanation": "維梅爾擅長細膩光影，《戴珍珠耳環的少女》回眸神情成為永恆經典。"}, {"category": "藝術鑑賞", "difficulty": "hard", "question": "美國普普藝術（Pop Art）大師安迪·沃荷（Andy Warhol）最標誌性的罐頭絹印系列是哪個品牌？", "options": ["金寶湯（Campbell's Soup）", "可口可樂", "亨氏番茄醬", "百事可樂"], "answer": 0, "explanation": "《金寶湯罐頭》挑戰了大眾消費文化與高雅藝術之間的界線。"}, {"category": "電玩遊戲", "difficulty": "easy", "question": "任天堂經典遊戲《超級瑪利歐》中，瑪利歐的招牌帽子是什麼顏色？", "options": ["紅色", "綠色", "藍色", "紫色"], "answer": 0, "explanation": "瑪利歐戴紅帽，他的弟弟路易吉則戴綠帽。"}, {"category": "電玩遊戲", "difficulty": "easy", "question": "在沙盒遊戲《Minecraft》（我的世界）中，哪一種綠色怪物靠近玩家時會爆炸？", "options": ["苦力怕（Creeper）", "殭屍", "骷髏射手", "史萊姆"], "answer": 0, "explanation": "苦力怕（Creeper）會發出嘶嘶聲並自爆，是遊戲最具代表性的生物。"}, {"category": "電玩遊戲", "difficulty": "easy", "question": "經典益智遊戲《俄羅斯方塊》（Tetris）中，每個方塊都由幾個小正方形組成？", "options": ["3 個", "4 個", "5 個", "6 個"], "answer": 1, "explanation": "Tetris 名稱源自希臘文 tetra（四），每個方塊皆由 4 個小方格組成。"}, {"category": "電玩遊戲", "difficulty": "easy", "question": "任天堂推出的《星之卡比》中，主角「卡比」是什麼顏色的圓滾滾角色？", "options": ["粉紅色", "藍色", "黃色", "綠色"], "answer": 0, "explanation": "粉紅色的卡比能吸入敵人並複製對方的能力。"}, {"category": "電玩遊戲", "difficulty": "easy", "question": "經典街機遊戲《食鬼》（Pac-Man）中，黃色圓形主角在迷宮裡主要吃什麼得分？", "options": ["豆子（光點）與水果", "漢堡包", "金幣與蘑菇", "鑽石"], "answer": 0, "explanation": "Pac-Man 吃掉迷宮所有豆子即可過關，吃到大力丸還能反殺四隻幽靈。"}, {"category": "電玩遊戲", "difficulty": "medium", "question": "《薩爾達傳說》系列中，玩家操作的主角名字是什麼？", "options": ["林克（Link）", "薩爾達（Zelda）", "加儂（Ganon）", "卡比（Kirby）"], "answer": 0, "explanation": "林克是身穿綠衣（或藍衣）的勇者主角，薩爾達則是海拉魯王國的公主。"}, {"category": "電玩遊戲", "difficulty": "medium", "question": "由 Sony 推出的家用遊戲主機系列名稱是什麼？", "options": ["PlayStation", "Xbox", "Switch", "Dreamcast"], "answer": 0, "explanation": "Sony 自 1994 年推出初代 PlayStation，至今已發展至 PS5 世代。"}, {"category": "電玩遊戲", "difficulty": "medium", "question": "動作角色扮演遊戲《艾爾登法環》（Elden Ring）是由哪一家日本工作室開發？", "options": ["FromSoftware", "Capcom", "Square Enix", "Konami"], "answer": 0, "explanation": "FromSoftware（宮崎英高團隊）以魂系遊戲與《艾爾登法環》聞名全球。"}, {"category": "電玩遊戲", "difficulty": "medium", "question": "由 SEGA 打造、以超音速奔跑著稱的藍色刺蝟吉祥物叫什麼名字？", "options": ["音速小子（Sonic）", "古惑狼（Crash）", "洛克人（Mega Man）", "皮克敏"], "answer": 0, "explanation": "Sonic 於 1991 年登場，是 SEGA 最具代表性的遊戲明星。"}, {"category": "電玩遊戲", "difficulty": "medium", "question": "由 Capcom 開發、玩家扮演獵人討伐火龍等巨獸的動作遊戲系列叫什麼？", "options": ["《魔物獵人》（Monster Hunter）", "《惡靈古堡》", "《快打旋風》", "《惡魔獵人》"], "answer": 0, "explanation": "《魔物獵人》系列以共鬥狩獵與豐富武器系統深受玩家喜愛。"}, {"category": "電玩遊戲", "difficulty": "hard", "question": "經典秘技「上上下下左右左右 B A」最初出現在哪一家公司的遊戲中，被稱為「科樂美秘技」？", "options": ["Konami（科樂美）", "SEGA", "Bandai Namco", "SNK"], "answer": 0, "explanation": "該秘技最初由橋本和久在 1986 年紅白機版《宇宙巡航艦》（Gradius）中加入。"}, {"category": "電玩遊戲", "difficulty": "hard", "question": "在 2017 年奪得 TGA 年度最佳遊戲（Game of the Year）的作品是哪一款？", "options": ["《薩爾達傳說：曠野之息》", "《戰神》", "《隻狼：暗影雙死》", "《巫師 3：狂獵》"], "answer": 0, "explanation": "《薩爾達傳說：曠野之息》以極高自由度的開放世界設計奪下 2017 TGA 年度最佳遊戲。"}, {"category": "電玩遊戲", "difficulty": "hard", "question": "經典射擊遊戲《毀滅戰士》（DOOM）的 1993 年初代版本，是由哪兩位傳奇開發者領軍製作？", "options": ["約翰·卡馬克與約翰·羅梅洛", "小島秀夫與宮本茂", "蓋布·紐維爾與陶德·霍華德", "三上真司與神谷英樹"], "answer": 0, "explanation": "id Software 的約翰·卡馬克（程式）與約翰·羅梅洛（關卡設計）開創了現代 FPS 先河。"}, {"category": "電玩遊戲", "difficulty": "hard", "question": "《最終幻想 VII》（Final Fantasy VII）中，主角克勞德在神羅公司反抗的最終宿敵是誰？", "options": ["賽菲羅斯（Sephiroth）", "克夫卡（Kefka）", "威斯克（Wesker）", "薩菲爾"], "answer": 0, "explanation": "手持長刀正宗的「單翼天使」賽菲羅斯是遊戲史最具人氣的反派之一。"}, {"category": "電玩遊戲", "difficulty": "hard", "question": "Valve 公司旗下的知名數位 PC 遊戲發行平台以及其推出的掌機分別叫什麼？", "options": ["Steam 與 Steam Deck", "Origin 與 Ally", "Epic 與 Legion", "GOG 與 Switch"], "answer": 0, "explanation": "Valve 經營全球最大 PC 遊戲平台 Steam，並於 2022 年推出掌機 Steam Deck。"}, {"category": "香港知識", "difficulty": "easy", "question": "香港特別行政區的區花是什麼？", "options": ["洋紫荊", "荷花", "梅花", "向日葵"], "answer": 0, "explanation": "香港區旗與區徽上的白色五瓣花正是「洋紫荊」（香港小學常識科必學）。"}, {"category": "香港知識", "difficulty": "easy", "question": "香港由三大主要地區組成，包括香港島、九龍以及哪一個地區？", "options": ["新界", "澳門", "深圳", "廣州"], "answer": 0, "explanation": "香港地理上分為香港島、九龍半島及新界（含離島）。"}, {"category": "香港知識", "difficulty": "easy", "question": "以下哪一種交通工具只行走於香港島北岸，被市民親切稱為「叮叮」？", "options": ["電車", "輕鐵", "天星小輪", "山頂纜車"], "answer": 0, "explanation": "香港電車自 1904 年投入服務，因行駛時會發出「叮叮」聲響而得名。"}, {"category": "香港知識", "difficulty": "easy", "question": "香港人日常乘搭港鐵、巴士及購物最常用的非接觸式電子支付卡是什麼？", "options": ["八達通", "悠遊卡", "西瓜卡", "羊城通"], "answer": 0, "explanation": "八達通於 1997 年推出，是全球最早普及的公共交通智能卡之一。"}, {"category": "香港知識", "difficulty": "easy", "question": "香港的緊急求助電話號碼（報警、火警、救護車）是多少？", "options": ["999", "110", "911", "119"], "answer": 0, "explanation": "在香港遇到緊急情況，可致電 999 求助。"}, {"category": "香港知識", "difficulty": "medium", "question": "香港最高的山峰是哪一座，海拔高約 957 米？", "options": ["大帽山", "太平山", "鳳凰山", "獅子山"], "answer": 0, "explanation": "大帽山位於新界中部，海拔 957 米，是全港最高峰。"}, {"category": "香港知識", "difficulty": "medium", "question": "香港於哪一年回歸祖國，正式成立香港特別行政區？", "options": ["1984 年", "1997 年", "1999 年", "2000 年"], "answer": 1, "explanation": "1997 年 7 月 1 日，香港特別行政區正式成立，落實「一國兩制」。"}, {"category": "香港知識", "difficulty": "medium", "question": "香港十八區之中，陸地面積最大的是哪一區？", "options": ["離島區", "元朗區", "大埔區", "沙田區"], "answer": 0, "explanation": "離島區涵蓋大嶼山、南丫島、長洲等二十多個島嶼，總陸地面積居全港之冠。"}, {"category": "香港知識", "difficulty": "medium", "question": "每年農曆四月初八，香港哪一個離島會舉辦名列國家級非物質文化遺產的「太平清醮」及搶包山？", "options": ["長洲", "南丫島", "坪洲", "蒲台島"], "answer": 0, "explanation": "長洲太平清醮的飄色會景巡遊與搶包山是香港極具特色的傳統節慶。"}, {"category": "香港知識", "difficulty": "medium", "question": "香港現行的「聯繫匯率制度」將港元與哪一種外幣掛鈎？", "options": ["美元", "英鎊", "歐元", "日圓"], "answer": 0, "explanation": "香港自 1983 年實施聯繫匯率制度，將港元兌美元匯率穩定在 7.75 至 7.85 區間。"}, {"category": "香港知識", "difficulty": "hard", "question": "現存香港最古老的法定古蹟之一「李鄭屋漢墓」，是在哪一年興建徙置大廈時意外發掘出來的？", "options": ["1945 年", "1955 年", "1967 年", "1978 年"], "answer": 1, "explanation": "1955 年政府在深水埗李鄭屋村平整山坡興建徙置大廈時，發現了這座東漢時期的磚室墓。"}, {"category": "香港知識", "difficulty": "hard", "question": "香港「獅子山隧道」於 1967 年通車時，是香港第一條行車隧道，請問它連接哪兩個地區？", "options": ["九龍塘與沙田", "紅磡與銅鑼灣", "荃灣與屯門", "柴灣與將軍澳"], "answer": 0, "explanation": "獅子山隧道貫穿獅子山，連接九龍窩打老道（九龍塘）與新界沙田，大幅縮短往來時間。"}, {"category": "香港知識", "difficulty": "hard", "question": "連接香港、珠海及澳門的「港珠澳大橋」於哪一年正式通車？", "options": ["2016 年", "2018 年", "2020 年", "2022 年"], "answer": 1, "explanation": "港珠澳大橋全長約 55 公里，於 2018 年 10 月 24 日正式通車。"}, {"category": "香港知識", "difficulty": "hard", "question": "香港地下鐵路（現港鐵）於 1979 年 10 月 1 日正式通車時，首批投入服務的路段連接哪兩個車站？", "options": ["石硤尾至觀塘", "中環至尖沙咀", "旺角至銅鑼灣", "荃灣至太子"], "answer": 0, "explanation": "1979 年修正早期系統首階段率先開通石硤尾至觀塘段（北九龍線）。"}, {"category": "香港知識", "difficulty": "hard", "question": "香港第一座大型水塘、建於 1863 年以解決香港島食水短缺問題的是哪一座水塘？", "options": ["薄扶林水塘", "萬宜水庫", "船灣淡水湖", "城門水塘"], "answer": 0, "explanation": "薄扶林水塘於 1863 年竣工，是香港歷史上首個公共水塘。"}, {"category": "中華文化", "difficulty": "easy", "question": "農曆五月初五的端午節，傳統習俗除了扒龍舟之外，還會吃什麼應節食品？", "options": ["糉子", "月餅", "湯圓", "年糕"], "answer": 0, "explanation": "端午節相傳為紀念屈原，有扒龍舟、吃糉子與掛艾草的傳統習俗。"}, {"category": "中華文化", "difficulty": "easy", "question": "中國傳統「文房四寶」指的是筆、墨、紙和哪一樣物品？", "options": ["硯", "尺", "印章", "書架"], "answer": 0, "explanation": "文房四寶為「筆、墨、紙、硯」，是中國書法與國畫的必備工具。"}, {"category": "中華文化", "difficulty": "easy", "question": "農曆八月十五日是哪一個中國傳統節日，一家人會賞月和吃月餅？", "options": ["中秋節", "重陽節", "清明節", "元宵節"], "answer": 0, "explanation": "中秋節象徵人月兩團圓，習俗包括賞月、玩燈籠與吃月餅。"}, {"category": "中華文化", "difficulty": "easy", "question": "中國十二生肖之中，排在最第一位的是哪一種動物？", "options": ["鼠", "牛", "虎", "龍"], "answer": 0, "explanation": "十二生肖順序為：鼠、牛、虎、兔、龍、蛇、馬、羊、猴、雞、狗、豬。"}, {"category": "中華文化", "difficulty": "easy", "question": "農曆九月初九的「重陽節」，民間有什麼傳統戶外習俗？", "options": ["登高賞菊", "划龍舟", "貼春聯", "猜燈謎"], "answer": 0, "explanation": "重陽節有登高望遠、佩茱萸、賞菊與敬老的傳統習俗。"}, {"category": "中華文化", "difficulty": "medium", "question": "中國古代「四大發明」包括造紙術、印刷術、火藥以及哪一項？", "options": ["指南針", "算盤", "地震儀", "絲綢"], "answer": 0, "explanation": "造紙術、印刷術、火藥、指南針合稱中國古代四大發明，對世界文明影響深遠。"}, {"category": "中華文化", "difficulty": "medium", "question": "春秋戰國時期，提倡「仁」與「禮」並被後世尊為「至聖先師」的儒家創始人是誰？", "options": ["孔子", "老子", "墨子", "韓非子"], "answer": 0, "explanation": "孔子（孔丘）開創儒家學派，其言行由弟子整理成《論語》。"}, {"category": "中華文化", "difficulty": "medium", "question": "中國傳統二十四節氣之中，標誌著春季正式開始的第一個節氣是什麼？", "options": ["立春", "雨水", "驚蟄", "春分"], "answer": 0, "explanation": "二十四節氣以「立春」為首，通常在陽曆 2 月 3 日至 5 日之間。"}, {"category": "中華文化", "difficulty": "medium", "question": "中國傳統「四書五經」中的「四書」，包括《論語》、《孟子》、《大學》以及哪一部經典？", "options": ["《中庸》", "《詩經》", "《易經》", "《春秋》"], "answer": 0, "explanation": "南宋朱熹將《大學》、《中庸》、《論語》、《孟子》合編為「四書」。"}, {"category": "中華文化", "difficulty": "medium", "question": "舉世聞名的「秦始皇兵馬俑」位於中國哪一座古都附近？", "options": ["西安（長安）", "洛陽", "南京", "北京"], "answer": 0, "explanation": "兵馬俑坑位於陝西省西安市臨潼區，是秦始皇陵的陪葬坑。"}, {"category": "中華文化", "difficulty": "hard", "question": "被譽為「天下第一行書」的書法名作《蘭亭集序》，是由東晉哪一位書法家所寫？", "options": ["王羲之", "顏真卿", "歐陽詢", "張旭"], "answer": 0, "explanation": "「書聖」王羲之於永和九年蘭亭雅集揮毫寫下《蘭亭集序》，被譽為天下第一行書。"}, {"category": "中華文化", "difficulty": "hard", "question": "中國傳統京劇臉譜中，畫上「紅色臉譜」（如關羽）通常象徵人物具有什麼性格？", "options": ["忠勇俠義", "陰險奸詐", "剛直粗豪", "陰沉老練"], "answer": 0, "explanation": "京劇臉譜中紅臉代表忠勇正直（如關公），白臉多代表奸詐（如曹操），黑臉代表剛正不阿。"}, {"category": "中華文化", "difficulty": "hard", "question": "中國第一部紀傳體通史《史記》，是由西漢哪一位史學家所撰寫？", "options": ["班固", "司馬遷", "司馬光", "陳壽"], "answer": 1, "explanation": "司馬遷歷盡艱辛寫成《史記》，被魯迅譽為「史家之絕唱，無韻之離騷」。"}, {"category": "中華文化", "difficulty": "hard", "question": "中國傳統「六藝」（君子須具備的六種才能）指的是禮、樂、射、御、書以及哪一項？", "options": ["數", "畫", "棋", "醫"], "answer": 0, "explanation": "周代官學教育「六藝」為禮、樂、射、御（駕車）、書、數（算術）。"}, {"category": "中華文化", "difficulty": "hard", "question": "明代醫藥學家李時珍耗時近三十年編撰完成的中國古代藥物學巨著是？", "options": ["《本草綱目》", "《黃帝內經》", "《傷寒雜病論》", "《千金方》"], "answer": 0, "explanation": "《本草綱目》收錄藥物 1,892 種，被達爾文譽為「中國古代的百科全書」。"}, {"category": "日本文化", "difficulty": "easy", "question": "日本的首都是哪一座城市？", "options": ["東京", "大阪", "京都", "札幌"], "answer": 0, "explanation": "東京自 1868 年明治維新由江戶改名以來，一直是日本的首都。"}, {"category": "日本文化", "difficulty": "easy", "question": "日本最高且最著名的火山是哪一座？", "options": ["富士山", "阿蘇山", "櫻島", "立山"], "answer": 0, "explanation": "富士山海拔 3,776 米，是日本最高峰及國家象徵。"}, {"category": "日本文化", "difficulty": "easy", "question": "日本傳統服飾稱為什麼？", "options": ["和服", "韓服", "旗袍", "長衫"], "answer": 0, "explanation": "和服（Kimono）是日本最具代表性的傳統民族服裝。"}, {"category": "日本文化", "difficulty": "easy", "question": "日本春季最受歡迎的「花見」活動，主要是欣賞哪一種花盛開？", "options": ["櫻花", "鬱金香", "玫瑰花", "向日葵"], "answer": 0, "explanation": "每年三至四月，日本各地民眾會在櫻花樹下野餐賞花。"}, {"category": "日本文化", "difficulty": "easy", "question": "日本傳統國技、兩名力士在圓形土俵上角力的運動稱為什麼？", "options": ["相撲", "空手道", "劍道", "柔道"], "answer": 0, "explanation": "大相撲歷史悠久，融合了神道儀式與力士競技。"}, {"category": "日本文化", "difficulty": "medium", "question": "日本四大主要島嶼中，面積最大、東京與大阪皆位於其上的是哪一座島？", "options": ["本州", "北海道", "九州", "四國"], "answer": 0, "explanation": "日本四大主島由北至南為北海道、本州、四國、九州，其中本州面積最大。"}, {"category": "日本文化", "difficulty": "medium", "question": "在日本神社入口處常見的紅色牌坊狀建築，用來區分神域與人間，稱為什麼？", "options": ["鳥居", "天守閣", "枯山水", "茶室"], "answer": 0, "explanation": "鳥居（Torii）是日本神社的象徵性入口，代表進入神明居住的領域。"}, {"category": "日本文化", "difficulty": "medium", "question": "日本神話《古事記》中，因躲入「天岩戶」而使世界陷入黑暗的太陽女神是？", "options": ["天照大神", "月讀命", "須佐之男", "伊邪那美"], "answer": 0, "explanation": "天照大神是日本神話中的太陽神，被奉為皇室祖神。"}, {"category": "日本文化", "difficulty": "medium", "question": "日本古代曾作為首都長達千年以上、擁有清水寺與金閣寺等古蹟的文化名城是？", "options": ["京都", "橫濱", "名古屋", "福岡"], "answer": 0, "explanation": "京都（平安京）自 794 年至 1868 年為日本天皇居所與首都。"}, {"category": "日本文化", "difficulty": "medium", "question": "日本高速鐵路系統於 1964 年東京奧運前夕通車，舉世聞名的名稱是什麼？", "options": ["新幹線", "磁浮列車", "山手線", "地下鐵"], "answer": 0, "explanation": "東海道新幹線於 1964 年開通，是全球首條商業營運的高速鐵路。"}, {"category": "日本文化", "difficulty": "hard", "question": "日本浮世繪名作《神奈川沖浪裏》是由哪一位江戶時代繪師所創作？", "options": ["歌川廣重", "葛飾北齋", "喜多川歌麿", "東洲齋寫樂"], "answer": 1, "explanation": "葛飾北齋的《富嶽三十六景·神奈川沖浪裏》是舉世聞名的浮世繪代表作。"}, {"category": "日本文化", "difficulty": "hard", "question": "1600 年決定日本戰國時代霸權、由德川家康率領東軍大勝石田三成西軍的著名戰役是？", "options": ["關原之戰", "桶狹間之戰", "長篠之戰", "川中島之戰"], "answer": 0, "explanation": "關原之戰奠定了德川家康統治全國、建立江戶幕府的基礎。"}, {"category": "日本文化", "difficulty": "hard", "question": "日本傳統美學概念「侘寂」（Wabi-sabi）核心欣賞的是什麼樣的美感？", "options": ["不完美、樸素與歲月流逝的韻味", "金碧輝煌與極致對稱", "鮮豔奪目的流行色彩", "宏偉壯觀的科技感"], "answer": 0, "explanation": "侘寂源自禪宗思想，欣賞自然簡樸、殘缺與無常之美。"}, {"category": "日本文化", "difficulty": "hard", "question": "被譽為世界最早長篇寫實小說之一的《源氏物語》，是由平安時代哪一位女作家所著？", "options": ["紫式部", "清少納言", "小野小町", "和泉式部"], "answer": 0, "explanation": "紫式部於 11 世紀初寫成《源氏物語》，描繪貴族光源氏的愛情與宮廷興衰。"}, {"category": "日本文化", "difficulty": "hard", "question": "日本傳統短詩「俳句」的標準音節格式（五七五）總共由幾個音拍組成？", "options": ["17 音拍", "14 音拍", "21 音拍", "31 音拍"], "answer": 0, "explanation": "俳句由 5-7-5 共 17 音拍構成，通常包含表現季節的「季語」；和歌（短歌）則為 5-7-5-7-7 共 31 音拍。"}];
+        const FALLBACK_QUESTION_BANK = [{"category": "中文文學", "difficulty": "easy", "question": "唐詩《靜夜思》中，「舉頭望明月」的下一句是什麼？", "options": ["低頭思故鄉", "疑是地上霜", "春眠不覺曉", "紅掌撥清波"], "answer": 0, "explanation": "李白《靜夜思》：「床前明月光，疑是地上霜。舉頭望明月，低頭思故鄉。」"}, {"category": "中文文學", "difficulty": "easy", "question": "成語「畫蛇添足」是用來比喻什麼行為？", "options": ["多此一舉反而不當", "畫畫非常有天分", "做事非常細心", "跑步速度很快"], "answer": 0, "explanation": "「畫蛇添足」比喻做了多餘的事，不但無益，反而弄巧成拙。"}, {"category": "中文文學", "difficulty": "easy", "question": "以下哪一個詞語是「快樂」的反義詞？", "options": ["悲傷", "開心", "高興", "愉快"], "answer": 0, "explanation": "「悲傷」與「快樂」意思相反，其餘三項皆為近義詞。"}, {"category": "中文文學", "difficulty": "easy", "question": "《西遊記》中，孫悟空在花果山水簾洞自封的稱號是什麼？", "options": ["平天大聖", "齊天大聖", "通天大聖", "覆海大聖"], "answer": 1, "explanation": "孫悟空不滿天庭封他為弼馬溫，返回花果山後自稱「齊天大聖」。"}, {"category": "中文文學", "difficulty": "easy", "question": "唐詩《春曉》中，「春眠不覺曉，處處聞啼鳥」的下一句是什麼？", "options": ["夜來風雨聲", "白日依山盡", "粒粒皆辛苦", "誰知盤中飧"], "answer": 0, "explanation": "孟浩然《春曉》：「春眠不覺曉，處處聞啼鳥。夜來風雨聲，花落知多少。」"}, {"category": "中文文學", "difficulty": "medium", "question": "唐代詩人中，哪一位被後世尊稱為「詩聖」？", "options": ["李白", "杜甫", "白居易", "王維"], "answer": 1, "explanation": "杜甫的詩作深刻反映社會動盪與民生疾苦，被譽為「詩史」，本人尊稱「詩聖」。"}, {"category": "中文文學", "difficulty": "medium", "question": "「先天下之憂而憂，後天下之樂而樂」出自哪一篇宋代名作？", "options": ["《醉翁亭記》", "《岳陽樓記》", "《赤壁賦》", "《出師表》"], "answer": 1, "explanation": "此千古名句出自北宋范仲淹的《岳陽樓記》，展現士大夫的胸襟與抱負。"}, {"category": "中文文學", "difficulty": "medium", "question": "「但願人長久，千里共嬋娟」出自宋代詞人蘇軾的哪一首詞？", "options": ["《念奴嬌·赤壁懷古》", "《水調歌頭·明月幾時有》", "《江城子·密州出獵》", "《定風波》"], "answer": 1, "explanation": "此句出自《水調歌頭》，詞中以「嬋娟」代指明月，寄託對遠方弟弟蘇轍的思念。"}, {"category": "中文文學", "difficulty": "medium", "question": "古典名著《三國演義》中，「草船借箭」這計策是誰設計執行的？", "options": ["周瑜", "諸葛亮", "司馬懿", "郭嘉"], "answer": 1, "explanation": "諸葛亮利用大霧天氣，駕駛綁滿草人的船隻接近曹營，巧妙借得十萬餘支箭。"}, {"category": "中文文學", "difficulty": "medium", "question": "宋代散文家周敦頤的《愛蓮說》中，他讚美蓮花「出淤泥而不染」，用以比喻哪一種人？", "options": ["君子", "隱士", "富貴者", "將軍"], "answer": 0, "explanation": "《愛蓮說》以菊喻隱逸者、牡丹喻富貴者、蓮喻潔身自愛的君子。"}, {"category": "中文文學", "difficulty": "hard", "question": "《紅樓夢》中，「木石前盟」指的是哪兩位人物的前世緣分？", "options": ["賈寶玉與林黛玉", "賈寶玉與薛寶釵", "賈璉與王熙鳳", "甄士隱與賈雨村"], "answer": 0, "explanation": "「木石前盟」指神瑛侍者（賈寶玉）與絳珠仙草（林黛玉）的灌溉之恩與眼淚之約。"}, {"category": "中文文學", "difficulty": "hard", "question": "成語「洛陽紙貴」最初是為了形容哪一位文學家的作品大受歡迎？", "options": ["左思《三都賦》", "司馬相如《子虛賦》", "曹植《洛神賦》", "王勃《滕王閣序》"], "answer": 0, "explanation": "西晉左思耗時十年寫成《三都賦》，豪貴之家競相傳抄，導致洛陽紙價上漲。"}, {"category": "中文文學", "difficulty": "hard", "question": "唐宋八大家之中，被譽為「文起八代之衰」的古文運動領袖是誰？", "options": ["柳宗元", "歐陽脩", "韓愈", "蘇軾"], "answer": 2, "explanation": "蘇軾在《潮州韓文公廟碑》中讚譽韓愈「文起八代之衰，而道濟天下之溺」。"}, {"category": "中文文學", "difficulty": "hard", "question": "元曲四大家中，創作著名悲劇《竇娥冤》的戲曲家是哪一位？", "options": ["關漢卿", "馬致遠", "白樸", "鄭光祖"], "answer": 0, "explanation": "關漢卿是元代雜劇奠基人，《感天動地竇娥冤》為其代表作。"}, {"category": "中文文學", "difficulty": "hard", "question": "魯迅於 1918 年發表、被視為中國現代文學史上第一篇白話小說的作品是？", "options": ["《狂人日記》", "《阿Q正傳》", "《孔乙己》", "《吶喊》"], "answer": 0, "explanation": "《狂人日記》刊登於《新青年》，揭開中國現代白話小說序幕。"}, {"category": "英文單字", "difficulty": "easy", "question": "英文單字「Library」的中文意思是什麼？", "options": ["圖書館", "超級市場", "消防局", "運動場"], "answer": 0, "explanation": "Library 是圖書館，小學英文常見地點詞彙。"}, {"category": "英文單字", "difficulty": "easy", "question": "以下哪一個英文單字代表「星期三」？", "options": ["Tuesday", "Wednesday", "Thursday", "Saturday"], "answer": 1, "explanation": "Wednesday 代表星期三。"}, {"category": "英文單字", "difficulty": "easy", "question": "「My sister ____ to school every morning.」空格應填入哪一個動詞？", "options": ["go", "goes", "going", "went"], "answer": 1, "explanation": "主詞 My sister 為第三人稱單數，現在簡單式動詞須加 -es，故填 goes。"}, {"category": "英文單字", "difficulty": "easy", "question": "英文單字「Breakfast」指的是哪一餐？", "options": ["早餐", "午餐", "下午茶", "晚餐"], "answer": 0, "explanation": "Breakfast 意為早餐（break + fast，打破夜間禁食）。"}, {"category": "英文單字", "difficulty": "easy", "question": "以下哪一個英文單字的意思是「大象」？", "options": ["Elephant", "Giraffe", "Kangaroo", "Penguin"], "answer": 0, "explanation": "Elephant 是大象，Giraffe 是長頸鹿，Kangaroo 是袋鼠，Penguin 是企鵝。"}, {"category": "英文單字", "difficulty": "medium", "question": "英文片語「Break a leg」在演藝與日常生活中通常表示什麼意思？", "options": ["祝你好運", "小心滑倒", "趕快逃跑", "放棄比賽"], "answer": 0, "explanation": "在劇場傳統中反話說「Break a leg」來祝福演出順利、好運降臨。"}, {"category": "英文單字", "difficulty": "medium", "question": "英文諺語「Once in a blue moon」形容一件事情發生的頻率是？", "options": ["千載難逢、極為罕見", "每天晚上都會發生", "每月滿月時發生", "毫無預警地頻繁發生"], "answer": 0, "explanation": "同一個月出現兩次滿月相當罕見，故比喻極少發生的事情。"}, {"category": "英文單字", "difficulty": "medium", "question": "英文單字「Environment」在初中英文課程中代表什麼？", "options": ["環境", "實驗", "政府", "娛樂"], "answer": 0, "explanation": "Environment 意為環境，常用於環保與科學主題。"}, {"category": "英文單字", "difficulty": "medium", "question": "英文片語「Piece of cake」用來形容一件事情怎麼樣？", "options": ["輕而易舉、非常簡單", "非常昂貴", "十分美味", "令人頭痛"], "answer": 0, "explanation": "A piece of cake 比喻事情像吃一塊蛋糕般容易。"}, {"category": "英文單字", "difficulty": "medium", "question": "英文單字「Generous」用來形容一個人具有什麼性格？", "options": ["慷慨大方的", "害羞內向的", "粗心大意的", "固執己見的"], "answer": 0, "explanation": "Generous 意為慷慨的、樂於分享的。"}, {"category": "英文單字", "difficulty": "hard", "question": "英文單字「Serendipity」最貼近以下哪一項中文含義？", "options": ["意外發現的美好巧合", "長途旅行的疲憊", "難以解開的謎題", "莊嚴隆重的儀式"], "answer": 0, "explanation": "Serendipity 指在無心插柳的情況下，幸運地發現珍貴或美好的事物。"}, {"category": "英文單字", "difficulty": "hard", "question": "英文單字「Ephemeral」用來形容事物具有什麼特性？", "options": ["短暫如朝露的", "永恆不朽的", "極其沉重的", "色彩繽紛的"], "answer": 0, "explanation": "Ephemeral 源自希臘語，意指生命週期極短、轉瞬即逝的事物。"}, {"category": "英文單字", "difficulty": "hard", "question": "英文片語「Bite the bullet」的意思最接近以下哪一句成語？", "options": ["咬緊牙關硬著頭皮做", "自食惡果", "畫蛇添足", "一箭雙鵰"], "answer": 0, "explanation": "源自昔日戰地傷兵在無麻醉手術時咬住子彈忍痛，現指勇敢面對困難。"}, {"category": "英文單字", "difficulty": "hard", "question": "英文單字「Ubiquitous」最準確的中文解釋是什麼？", "options": ["無處不在的", "獨一無二的", "模稜兩可的", "令人費解的"], "answer": 0, "explanation": "Ubiquitous 意指隨處可見、無所不在的（例如智慧型手機）。"}, {"category": "英文單字", "difficulty": "hard", "question": "英文單字「Pragmatic」形容一種處事態度，意思是？", "options": ["務實的、講求實際的", "空想的、不切實際的", "悲觀消極的", "衝動魯莽的"], "answer": 0, "explanation": "Pragmatic 強調根據現實條件與實際成效來解決問題。"}, {"category": "趣味數學", "difficulty": "easy", "question": "1 公里（km）等於多少米（m）？", "options": ["100 米", "500 米", "1000 米", "10000 米"], "answer": 2, "explanation": "長度單位換算：1 公里 = 1000 米（香港小學三年級數學課程）。"}, {"category": "趣味數學", "difficulty": "easy", "question": "一個正方形有 4 條相等的邊，如果每條邊長 6 厘米，它的周界是多少厘米？", "options": ["12 厘米", "18 厘米", "24 厘米", "36 厘米"], "answer": 2, "explanation": "正方形周界 = 邊長 × 4 = 6 × 4 = 24 厘米。"}, {"category": "趣味數學", "difficulty": "easy", "question": "1 公斤（kg）等於多少克（g）？", "options": ["10 克", "100 克", "1000 克", "5000 克"], "answer": 2, "explanation": "重量單位換算：1 公斤 = 1000 克。"}, {"category": "趣味數學", "difficulty": "easy", "question": "一個直角（Right angle）是多少度？", "options": ["45 度", "90 度", "180 度", "360 度"], "answer": 1, "explanation": "直角等於 90 度，例如正方形與長方形的四個角都是直角。"}, {"category": "趣味數學", "difficulty": "easy", "question": "平年（非閏年）的二月有多少天？", "options": ["28 天", "29 天", "30 天", "31 天"], "answer": 0, "explanation": "平年二月有 28 天，閏年二月有 29 天。"}, {"category": "趣味數學", "difficulty": "medium", "question": "在質數的世界裡，唯一一個「偶數」質數是哪一個數字？", "options": ["0", "2", "4", "6"], "answer": 1, "explanation": "2 只能被 1 和自己整除，其他大於 2 的偶數都能被 2 整除。"}, {"category": "趣味數學", "difficulty": "medium", "question": "直角三角形中，兩條直角邊分別為 3 厘米和 4 厘米，斜邊長度是多少厘米？（畢氏定理）", "options": ["5 厘米", "6 厘米", "7 厘米", "8 厘米"], "answer": 0, "explanation": "根據畢氏定理：3² + 4² = 9 + 16 = 25，開方得斜邊長 5 厘米。"}, {"category": "趣味數學", "difficulty": "medium", "question": "擲一粒公平的六面骰子，擲出「偶數」（2、4 或 6）的機率是多少？", "options": ["1/2", "1/3", "1/6", "2/3"], "answer": 0, "explanation": "六面中有 3 面是偶數，機率為 3/6 = 1/2。"}, {"category": "趣味數學", "difficulty": "medium", "question": "任何非零實數的 0 次方（例如 5⁰）等於多少？", "options": ["0", "1", "5", "無意義"], "answer": 1, "explanation": "根據指數定律，任何非零數的 0 次方均等於 1。"}, {"category": "趣味數學", "difficulty": "medium", "question": "一個圓的直徑是 10 厘米，它的半徑是多少厘米？", "options": ["5 厘米", "10 厘米", "20 厘米", "31.4 厘米"], "answer": 0, "explanation": "半徑為直徑的一半，10 ÷ 2 = 5 厘米。"}, {"category": "趣味數學", "difficulty": "hard", "question": "若時鐘顯示為「3 點 15 分」，請問時針與分針之間的夾角是多少度？", "options": ["0 度", "7.5 度", "15 度", "22.5 度"], "answer": 1, "explanation": "分針在 90°，時針在 90° + 7.5° = 97.5°，故夾角為 7.5 度。"}, {"category": "趣味數學", "difficulty": "hard", "question": "一個標準正十二面體總共有多少個面？", "options": ["10 個正方形", "12 個正五邊形", "12 個正三角形", "12 個正六邊形"], "answer": 1, "explanation": "正十二面體屬於柏拉圖立體之一，由 12 個全等的正五邊形構成。"}, {"category": "趣味數學", "difficulty": "hard", "question": "著名的費氏數列（1, 1, 2, 3, 5, 8, 13, 21, ...）中，下一個數字是多少？", "options": ["29", "32", "34", "36"], "answer": 2, "explanation": "每一項皆為前兩項之和：13 + 21 = 34。"}, {"category": "趣味數學", "difficulty": "hard", "question": "在黃金比例 φ（Phi）的近似值中，最接近以下哪一個數值？", "options": ["1.414", "1.618", "2.718", "3.142"], "answer": 1, "explanation": "黃金比例 φ = (1 + √5) / 2 ≈ 1.6180339...。"}, {"category": "趣味數學", "difficulty": "hard", "question": "在三維空間中，凸多面體的歐拉公式「V - E + F」（頂點數 − 邊數 + 面數）恆等於多少？", "options": ["0", "1", "2", "4"], "answer": 2, "explanation": "歐拉多面體公式指出任何凸多面體皆滿足 V - E + F = 2（如正方體 8 - 12 + 6 = 2）。"}, {"category": "自然科學", "difficulty": "easy", "question": "在標準大氣壓力下，水在攝氏多少度會沸騰變成水蒸氣？", "options": ["0°C", "50°C", "100°C", "200°C"], "answer": 2, "explanation": "水的沸點是 100°C，冰點是 0°C（香港小學常識科基礎內容）。"}, {"category": "自然科學", "difficulty": "easy", "question": "以下哪一種動物屬於「哺乳類」動物？", "options": ["鯨魚", "企鵝", "青蛙", "鱷魚"], "answer": 0, "explanation": "鯨魚用肺呼吸、胎生並以乳汁哺育幼崽，屬於哺乳類動物。"}, {"category": "自然科學", "difficulty": "easy", "question": "昆蟲的身體通常分為頭、胸、腹三部分，而且長有多少隻腳？", "options": ["4 隻", "6 隻", "8 隻", "10 隻"], "answer": 1, "explanation": "昆蟲有 6 隻腳（3 對足）；蜘蛛有 8 隻腳，屬於蛛形綱而非昆蟲。"}, {"category": "自然科學", "difficulty": "easy", "question": "磁鐵的兩個相同磁極（例如 N 極對 N 極）互相靠近時會怎樣？", "options": ["互相排斥", "互相吸引", "變成無磁性", "立刻發熱"], "answer": 0, "explanation": "磁鐵的特性是「同極相斥、異極相吸」。"}, {"category": "自然科學", "difficulty": "easy", "question": "植物主要依靠哪一個器官從泥土中吸收水分和養分？", "options": ["根", "花", "果實", "種子"], "answer": 0, "explanation": "植物的根負責固定植物並吸收土壤中的水分與礦物質。"}, {"category": "自然科學", "difficulty": "medium", "question": "植物行光合作用時，主要是透過葉片中的哪一種色素來吸收光能？", "options": ["葉綠素", "血紅素", "黑色素", "花青素"], "answer": 0, "explanation": "葉綠素能吸收光能，將二氧化碳和水轉化為葡萄糖並釋放氧氣。"}, {"category": "自然科學", "difficulty": "medium", "question": "化學元素週期表中，元素符號「Au」代表的是哪一種貴金屬？", "options": ["銀", "金", "銅", "鉑"], "answer": 1, "explanation": "Au 來自拉丁文 Aurum，代表黃金。"}, {"category": "自然科學", "difficulty": "medium", "question": "地球大氣層中，體積比例佔最多（約 78%）的是哪一種氣體？", "options": ["氮氣", "氧氣", "二氧化碳", "氫氣"], "answer": 0, "explanation": "空氣中約 78% 是氮氣，約 21% 是氧氣。"}, {"category": "自然科學", "difficulty": "medium", "question": "太陽系八大行星之中，體積最大且擁有著名「大紅斑」的是哪一顆？", "options": ["土星", "木星", "海王星", "天王星"], "answer": 1, "explanation": "木星是太陽系最大的氣態巨行星，大紅斑是一個持續數百年的巨型風暴。"}, {"category": "自然科學", "difficulty": "medium", "question": "在初中科學酸鹼度（pH 值）量表中，純水在室溫下的 pH 值為多少？", "options": ["0", "7", "10", "14"], "answer": 1, "explanation": "pH 7 為中性，小於 7 為酸性，大於 7 為鹼性。"}, {"category": "自然科學", "difficulty": "hard", "question": "聲音在以下哪一種介質中的傳播速度最快？", "options": ["真空", "空氣", "純水", "鋼鐵"], "answer": 3, "explanation": "聲波靠分子振動傳遞，固體（鋼鐵）分子緊密且彈性模量高，聲速超過每秒 5000 米。"}, {"category": "自然科學", "difficulty": "hard", "question": "人體內表層面積最大、總重量最重的器官是什麼？", "options": ["肝臟", "皮膚", "小腸", "肺臟"], "answer": 1, "explanation": "皮膚是人體面積最大、重量最重的器官，負責保護與調節體溫。"}, {"category": "自然科學", "difficulty": "hard", "question": "細胞中被稱為「發電廠」、負責產生大部分 ATP 能量的胞器是什麼？", "options": ["粒線體", "高基氏體", "溶小體", "核糖體"], "answer": 0, "explanation": "粒線體透過細胞呼吸作用將養分轉化為三磷酸腺苷（ATP）。"}, {"category": "自然科學", "difficulty": "hard", "question": "在物理學中，用來衡量電阻的國際標準單位（SI 單位）是什麼？", "options": ["歐姆（Ω）", "伏特（V）", "安培（A）", "瓦特（W）"], "answer": 0, "explanation": "電阻單位為歐姆（Ω），以德國物理學家喬治·歐姆命名。"}, {"category": "自然科學", "difficulty": "hard", "question": "愛因斯坦的質能互換公式 E = mc² 中，字母「c」代表什麼物理常數？", "options": ["真空中的光速", "地球重力加速度", "普朗克常數", "音速"], "answer": 0, "explanation": "c 代表真空中的光速，約為每秒 299,792,458 公尺。"}, {"category": "世界地理", "difficulty": "easy", "question": "地球表面覆蓋面積最大的是陸地還是海洋？", "options": ["海洋（約佔七成）", "陸地（約佔七成）", "兩者各佔一半", "冰川佔最多"], "answer": 0, "explanation": "地球表面約 71% 是海洋，約 29% 是陸地。"}, {"category": "世界地理", "difficulty": "easy", "question": "太陽每天早上從哪一個方向升起？", "options": ["東方", "西方", "南方", "北方"], "answer": 0, "explanation": "地球由西向東自轉，因此太陽每天從東方升起、西方落下。"}, {"category": "世界地理", "difficulty": "easy", "question": "全球七大洲之中，面積最大、人口最多的是哪一個洲？", "options": ["亞洲", "歐洲", "非洲", "大洋洲"], "answer": 0, "explanation": "亞洲是世界面積最大、人口最多的洲，香港亦位於亞洲。"}, {"category": "世界地理", "difficulty": "easy", "question": "世界著名的「金字塔」位於非洲哪一個國家？", "options": ["埃及", "肯亞", "南非", "摩洛哥"], "answer": 0, "explanation": "古埃及法老興建的吉薩金字塔群位於埃及開羅近郊。"}, {"category": "世界地理", "difficulty": "easy", "question": "地球上最寒冷、棲息著大量企鵝的大陸是哪裡？", "options": ["南極洲", "北美洲", "南美洲", "歐洲"], "answer": 0, "explanation": "南極洲終年被冰雪覆蓋，是野生企鵝的主要棲息地。"}, {"category": "世界地理", "difficulty": "medium", "question": "流經南美洲、流域面積與總流量皆居世界第一的河流是？", "options": ["尼羅河", "亞馬遜河", "長江", "密西西比河"], "answer": 1, "explanation": "亞馬遜河擁有全球最大的流域面積與淡水流量。"}, {"category": "世界地理", "difficulty": "medium", "question": "世界上陸地面積最小的主權國家是哪一個？", "options": ["摩納哥", "梵蒂岡", "聖馬利諾", "列支敦斯登"], "answer": 1, "explanation": "梵蒂岡位於義大利羅馬市內，面積僅約 0.44 平方公里。"}, {"category": "世界地理", "difficulty": "medium", "question": "世界上最深的海洋海溝「馬里亞納海溝」位於哪一個大洋？", "options": ["大西洋", "印度洋", "太平洋", "北冰洋"], "answer": 2, "explanation": "馬里亞納海溝位於西太平洋，最深處深達約 10,900 多公尺。"}, {"category": "世界地理", "difficulty": "medium", "question": "世界最高峰「珠穆朗瑪峰」（聖母峰）位於哪一條山脈？", "options": ["喜馬拉雅山脈", "阿爾卑斯山脈", "安第斯山脈", "落基山脈"], "answer": 0, "explanation": "珠穆朗瑪峰位於中國與尼泊爾邊界的喜馬拉雅山脈，海拔約 8,848.86 米。"}, {"category": "世界地理", "difficulty": "medium", "question": "地球上將南北半球平分的 0 度緯線稱為什麼？", "options": ["赤道", "本初子午線", "北回歸線", "國際換日線"], "answer": 0, "explanation": "赤道為緯度 0 度，將地球分為北半球與南半球。"}, {"category": "世界地理", "difficulty": "hard", "question": "澳洲的正式首都是以下哪一座城市？", "options": ["雪梨（悉尼）", "墨爾本", "坎培拉", "布里斯本"], "answer": 2, "explanation": "為化解雪梨與墨爾本的首都之爭，澳洲新建規劃城市「坎培拉」作為首都。"}, {"category": "世界地理", "difficulty": "hard", "question": "橫跨歐亞兩洲、扼守黑海與地中海咽喉的著名城市是？", "options": ["雅典", "伊斯坦堡", "開羅", "威尼斯"], "answer": 1, "explanation": "土耳其伊斯坦堡被博斯普魯斯海峽一分為二，橫跨歐亞兩大洲。"}, {"category": "世界地理", "difficulty": "hard", "question": "世界上唯一一個同時被「一個國家」完全包圍的「國中之國」且面積遠大於梵蒂岡的是？", "options": ["賴索托", "瑞士", "盧森堡", "不丹"], "answer": 0, "explanation": "非洲的賴索托（Lesotho）四周完全被南非共和國包圍。"}, {"category": "世界地理", "difficulty": "hard", "question": "連結地中海與紅海、大幅縮短歐亞航程的著名人工運河是？", "options": ["蘇伊士運河", "巴拿馬運河", "基爾運河", "京杭大運河"], "answer": 0, "explanation": "位於埃及的蘇伊士運河於 1869 年通航，連接地中海與紅海。"}, {"category": "世界地理", "difficulty": "hard", "question": "地球上陸地海拔最低的鹹水湖「死海」，位於哪兩個國家交界處？", "options": ["以色列與約旦", "埃及與利比亞", "土耳其與希臘", "伊朗與伊拉克"], "answer": 0, "explanation": "死海湖面低於海平面逾 430 公尺，位於約旦裂谷的以色列與約旦之間。"}, {"category": "世界神話", "difficulty": "easy", "question": "中國神話中，傳說中「補天」的女神是誰？", "options": ["女媧", "嫦娥", "織女", "媽祖"], "answer": 0, "explanation": "女媧煉五色石補蒼天，拯救人間免於洪水猛獸之災。"}, {"category": "世界神話", "difficulty": "easy", "question": "中國神話中，喝下長生不老藥後飛上月亮的仙女是誰？", "options": ["嫦娥", "精衛", "白素貞", "孟姜女"], "answer": 0, "explanation": "「嫦娥奔月」是中秋節最著名的神話故事。"}, {"category": "世界神話", "difficulty": "easy", "question": "中國神話中，射下天上九個太陽拯救百姓的英雄是誰？", "options": ["后羿", "大禹", "盤古", "神農"], "answer": 0, "explanation": "傳說遠古天空出現十個太陽，神射手后羿射落九日，留下一個照耀大地。"}, {"category": "世界神話", "difficulty": "easy", "question": "中國神話中，用巨斧劈開混沌、開天闢地的巨人是誰？", "options": ["盤古", "誇父", "共工", "伏羲"], "answer": 0, "explanation": "「盤古開天」講述盤古劈開天地並化為山川日月。"}, {"category": "世界神話", "difficulty": "easy", "question": "希臘神話中，掌管天空與雷電的眾神之王是誰？", "options": ["宙斯", "波賽頓", "阿波羅", "黑帝斯"], "answer": 0, "explanation": "宙斯（Zeus）是奧林匹斯十二主神之首，手持雷霆。"}, {"category": "世界神話", "difficulty": "medium", "question": "希臘神話中，智慧與戰略女神雅典娜的象徵動物是什麼？", "options": ["孔雀", "貓頭鷹", "雄鷹", "白鴿"], "answer": 1, "explanation": "貓頭鷹象徵雅典娜的智慧、洞察力與理性。"}, {"category": "世界神話", "difficulty": "medium", "question": "古埃及神話中，擁有「胡狼頭」並掌管木乃伊製作與引導亡靈的神明是誰？", "options": ["荷魯斯", "阿努比斯", "拉", "歐西里斯"], "answer": 1, "explanation": "阿努比斯以黑胡狼頭人身現身，負責守護墓葬與引導亡靈。"}, {"category": "世界神話", "difficulty": "medium", "question": "希臘神話中，因為飛得太靠近太陽導致蠟翼融化而墜海的人物是？", "options": ["伊卡洛斯", "奧德修斯", "珀爾修斯", "阿基里斯"], "answer": 0, "explanation": "伊卡洛斯忘記父親代達羅斯的叮囑飛近太陽，蠟翼融化墜落愛琴海。"}, {"category": "世界神話", "difficulty": "medium", "question": "北歐神話中，手持雷神之鎚「妙爾尼爾」（Mjölnir）的雷神是誰？", "options": ["索爾（Thor）", "洛基（Loki）", "提爾（Tyr）", "海姆達爾"], "answer": 0, "explanation": "索爾是北歐神話的雷電與力量之神，以雷神之鎚守護阿斯嘉特。"}, {"category": "世界神話", "difficulty": "medium", "question": "希臘神話中，頭上長滿毒蛇、凡直視她雙眼就會變成石頭的怪物是？", "options": ["美杜莎", "米諾陶洛斯", "刻耳柏洛斯", "史芬克斯"], "answer": 0, "explanation": "美杜莎（Medusa）是戈爾工三姊妹之一，後被英雄珀爾修斯利用鏡盾斬首。"}, {"category": "世界神話", "difficulty": "hard", "question": "北歐神話中，諸神之父奧丁（Odin）所騎乘的駿馬「斯萊布尼爾」有幾條腿？", "options": ["四條腿", "六條腿", "八條腿", "兩條腿加雙翼"], "answer": 2, "explanation": "斯萊布尼爾是一匹擁有八條腿的灰色神駿，能奔馳於九界之間。"}, {"category": "世界神話", "difficulty": "hard", "question": "希臘神話中，因盜取天火贈予人類而遭宙斯懲罰、每日被巨鷹啄食肝臟的泰坦神是？", "options": ["普羅米修斯", "阿特拉斯", "克羅諾斯", "厄庇墨透斯"], "answer": 0, "explanation": "普羅米修斯盜火給人類帶來文明，被綁在高加索山受苦，後由海克力斯解救。"}, {"category": "世界神話", "difficulty": "hard", "question": "北歐神話中，象徵世界毀滅與重生的最終決戰稱為什麼？", "options": ["諸神黃昏（Ragnarök）", "英靈殿（Valhalla）", "世界樹（Yggdrasil）", "彩虹橋（Bifröst）"], "answer": 0, "explanation": "諸神黃昏是北歐神話中諸神與巨人族的終末之戰，戰後世界沉沒再迎來新生。"}, {"category": "世界神話", "difficulty": "hard", "question": "美索不達米亞神話史詩《吉爾伽美什史詩》中，主角吉爾伽美什是哪一座古城的國王？", "options": ["烏魯克（Uruk）", "巴比倫", "特洛伊", "底比斯"], "answer": 0, "explanation": "《吉爾伽美什史詩》是人類現存最古老的史詩之一，主角為蘇美古城烏魯克之王。"}, {"category": "世界神話", "difficulty": "hard", "question": "印度神話的三大主神「三相神」（Trimurti）中，負責「毀滅與再生」的神明是？", "options": ["濕婆（Shiva）", "梵天（Brahma）", "毗濕奴（Vishnu）", "因陀羅（Indra）"], "answer": 0, "explanation": "梵天主創造、毗濕奴主維護、濕婆主毀滅與再生。"}, {"category": "經典動漫", "difficulty": "easy", "question": "《多啦A夢》中，多啦A夢最喜歡吃的食物是什麼？", "options": ["銅鑼燒（豆沙包）", "拉麵", "壽司", "漢堡包"], "answer": 0, "explanation": "多啦A夢最愛吃甜滋滋的銅鑼燒（香港稱豆沙包）。"}, {"category": "經典動漫", "difficulty": "easy", "question": "《寶可夢》（寵物小精靈）中，小智最初最著名的電屬性夥伴是哪一隻？", "options": ["比卡超（皮卡丘）", "噴火龍", "傑尼龜", "妙蛙種子"], "answer": 0, "explanation": "比卡超是小智的招牌搭檔，屬於電屬性。"}, {"category": "經典動漫", "difficulty": "easy", "question": "《蠟筆小新》中，野原新之助家裡養的白色小狗叫什麼名字？", "options": ["小白", "小黑", "旺財", "布丁"], "answer": 0, "explanation": "小白是小新在紙箱裡撿回來收養的聰明小狗。"}, {"category": "經典動漫", "difficulty": "easy", "question": "吉卜力動畫《龍貓》中，姊妹倆在巴士站撐傘遇見的巨大毛茸茸森林精靈是？", "options": ["龍貓（多多洛）", "無臉男", "波妞", "卡西法"], "answer": 0, "explanation": "《龍貓》是宮崎駿 1988 年經典之作，龍貓成為吉卜力工作室的招牌標誌。"}, {"category": "經典動漫", "difficulty": "easy", "question": "《櫻桃小丸子》中，小丸子讀小學幾年級？", "options": ["三年級", "一年級", "五年級", "六年級"], "answer": 0, "explanation": "小丸子是靜岡縣清水市入江小學三年四班的學生。"}, {"category": "經典動漫", "difficulty": "medium", "question": "吉卜力動畫《神隱少女》（千與千尋）中，千尋被湯婆婆奪走原名後被改叫什麼？", "options": ["小千", "小尋", "小白", "小玲"], "answer": 0, "explanation": "湯婆婆抹去「尋」字只留「千」字，想藉此讓她遺忘真實身分。"}, {"category": "經典動漫", "difficulty": "medium", "question": "動畫《鬼滅之刃》中，主角竈門炭治郎最初習得的呼吸法是？", "options": ["炎之呼吸", "雷之呼吸", "水之呼吸", "霞之呼吸"], "answer": 2, "explanation": "炭治郎經由鱗瀧左近次指導習得「水之呼吸」。"}, {"category": "經典動漫", "difficulty": "medium", "question": "在《航海王》（One Piece）中，草帽海賊團第一艘陪伴大家啟航的海賊船叫什麼名字？", "options": ["千陽號", "前進梅利號", "白鯨號", "奧羅·傑克森號"], "answer": 1, "explanation": "前進梅利號是可雅贈送給草帽一夥的愛船。"}, {"category": "經典動漫", "difficulty": "medium", "question": "《名偵探柯南》中，江戶川柯南原本的高中生偵探真實姓名是什麼？", "options": ["服部平次", "工藤新一", "黑羽快斗", "赤井秀一"], "answer": 1, "explanation": "工藤新一被黑衣組織灌下 APTX-4869 而縮小，化名江戶川柯南。"}, {"category": "經典動漫", "difficulty": "medium", "question": "漫畫《火影忍者》中，主角漩渦鳴人最著名的招牌忍術除了「影分身之術」，還有哪一招？", "options": ["螺旋丸", "千鳥", "龜派氣功", "橡膠槍"], "answer": 0, "explanation": "螺旋丸由四代目火影波風湊開發，經自來也傳授給鳴人。"}, {"category": "經典動漫", "difficulty": "hard", "question": "經典漫畫《灌籃高手》中，湘北高中王牌流川楓的球衣背號是幾號？", "options": ["10 號", "11 號", "14 號", "7 號"], "answer": 1, "explanation": "櫻木花道是 10 號、流川楓是 11 號、三井壽是 14 號、宮城良田是 7 號。"}, {"category": "經典動漫", "difficulty": "hard", "question": "《鋼之鍊金術師》中，愛德華與阿爾馮斯兄弟為了復活母親觸犯了哪一項鍊金術最大禁忌？", "options": ["人體鍊成", "國土鍊成", "賢者之石分解", "時間逆轉"], "answer": 0, "explanation": "兩人進行人體鍊成失敗，愛德華失去左腳與右手，阿爾失去整個身體。"}, {"category": "經典動漫", "difficulty": "hard", "question": "《死亡筆記本》中，將筆記本掉落在人間、特別愛吃蘋果的死神叫什麼名字？", "options": ["路克（Ryuk）", "雷姆（Rem）", "梅羅（Mello）", "尼亞（Near）"], "answer": 0, "explanation": "死神路克因覺得死神界太無聊而將死亡筆記本丟到人間，被夜神月拾獲。"}, {"category": "經典動漫", "difficulty": "hard", "question": "新海誠執導、2016 年風靡亞洲的動畫電影《你的名字。》中，男女主角交換身體的名字分別是？", "options": ["立花瀧與宮水三葉", "森嶋帆高與天野陽菜", "遠野貴樹與篠原明里", "岩戶鈴芽與宗像草太"], "answer": 0, "explanation": "東京高中生立花瀧與糸守町少女宮水三葉在夢中互換身體，展開跨越時空的羈絆。"}, {"category": "經典動漫", "difficulty": "hard", "question": "經典科幻動畫《新世紀福音戰士》（EVA）的總導演是哪一位日本動畫大師？", "options": ["庵野秀明", "富野由悠季", "押井守", "今敏"], "answer": 0, "explanation": "庵野秀明執導的《新世紀福音戰士》於 1995 年首播，深刻影響整個日本動畫產業。"}, {"category": "音樂殿堂", "difficulty": "easy", "question": "在音樂簡譜中，數字「1、2、3」對應的唱名是什麼？", "options": ["Do、Re、Mi", "Fa、Sol、La", "Sol、La、Si", "Mi、Fa、Sol"], "answer": 0, "explanation": "簡譜 1 到 7 分別對應 Do、Re、Mi、Fa、Sol、La、Si。"}, {"category": "音樂殿堂", "difficulty": "easy", "question": "以下哪一種樂器屬於「敲擊樂器」（打擊樂器）？", "options": ["木琴", "小提琴", "長笛", "小號"], "answer": 0, "explanation": "木琴透過琴槌敲擊木片發聲，屬於敲擊樂器。"}, {"category": "音樂殿堂", "difficulty": "easy", "question": "一支標準的小提琴總共有多少條琴弦？", "options": ["4 條", "6 條", "8 條", "12 條"], "answer": 0, "explanation": "小提琴有 4 條弦，由低至高定音為 G、D、A、E。"}, {"category": "音樂殿堂", "difficulty": "easy", "question": "著名兒歌《小星星》（Twinkle, Twinkle, Little Star）開頭六個音的唱名是？", "options": ["Do Do Sol Sol La La", "Do Re Mi Fa Sol La", "Mi Re Do Re Mi Mi", "Sol Sol Mi Mi Fa Fa"], "answer": 0, "explanation": "《小星星》開頭旋律為 1 1 5 5 6 6 5（Do Do Sol Sol La La Sol）。"}, {"category": "音樂殿堂", "difficulty": "easy", "question": "在管弦樂團中，站在樂團最前方手持指揮棒引導全團演奏的人稱為什麼？", "options": ["指揮家", "調音師", "填詞人", "錄音師"], "answer": 0, "explanation": "指揮家負責掌握樂曲的速度、強弱與各聲部的協調。"}, {"category": "音樂殿堂", "difficulty": "medium", "question": "被尊稱為「樂聖」、在失聰後仍創作出《第九號交響曲〈合唱〉》的作曲家是？", "options": ["莫札特", "貝多芬", "巴哈", "蕭邦"], "answer": 1, "explanation": "貝多芬在失聰後完成不朽名作《第九號交響曲》。"}, {"category": "音樂殿堂", "difficulty": "medium", "question": "一架現代標準音樂會鋼琴，總共有幾個琴鍵（白鍵與黑鍵合計）？", "options": ["76 鍵", "84 鍵", "88 鍵", "96 鍵"], "answer": 2, "explanation": "現代標準鋼琴共有 52 個白鍵與 36 個黑鍵，合計 88 個琴鍵。"}, {"category": "音樂殿堂", "difficulty": "medium", "question": "波蘭作曲家蕭邦（Chopin）以精湛的單一樂器創作聞名，被譽為「什麼詩人」？", "options": ["小提琴詩人", "鋼琴詩人", "歌劇詩人", "交響樂詩人"], "answer": 1, "explanation": "蕭邦一生絕大多數作品都是為鋼琴而作，被尊稱為「鋼琴詩人」。"}, {"category": "音樂殿堂", "difficulty": "medium", "question": "中國傳統拉弦樂器「二胡」有幾條琴弦？", "options": ["2 條", "4 條", "7 條", "21 條"], "answer": 0, "explanation": "二胡顧名思義有 2 條弦（內弦與外弦），弓毛夾於兩弦之間拉奏。"}, {"category": "音樂殿堂", "difficulty": "medium", "question": "義大利作曲家韋瓦第（Vivaldi）最家喻戶曉的小提琴協奏曲組曲叫什麼名字？", "options": ["《四季》", "《天鵝湖》", "《命運》", "《卡農》"], "answer": 0, "explanation": "韋瓦第的《四季》分為〈春〉、〈夏〉、〈秋〉、〈冬〉四首協奏曲。"}, {"category": "音樂殿堂", "difficulty": "hard", "question": "在樂譜記號中，義大利文縮寫「pp」（pianissimo）代表演奏者應該如何彈奏？", "options": ["非常小聲（極弱）", "非常大聲（極強）", "逐漸加快速度", "立即停止演奏"], "answer": 0, "explanation": "p 代表 piano（弱），pp 為 pianissimo，表示非常輕柔、極弱的音量。"}, {"category": "音樂殿堂", "difficulty": "hard", "question": "在古典音樂中，現代國際標準音高「A4」（中央 C 上方的 A 音）的頻率定為多少赫茲（Hz）？", "options": ["440 Hz", "256 Hz", "528 Hz", "380 Hz"], "answer": 0, "explanation": "ISO 16 標準將音樂會定音基準 A4 規定為 440 Hz。"}, {"category": "音樂殿堂", "difficulty": "hard", "question": "香港粵語流行樂壇傳奇填詞人「兩個偉文」以外，與黃偉文並稱「詞壇雙壁」的是哪一位？", "options": ["林夕", "盧國沾", "鄭國江", "黎彼得"], "answer": 0, "explanation": "林夕與黃偉文（合稱「兩個偉文」，因林夕原名梁偉文）創作了無數粵語金曲。"}, {"category": "音樂殿堂", "difficulty": "hard", "question": "在樂理中，由「C、E、G」三個音同時彈奏所組成的是哪一種和弦？", "options": ["C 大三和弦", "C 小三和弦", "G 大三和弦", "F 大三和弦"], "answer": 0, "explanation": "C（根音）、E（大三度）、G（純五度）構成 C 大三和弦（C Major）。"}, {"category": "音樂殿堂", "difficulty": "hard", "question": "英國搖滾天團「披頭四」（The Beatles）誕生於英國哪一座港口城市？", "options": ["利物浦", "曼徹斯特", "倫敦", "愛丁堡"], "answer": 0, "explanation": "約翰·藍儂與保羅·麥卡尼等人於 1960 年在利物浦組成 The Beatles。"}, {"category": "藝術鑑賞", "difficulty": "easy", "question": "在顏料三原色中，將「紅色」與「黃色」混合後會變成什麼顏色？", "options": ["橙色", "綠色", "紫色", "藍色"], "answer": 0, "explanation": "紅加黃得橙、黃加藍得綠、紅加藍得紫。"}, {"category": "藝術鑑賞", "difficulty": "easy", "question": "在顏料三原色中，將「藍色」與「黃色」混合後會變成什麼顏色？", "options": ["綠色", "橙色", "紫色", "啡色"], "answer": 0, "explanation": "藍色與黃色顏料混合後會調出綠色。"}, {"category": "藝術鑑賞", "difficulty": "easy", "question": "中國傳統「水墨畫」主要使用哪一種工具在宣紙上作畫？", "options": ["毛筆與墨汁", "油畫筆與松節油", "粉彩筆", "噴漆罐"], "answer": 0, "explanation": "中國水墨畫以毛筆沾墨與水，在宣紙上表現濃淡乾濕的韻味。"}, {"category": "藝術鑑賞", "difficulty": "easy", "question": "以下哪一種顏色通常被歸類為「冷色調」？", "options": ["藍色", "紅色", "橙色", "黃色"], "answer": 0, "explanation": "藍、青等色讓人聯想到海水與冰雪，屬於冷色；紅、橙、黃屬於暖色。"}, {"category": "藝術鑑賞", "difficulty": "easy", "question": "摺紙藝術（Origami）最經典、象徵和平與祝福的摺紙造型是什麼？", "options": ["紙鶴", "紙船", "紙飛機", "紙盒"], "answer": 0, "explanation": "千紙鶴在亞洲文化中象徵祈福、健康與世界和平。"}, {"category": "藝術鑑賞", "difficulty": "medium", "question": "文藝復興三傑中，同時創作了《蒙娜麗莎》與《最後的晚餐》的藝術大師是誰？", "options": ["米開朗基羅", "拉斐爾", "達文西", "波提切利"], "answer": 2, "explanation": "李奧納多·達文西創作了《蒙娜麗莎》與《最後的晚餐》。"}, {"category": "藝術鑑賞", "difficulty": "medium", "question": "名畫《星夜》（The Starry Night）是哪一位後印象派畫家的傑作？", "options": ["莫內", "梵谷", "畢卡索", "高更"], "answer": 1, "explanation": "文森·梵谷於 1889 年創作《星夜》，筆觸充滿流動感。"}, {"category": "藝術鑑賞", "difficulty": "medium", "question": "以描繪《睡蓮》系列與光影變化聞名的法國「印象派」代表畫家是？", "options": ["莫內（Monet）", "畢卡索（Picasso）", "達利（Dalí）", "米勒（Millet）"], "answer": 0, "explanation": "克勞德·莫內的《印象·日出》甚至成為「印象派」名稱的由來。"}, {"category": "藝術鑑賞", "difficulty": "medium", "question": "北宋張擇端創作、生動描繪汴京繁華市井生活與虹橋景色的國寶級長卷畫作是？", "options": ["《清明上河圖》", "《富春山居圖》", "《千里江山圖》", "《韓熙載夜宴圖》"], "answer": 0, "explanation": "《清明上河圖》長逾五米，是中國風俗畫的巔峰之作。"}, {"category": "藝術鑑賞", "difficulty": "medium", "question": "文藝復興大師米開朗基羅所雕刻、高達五米多的著名大理石雕像是哪一件？", "options": ["《大衛像》", "《沉思者》", "《斷臂維納斯》", "《自由女神像》"], "answer": 0, "explanation": "米開朗基羅於佛羅倫斯完成的《大衛像》展現了極致的人體解剖美學。"}, {"category": "藝術鑑賞", "difficulty": "hard", "question": "以《記憶的堅持》中「融化的軟時鐘」聞名世界的超現實主義畫家是哪一位？", "options": ["達利", "馬諦斯", "克林姆", "安迪·沃荷"], "answer": 0, "explanation": "西班牙畫家薩爾瓦多·達利以奇幻夢境般的超現實主義風格聞名。"}, {"category": "藝術鑑賞", "difficulty": "hard", "question": "表現主義名畫《吶喊》（The Scream）是哪一位挪威畫家的代表作？", "options": ["愛德華·孟克", "古斯塔夫·克林姆", "馬克·夏卡爾", "保羅·塞尚"], "answer": 0, "explanation": "孟克以扭曲的線條與焦慮的橘紅天空表現現代人的精神恐慌。"}, {"category": "藝術鑑賞", "difficulty": "hard", "question": "畢卡索為了抗議 1937 年西班牙內戰中納粹空軍轟炸小鎮而創作的反戰立體派巨作是？", "options": ["《格爾尼卡》（Guernica）", "《亞維農的少女》", "《夢》", "《哭泣的女人》"], "answer": 0, "explanation": "《格爾尼卡》以黑白灰三色強烈控訴戰爭帶來的毀滅與苦難。"}, {"category": "藝術鑑賞", "difficulty": "hard", "question": "荷蘭黃金時代畫家維梅爾（Vermeer）最負盛名、被譽為「北方蒙娜麗莎」的畫作是？", "options": ["《戴珍珠耳環的少女》", "《夜巡》", "《倒牛奶的女僕》", "《向日葵》"], "answer": 0, "explanation": "維梅爾擅長細膩光影，《戴珍珠耳環的少女》回眸神情成為永恆經典。"}, {"category": "藝術鑑賞", "difficulty": "hard", "question": "美國普普藝術（Pop Art）大師安迪·沃荷（Andy Warhol）最標誌性的罐頭絹印系列是哪個品牌？", "options": ["金寶湯（Campbell's Soup）", "可口可樂", "亨氏番茄醬", "百事可樂"], "answer": 0, "explanation": "《金寶湯罐頭》挑戰了大眾消費文化與高雅藝術之間的界線。"}, {"category": "電玩遊戲", "difficulty": "easy", "question": "任天堂經典遊戲《超級瑪利歐》中，瑪利歐的招牌帽子是什麼顏色？", "options": ["紅色", "綠色", "藍色", "紫色"], "answer": 0, "explanation": "瑪利歐戴紅帽，他的弟弟路易吉則戴綠帽。"}, {"category": "電玩遊戲", "difficulty": "easy", "question": "在沙盒遊戲《Minecraft》（我的世界）中，哪一種綠色怪物靠近玩家時會爆炸？", "options": ["苦力怕（Creeper）", "殭屍", "骷髏射手", "史萊姆"], "answer": 0, "explanation": "苦力怕（Creeper）會發出嘶嘶聲並自爆，是遊戲最具代表性的生物。"}, {"category": "電玩遊戲", "difficulty": "easy", "question": "經典益智遊戲《俄羅斯方塊》（Tetris）中，每個方塊都由幾個小正方形組成？", "options": ["3 個", "4 個", "5 個", "6 個"], "answer": 1, "explanation": "Tetris 名稱源自希臘文 tetra（四），每個方塊皆由 4 個小方格組成。"}, {"category": "電玩遊戲", "difficulty": "easy", "question": "任天堂推出的《星之卡比》中，主角「卡比」是什麼顏色的圓滾滾角色？", "options": ["粉紅色", "藍色", "黃色", "綠色"], "answer": 0, "explanation": "粉紅色的卡比能吸入敵人並複製對方的能力。"}, {"category": "電玩遊戲", "difficulty": "easy", "question": "經典街機遊戲《食鬼》（Pac-Man）中，黃色圓形主角在迷宮裡主要吃什麼得分？", "options": ["豆子（光點）與水果", "漢堡包", "金幣與蘑菇", "鑽石"], "answer": 0, "explanation": "Pac-Man 吃掉迷宮所有豆子即可過關，吃到大力丸還能反殺四隻幽靈。"}, {"category": "電玩遊戲", "difficulty": "medium", "question": "《薩爾達傳說》系列中，玩家操作的主角名字是什麼？", "options": ["林克（Link）", "薩爾達（Zelda）", "加儂（Ganon）", "卡比（Kirby）"], "answer": 0, "explanation": "林克是身穿綠衣（或藍衣）的勇者主角，薩爾達則是海拉魯王國的公主。"}, {"category": "電玩遊戲", "difficulty": "medium", "question": "由 Sony 推出的家用遊戲主機系列名稱是什麼？", "options": ["PlayStation", "Xbox", "Switch", "Dreamcast"], "answer": 0, "explanation": "Sony 自 1994 年推出初代 PlayStation，至今已發展至 PS5 世代。"}, {"category": "電玩遊戲", "difficulty": "medium", "question": "動作角色扮演遊戲《艾爾登法環》（Elden Ring）是由哪一家日本工作室開發？", "options": ["FromSoftware", "Capcom", "Square Enix", "Konami"], "answer": 0, "explanation": "FromSoftware（宮崎英高團隊）以魂系遊戲與《艾爾登法環》聞名全球。"}, {"category": "電玩遊戲", "difficulty": "medium", "question": "由 SEGA 打造、以超音速奔跑著稱的藍色刺蝟吉祥物叫什麼名字？", "options": ["音速小子（Sonic）", "古惑狼（Crash）", "洛克人（Mega Man）", "皮克敏"], "answer": 0, "explanation": "Sonic 於 1991 年登場，是 SEGA 最具代表性的遊戲明星。"}, {"category": "電玩遊戲", "difficulty": "medium", "question": "由 Capcom 開發、玩家扮演獵人討伐火龍等巨獸的動作遊戲系列叫什麼？", "options": ["《魔物獵人》（Monster Hunter）", "《惡靈古堡》", "《快打旋風》", "《惡魔獵人》"], "answer": 0, "explanation": "《魔物獵人》系列以共鬥狩獵與豐富武器系統深受玩家喜愛。"}, {"category": "電玩遊戲", "difficulty": "hard", "question": "經典秘技「上上下下左右左右 B A」最初出現在哪一家公司的遊戲中，被稱為「科樂美秘技」？", "options": ["Konami（科樂美）", "SEGA", "Bandai Namco", "SNK"], "answer": 0, "explanation": "該秘技最初由橋本和久在 1986 年紅白機版《宇宙巡航艦》（Gradius）中加入。"}, {"category": "電玩遊戲", "difficulty": "hard", "question": "在 2017 年奪得 TGA 年度最佳遊戲（Game of the Year）的作品是哪一款？", "options": ["《薩爾達傳說：曠野之息》", "《戰神》", "《隻狼：暗影雙死》", "《巫師 3：狂獵》"], "answer": 0, "explanation": "《薩爾達傳說：曠野之息》以極高自由度的開放世界設計奪下 2017 TGA 年度最佳遊戲。"}, {"category": "電玩遊戲", "difficulty": "hard", "question": "經典射擊遊戲《毀滅戰士》（DOOM）的 1993 年初代版本，是由哪兩位傳奇開發者領軍製作？", "options": ["約翰·卡馬克與約翰·羅梅洛", "小島秀夫與宮本茂", "蓋布·紐維爾與陶德·霍華德", "三上真司與神谷英樹"], "answer": 0, "explanation": "id Software 的約翰·卡馬克（程式）與約翰·羅梅洛（關卡設計）開創了現代 FPS 先河。"}, {"category": "電玩遊戲", "difficulty": "hard", "question": "《最終幻想 VII》（Final Fantasy VII）中，主角克勞德在神羅公司反抗的最終宿敵是誰？", "options": ["賽菲羅斯（Sephiroth）", "克夫卡（Kefka）", "威斯克（Wesker）", "薩菲爾"], "answer": 0, "explanation": "手持長刀正宗的「單翼天使」賽菲羅斯是遊戲史最具人氣的反派之一。"}, {"category": "電玩遊戲", "difficulty": "hard", "question": "Valve 公司旗下的知名數位 PC 遊戲發行平台以及其推出的掌機分別叫什麼？", "options": ["Steam 與 Steam Deck", "Origin 與 Ally", "Epic 與 Legion", "GOG 與 Switch"], "answer": 0, "explanation": "Valve 經營全球最大 PC 遊戲平台 Steam，並於 2022 年推出掌機 Steam Deck。"}, {"category": "香港知識", "difficulty": "easy", "question": "香港特別行政區的區花是什麼？", "options": ["洋紫荊", "荷花", "梅花", "向日葵"], "answer": 0, "explanation": "香港區旗與區徽上的白色五瓣花正是「洋紫荊」（香港小學常識科必學）。"}, {"category": "香港知識", "difficulty": "easy", "question": "香港由三大主要地區組成，包括香港島、九龍以及哪一個地區？", "options": ["新界", "澳門", "深圳", "廣州"], "answer": 0, "explanation": "香港地理上分為香港島、九龍半島及新界（含離島）。"}, {"category": "香港知識", "difficulty": "easy", "question": "以下哪一種交通工具只行走於香港島北岸，被市民親切稱為「叮叮」？", "options": ["電車", "輕鐵", "天星小輪", "山頂纜車"], "answer": 0, "explanation": "香港電車自 1904 年投入服務，因行駛時會發出「叮叮」聲響而得名。"}, {"category": "香港知識", "difficulty": "easy", "question": "香港人日常乘搭港鐵、巴士及購物最常用的非接觸式電子支付卡是什麼？", "options": ["八達通", "悠遊卡", "西瓜卡", "羊城通"], "answer": 0, "explanation": "八達通於 1997 年推出，是全球最早普及的公共交通智能卡之一。"}, {"category": "香港知識", "difficulty": "easy", "question": "香港的緊急求助電話號碼（報警、火警、救護車）是多少？", "options": ["999", "110", "911", "119"], "answer": 0, "explanation": "在香港遇到緊急情況，可致電 999 求助。"}, {"category": "香港知識", "difficulty": "medium", "question": "香港最高的山峰是哪一座，海拔高約 957 米？", "options": ["大帽山", "太平山", "鳳凰山", "獅子山"], "answer": 0, "explanation": "大帽山位於新界中部，海拔 957 米，是全港最高峰。"}, {"category": "香港知識", "difficulty": "medium", "question": "香港於哪一年回歸祖國，正式成立香港特別行政區？", "options": ["1984 年", "1997 年", "1999 年", "2000 年"], "answer": 1, "explanation": "1997 年 7 月 1 日，香港特別行政區正式成立，落實「一國兩制」。"}, {"category": "香港知識", "difficulty": "medium", "question": "香港十八區之中，陸地面積最大的是哪一區？", "options": ["離島區", "元朗區", "大埔區", "沙田區"], "answer": 0, "explanation": "離島區涵蓋大嶼山、南丫島、長洲等二十多個島嶼，總陸地面積居全港之冠。"}, {"category": "香港知識", "difficulty": "medium", "question": "每年農曆四月初八，香港哪一個離島會舉辦名列國家級非物質文化遺產的「太平清醮」及搶包山？", "options": ["長洲", "南丫島", "坪洲", "蒲台島"], "answer": 0, "explanation": "長洲太平清醮的飄色會景巡遊與搶包山是香港極具特色的傳統節慶。"}, {"category": "香港知識", "difficulty": "medium", "question": "香港現行的「聯繫匯率制度」將港元與哪一種外幣掛鈎？", "options": ["美元", "英鎊", "歐元", "日圓"], "answer": 0, "explanation": "香港自 1983 年實施聯繫匯率制度，將港元兌美元匯率穩定在 7.75 至 7.85 區間。"}, {"category": "香港知識", "difficulty": "hard", "question": "現存香港最古老的法定古蹟之一「李鄭屋漢墓」，是在哪一年興建徙置大廈時意外發掘出來的？", "options": ["1945 年", "1955 年", "1967 年", "1978 年"], "answer": 1, "explanation": "1955 年政府在深水埗李鄭屋村平整山坡興建徙置大廈時，發現了這座東漢時期的磚室墓。"}, {"category": "香港知識", "difficulty": "hard", "question": "香港「獅子山隧道」於 1967 年通車時，是香港第一條行車隧道，請問它連接哪兩個地區？", "options": ["九龍塘與沙田", "紅磡與銅鑼灣", "荃灣與屯門", "柴灣與將軍澳"], "answer": 0, "explanation": "獅子山隧道貫穿獅子山，連接九龍窩打老道（九龍塘）與新界沙田，大幅縮短往來時間。"}, {"category": "香港知識", "difficulty": "hard", "question": "連接香港、珠海及澳門的「港珠澳大橋」於哪一年正式通車？", "options": ["2016 年", "2018 年", "2020 年", "2022 年"], "answer": 1, "explanation": "港珠澳大橋全長約 55 公里，於 2018 年 10 月 24 日正式通車。"}, {"category": "香港知識", "difficulty": "hard", "question": "香港地下鐵路（現港鐵）於 1979 年 10 月 1 日正式通車時，首批投入服務的路段連接哪兩個車站？", "options": ["石硤尾至觀塘", "中環至尖沙咀", "旺角至銅鑼灣", "荃灣至太子"], "answer": 0, "explanation": "1979 年修正早期系統首階段率先開通石硤尾至觀塘段（北九龍線）。"}, {"category": "香港知識", "difficulty": "hard", "question": "香港第一座大型水塘、建於 1863 年以解決香港島食水短缺問題的是哪一座水塘？", "options": ["薄扶林水塘", "萬宜水庫", "船灣淡水湖", "城門水塘"], "answer": 0, "explanation": "薄扶林水塘於 1863 年竣工，是香港歷史上首個公共水塘。"}, {"category": "中華文化", "difficulty": "easy", "question": "農曆五月初五的端午節，傳統習俗除了扒龍舟之外，還會吃什麼應節食品？", "options": ["糉子", "月餅", "湯圓", "年糕"], "answer": 0, "explanation": "端午節相傳為紀念屈原，有扒龍舟、吃糉子與掛艾草的傳統習俗。"}, {"category": "中華文化", "difficulty": "easy", "question": "中國傳統「文房四寶」指的是筆、墨、紙和哪一樣物品？", "options": ["硯", "尺", "印章", "書架"], "answer": 0, "explanation": "文房四寶為「筆、墨、紙、硯」，是中國書法與國畫的必備工具。"}, {"category": "中華文化", "difficulty": "easy", "question": "農曆八月十五日是哪一個中國傳統節日，一家人會賞月和吃月餅？", "options": ["中秋節", "重陽節", "清明節", "元宵節"], "answer": 0, "explanation": "中秋節象徵人月兩團圓，習俗包括賞月、玩燈籠與吃月餅。"}, {"category": "中華文化", "difficulty": "easy", "question": "中國十二生肖之中，排在最第一位的是哪一種動物？", "options": ["鼠", "牛", "虎", "龍"], "answer": 0, "explanation": "十二生肖順序為：鼠、牛、虎、兔、龍、蛇、馬、羊、猴、雞、狗、豬。"}, {"category": "中華文化", "difficulty": "easy", "question": "農曆九月初九的「重陽節」，民間有什麼傳統戶外習俗？", "options": ["登高賞菊", "划龍舟", "貼春聯", "猜燈謎"], "answer": 0, "explanation": "重陽節有登高望遠、佩茱萸、賞菊與敬老的傳統習俗。"}, {"category": "中華文化", "difficulty": "medium", "question": "中國古代「四大發明」包括造紙術、印刷術、火藥以及哪一項？", "options": ["指南針", "算盤", "地震儀", "絲綢"], "answer": 0, "explanation": "造紙術、印刷術、火藥、指南針合稱中國古代四大發明，對世界文明影響深遠。"}, {"category": "中華文化", "difficulty": "medium", "question": "春秋戰國時期，提倡「仁」與「禮」並被後世尊為「至聖先師」的儒家創始人是誰？", "options": ["孔子", "老子", "墨子", "韓非子"], "answer": 0, "explanation": "孔子（孔丘）開創儒家學派，其言行由弟子整理成《論語》。"}, {"category": "中華文化", "difficulty": "medium", "question": "中國傳統二十四節氣之中，標誌著春季正式開始的第一個節氣是什麼？", "options": ["立春", "雨水", "驚蟄", "春分"], "answer": 0, "explanation": "二十四節氣以「立春」為首，通常在陽曆 2 月 3 日至 5 日之間。"}, {"category": "中華文化", "difficulty": "medium", "question": "中國傳統「四書五經」中的「四書」，包括《論語》、《孟子》、《大學》以及哪一部經典？", "options": ["《中庸》", "《詩經》", "《易經》", "《春秋》"], "answer": 0, "explanation": "南宋朱熹將《大學》、《中庸》、《論語》、《孟子》合編為「四書」。"}, {"category": "中華文化", "difficulty": "medium", "question": "舉世聞名的「秦始皇兵馬俑」位於中國哪一座古都附近？", "options": ["西安（長安）", "洛陽", "南京", "北京"], "answer": 0, "explanation": "兵馬俑坑位於陝西省西安市臨潼區，是秦始皇陵的陪葬坑。"}, {"category": "中華文化", "difficulty": "hard", "question": "被譽為「天下第一行書」的書法名作《蘭亭集序》，是由東晉哪一位書法家所寫？", "options": ["王羲之", "顏真卿", "歐陽詢", "張旭"], "answer": 0, "explanation": "「書聖」王羲之於永和九年蘭亭雅集揮毫寫下《蘭亭集序》，被譽為天下第一行書。"}, {"category": "中華文化", "difficulty": "hard", "question": "中國傳統京劇臉譜中，畫上「紅色臉譜」（如關羽）通常象徵人物具有什麼性格？", "options": ["忠勇俠義", "陰險奸詐", "剛直粗豪", "陰沉老練"], "answer": 0, "explanation": "京劇臉譜中紅臉代表忠勇正直（如關公），白臉多代表奸詐（如曹操），黑臉代表剛正不阿。"}, {"category": "中華文化", "difficulty": "hard", "question": "中國第一部紀傳體通史《史記》，是由西漢哪一位史學家所撰寫？", "options": ["班固", "司馬遷", "司馬光", "陳壽"], "answer": 1, "explanation": "司馬遷歷盡艱辛寫成《史記》，被魯迅譽為「史家之絕唱，無韻之離騷」。"}, {"category": "中華文化", "difficulty": "hard", "question": "中國傳統「六藝」（君子須具備的六種才能）指的是禮、樂、射、御、書以及哪一項？", "options": ["數", "畫", "棋", "醫"], "answer": 0, "explanation": "周代官學教育「六藝」為禮、樂、射、御（駕車）、書、數（算術）。"}, {"category": "中華文化", "difficulty": "hard", "question": "明代醫藥學家李時珍耗時近三十年編撰完成的中國古代藥物學巨著是？", "options": ["《本草綱目》", "《黃帝內經》", "《傷寒雜病論》", "《千金方》"], "answer": 0, "explanation": "《本草綱目》收錄藥物 1,892 種，被達爾文譽為「中國古代的百科全書」。"}, {"category": "日本文化", "difficulty": "easy", "question": "日本的首都是哪一座城市？", "options": ["東京", "大阪", "京都", "札幌"], "answer": 0, "explanation": "東京自 1868 年明治維新由江戶改名以來，一直是日本的首都。"}, {"category": "日本文化", "difficulty": "easy", "question": "日本最高且最著名的火山是哪一座？", "options": ["富士山", "阿蘇山", "櫻島", "立山"], "answer": 0, "explanation": "富士山海拔 3,776 米，是日本最高峰及國家象徵。"}, {"category": "日本文化", "difficulty": "easy", "question": "日本傳統服飾稱為什麼？", "options": ["和服", "韓服", "旗袍", "長衫"], "answer": 0, "explanation": "和服（Kimono）是日本最具代表性的傳統民族服裝。"}, {"category": "日本文化", "difficulty": "easy", "question": "日本春季最受歡迎的「花見」活動，主要是欣賞哪一種花盛開？", "options": ["櫻花", "鬱金香", "玫瑰花", "向日葵"], "answer": 0, "explanation": "每年三至四月，日本各地民眾會在櫻花樹下野餐賞花。"}, {"category": "日本文化", "difficulty": "easy", "question": "日本傳統國技、兩名力士在圓形土俵上角力的運動稱為什麼？", "options": ["相撲", "空手道", "劍道", "柔道"], "answer": 0, "explanation": "大相撲歷史悠久，融合了神道儀式與力士競技。"}, {"category": "日本文化", "difficulty": "medium", "question": "日本四大主要島嶼中，面積最大、東京與大阪皆位於其上的是哪一座島？", "options": ["本州", "北海道", "九州", "四國"], "answer": 0, "explanation": "日本四大主島由北至南為北海道、本州、四國、九州，其中本州面積最大。"}, {"category": "日本文化", "difficulty": "medium", "question": "在日本神社入口處常見的紅色牌坊狀建築，用來區分神域與人間，稱為什麼？", "options": ["鳥居", "天守閣", "枯山水", "茶室"], "answer": 0, "explanation": "鳥居（Torii）是日本神社的象徵性入口，代表進入神明居住的領域。"}, {"category": "日本文化", "difficulty": "medium", "question": "日本神話《古事記》中，因躲入「天岩戶」而使世界陷入黑暗的太陽女神是？", "options": ["天照大神", "月讀命", "須佐之男", "伊邪那美"], "answer": 0, "explanation": "天照大神是日本神話中的太陽神，被奉為皇室祖神。"}, {"category": "日本文化", "difficulty": "medium", "question": "日本古代曾作為首都長達千年以上、擁有清水寺與金閣寺等古蹟的文化名城是？", "options": ["京都", "橫濱", "名古屋", "福岡"], "answer": 0, "explanation": "京都（平安京）自 794 年至 1868 年為日本天皇居所與首都。"}, {"category": "日本文化", "difficulty": "medium", "question": "日本高速鐵路系統於 1964 年東京奧運前夕通車，舉世聞名的名稱是什麼？", "options": ["新幹線", "磁浮列車", "山手線", "地下鐵"], "answer": 0, "explanation": "東海道新幹線於 1964 年開通，是全球首條商業營運的高速鐵路。"}, {"category": "日本文化", "difficulty": "hard", "question": "日本浮世繪名作《神奈川沖浪裏》是由哪一位江戶時代繪師所創作？", "options": ["歌川廣重", "葛飾北齋", "喜多川歌麿", "東洲齋寫樂"], "answer": 1, "explanation": "葛飾北齋的《富嶽三十六景·神奈川沖浪裏》是舉世聞名的浮世繪代表作。"}, {"category": "日本文化", "difficulty": "hard", "question": "1600 年決定日本戰國時代霸權、由德川家康率領東軍大勝石田三成西軍的著名戰役是？", "options": ["關原之戰", "桶狹間之戰", "長篠之戰", "川中島之戰"], "answer": 0, "explanation": "關原之戰奠定了德川家康統治全國、建立江戶幕府的基礎。"}, {"category": "日本文化", "difficulty": "hard", "question": "日本傳統美學概念「侘寂」（Wabi-sabi）核心欣賞的是什麼樣的美感？", "options": ["不完美、樸素與歲月流逝的韻味", "金碧輝煌與極致對稱", "鮮豔奪目的流行色彩", "宏偉壯觀的科技感"], "answer": 0, "explanation": "侘寂源自禪宗思想，欣賞自然簡樸、殘缺與無常之美。"}, {"category": "日本文化", "difficulty": "hard", "question": "被譽為世界最早長篇寫實小說之一的《源氏物語》，是由平安時代哪一位女作家所著？", "options": ["紫式部", "清少納言", "小野小町", "和泉式部"], "answer": 0, "explanation": "紫式部於 11 世紀初寫成《源氏物語》，描繪貴族光源氏的愛情與宮廷興衰。"}, {"category": "日本文化", "difficulty": "hard", "question": "日本傳統短詩「俳句」的標準音節格式（五七五）總共由幾個音拍組成？", "options": ["17 音拍", "14 音拍", "21 音拍", "31 音拍"], "answer": 0, "explanation": "俳句由 5-7-5 共 17 音拍構成，通常包含表現季節的「季語」；和歌（短歌）則為 5-7-5-7-7 共 31 音拍。"}, {"category": "經典動漫", "difficulty": "easy", "question": "《多啦A夢》中，大雄最害怕、經常欺負他的同班同學，其招牌弱點是唱歌極度難聽，他是誰？", "options": ["胖虎（技安）", "小夫（阿福）", "出木杉", "大雄爸爸"], "answer": 0, "explanation": "胖虎（香港舊譯技安）熱愛在空地開演唱會，但歌聲具有極強破壞力。"}, {"category": "經典動漫", "difficulty": "easy", "question": "《龍珠》中，孫悟空向龜仙人拜師後最常使出的招牌氣功波叫什麼？", "options": ["龜波氣功", "魔貫光殺炮", "氣圓斬", "太陽拳"], "answer": 0, "explanation": "龜波氣功（Kamehameha）是龜仙流絕技，孫悟空只看一次便學會。"}, {"category": "經典動漫", "difficulty": "medium", "question": "《進擊的巨人》中，為了對抗巨人而離開牆壁外出偵察、披風印有「自由之翼」紋章的兵團是？", "options": ["調查兵團", "駐紮兵團", "憲兵團", "訓練兵團"], "answer": 0, "explanation": "調查兵團負責牆外探索與奪回領土，徽章為藍白交疊的「自由之翼」。"}, {"category": "經典動漫", "difficulty": "medium", "question": "《海賊王》中，草帽海賊團的廚師山治在戰鬥時有個絕對堅持的原則，只用身體哪個部位攻擊？", "options": ["雙腳（踢技）", "雙手（拳擊）", "雙刀流", "彈弓"], "answer": 0, "explanation": "山治認為廚師的雙手是用來做菜的寶物，因此戰鬥時絕不使用雙手，專精踢技。"}, {"category": "經典動漫", "difficulty": "medium", "question": "《火影忍者》中，宇智波一族特有的血繼限界瞳術稱為什麼？", "options": ["寫輪眼", "白眼", "輪迴眼", "仙人模式"], "answer": 0, "explanation": "寫輪眼能洞察對手動作與複製忍術，是宇智波一族的標誌性瞳術。"}, {"category": "經典動漫", "difficulty": "medium", "question": "《獵人》（Hunter x Hunter）中，主角小岡與基路亞用來修煉超能力的氣場體系稱為什麼？", "options": ["念能力", "霸氣", "查克拉", "咒力"], "answer": 0, "explanation": "《獵人》獨創的「念能力」分為強化、放出、變化、操作、具現化、特質六大系統。"}, {"category": "經典動漫", "difficulty": "hard", "question": "《鋼之鍊金術師》中，軍方「焰之鍊金術師」羅伊·馬斯坦古是透過什麼道具摩擦產生火花來發動火焰鍊成？", "options": ["發火布手套", "打火機", "懷錶", "賢者之石戒指"], "answer": 0, "explanation": "馬斯坦古戴著繪有鍊成陣的發火布手套，彈指摩擦起火再以鍊金術調整空氣氧氣濃度引爆。"}, {"category": "經典動漫", "difficulty": "hard", "question": "《死亡筆記》中，若要在筆記本寫下名字殺死目標，除了知道對方的真實姓名外，腦海中還必須同時浮現什麼？", "options": ["對方的長相（面孔）", "對方的出生日期", "對方的血型", "對方的聲音"], "answer": 0, "explanation": "筆記本規則明確規定必須在書寫姓名時想著該人的長相，避免同名同姓者遭波及。"}, {"category": "經典動漫", "difficulty": "hard", "question": "《咒術迴戰》中，最強咒術師五條悟所擁有的「無下限術式」與哪一種特殊眼睛搭配才能發揮極致？", "options": ["六眼", "寫輪眼", "直死之魔眼", "千年眼"], "answer": 0, "explanation": "「六眼」能以原子層級精細操控咒力，使五條悟幾乎零消耗維持無下限術式。"}, {"category": "經典動漫", "difficulty": "hard", "question": "《暗殺教室》中，擁有 20 馬赫移動速度、揚言要在一年後炸毀地球的神秘班導師被學生稱為什麼？", "options": ["殺老師", "死神老師", "章魚博士", "E班長"], "answer": 0, "explanation": "3年E班學生結合「殺不死（殺せない）」與「老師」為他取名「殺老師」。"}];
 
         // =========================================================================
         // 2. Web Audio API 合成音效引擎（零外部音檔依賴）
@@ -1008,6 +1008,7 @@
                 this.wsPlayers = {};
                 this.wsAnswers = {};
                 this.lastPingReplyAt = 0;
+                this.joinedRoomAt = 0;
 
                 // 遊戲計時與畫面防重複渲染追蹤
                 this.questionTimerInterval = null;
@@ -1686,6 +1687,11 @@
                             }
                             return;
                         }
+                        if (!this.isHost && incoming.kickedEvents && incoming.kickedEvents[this.userId] && incoming.kickedEvents[this.userId] > (this.joinedRoomAt || 0)) {
+                            this.showToast(this.lang === 'en' ? "You were removed from the room by the host." : "你已被房主移出房間，將返回首頁", "warning");
+                            this.leaveRoom(false);
+                            return;
+                        }
                         const prevGameId = this.wsState?.gameId;
                         const prevQIdx = this.wsState?.currentQuestionIndex;
                         this.wsState = incoming;
@@ -1930,6 +1936,7 @@
                         selectedDifficulty: 'medium',
                         questions: [],
                         playerStats: { [this.userId]: hostPlayer },
+                        kickedEvents: {},
                         lastRoundGains: {},
                         roundAnswers: {}
                     };
@@ -2006,6 +2013,7 @@
                     this.wsPlayers = {};
                     this.wsAnswers = {};
                     this.lastRenderedStageKey = '';
+                    this.joinedRoomAt = Date.now();
 
                     const myPlayer = {
                         id: this.userId,
@@ -2075,6 +2083,59 @@
                 this.showToast(this.lang === 'en' ? `🤖 ${botName} joined the lobby!` : `🤖 ${botName} 已加入對戰大廳！`, "success");
             }
 
+            // 房主移除電腦機器人或真人玩家
+            confirmRemovePlayer(targetId) {
+                if (!this.isHost || !this.roomData || targetId === this.userId) return;
+                const target = this.roomData.players?.[targetId];
+                if (!target) return;
+                sfx.click();
+
+                // 電腦機器人直接移除，不需二次彈窗
+                if (target.isBot) {
+                    this.removePlayer(targetId);
+                    return;
+                }
+
+                // 真人玩家顯示確認對話框
+                const title = this.lang === 'en' ? 'Remove Player' : '移除玩家';
+                const msg = this.lang === 'en'
+                    ? `Remove "${target.name}" from the room?`
+                    : `確定要將「${target.name}」移出房間嗎？`;
+                this.showConfirm(title, msg, () => {
+                    this.removePlayer(targetId);
+                });
+            }
+
+            async removePlayer(targetId) {
+                if (!this.isHost || !this.wsState || targetId === this.userId) return;
+                const target = this.roomData?.players?.[targetId] || this.wsPlayers[targetId];
+                const targetName = target?.name || (this.lang === 'en' ? 'Player' : '玩家');
+                const isBot = !!target?.isBot;
+
+                delete this.wsPlayers[targetId];
+                await this.publishPlayerNode(targetId, null);
+
+                const updatedStats = { ...(this.wsState.playerStats || {}) };
+                delete updatedStats[targetId];
+
+                const updatedKicked = { ...(this.wsState.kickedEvents || {}) };
+                if (!isBot) {
+                    updatedKicked[targetId] = Date.now();
+                }
+
+                await this.publishRoomState({
+                    playerStats: updatedStats,
+                    kickedEvents: updatedKicked
+                });
+
+                this.showToast(
+                    this.lang === 'en'
+                        ? `${isBot ? '🤖 ' : ''}${targetName} has been removed.`
+                        : `已移除${isBot ? '電腦 ' : '玩家 '}「${targetName}」`,
+                    "info"
+                );
+            }
+
             // ==================== 6. 畫面狀態分發引擎 ====================
             renderRoomState(data) {
                 if (!data) return;
@@ -2142,12 +2203,15 @@
                     const isRoomHost = p.id === data.hostId;
                     const isMe = p.id === this.userId;
                     const card = document.createElement('div');
-                    card.className = `p-3 rounded-2xl border flex flex-col items-center text-center transition ${
+                    const canKick = this.isHost && !isRoomHost && !isMe;
+                    const kickTitle = this.lang === 'en' ? (p.isBot ? 'Remove bot' : 'Remove player') : (p.isBot ? '移除電腦' : '移出房間');
+                    card.className = `relative p-3 rounded-2xl border flex flex-col items-center text-center transition ${
                         isMe
                             ? 'bg-amber-400/20 border-amber-400/60 shadow-md'
                             : 'bg-white/8 border-white/12'
                     }`;
                     card.innerHTML = `
+                        ${canKick ? `<button type="button" onclick="app.confirmRemovePlayer('${this.escapeHtml(p.id)}')" title="${kickTitle}" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-500/25 hover:bg-rose-500 text-rose-200 hover:text-white border border-rose-400/40 flex items-center justify-center text-xs font-black transition">✕</button>` : ''}
                         <div class="text-3xl sm:text-4xl mb-1">${this.escapeHtml(p.avatar)}</div>
                         <div class="text-xs sm:text-sm font-bold text-white truncate w-full">${this.escapeHtml(p.name)}</div>
                         <div class="mt-1 flex items-center gap-1 text-[10px] font-bold">
@@ -2630,163 +2694,438 @@
                 }
             }
 
-            // 繁體中文（香港）維基百科即時搜題引擎（variant=zh-hk，確保香港繁中用語且零翻譯錯誤）
-            async fetchZhHkWikiQuestions(topic, difficulty = 'medium', targetCount = 15) {
-                const WIKI_CATS = {
-                    '經典動漫': {
-                        cats: ['Category:日本漫畫作品', 'Category:日本電視動畫', 'Category:日本動畫電影', 'Category:週刊少年Jump連載作品', 'Category:吉卜力工作室作品', 'Category:日本輕小說'],
-                        prompt: '根據以下簡介，這是哪一部動漫／漫畫作品？'
-                    },
-                    '香港知識': {
-                        cats: ['Category:香港地標', 'Category:香港島嶼', 'Category:香港歷史', 'Category:香港文化', 'Category:香港建築物', 'Category:香港交通'],
-                        prompt: '根據以下香港相關簡介，這指的是哪一項事物或地點？'
-                    },
-                    '中華文化': {
-                        cats: ['Category:中國傳統節日', 'Category:中華文化', 'Category:中國古代發明', 'Category:中國傳統藝術', 'Category:中國世界遺產'],
-                        prompt: '根據以下中華文化簡介，這指的是哪一項文化或遺產？'
-                    },
-                    '中文文學': {
-                        cats: ['Category:中國古典小說', 'Category:中國古代文學家', 'Category:中國現代作家', 'Category:唐詩', 'Category:中國文學'],
-                        prompt: '根據以下中文文學簡介，這指的是哪一部作品或作家？'
-                    },
-                    '日本文化': {
-                        cats: ['Category:日本文化', 'Category:日本世界遺產', 'Category:日本傳統藝術', 'Category:日本料理', 'Category:日本地標'],
-                        prompt: '根據以下日本文化簡介，這指的是哪一項文化、美食或地點？'
-                    },
-                    '電玩遊戲': {
-                        cats: ['Category:電子遊戲系列', 'Category:任天堂遊戲', 'Category:PlayStation遊戲', 'Category:日本電子遊戲'],
-                        prompt: '根據以下簡介，這是哪一款或哪一個系列的電玩遊戲？'
+            // AniList 公開 GraphQL API：抓取動漫作品內的角色、日語聲優、動畫製作公司與核心設定細節（免金鑰、支援 CORS）
+            async fetchAniListCharacterQuestions(difficulty = 'medium', targetCount = 8) {
+                const pageMin = difficulty === 'easy' ? 1 : (difficulty === 'medium' ? 2 : 5);
+                const pageMax = difficulty === 'easy' ? 3 : (difficulty === 'medium' ? 8 : 16);
+                const randPage = Math.floor(pageMin + Math.random() * (pageMax - pageMin + 1));
+
+                const gqlQuery = `
+                query ($page: Int) {
+                  Page(page: $page, perPage: 20) {
+                    media(type: ANIME, sort: POPULARITY_DESC, isAdult: false) {
+                      title { romaji english native }
+                      studios(isMain: true) { nodes { name } }
+                      source
+                      tags { name rank isGeneralSpoiler isMediaSpoiler }
+                      characters(sort: ROLE, perPage: 6) {
+                        edges {
+                          role
+                          node { name { full native } }
+                          voiceActors(language: JAPANESE, sort: RELEVANCE) {
+                            name { full native }
+                          }
+                        }
+                      }
                     }
+                  }
+                }`;
+
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 7000);
+                    const res = await fetch('https://graphql.anilist.co', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({ query: gqlQuery, variables: { page: randPage } }),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    if (!res.ok) return [];
+                    const json = await res.json();
+                    const mediaList = (json?.data?.Page?.media || []).filter(m => m && m.title);
+                    if (mediaList.length < 4) return [];
+
+                    const seenSet = new Set(this.getSeenQuestionKeys());
+                    const isEn = this.lang === 'en';
+
+                    // 將動漫標題優先對應到香港繁中譯名表
+                    const resolveAnimeTitle = (m) => {
+                        const candidates = [m.title.english, m.title.romaji].filter(Boolean);
+                        if (!isEn) {
+                            for (const c of candidates) {
+                                const hit = GLOSSARY_EXACT_MAP.get(c.toLowerCase());
+                                if (hit) return hit.replace(/^《|》$/g, '');
+                            }
+                        }
+                        return m.title.english || m.title.romaji || m.title.native || '';
+                    };
+
+                    const resolveCharName = (node) => {
+                        const full = node?.name?.full || '';
+                        const nat = node?.name?.native || '';
+                        if (!isEn) {
+                            const hit = GLOSSARY_EXACT_MAP.get(full.toLowerCase());
+                            if (hit) return hit;
+                            // 若日文原名本身包含漢字（常見於日本角色名），直接使用原名最準確不失真
+                            if (/[\u4e00-\u9fff]/.test(nat)) return nat;
+                        }
+                        return full || nat;
+                    };
+
+                    const resolveVAName = (va) => {
+                        const nat = va?.name?.native || '';
+                        const full = va?.name?.full || '';
+                        if (!isEn && /[\u4e00-\u9fff]/.test(nat)) return nat;
+                        return full || nat;
+                    };
+
+                    const allTitles = Array.from(new Set(mediaList.map(resolveAnimeTitle).filter(Boolean)));
+                    const allStudios = Array.from(new Set(mediaList.map(m => m.studios?.nodes?.[0]?.name).filter(Boolean)));
+                    const allVAs = Array.from(new Set(
+                        mediaList.flatMap(m => (m.characters?.edges || []).map(e => resolveVAName(e.voiceActors?.[0]))).filter(Boolean)
+                    ));
+                    const allChars = Array.from(new Set(
+                        mediaList.flatMap(m => (m.characters?.edges || []).map(e => resolveCharName(e.node))).filter(Boolean)
+                    ));
+
+                    const rawQuestions = [];
+                    const shuffledMedia = [...mediaList].sort(() => Math.random() - 0.5);
+
+                    for (const m of shuffledMedia) {
+                        if (rawQuestions.length >= targetCount + 4) break;
+                        const title = resolveAnimeTitle(m);
+                        if (!title) continue;
+
+                        const edges = (m.characters?.edges || []).filter(e => e?.node?.name);
+                        const mainEdge = edges[Math.floor(Math.random() * Math.min(3, edges.length))];
+                        const studio = m.studios?.nodes?.[0]?.name;
+
+                        // 隨機選取題型：0=角色歸屬、1=角色日語聲優、2=動畫製作公司、3=作品登場角色
+                        const qTypes = [];
+                        if (mainEdge) qTypes.push(0, 3);
+                        if (mainEdge?.voiceActors?.[0] && allVAs.length >= 4) qTypes.push(1);
+                        if (studio && allStudios.length >= 4) qTypes.push(2);
+                        if (qTypes.length === 0) continue;
+
+                        const pickType = qTypes[Math.floor(Math.random() * qTypes.length)];
+
+                        if (pickType === 0 && mainEdge) {
+                            const charName = resolveCharName(mainEdge.node);
+                            const wrongs = allTitles.filter(t => t !== title).sort(() => Math.random() - 0.5).slice(0, 3);
+                            if (charName && wrongs.length === 3) {
+                                rawQuestions.push({
+                                    needsTranslate: !isEn && !/[\u4e00-\u9fff]/.test(title),
+                                    category: '經典動漫',
+                                    question: isEn
+                                        ? `Which anime features the character "${charName}"?`
+                                        : `角色「${charName}」是在哪一部人氣動漫作品中登場？`,
+                                    options: [title, ...wrongs],
+                                    explanation: isEn
+                                        ? `${charName} appears in ${title} (Source: AniList)`
+                                        : `「${charName}」是《${title}》的登場角色（來源：AniList 動漫資料庫）`
+                                });
+                            }
+                        } else if (pickType === 1 && mainEdge?.voiceActors?.[0]) {
+                            const charName = resolveCharName(mainEdge.node);
+                            const vaName = resolveVAName(mainEdge.voiceActors[0]);
+                            const wrongs = allVAs.filter(v => v !== vaName).sort(() => Math.random() - 0.5).slice(0, 3);
+                            if (charName && vaName && wrongs.length === 3) {
+                                rawQuestions.push({
+                                    needsTranslate: false,
+                                    category: '經典動漫',
+                                    question: isEn
+                                        ? `Who is the Japanese voice actor for "${charName}" in "${title}"?`
+                                        : `在動漫《${title}》中，為角色「${charName}」擔任日語配音的聲優是誰？`,
+                                    options: [vaName, ...wrongs],
+                                    explanation: isEn
+                                        ? `${vaName} voices ${charName} in ${title} (Source: AniList)`
+                                        : `「${charName}」的日語聲優為 ${vaName}（來源：AniList 動漫資料庫）`
+                                });
+                            }
+                        } else if (pickType === 2 && studio) {
+                            const wrongs = allStudios.filter(s => s !== studio).sort(() => Math.random() - 0.5).slice(0, 3);
+                            if (wrongs.length === 3) {
+                                rawQuestions.push({
+                                    needsTranslate: false,
+                                    category: '經典動漫',
+                                    question: isEn
+                                        ? `Which animation studio produced "${title}"?`
+                                        : `人氣動畫《${title}》主要是由哪一家動畫製作公司負責製作？`,
+                                    options: [studio, ...wrongs],
+                                    explanation: isEn
+                                        ? `${title} was produced by ${studio} (Source: AniList)`
+                                        : `《${title}》由 ${studio} 製作（來源：AniList 動漫資料庫）`
+                                });
+                            }
+                        } else if (pickType === 3 && mainEdge) {
+                            const charName = resolveCharName(mainEdge.node);
+                            const ownCharSet = new Set(edges.map(e => resolveCharName(e.node)));
+                            const wrongs = allChars.filter(c => !ownCharSet.has(c)).sort(() => Math.random() - 0.5).slice(0, 3);
+                            if (charName && wrongs.length === 3) {
+                                rawQuestions.push({
+                                    needsTranslate: false,
+                                    category: '經典動漫',
+                                    question: isEn
+                                        ? `Which of the following characters appears in "${title}"?`
+                                        : `以下哪一位角色是出自人氣動漫《${title}》？`,
+                                    options: [charName, ...wrongs],
+                                    explanation: isEn
+                                        ? `${charName} is a character in ${title} (Source: AniList)`
+                                        : `「${charName}」出自《${title}》（來源：AniList 動漫資料庫）`
+                                });
+                            }
+                        }
+                    }
+
+                    const finalQs = [];
+                    for (const item of rawQuestions) {
+                        if (finalQs.length >= targetCount) break;
+                        if (seenSet.has(item.question.slice(0, 42))) continue;
+                        finalQs.push(this.shuffleQuestionOptions({
+                            category: item.category,
+                            difficulty,
+                            question: item.question,
+                            options: item.options,
+                            answer: 0,
+                            explanation: item.explanation
+                        }));
+                    }
+                    return finalQs;
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            // Wikidata 知識圖譜 SPARQL 即時搜題（原生繁體中文香港 zh-hk 標籤，只查角色／聲優／作者／地點等結構化設定細節，絕不取維基百科簡介）
+            async fetchWikidataDetailQuestions(topic, difficulty = 'medium', targetCount = 10) {
+                const QUERIES = {
+                    '經典動漫': [
+                        {
+                            sparql: `SELECT ?charLabel ?workLabel WHERE {
+                              ?char wdt:P31/wdt:P279* wd:Q80447738 .
+                              ?char wdt:P1441 ?work .
+                              ?work wdt:P31/wdt:P279* wd:Q21198342 .
+                              ?char rdfs:label ?charLabel . FILTER(LANG(?charLabel) = "zh-hk" || LANG(?charLabel) = "zh-hant")
+                              ?work rdfs:label ?workLabel . FILTER(LANG(?workLabel) = "zh-hk" || LANG(?workLabel) = "zh-hant")
+                            } LIMIT 80`,
+                            build: (row, pool) => ({
+                                q: `動漫角色「${row.charLabel}」是在哪一部作品中登場？`,
+                                ans: row.workLabel,
+                                poolKey: 'workLabel',
+                                exp: `「${row.charLabel}」是《${row.workLabel}》的登場角色（來源：Wikidata 香港繁中知識圖譜）`
+                            })
+                        },
+                        {
+                            sparql: `SELECT ?charLabel ?vaLabel WHERE {
+                              ?char wdt:P31/wdt:P279* wd:Q80447738 .
+                              ?char wdt:P725 ?va .
+                              ?va wdt:P27 wd:Q17 .
+                              ?char rdfs:label ?charLabel . FILTER(LANG(?charLabel) = "zh-hk" || LANG(?charLabel) = "zh-hant")
+                              ?va rdfs:label ?vaLabel . FILTER(LANG(?vaLabel) = "zh-hk" || LANG(?vaLabel) = "zh-hant")
+                            } LIMIT 80`,
+                            build: (row, pool) => ({
+                                q: `為動漫角色「${row.charLabel}」擔任日語配音的聲優是哪一位？`,
+                                ans: row.vaLabel,
+                                poolKey: 'vaLabel',
+                                exp: `「${row.charLabel}」的日語配音員為 ${row.vaLabel}（來源：Wikidata 香港繁中知識圖譜）`
+                            })
+                        }
+                    ],
+                    '香港知識': [
+                        {
+                            sparql: `SELECT ?stationLabel ?lineLabel WHERE {
+                              ?station wdt:P31 wd:Q928830 ; wdt:P17 wd:Q148 ; wdt:P131/wdt:P131* wd:Q8646 ; wdt:P81 ?line .
+                              ?station rdfs:label ?stationLabel . FILTER(LANG(?stationLabel) = "zh-hk" || LANG(?stationLabel) = "zh-hant")
+                              ?line rdfs:label ?lineLabel . FILTER(LANG(?lineLabel) = "zh-hk" || LANG(?lineLabel) = "zh-hant")
+                            } LIMIT 90`,
+                            build: (row) => ({
+                                q: `香港港鐵「${row.stationLabel}」屬於以下哪一條鐵路線？`,
+                                ans: row.lineLabel,
+                                poolKey: 'lineLabel',
+                                exp: `港鐵「${row.stationLabel}」位於${row.lineLabel}（來源：Wikidata 香港繁中知識圖譜）`
+                            })
+                        }
+                    ],
+                    '中文文學': [
+                        {
+                            sparql: `SELECT ?workLabel ?authorLabel WHERE {
+                              ?work wdt:P31/wdt:P279* wd:Q7725634 ; wdt:P407 wd:Q7850 ; wdt:P50 ?author .
+                              ?work rdfs:label ?workLabel . FILTER(LANG(?workLabel) = "zh-hk" || LANG(?workLabel) = "zh-hant")
+                              ?author rdfs:label ?authorLabel . FILTER(LANG(?authorLabel) = "zh-hk" || LANG(?authorLabel) = "zh-hant")
+                            } LIMIT 80`,
+                            build: (row) => ({
+                                q: `中文文學名作《${row.workLabel}》是由哪一位作家所創作？`,
+                                ans: row.authorLabel,
+                                poolKey: 'authorLabel',
+                                exp: `《${row.workLabel}》的作者是${row.authorLabel}（來源：Wikidata 香港繁中知識圖譜）`
+                            })
+                        }
+                    ],
+                    '日本文化': [
+                        {
+                            sparql: `SELECT ?castleLabel ?prefLabel WHERE {
+                              ?castle wdt:P31/wdt:P279* wd:Q91122 ; wdt:P17 wd:Q17 ; wdt:P131 ?pref .
+                              ?pref wdt:P31 wd:Q50337 .
+                              ?castle rdfs:label ?castleLabel . FILTER(LANG(?castleLabel) = "zh-hk" || LANG(?castleLabel) = "zh-hant")
+                              ?pref rdfs:label ?prefLabel . FILTER(LANG(?prefLabel) = "zh-hk" || LANG(?prefLabel) = "zh-hant")
+                            } LIMIT 80`,
+                            build: (row) => ({
+                                q: `日本歷史名城「${row.castleLabel}」位於哪一個都道府縣？`,
+                                ans: row.prefLabel,
+                                poolKey: 'prefLabel',
+                                exp: `「${row.castleLabel}」位於日本${row.prefLabel}（來源：Wikidata 香港繁中知識圖譜）`
+                            })
+                        }
+                    ],
+                    '中華文化': [
+                        {
+                            sparql: `SELECT ?siteLabel ?provLabel WHERE {
+                              ?site wdt:P1435 wd:Q9259 ; wdt:P17 wd:Q148 ; wdt:P131 ?prov .
+                              ?prov wdt:P31/wdt:P279* wd:Q1615742 .
+                              ?site rdfs:label ?siteLabel . FILTER(LANG(?siteLabel) = "zh-hk" || LANG(?siteLabel) = "zh-hant")
+                              ?prov rdfs:label ?provLabel . FILTER(LANG(?provLabel) = "zh-hk" || LANG(?provLabel) = "zh-hant")
+                            } LIMIT 80`,
+                            build: (row) => ({
+                                q: `中國世界遺產「${row.siteLabel}」位於哪一個省份或直轄市？`,
+                                ans: row.provLabel,
+                                poolKey: 'provLabel',
+                                exp: `「${row.siteLabel}」位於${row.provLabel}（來源：Wikidata 香港繁中知識圖譜）`
+                            })
+                        }
+                    ]
                 };
 
-                const cfg = WIKI_CATS[topic];
-                if (!cfg) return [];
+                const templates = QUERIES[topic];
+                if (!templates || templates.length === 0) return [];
 
                 const seenSet = new Set(this.getSeenQuestionKeys());
-                const pickedCats = [...cfg.cats].sort(() => Math.random() - 0.5).slice(0, 3);
-                const badTitleRe = /(列表|模板|分類|索引|消歧義|年表|條目|系列列表|登場角色|章節|集數|原聲帶|歌曲|獎項|\d{4}年)/;
+                const results = [];
 
-                // 步驟 1：並行從多個分類抓取隨機排序的繁中（香港）條目標題
-                const memberResults = await Promise.all(pickedCats.map(async (cat) => {
+                for (const tpl of templates) {
+                    if (results.length >= targetCount) break;
                     try {
                         const controller = new AbortController();
-                        const timer = setTimeout(() => controller.abort(), 6000);
-                        const sortBy = Math.random() < 0.5 ? 'timestamp' : 'sortkey';
-                        const sortDir = Math.random() < 0.5 ? 'asc' : 'desc';
-                        const url = `https://zh.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=${encodeURIComponent(cat)}&cmnamespace=0&cmlimit=50&cmsort=${sortBy}&cmdir=${sortDir}&variant=zh-hk&uselang=zh-hk&format=json&origin=*`;
-                        const res = await fetch(url, { signal: controller.signal });
-                        clearTimeout(timer);
-                        if (!res.ok) return [];
-                        const data = await res.json();
-                        return (data?.query?.categorymembers || []).map(m => m.title).filter(Boolean);
-                    } catch (e) {
-                        return [];
-                    }
-                }));
-
-                const allRawTitles = Array.from(new Set(memberResults.flat()))
-                    .filter(t => t && t.length >= 2 && t.length <= 24 && !badTitleRe.test(t));
-
-                if (allRawTitles.length < 4) return [];
-
-                // 優先挑選未曾出現過的條目
-                const cleanTitle = (t) => t.replace(/\s*[（(][^）)]*[）)]\s*$/, '').trim();
-                const freshTitles = allRawTitles
-                    .filter(t => !seenSet.has(`wiki_${topic}_${cleanTitle(t)}`.slice(0, 42)))
-                    .sort(() => Math.random() - 0.5);
-
-                const candidateTitles = (freshTitles.length >= targetCount ? freshTitles : allRawTitles.sort(() => Math.random() - 0.5))
-                    .slice(0, Math.min(36, Math.max(targetCount + 10, 20)));
-
-                // 步驟 2：分批取得 zh-hk 條目簡介（每批最多 15 條）
-                const pages = [];
-                for (let i = 0; i < candidateTitles.length; i += 15) {
-                    const batch = candidateTitles.slice(i, i + 15);
-                    try {
-                        const controller = new AbortController();
-                        const timer = setTimeout(() => controller.abort(), 6500);
-                        const url = `https://zh.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=2&redirects=1&variant=zh-hk&uselang=zh-hk&titles=${encodeURIComponent(batch.join('|'))}&format=json&origin=*`;
-                        const res = await fetch(url, { signal: controller.signal });
+                        const timer = setTimeout(() => controller.abort(), 7000);
+                        const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(tpl.sparql)}`;
+                        const res = await fetch(url, {
+                            headers: { 'Accept': 'application/sparql-results+json' },
+                            signal: controller.signal
+                        });
                         clearTimeout(timer);
                         if (!res.ok) continue;
                         const data = await res.json();
-                        const pageMap = data?.query?.pages || {};
-                        Object.values(pageMap).forEach(p => {
-                            if (p && !p.missing && p.title && p.extract) {
-                                pages.push({ title: p.title, extract: p.extract });
-                            }
-                        });
+                        const bindings = data?.results?.bindings || [];
+                        if (bindings.length < 4) continue;
+
+                        const rows = bindings.map(b => {
+                            const obj = {};
+                            Object.keys(b).forEach(k => { obj[k] = b[k]?.value || ''; });
+                            return obj;
+                        }).filter(r => Object.values(r).every(v => v && v.length >= 2 && !/^Q\d+$/.test(v)));
+
+                        const shuffledRows = rows.sort(() => Math.random() - 0.5);
+                        const usedQ = new Set();
+
+                        for (const row of shuffledRows) {
+                            if (results.length >= targetCount) break;
+                            const built = tpl.build(row);
+                            if (!built || !built.ans || usedQ.has(built.q) || seenSet.has(built.q.slice(0, 42))) continue;
+
+                            const poolVals = Array.from(new Set(rows.map(r => r[built.poolKey]).filter(v => v && v !== built.ans)));
+                            const wrongs = poolVals.sort(() => Math.random() - 0.5).slice(0, 3);
+                            if (wrongs.length < 3) continue;
+
+                            usedQ.add(built.q);
+                            results.push(this.shuffleQuestionOptions({
+                                category: topic,
+                                difficulty,
+                                question: built.q,
+                                options: [built.ans, ...wrongs],
+                                answer: 0,
+                                explanation: built.exp
+                            }));
+                        }
                     } catch (e) {}
                 }
-
-                // 步驟 3：將簡介組裝為四選一問答題（遮罩答案標題 + 同分類真實干擾選項）
-                const distractorPool = Array.from(new Set(allRawTitles.map(cleanTitle).filter(t => t.length >= 2 && t.length <= 20)));
-                const questions = [];
-                const escapeReg = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-                for (const p of pages.sort(() => Math.random() - 0.5)) {
-                    if (questions.length >= targetCount) break;
-                    const ansClean = cleanTitle(p.title);
-                    if (!ansClean || ansClean.length < 2) continue;
-
-                    // 清理簡介中的注音、外文括號與換行
-                    let clue = String(p.extract || '')
-                        .replace(/[\r\n]+/g, ' ')
-                        .replace(/（[^）]{0,60}(日語|英語|拉丁語|韓語|粵拼|拼音|羅馬字|英語：|日語：)[^）]*）/g, '')
-                        .replace(/\([^)]{0,60}(Japanese|English|Romaji)[^)]*\)/gi, '')
-                        .replace(/\s{2,}/g, ' ')
-                        .trim();
-
-                    // 遮罩標題本體
-                    const titleRe = new RegExp(escapeReg(ansClean), 'gi');
-                    if (!titleRe.test(clue)) continue;
-                    clue = clue.replace(titleRe, '「＿＿＿」');
-
-                    // 截斷過長簡介，保持題目精簡好讀
-                    if (clue.length > 135) {
-                        const cutIdx = clue.indexOf('。', 65);
-                        clue = cutIdx > 0 && cutIdx <= 140 ? clue.slice(0, cutIdx + 1) : clue.slice(0, 125) + '…';
-                    }
-                    if (clue.length < 22) continue;
-
-                    // 抽取 3 個同分類不同名稱作干擾項
-                    const wrongs = distractorPool
-                        .filter(d => d !== ansClean && !d.includes(ansClean) && !ansClean.includes(d))
-                        .sort(() => Math.random() - 0.5)
-                        .slice(0, 3);
-                    if (wrongs.length < 3) continue;
-
-                    const qText = `${cfg.prompt}\n${clue}`;
-                    if (seenSet.has(qText.slice(0, 42))) continue;
-
-                    questions.push(this.shuffleQuestionOptions({
-                        category: topic,
-                        difficulty,
-                        question: qText,
-                        options: [ansClean, ...wrongs],
-                        answer: 0,
-                        explanation: `正確答案為「${ansClean}」（來源：繁體中文（香港）維基百科 zh-hk）`
-                    }));
-                    seenSet.add(`wiki_${topic}_${ansClean}`.slice(0, 42));
-                }
-
-                return questions;
+                return results;
             }
 
-            // 真・全網即時搜題：所有 15 題皆優先從線上抓取並防重複；動漫中文題目強制使用繁體中文（香港）來源
+            // 真・全網即時搜題：徹底棄用維基百科作品簡介，改以角色、聲優、設定細節與多來源知識圖譜即時出題
             async fetchLiveWebQuestions(topic = 'all', difficulty = 'medium') {
                 const diffShort = this.getDifficultyDisplay(difficulty);
                 const topicLabel = topic === 'all' ? (this.lang === 'en' ? 'All Topics' : '綜合所有題目') : this.getCategoryDisplay(topic);
                 const seenSet = new Set(this.getSeenQuestionKeys());
 
-                // 1) 繁體中文（香港）維基百科專屬主題：動漫（中文模式）、香港、中華文化、中文文學、日本文化
-                const zhHkWikiTopics = ['香港知識', '中華文化', '中文文學', '日本文化'];
-                if (this.lang !== 'en' && (topic === '經典動漫' || zhHkWikiTopics.includes(topic))) {
-                    this.updateLoadingProgress(25, `正在從繁體中文（香港）維基百科搜羅「${topicLabel}」...`, "即時抓取最新 15 題，絕不使用機翻與內置題庫！");
-                    const wikiQs = await this.fetchZhHkWikiQuestions(topic, difficulty, 15);
-                    this.updateLoadingProgress(90, `已即時生成 ${wikiQs.length} 道香港繁中「${topicLabel}」題目`, "");
+                // 1) 經典動漫主題：並行抓取 AniList（角色/聲優/製作公司）+ Wikidata 香港繁中（角色/聲優）+ OpenTDB 動漫設定細節題（配搭香港譯名保護）
+                if (topic === '經典動漫') {
+                    this.updateLoadingProgress(25, `正在搜羅動漫角色、聲優與設定細節（${diffShort}）...`, "連接 AniList、Wikidata（香港繁中）與動漫細節題庫...");
+                    const openTdbToken = await this.getOpenTdbToken(false);
 
-                    const finalQs = [...wikiQs];
+                    const openTdbAnimeTask = (async () => {
+                        try {
+                            const controller = new AbortController();
+                            const timer = setTimeout(() => controller.abort(), 6500);
+                            let url = `https://opentdb.com/api.php?amount=15&category=31&type=multiple&encode=url3986&difficulty=${difficulty}`;
+                            if (openTdbToken) url += `&token=${encodeURIComponent(openTdbToken)}`;
+                            const res = await fetch(url, { signal: controller.signal });
+                            clearTimeout(timer);
+                            if (!res.ok) return [];
+                            const json = await res.json();
+                            if (json?.response_code !== 0 || !Array.isArray(json?.results)) return [];
+                            return json.results
+                                .filter(r => r.question && r.correct_answer && Array.isArray(r.incorrect_answers) && r.incorrect_answers.length === 3)
+                                .map(r => ({
+                                    category: '經典動漫',
+                                    question: this.safeDecodeURIComponent(r.question),
+                                    options: [
+                                        this.safeDecodeURIComponent(r.correct_answer),
+                                        ...r.incorrect_answers.map(a => this.safeDecodeURIComponent(a))
+                                    ],
+                                    sourceNote: 'Open Trivia DB'
+                                }))
+                                .filter(item => !seenSet.has(item.question.slice(0, 42)));
+                        } catch (e) {
+                            return [];
+                        }
+                    })();
+
+                    const [aniListQs, wikidataQs, rawAnimeTrivia] = await Promise.all([
+                        this.fetchAniListCharacterQuestions(difficulty, 6),
+                        this.lang !== 'en' ? this.fetchWikidataDetailQuestions('經典動漫', difficulty, 5) : Promise.resolve([]),
+                        openTdbAnimeTask
+                    ]);
+
+                    this.updateLoadingProgress(60, "正在進行香港動漫專有名詞譯名校正與過濾...", "確保角色名、招式與設定細節準確無誤...");
+
+                    const translatedTrivia = [];
+                    const needTrivia = Math.max(0, 15 - aniListQs.length - wikidataQs.length);
+                    const rawPicked = rawAnimeTrivia.sort(() => Math.random() - 0.5).slice(0, needTrivia + 5);
+                    for (let i = 0; i < rawPicked.length && translatedTrivia.length < needTrivia; i += 4) {
+                        const batch = rawPicked.slice(i, i + 4);
+                        const batchRes = await Promise.all(batch.map(item => this.translateTriviaItemToZhTW(item, difficulty)));
+                        batchRes.forEach(q => {
+                            if (q && translatedTrivia.length < needTrivia && !seenSet.has(q.question.slice(0, 42))) {
+                                translatedTrivia.push(q);
+                            }
+                        });
+                    }
+
+                    const finalQs = [...wikidataQs, ...aniListQs, ...translatedTrivia];
+                    if (finalQs.length < 15) {
+                        const backup = this.buildBalancedBuiltinQuestions('經典動漫', difficulty, false);
+                        for (const bq of backup) {
+                            if (finalQs.length >= 15) break;
+                            if (!finalQs.some(fq => fq.question === bq.question)) finalQs.push(bq);
+                        }
+                    }
+
+                    const shuffled = finalQs.sort(() => Math.random() - 0.5).slice(0, 15);
+                    this.markQuestionsAsSeen(shuffled);
+                    this.updateLoadingProgress(100, "15 道動漫角色與設定細節題準備就緒！", "");
+                    const onlineCnt = wikidataQs.length + aniListQs.length + translatedTrivia.length;
+                    return {
+                        questions: shuffled,
+                        sourceLabel: this.lang === 'en' ? `🎌 Anime Lore & Cast (${onlineCnt})` : `🎌 動漫角色設定即時搜題（線上 ${onlineCnt} 題）`
+                    };
+                }
+
+                // 2) 香港知識／中華文化／中文文學／日本文化：改用 Wikidata 香港繁中知識圖譜（結構化細節，非維基簡介）
+                const wikidataLocalTopics = ['香港知識', '中華文化', '中文文學', '日本文化'];
+                if (this.lang !== 'en' && wikidataLocalTopics.includes(topic)) {
+                    this.updateLoadingProgress(30, `正在從香港繁中知識圖譜搜羅「${topicLabel}」細節題...`, "查詢港鐵／作者／古蹟／名城等真實細節...");
+                    const wdQs = await this.fetchWikidataDetailQuestions(topic, difficulty, 10);
+                    const finalQs = [...wdQs];
                     if (finalQs.length < 15) {
                         const backup = this.buildBalancedBuiltinQuestions(topic, difficulty, false);
                         for (const bq of backup) {
@@ -2796,14 +3135,14 @@
                     }
                     const shuffled = finalQs.sort(() => Math.random() - 0.5).slice(0, 15);
                     this.markQuestionsAsSeen(shuffled);
-                    this.updateLoadingProgress(100, "15 道香港繁中線上新題準備就緒！", "");
+                    this.updateLoadingProgress(100, "15 道繁中知識細節題準備就緒！", "");
                     return {
                         questions: shuffled,
-                        sourceLabel: `🇭🇰 香港維基即時搜題（${wikiQs.length} 題）`
+                        sourceLabel: `🇭🇰 香港繁中知識圖譜（線上 ${wdQs.length} 題）`
                     };
                 }
 
-                // 2) 趣味數學主題：15 題全即時動態運算生成（不重複）
+                // 3) 趣味數學主題：15 題全即時動態運算生成（不重複）
                 if (topic === '趣味數學') {
                     this.updateLoadingProgress(100, `正在即時生成 15 道${diffShort}數學挑戰題...`, "全動態運算全新題目！");
                     await new Promise(r => setTimeout(r, 260));
@@ -2820,7 +3159,7 @@
                     };
                 }
 
-                // 3) 英文單字主題：優先從線上詞典 API 抓取全新單字題
+                // 4) 英文單字主題：優先從線上詞典 API 抓取全新單字題
                 if (topic === '英文單字') {
                     this.updateLoadingProgress(30, `正在從線上詞典抓取英文單字題（${diffShort}）...`, "防重複即時出題中...");
                     const vocabBatch = await Promise.all(
@@ -2854,7 +3193,6 @@
                     '自然科學': 17,
                     '世界地理': 22,
                     '世界神話': 20,
-                    '經典動漫': 31,
                     '音樂殿堂': 12,
                     '藝術鑑賞': 25,
                     '電玩遊戲': 15
@@ -2885,7 +3223,6 @@
                         clearTimeout(timer);
                         if (!res.ok) return [];
                         const json = await res.json();
-                        // Token 用盡或過期時自動重設重試一次
                         if ((json?.response_code === 3 || json?.response_code === 4) && tokenStr) {
                             const freshToken = await this.getOpenTdbToken(true);
                             return await fetchOpenTdb(useDifficulty, freshToken);
@@ -2916,9 +3253,7 @@
                                     ...r.incorrect_answers.map(a => this.safeDecodeURIComponent(a))
                                 ],
                                 sourceNote: 'Open Trivia DB'
-                            }))
-                            // 在中文「綜合所有題目」模式下，動漫題改由香港繁中維基提供，避免機翻動漫題
-                            .filter(item => !(this.lang !== 'en' && item.category === '經典動漫'));
+                            }));
                     } catch (e) {
                         return [];
                     }
@@ -2971,21 +3306,19 @@
                     }
                 })();
 
-                // 中文「綜合所有題目」模式：同時從香港繁中維基抓取動漫／香港／中華／日本線上題
-                const zhHkMixTask = (topic === 'all' && this.lang !== 'en')
-                    ? (async () => {
-                        const pickTopics = ['經典動漫', '香港知識', '中華文化', '日本文化'].sort(() => Math.random() - 0.5).slice(0, 2);
-                        const resArr = await Promise.all(pickTopics.map(tp => this.fetchZhHkWikiQuestions(tp, difficulty, 3)));
-                        return resArr.flat();
-                    })()
+                // 綜合模式：額外混入 AniList 動漫角色題 + Wikidata 香港繁中細節題
+                const mixExtraTask = (topic === 'all')
+                    ? Promise.all([
+                        this.fetchAniListCharacterQuestions(difficulty, 2),
+                        this.lang !== 'en' ? this.fetchWikidataDetailQuestions('香港知識', difficulty, 2) : Promise.resolve([])
+                    ]).then(arr => arr.flat())
                     : Promise.resolve([]);
 
                 const vocabTask = (topic === 'all') ? this.fetchOnlineEnglishVocabQuestion(difficulty) : Promise.resolve(null);
 
-                const [openTdbItems, triviaItems, zhHkMixQs, vocabQuestion] = await Promise.all([openTdbTask, triviaApiTask, zhHkMixTask, vocabTask]);
+                const [openTdbItems, triviaItems, mixExtraQs, vocabQuestion] = await Promise.all([openTdbTask, triviaApiTask, mixExtraTask, vocabTask]);
                 rawPool.push(...openTdbItems, ...triviaItems);
 
-                // 過濾掉已出過的英文原題，並依未出過優先排序
                 const uniqueRaw = [];
                 const rawKeySet = new Set();
                 for (const item of rawPool) {
@@ -2996,15 +3329,14 @@
                     }
                 }
 
-                if (uniqueRaw.length === 0 && zhHkMixQs.length === 0 && !vocabQuestion) {
+                if (uniqueRaw.length === 0 && mixExtraQs.length === 0 && !vocabQuestion) {
                     return {
                         questions: this.buildBalancedBuiltinQuestions(topic, difficulty, topic === 'all'),
                         sourceLabel: `⚡ ${topicLabel} (${diffShort})`
                     };
                 }
 
-                // 真・全網 15 題目標（扣除已取得的香港維基題與詞典題）
-                const preBuiltOnlineCount = zhHkMixQs.length + (vocabQuestion ? 1 : 0) + (topic === 'all' ? 1 : 0);
+                const preBuiltOnlineCount = mixExtraQs.length + (vocabQuestion ? 1 : 0) + (topic === 'all' ? 1 : 0);
                 const targetWebCount = Math.max(0, 15 - preBuiltOnlineCount);
                 const candidateCount = this.lang === 'en' ? targetWebCount + 2 : targetWebCount + 6;
                 const selectedRaw = uniqueRaw.sort(() => Math.random() - 0.5).slice(0, candidateCount);
@@ -3024,13 +3356,12 @@
                     this.updateLoadingProgress(Math.min(92, 55 + Math.round(((i + batchSize) / Math.max(1, selectedRaw.length)) * 35)));
                 }
 
-                const finalQuestions = [...zhHkMixQs, ...translatedQuestions];
+                const finalQuestions = [...mixExtraQs, ...translatedQuestions];
                 if (vocabQuestion) finalQuestions.push(vocabQuestion);
                 if (topic === 'all' && finalQuestions.length < 15) {
                     finalQuestions.push(this.generateDynamicMathQuestion(difficulty));
                 }
 
-                // 僅在網路或 API 回傳不足 15 題時，才由同主題內建題庫緊急補齊
                 if (finalQuestions.length < 15) {
                     const backupPool = this.buildBalancedBuiltinQuestions(topic, difficulty, topic === 'all');
                     for (const bq of backupPool) {
@@ -3045,7 +3376,7 @@
                 this.markQuestionsAsSeen(shuffledFinal);
                 this.updateLoadingProgress(100, this.lang === 'en' ? "15 Fresh Online Questions Ready!" : "15 道全新線上題目準備就緒！", "");
 
-                const liveCount = translatedQuestions.length + zhHkMixQs.length + (vocabQuestion ? 1 : 0);
+                const liveCount = translatedQuestions.length + mixExtraQs.length + (vocabQuestion ? 1 : 0);
                 return {
                     questions: shuffledFinal,
                     sourceLabel: this.lang === 'en' ? `🌐 Live Online (${liveCount}/15)` : `🌐 全網即時搜題（線上 ${liveCount} 題）`
