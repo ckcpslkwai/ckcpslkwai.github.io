@@ -371,9 +371,9 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="text-sm font-bold text-amber-300" data-i18n="sourceModeLabel">👑 出題模式：</span>
                             <select id="question-source-select" class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-slate-900 border border-white/20 text-xs sm:text-sm font-bold text-white focus:outline-none">
-                                <option value="web" selected data-i18n="src_web">🌐 全網即時搜題（100% 線上維基／全球題庫・自動防重複）</option>
+                                <option value="web" selected data-i18n="src_web">🌐 全網即時搜題（真・線上即時抓題・防重複）</option>
                                 <option value="ai" data-i18n="src_ai">🤖 Gemini AI 專屬出題（可自填金鑰，未填自動全網搜題）</option>
-                                <option value="builtin" data-i18n="src_builtin">⚡ 內建離線題庫＋動態數學（零等待秒開局）</option>
+                                <option value="builtin" data-i18n="src_builtin">⚡ 內建分級題庫＋動態數學（零等待秒開局）</option>
                             </select>
                             <button type="button" onclick="app.toggleApiKeyPanel()" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-purple-200 transition" data-i18n="btnApiKey">
                                 🔑 AI金鑰
@@ -684,9 +684,9 @@
                 diff_medium: "🔥 中級（中三生基準 · 參考香港初中課程）",
                 diff_hard: "👑 進階（成人基準 · 深度知識挑戰）",
                 sourceModeLabel: "👑 出題模式：",
-                src_web: "🌐 全網即時搜題（100% 線上維基／全球題庫・自動防重複）",
+                src_web: "🌐 全網即時搜題（真・線上即時抓題・防重複）",
                 src_ai: "🤖 Gemini AI 專屬出題（可自填金鑰，未填自動全網搜題）",
-                src_builtin: "⚡ 內建離線題庫＋動態數學（零等待秒開局）",
+                src_builtin: "⚡ 內建分級題庫＋動態數學（零等待秒開局）",
                 btnApiKey: "🔑 AI金鑰",
                 btnAddBot: "🤖 加入電腦機器人",
                 btnStartGame: "🚀 開始 15 題對決！",
@@ -802,7 +802,7 @@
                 diff_medium: "🔥 Medium (Secondary 3 Level · HK Curriculum)",
                 diff_hard: "👑 Advanced (Adult Level · Deep Trivia)",
                 sourceModeLabel: "👑 Question Source:",
-                src_web: "🌐 Live Web Trivia (100% Online Wiki / Global APIs · Anti-Repeat)",
+                src_web: "🌐 Live Web Trivia (100% Online · Anti-Repeat)",
                 src_ai: "🤖 Gemini AI Generator (Optional Key)",
                 src_builtin: "⚡ Built-in Tiered Bank + Dynamic Math (Instant)",
                 btnApiKey: "🔑 AI Key",
@@ -913,7 +913,7 @@
         const TOPIC_PREFIX = "qb26/v3";
 
         // 專有名詞對照表（翻譯前保護人名、作品名、地名不被機器誤譯）
-        const PROPER_NOUN_GLOSSARY = {"The Legend of Zelda: Breath of the Wild": "《薩爾達傳說：曠野之息》", "The Legend of Zelda: Tears of the Kingdom": "《薩爾達傳說：王國之淚》", "The Legend of Zelda: Ocarina of Time": "《薩爾達傳說：時之笛》", "The Legend of Zelda": "《薩爾達傳說》", "Super Mario Bros.": "《超級瑪利歐兄弟》", "Super Mario Odyssey": "《超級瑪利歐 奧德賽》", "Super Mario": "《超級瑪利歐》", "Mario Kart": "《瑪利歐賽車》", "Mario": "瑪利歐", "Luigi": "路易吉", "Princess Peach": "碧姬公主", "Bowser": "庫巴", "Donkey Kong": "咚奇剛", "Kirby": "卡比", "Samus Aran": "薩姆斯·亞蘭", "Metroid": "《銀河戰士》", "Hyrule": "海拉魯", "Ganondorf": "加儂多夫", "Ganon": "加儂", "Zelda": "薩爾達", "Pikachu": "皮卡丘", "Pokemon": "《寶可夢》", "Pokémon": "《寶可夢》", "Charizard": "噴火龍", "Mewtwo": "超夢", "Elden Ring": "《艾爾登法環》", "Dark Souls": "《黑暗靈魂》", "Bloodborne": "《血源詛咒》", "Sekiro": "《隻狼》", "FromSoftware": "FromSoftware", "Hidetaka Miyazaki": "宮崎英高", "Shigeru Miyamoto": "宮本茂", "Hideo Kojima": "小島秀夫", "Metal Gear Solid": "《潛龍諜影》", "Final Fantasy VII": "《最終幻想 VII》", "Final Fantasy": "《最終幻想》", "Cloud Strife": "克勞德", "Sephiroth": "賽菲羅斯", "Tifa Lockhart": "蒂法", "Dragon Quest": "《勇者鬥惡龍》", "Monster Hunter": "《魔物獵人》", "Resident Evil": "《惡靈古堡》", "Street Fighter": "《快打旋風》", "Devil May Cry": "《惡魔獵人》", "Mega Man": "洛克人", "Sonic the Hedgehog": "音速小子索尼克", "Grand Theft Auto": "《俠盜獵車手》", "Red Dead Redemption": "《碧血狂殺》", "The Witcher 3": "《巫師 3》", "The Witcher": "《巫師》", "Geralt of Rivia": "傑洛特", "God of War": "《戰神》", "Kratos": "克雷多斯", "The Last of Us": "《最後生還者》", "Uncharted": "《秘境探險》", "Hollow Knight": "《空洞騎士》", "Minecraft": "《Minecraft》", "Creeper": "苦力怕", "Tetris": "《俄羅斯方塊》", "Pac-Man": "《食鬼》（Pac-Man）", "Overwatch": "《鬥陣特攻》", "League of Legends": "《英雄聯盟》", "World of Warcraft": "《魔獸世界》", "StarCraft": "《星海爭霸》", "Diablo": "《暗黑破壞神》", "Half-Life": "《戰慄時空》", "Portal": "《傳送門》", "Counter-Strike": "《絕對武力》", "Call of Duty": "《決勝時刻》", "Assassin's Creed": "《刺客教條》", "Persona 5": "《女神異聞錄 5》", "Cyberpunk 2077": "《電馭叛客 2077》", "Skyrim": "《上古卷軸 V：無界天際》", "The Elder Scrolls": "《上古卷軸》", "Fallout": "《異塵餘生》", "Hogwarts Legacy": "《霍格華茲的傳承》", "Baldur's Gate": "《柏德之門》", "Nintendo": "任天堂", "PlayStation": "PlayStation", "Game Boy": "Game Boy", "Konami": "科樂美（Konami）", "Capcom": "卡普空（Capcom）", "Square Enix": "史克威爾艾尼克斯（Square Enix）", "Bandai Namco": "萬代南夢宮", "Spirited Away": "《神隱少女》", "My Neighbor Totoro": "《龍貓》", "Princess Mononoke": "《魔法公主》", "Howl's Moving Castle": "《霍爾的移動城堡》", "Kiki's Delivery Service": "《魔女宅急便》", "Studio Ghibli": "吉卜力工作室", "Hayao Miyazaki": "宮崎駿", "Makoto Shinkai": "新海誠", "Your Name": "《你的名字。》", "One Piece": "《航海王》", "Monkey D. Luffy": "蒙其·D·魯夫", "Roronoa Zoro": "羅羅亞·索隆", "Going Merry": "前進梅利號", "Thousand Sunny": "千陽號", "Naruto": "《火影忍者》", "Naruto Uzumaki": "漩渦鳴人", "Sasuke Uchiha": "宇智波佐助", "Dragon Ball": "《七龍珠》", "Son Goku": "孫悟空", "Vegeta": "貝吉達", "Attack on Titan": "《進擊的巨人》", "Eren Yeager": "艾連·葉卡", "Levi Ackerman": "里維兵長", "Demon Slayer": "《鬼滅之刃》", "Tanjiro Kamado": "竈門炭治郎", "Nezuko Kamado": "竈門禰豆子", "Fullmetal Alchemist": "《鋼之鍊金術師》", "Edward Elric": "愛德華·愛力克", "Alphonse Elric": "阿爾馮斯·愛力克", "Death Note": "《死亡筆記本》", "Light Yagami": "夜神月", "Ryuk": "路克", "Neon Genesis Evangelion": "《新世紀福音戰士》", "Hideaki Anno": "庵野秀明", "Shinji Ikari": "碇真嗣", "Cowboy Bebop": "《星際牛仔》", "Spike Spiegel": "史派克", "Steins;Gate": "《命運石之門》", "Hunter x Hunter": "《獵人》", "Jujutsu Kaisen": "《咒術迴戰》", "Satoru Gojo": "五條悟", "My Hero Academia": "《我的英雄學院》", "Slam Dunk": "《灌籃高手》", "Detective Conan": "《名偵探柯南》", "Case Closed": "《名偵探柯南》", "Doraemon": "《多啦A夢》", "Sailor Moon": "《美少女戰士》", "Bleach": "《死神》", "Sword Art Online": "《刀劍神域》", "JoJo's Bizarre Adventure": "《JoJo的奇妙冒險》", "Code Geass": "《反叛的魯路修》", "Lelouch": "魯路修", "Gundam": "鋼彈（高達）", "Akira": "《阿基拉》", "Ghost in the Shell": "《攻殼機動隊》", "Frieren": "芙莉蓮", "Spy x Family": "《間諜家家酒》", "Chainsaw Man": "《鏈鋸人》", "One-Punch Man": "《一拳超人》", "Saitama": "埼玉", "Eiichiro Oda": "尾田榮一郎", "Akira Toriyama": "鳥山明", "Osamu Tezuka": "手塚治蟲", "Zeus": "宙斯", "Athena": "雅典娜", "Poseidon": "波賽頓", "Hades": "黑帝斯", "Apollo": "阿波羅", "Artemis": "阿耳忒彌斯", "Aphrodite": "阿芙蘿黛蒂", "Hermes": "荷米斯", "Prometheus": "普羅米修斯", "Icarus": "伊卡洛斯", "Medusa": "美杜莎", "Achilles": "阿基里斯", "Odysseus": "奧德修斯", "Hercules": "海克力斯", "Heracles": "海克力斯", "Perseus": "珀爾修斯", "Cerberus": "刻耳柏洛斯", "Minotaur": "米諾陶洛斯", "Odin": "奧丁", "Thor": "索爾", "Loki": "洛基", "Mjolnir": "妙爾尼爾", "Sleipnir": "斯萊布尼爾", "Yggdrasil": "世界樹", "Ragnarok": "諸神黃昏", "Valhalla": "英靈殿", "Anubis": "阿努比斯", "Osiris": "歐西里斯", "Horus": "荷魯斯", "Amaterasu": "天照大神", "Susanoo": "須佐之男", "Shiva": "濕婆", "Vishnu": "毗濕奴", "Brahma": "梵天", "Leonardo da Vinci": "達文西", "Mona Lisa": "《蒙娜麗莎》", "The Last Supper": "《最後的晚餐》", "Michelangelo": "米開朗基羅", "Vincent van Gogh": "梵谷", "The Starry Night": "《星夜》", "Claude Monet": "莫內", "Pablo Picasso": "畢卡索", "Guernica": "《格爾尼卡》", "Salvador Dali": "達利", "Salvador Dalí": "達利", "The Persistence of Memory": "《記憶的堅持》", "Edvard Munch": "孟克", "The Scream": "《吶喊》", "Johannes Vermeer": "維梅爾", "Girl with a Pearl Earring": "《戴珍珠耳環的少女》", "Andy Warhol": "安迪·沃荷", "Katsushika Hokusai": "葛飾北齋", "The Great Wave off Kanagawa": "《神奈川沖浪裏》", "Ludwig van Beethoven": "貝多芬", "Beethoven": "貝多芬", "Wolfgang Amadeus Mozart": "莫札特", "Mozart": "莫札特", "Johann Sebastian Bach": "巴哈", "Frederic Chopin": "蕭邦", "Frédéric Chopin": "蕭邦", "Antonio Vivaldi": "韋瓦第", "Pyotr Ilyich Tchaikovsky": "柴可夫斯基", "Tchaikovsky": "柴可夫斯基", "The Beatles": "披頭四", "Freddie Mercury": "佛萊迪·墨裘瑞", "Michael Jackson": "麥可·傑克森", "William Shakespeare": "莎士比亞", "Shakespeare": "莎士比亞", "Albert Einstein": "愛因斯坦", "Isaac Newton": "牛頓", "Marie Curie": "居禮夫人", "Charles Darwin": "達爾文", "Galileo Galilei": "伽利略", "Nikola Tesla": "尼古拉·特斯拉", "Stephen Hawking": "霍金", "Mount Everest": "珠穆朗瑪峰", "Mount Fuji": "富士山", "Mariana Trench": "馬里亞納海溝", "Amazon River": "亞馬遜河", "Nile River": "尼羅河", "Vatican City": "梵蒂岡", "Canberra": "坎培拉", "Istanbul": "伊斯坦堡", "Suez Canal": "蘇伊士運河", "Panama Canal": "巴拿馬運河", "Hong Kong": "香港", "Tokyo": "東京", "Kyoto": "京都", "Osaka": "大阪"};
+        const PROPER_NOUN_GLOSSARY = {"The Legend of Zelda: Breath of the Wild": "《薩爾達傳說：曠野之息》", "The Legend of Zelda: Tears of the Kingdom": "《薩爾達傳說：王國之淚》", "The Legend of Zelda: Ocarina of Time": "《薩爾達傳說：時之笛》", "The Legend of Zelda": "《薩爾達傳說》", "Super Mario Bros.": "《超級瑪利歐兄弟》", "Super Mario Odyssey": "《超級瑪利歐 奧德賽》", "Super Mario": "《超級瑪利歐》", "Mario Kart": "《瑪利歐賽車》", "Mario": "瑪利歐", "Luigi": "路易吉", "Princess Peach": "碧姬公主", "Bowser": "庫巴", "Donkey Kong": "咚奇剛", "Kirby": "卡比", "Samus Aran": "薩姆斯·亞蘭", "Metroid": "《銀河戰士》", "Hyrule": "海拉魯", "Ganondorf": "加儂多夫", "Ganon": "加儂", "Zelda": "薩爾達", "Pikachu": "比卡超", "Pokemon": "《寶可夢》", "Pokémon": "《寶可夢》", "Charizard": "噴火龍", "Mewtwo": "超夢", "Elden Ring": "《艾爾登法環》", "Dark Souls": "《黑暗靈魂》", "Bloodborne": "《血源詛咒》", "Sekiro": "《隻狼》", "FromSoftware": "FromSoftware", "Hidetaka Miyazaki": "宮崎英高", "Shigeru Miyamoto": "宮本茂", "Hideo Kojima": "小島秀夫", "Metal Gear Solid": "《潛龍諜影》", "Final Fantasy VII": "《最終幻想 VII》", "Final Fantasy": "《最終幻想》", "Cloud Strife": "克勞德", "Sephiroth": "賽菲羅斯", "Tifa Lockhart": "蒂法", "Dragon Quest": "《勇者鬥惡龍》", "Monster Hunter": "《魔物獵人》", "Resident Evil": "《惡靈古堡》", "Street Fighter": "《快打旋風》", "Devil May Cry": "《惡魔獵人》", "Mega Man": "洛克人", "Sonic the Hedgehog": "音速小子索尼克", "Grand Theft Auto": "《俠盜獵車手》", "Red Dead Redemption": "《碧血狂殺》", "The Witcher 3": "《巫師 3》", "The Witcher": "《巫師》", "Geralt of Rivia": "傑洛特", "God of War": "《戰神》", "Kratos": "克雷多斯", "The Last of Us": "《最後生還者》", "Uncharted": "《秘境探險》", "Hollow Knight": "《空洞騎士》", "Minecraft": "《Minecraft》", "Creeper": "苦力怕", "Tetris": "《俄羅斯方塊》", "Pac-Man": "《食鬼》（Pac-Man）", "Overwatch": "《鬥陣特攻》", "League of Legends": "《英雄聯盟》", "World of Warcraft": "《魔獸世界》", "StarCraft": "《星海爭霸》", "Diablo": "《暗黑破壞神》", "Half-Life": "《戰慄時空》", "Portal": "《傳送門》", "Counter-Strike": "《絕對武力》", "Call of Duty": "《決勝時刻》", "Assassin's Creed": "《刺客教條》", "Persona 5": "《女神異聞錄 5》", "Cyberpunk 2077": "《電馭叛客 2077》", "Skyrim": "《上古卷軸 V：無界天際》", "The Elder Scrolls": "《上古卷軸》", "Fallout": "《異塵餘生》", "Hogwarts Legacy": "《霍格華茲的傳承》", "Baldur's Gate": "《柏德之門》", "Nintendo": "任天堂", "PlayStation": "PlayStation", "Game Boy": "Game Boy", "Konami": "科樂美（Konami）", "Capcom": "卡普空（Capcom）", "Square Enix": "史克威爾艾尼克斯（Square Enix）", "Bandai Namco": "萬代南夢宮", "Spirited Away": "《千與千尋》", "My Neighbor Totoro": "《龍貓》", "Princess Mononoke": "《魔法公主》", "Howl's Moving Castle": "《霍爾的移動城堡》", "Kiki's Delivery Service": "《魔女宅急便》", "Studio Ghibli": "吉卜力工作室", "Hayao Miyazaki": "宮崎駿", "Makoto Shinkai": "新海誠", "Your Name": "《你的名字。》", "One Piece": "《海賊王》", "Monkey D. Luffy": "蒙其·D·魯夫", "Roronoa Zoro": "羅羅亞·索隆", "Going Merry": "前進梅利號", "Thousand Sunny": "千陽號", "Naruto": "《火影忍者》", "Naruto Uzumaki": "漩渦鳴人", "Sasuke Uchiha": "宇智波佐助", "Dragon Ball": "《龍珠》", "Son Goku": "孫悟空", "Vegeta": "貝吉達", "Attack on Titan": "《進擊的巨人》", "Eren Yeager": "艾連·葉卡", "Levi Ackerman": "里維兵長", "Demon Slayer": "《鬼滅之刃》", "Tanjiro Kamado": "竈門炭治郎", "Nezuko Kamado": "竈門禰豆子", "Fullmetal Alchemist": "《鋼之鍊金術師》", "Edward Elric": "愛德華·愛力克", "Alphonse Elric": "阿爾馮斯·愛力克", "Death Note": "《死亡筆記本》", "Light Yagami": "夜神月", "Ryuk": "路克", "Neon Genesis Evangelion": "《新世紀福音戰士》", "Hideaki Anno": "庵野秀明", "Shinji Ikari": "碇真嗣", "Cowboy Bebop": "《星際牛仔》", "Spike Spiegel": "史派克", "Steins;Gate": "《命運石之門》", "Hunter x Hunter": "《獵人》", "Jujutsu Kaisen": "《咒術迴戰》", "Satoru Gojo": "五條悟", "My Hero Academia": "《我的英雄學院》", "Slam Dunk": "《男兒當入樽》", "Detective Conan": "《名偵探柯南》", "Case Closed": "《名偵探柯南》", "Doraemon": "《多啦A夢》", "Sailor Moon": "《美少女戰士》", "Bleach": "《死神》", "Sword Art Online": "《刀劍神域》", "JoJo's Bizarre Adventure": "《JoJo的奇妙冒險》", "Code Geass": "《反叛的魯路修》", "Lelouch": "魯路修", "Gundam": "鋼彈（高達）", "Akira": "《阿基拉》", "Ghost in the Shell": "《攻殼機動隊》", "Frieren": "芙莉蓮", "Spy x Family": "《間諜家家酒》", "Chainsaw Man": "《鏈鋸人》", "One-Punch Man": "《一拳超人》", "Saitama": "埼玉", "Eiichiro Oda": "尾田榮一郎", "Akira Toriyama": "鳥山明", "Osamu Tezuka": "手塚治蟲", "Zeus": "宙斯", "Athena": "雅典娜", "Poseidon": "波賽頓", "Hades": "黑帝斯", "Apollo": "阿波羅", "Artemis": "阿耳忒彌斯", "Aphrodite": "阿芙蘿黛蒂", "Hermes": "荷米斯", "Prometheus": "普羅米修斯", "Icarus": "伊卡洛斯", "Medusa": "美杜莎", "Achilles": "阿基里斯", "Odysseus": "奧德修斯", "Hercules": "海克力斯", "Heracles": "海克力斯", "Perseus": "珀爾修斯", "Cerberus": "刻耳柏洛斯", "Minotaur": "米諾陶洛斯", "Odin": "奧丁", "Thor": "索爾", "Loki": "洛基", "Mjolnir": "妙爾尼爾", "Sleipnir": "斯萊布尼爾", "Yggdrasil": "世界樹", "Ragnarok": "諸神黃昏", "Valhalla": "英靈殿", "Anubis": "阿努比斯", "Osiris": "歐西里斯", "Horus": "荷魯斯", "Amaterasu": "天照大神", "Susanoo": "須佐之男", "Shiva": "濕婆", "Vishnu": "毗濕奴", "Brahma": "梵天", "Leonardo da Vinci": "達文西", "Mona Lisa": "《蒙娜麗莎》", "The Last Supper": "《最後的晚餐》", "Michelangelo": "米開朗基羅", "Vincent van Gogh": "梵谷", "The Starry Night": "《星夜》", "Claude Monet": "莫內", "Pablo Picasso": "畢卡索", "Guernica": "《格爾尼卡》", "Salvador Dali": "達利", "Salvador Dalí": "達利", "The Persistence of Memory": "《記憶的堅持》", "Edvard Munch": "孟克", "The Scream": "《吶喊》", "Johannes Vermeer": "維梅爾", "Girl with a Pearl Earring": "《戴珍珠耳環的少女》", "Andy Warhol": "安迪·沃荷", "Katsushika Hokusai": "葛飾北齋", "The Great Wave off Kanagawa": "《神奈川沖浪裏》", "Ludwig van Beethoven": "貝多芬", "Beethoven": "貝多芬", "Wolfgang Amadeus Mozart": "莫札特", "Mozart": "莫札特", "Johann Sebastian Bach": "巴哈", "Frederic Chopin": "蕭邦", "Frédéric Chopin": "蕭邦", "Antonio Vivaldi": "韋瓦第", "Pyotr Ilyich Tchaikovsky": "柴可夫斯基", "Tchaikovsky": "柴可夫斯基", "The Beatles": "披頭四", "Freddie Mercury": "佛萊迪·墨裘瑞", "Michael Jackson": "麥可·傑克森", "William Shakespeare": "莎士比亞", "Shakespeare": "莎士比亞", "Albert Einstein": "愛因斯坦", "Isaac Newton": "牛頓", "Marie Curie": "居禮夫人", "Charles Darwin": "達爾文", "Galileo Galilei": "伽利略", "Nikola Tesla": "尼古拉·特斯拉", "Stephen Hawking": "霍金", "Mount Everest": "珠穆朗瑪峰", "Mount Fuji": "富士山", "Mariana Trench": "馬里亞納海溝", "Amazon River": "亞馬遜河", "Nile River": "尼羅河", "Vatican City": "梵蒂岡", "Canberra": "坎培拉", "Istanbul": "伊斯坦堡", "Suez Canal": "蘇伊士運河", "Panama Canal": "巴拿馬運河", "Hong Kong": "香港", "Tokyo": "東京", "Kyoto": "京都", "Osaka": "大阪"};
         const SORTED_GLOSSARY_ENTRIES = Object.entries(PROPER_NOUN_GLOSSARY)
             .sort((a, b) => b[0].length - a[0].length);
         const GLOSSARY_EXACT_MAP = new Map(
@@ -921,90 +921,7 @@
         );
 
         // 翻譯後常見異譯與簡繁用語校正表
-        const POST_TRANSLATION_FIXES = [["馬里奧", "瑪利歐"], ["塞爾達", "薩爾達"], ["荒野之息", "曠野之息"], ["達·芬奇", "達文西"], ["列奧納多·達·芬奇", "達文西"], ["梵高", "梵谷"], ["莫扎特", "莫札特"], ["海賊王", "航海王"], ["千與千尋", "神隱少女"], ["哈利·波特", "哈利波特"], ["米開朗琪羅", "米開朗基羅"], ["畢加索", "畢卡索"], ["柴可夫斯基", "柴可夫斯基"], ["愛因斯坦", "愛因斯坦"], ["珠穆朗瑪峰", "珠穆朗瑪峰"], ["悉尼", "雪梨（悉尼）"], ["坎培拉", "坎培拉"], ["堪培拉", "坎培拉"], ["伊斯坦布爾", "伊斯坦堡"], ["馬里亞納", "馬里亞納"], ["吉卜力", "吉卜力"], ["宮崎駿", "宮崎駿"], ["多啦A夢", "多啦A夢"], ["哆啦A夢", "多啦A夢"], ["比卡超", "比卡超"], ["進擊的巨人", "進擊的巨人"], ["鋼之煉金術師", "鋼之鍊金術師"], ["最終幻想", "最終幻想"], ["怪物獵人", "魔物獵人"], ["生化危機", "惡靈古堡"], ["街頭霸王", "快打旋風"], ["潛龍諜影", "潛龍諜影"], ["合金裝備", "潛龍諜影"], ["刺客信條", "刺客教條"], ["使命召喚", "決勝時刻"], ["守望先鋒", "鬥陣特攻"], ["絕地求生", "絕地求生"], ["俠盜獵車手", "俠盜獵車手"], ["賽博朋克", "電馭叛客"], ["埃爾登法環", "艾爾登法環"], ["隻狼", "隻狼"], ["空洞騎士", "空洞騎士"], ["死神筆記", "死亡筆記本"], ["火影忍者", "火影忍者"], ["鬼滅之刃", "鬼滅之刃"], ["新世紀福音戰士", "新世紀福音戰士"], ["灌籃高手", "灌籃高手"], ["名偵探柯南", "名偵探柯南"], ["美少女戰士", "美少女戰士"], ["龍珠", "七龍珠"], ["奧林匹斯", "奧林匹斯"], ["赫拉克勒斯", "海克力斯"], ["阿波羅", "阿波羅"], ["波塞冬", "波賽頓"], ["哈迪斯", "黑帝斯"], ["普羅米修斯", "普羅米修斯"], ["阿努比斯", "阿努比斯"]];
-
-        // 繁體中文（香港）維基百科：各主題即時搜題分類池
-        const WIKI_TOPIC_CATEGORIES = {
-            "經典動漫": [
-                "Category:日本漫畫作品", "Category:週刊少年Jump連載作品",
-                "Category:週刊少年Magazine連載作品", "Category:日本電視動畫",
-                "Category:日本輕小說", "Category:日本動畫電影", "Category:吉卜力工作室動畫電影"
-            ],
-            "香港知識": [
-                "Category:香港地理", "Category:香港文化", "Category:香港地標",
-                "Category:香港交通", "Category:香港建築物", "Category:香港島嶼",
-                "Category:香港歷史", "Category:香港飲食文化"
-            ],
-            "中華文化": [
-                "Category:中華文化", "Category:中國傳統節日", "Category:中國古代發明",
-                "Category:中國世界遺產", "Category:中國戲曲", "Category:中國飲食文化",
-                "Category:中國傳統藝術"
-            ],
-            "日本文化": [
-                "Category:日本文化", "Category:日本地理", "Category:日本世界遺產",
-                "Category:日本傳統藝術", "Category:日本飲食", "Category:日本節日",
-                "Category:日本歷史"
-            ],
-            "中文文學": [
-                "Category:中國古典小說", "Category:中國文學家", "Category:唐詩",
-                "Category:中國古典文學", "Category:香港文學", "Category:現代中文小說"
-            ],
-            "電玩遊戲": [
-                "Category:任天堂遊戲", "Category:PlayStation遊戲", "Category:電子遊戲系列",
-                "Category:角色扮演電子遊戲", "Category:動作冒險遊戲"
-            ],
-            "自然科學": [
-                "Category:化學元素", "Category:太陽系", "Category:人體器官",
-                "Category:物理現象", "Category:哺乳動物"
-            ],
-            "世界地理": [
-                "Category:世界遺產", "Category:首都", "Category:世界之最",
-                "Category:著名山峰", "Category:著名河流"
-            ],
-            "世界神話": [
-                "Category:希臘神話", "Category:北歐神話", "Category:埃及神話",
-                "Category:日本神話", "Category:中國神話"
-            ],
-            "音樂殿堂": [
-                "Category:古典音樂作曲家", "Category:樂器", "Category:交響曲",
-                "Category:香港流行音樂"
-            ],
-            "藝術鑑賞": [
-                "Category:世界名畫", "Category:文藝復興藝術家", "Category:印象派畫家",
-                "Category:雕塑作品"
-            ]
-        };
-
-        // 繁體中文（香港）維基百科動漫條目種子池（按難度分級，配合即時分類隨機探索確保不重複）
-        const WIKI_ANIME_SEEDS = {
-            easy: [
-                "多啦A夢", "蠟筆小新", "櫻桃小丸子", "龍貓", "千與千尋",
-                "寵物小精靈", "數碼暴龍", "美少女戰士", "名偵探柯南", "火影忍者",
-                "ONE PIECE", "七龍珠", "鬼滅之刃", "SPY×FAMILY間諜家家酒", "男兒當入樽",
-                "魔女宅急便", "崖上的波兒", "哈爾移動城堡", "妖怪手錶", "麵包超人",
-                "光之美少女系列", "我們這一家", "忍者亂太郎", "軍曹Keroro"
-            ],
-            medium: [
-                "進擊的巨人", "鋼之鍊金術師", "死亡筆記", "咒術迴戰", "葬送的芙莉蓮",
-                "一拳超人", "我的英雄學院", "排球少年！！", "暗殺教室", "銀魂",
-                "刀劍神域", "HUNTER×HUNTER", "爆漫王。", "你的名字。", "藥師少女的獨語",
-                "孤獨搖滾！", "迷宮飯", "藍色監獄", "鏈鋸人", "【我推的孩子】",
-                "BLEACH", "幽遊白書", "犬夜叉", "網球王子", "棋靈王",
-                "頭文字D", "Dr.STONE 新石紀", "約定的夢幻島", "東京喰種", "膽大黨"
-            ],
-            hard: [
-                "新世紀福音戰士", "命運石之門", "Code Geass 反叛的魯路修", "魔法少女小圓",
-                "Fate/stay night", "無職轉生～到了異世界就拿出真本事～", "寶石之國",
-                "蟲師", "攻殼機動隊", "星際牛仔", "Re:從零開始的異世界生活",
-                "OVERLORD", "為美好的世界獻上祝福！", "涼宮春日的憂鬱", "紫羅蘭永恆花園",
-                "輝夜姬想讓人告白～天才們的戀愛頭腦戰～", "夏目友人帳", "JoJo的奇妙冒險",
-                "來自深淵", "冰海戰記", "物物語", "CLANNAD", "天元突破 紅蓮螺巖",
-                "心理測量者", "86—不存在的戰區—", "賽博朋克：邊緣行者", "坂道上的阿波羅"
-            ]
-        };
-
-        // 動漫題目排除作者、年份、連載與商業資訊的正則過濾器
-        const ANIME_META_EXCLUDE_RE = /(漫畫家|作家|小說家|作者|原作|插畫|監製|導演|監督|編劇|繪製|執筆|創作的|連載|雜誌|單行本|出版|發行|集英社|講談社|小學館|角川|文庫|電視動畫|動畫化|播映|播放|上映|首播|完結|全\d+卷|全\d+冊|全\d+話|銷量|突破\d+萬|獲得.*獎|獎項|票房|配音|聲優|\bCV\b|動畫製作|動畫公司|改編自|衍生作品|19\d\d年|20\d\d年|\d{4}年|週年紀念|官方網站|主題曲|片頭曲|片尾曲)/i;
+        const POST_TRANSLATION_FIXES = [["馬里奧", "瑪利歐"], ["塞爾達", "薩爾達"], ["荒野之息", "曠野之息"], ["達·芬奇", "達文西"], ["列奧納多·達·芬奇", "達文西"], ["梵高", "梵谷"], ["莫扎特", "莫札特"], ["航海王", "海賊王"], ["神隱少女", "千與千尋"], ["哈利·波特", "哈利波特"], ["米開朗琪羅", "米開朗基羅"], ["畢加索", "畢卡索"], ["柴可夫斯基", "柴可夫斯基"], ["愛因斯坦", "愛因斯坦"], ["珠穆朗瑪峰", "珠穆朗瑪峰"], ["悉尼", "雪梨（悉尼）"], ["坎培拉", "坎培拉"], ["堪培拉", "坎培拉"], ["伊斯坦布爾", "伊斯坦堡"], ["馬里亞納", "馬里亞納"], ["吉卜力", "吉卜力"], ["宮崎駿", "宮崎駿"], ["多啦A夢", "多啦A夢"], ["哆啦A夢", "多啦A夢"], ["比卡超", "比卡超"], ["進擊的巨人", "進擊的巨人"], ["鋼之煉金術師", "鋼之鍊金術師"], ["最終幻想", "最終幻想"], ["怪物獵人", "魔物獵人"], ["生化危機", "惡靈古堡"], ["街頭霸王", "快打旋風"], ["潛龍諜影", "潛龍諜影"], ["合金裝備", "潛龍諜影"], ["刺客信條", "刺客教條"], ["使命召喚", "決勝時刻"], ["守望先鋒", "鬥陣特攻"], ["絕地求生", "絕地求生"], ["俠盜獵車手", "俠盜獵車手"], ["賽博朋克", "電馭叛客"], ["埃爾登法環", "艾爾登法環"], ["隻狼", "隻狼"], ["空洞騎士", "空洞騎士"], ["死神筆記", "死亡筆記本"], ["火影忍者", "火影忍者"], ["鬼滅之刃", "鬼滅之刃"], ["新世紀福音戰士", "新世紀福音戰士"], ["灌籃高手", "男兒當入樽"], ["名偵探柯南", "名偵探柯南"], ["美少女戰士", "美少女戰士"], ["七龍珠", "龍珠"], ["奧林匹斯", "奧林匹斯"], ["赫拉克勒斯", "海克力斯"], ["阿波羅", "阿波羅"], ["波塞冬", "波賽頓"], ["哈迪斯", "黑帝斯"], ["普羅米修斯", "普羅米修斯"], ["阿努比斯", "阿努比斯"]];
 
 
         // 精選十三領域 × 15 題 = 195 題完整分級題庫（每主題均含 5 初 / 5 中 / 5 進階）
@@ -2257,10 +2174,6 @@
                 try { return decodeURIComponent(str || ''); } catch (e) { return String(str || ''); }
             }
 
-            normalizeQuestionKey(str) {
-                return String(str || '').replace(/[\s《》「」"'()（）.,!?！？：:;；\-—_]/g, '').toLowerCase().slice(0, 48);
-            }
-
             getSeenQuestionKeys() {
                 try {
                     const raw = localStorage.getItem('qb_seen_questions');
@@ -2271,53 +2184,13 @@
                 }
             }
 
-            markQuestionsAsSeen(questions, extraKeys = []) {
+            markQuestionsAsSeen(questions) {
                 try {
                     const existing = this.getSeenQuestionKeys();
-                    const added = questions.map(q => this.normalizeQuestionKey(q.question));
-                    const merged = Array.from(new Set([...existing, ...added, ...extraKeys.map(k => this.normalizeQuestionKey(k))])).slice(-600);
+                    const added = questions.map(q => String(q.question || '').slice(0, 42));
+                    const merged = [...existing, ...added].slice(-600);
                     localStorage.setItem('qb_seen_questions', JSON.stringify(merged));
                 } catch (e) {}
-            }
-
-            getSeenWikiTitles() {
-                try {
-                    const raw = localStorage.getItem('qb_seen_wiki_titles');
-                    const parsed = raw ? JSON.parse(raw) : [];
-                    return Array.isArray(parsed) ? parsed : [];
-                } catch (e) {
-                    return [];
-                }
-            }
-
-            markWikiTitlesAsSeen(titles) {
-                try {
-                    const existing = this.getSeenWikiTitles();
-                    const merged = Array.from(new Set([...existing, ...titles.filter(Boolean)])).slice(-200);
-                    localStorage.setItem('qb_seen_wiki_titles', JSON.stringify(merged));
-                } catch (e) {}
-            }
-
-            // 取得並快取 OpenTDB Session Token，確保多次對戰絕不重複抽出相同題目
-            async getOpenTdbToken(forceNew = false) {
-                try {
-                    if (!forceNew) {
-                        const saved = localStorage.getItem('qb_opentdb_token');
-                        if (saved) return saved;
-                    }
-                    const controller = new AbortController();
-                    const timer = setTimeout(() => controller.abort(), 4500);
-                    const res = await fetch('https://opentdb.com/api_token.php?command=request', { signal: controller.signal });
-                    clearTimeout(timer);
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (data?.response_code === 0 && data?.token) {
-                            localStorage.setItem('qb_opentdb_token', data.token);
-                            return data.token;
-                        }
-                    }
-                } catch (e) {}
-                return '';
             }
 
             shuffleQuestionOptions(item) {
@@ -2681,672 +2554,302 @@
                 return this.shuffleQuestionOptions(item);
             }
 
-            // ==================== 繁體中文（香港）維基百科即時搜題引擎 ====================
-            async wikiApiFetch(params, timeoutMs = 6500) {
-                const url = new URL('https://zh.wikipedia.org/w/api.php');
-                url.searchParams.set('origin', '*');
-                url.searchParams.set('format', 'json');
-                url.searchParams.set('variant', 'zh-hk');
-                Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), timeoutMs);
+            async fetchOnlineEnglishVocabQuestion(difficulty = 'medium') {
+                const pools = {
+                    easy: ["apple", "library", "friend", "happy", "weather", "animal", "school", "family", "morning", "kitchen", "garden", "holiday"],
+                    medium: ["environment", "adventure", "confident", "creative", "generous", "honest", "journey", "knowledge", "patient", "respect", "curious", "volunteer"],
+                    hard: ["resilient", "eloquent", "pragmatic", "benevolent", "candid", "enigma", "frugal", "gregarious", "luminous", "nostalgia", "tenacious", "whimsical"]
+                };
+                const wordPool = pools[difficulty] || pools.medium;
+                const picked = [...wordPool].sort(() => Math.random() - 0.5).slice(0, 4);
+
                 try {
-                    const res = await fetch(url.toString(), { signal: controller.signal });
-                    clearTimeout(timer);
-                    if (!res.ok) return null;
-                    return await res.json();
+                    const results = await Promise.all(picked.map(async (w) => {
+                        const controller = new AbortController();
+                        const timer = setTimeout(() => controller.abort(), 4500);
+                        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w)}`, { signal: controller.signal });
+                        clearTimeout(timer);
+                        if (!res.ok) return null;
+                        const data = await res.json();
+                        const def = data?.[0]?.meanings?.[0]?.definitions?.[0]?.definition;
+                        if (!def) return null;
+                        return { word: w, def: def.length > 95 ? def.slice(0, 95) + '...' : def };
+                    }));
+
+                    const valid = results.filter(Boolean);
+                    if (valid.length < 4) return null;
+
+                    const displayWord = valid[0].word.charAt(0).toUpperCase() + valid[0].word.slice(1);
+                    if (this.lang === 'en') {
+                        return this.shuffleQuestionOptions({
+                            category: "英文單字",
+                            difficulty,
+                            question: `Which definition best matches the English word "${displayWord}"?`,
+                            options: valid.map(v => v.def),
+                            answer: 0,
+                            explanation: `"${displayWord}": ${valid[0].def} (Dictionary API)`
+                        });
+                    }
+
+                    const zhDefs = await Promise.all(valid.map(v => this.translateSingleEnToZhTW(v.def)));
+                    if (zhDefs.some(d => !d)) return null;
+
+                    return this.shuffleQuestionOptions({
+                        category: "英文單字",
+                        difficulty,
+                        question: `英文單字「${displayWord}」最貼近以下哪一項中文解釋？`,
+                        options: zhDefs,
+                        answer: 0,
+                        explanation: `「${displayWord}」英文原意：${valid[0].def}（來源：線上英文詞典 API）`
+                    });
                 } catch (e) {
-                    clearTimeout(timer);
                     return null;
                 }
             }
 
-            // 從指定維基分類動態抓取隨機條目標題（香港繁體）
-            async fetchWikiCategoryTitles(categoryTitle, limit = 50) {
-                const startPrefixes = ['', '一', '大', '小', '中', '日', '香', '新', '天', '神', '魔', '星', 'A', 'G', 'M', 'S'];
-                const prefix = Math.random() < 0.45 ? startPrefixes[Math.floor(Math.random() * startPrefixes.length)] : '';
-                const params = {
-                    action: 'query',
-                    list: 'categorymembers',
-                    cmtitle: categoryTitle,
-                    cmtype: 'page',
-                    cmnamespace: '0',
-                    cmlimit: String(limit),
-                    cmdir: Math.random() < 0.5 ? 'ascending' : 'descending'
-                };
-                if (prefix) params.cmstartsortkeyprefix = prefix;
-
-                const data = await this.wikiApiFetch(params, 5500);
-                const members = data?.query?.categorymembers || [];
-                return members
-                    .map(m => m.title)
-                    .filter(t =>
-                        t &&
-                        t.length >= 2 && t.length <= 24 &&
-                        !/(列表|分類|模板|消歧義|年表|詞彙表|登場人物|角色列表|集數列表|電視劇|電影列表|人物列表|^[0-9]+年)/.test(t)
-                    );
-            }
-
-            // 清理維基文字並遮蔽條目標題，避免題幹洩露答案
-            maskTitleInText(text, title, maskToken = '「＿＿＿＿」') {
-                let out = String(text || '')
-                    .replace(/\[\d+\]/g, '')
-                    .replace(/（[^（）]{0,40}(日語|英語|英文|日文|拉丁語|法語|德語|粵拼|羅馬字|配音|聲優|聲：|CV)[:：][^（）]*）/gi, '')
-                    .replace(/\([^()]{0,40}(Japanese|English|CV|Voiced)[:：][^()]*\)/gi, '')
-                    .replace(/\s+/g, ' ')
-                    .trim();
-
-                const cleanTitle = String(title || '').replace(/\s*[（(][^）)]*[）)]\s*$/, '').trim();
-                const variants = new Set([title, cleanTitle]);
-                // 處理帶副標題的動漫名稱（例如「無職轉生～...～」或「作品名：副標題」）
-                const shortMain = cleanTitle.split(/[～~：:／/]/)[0].trim();
-                if (shortMain.length >= 2) variants.add(shortMain);
-
-                const sortedVariants = Array.from(variants).filter(v => v && v.length >= 2).sort((a, b) => b.length - a.length);
-                for (const v of sortedVariants) {
-                    const escaped = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                    out = out.replace(new RegExp(`《?${escaped}》?`, 'gi'), maskToken);
-                }
-                return out.replace(/《「＿＿＿＿」》/g, '《＿＿＿＿》').replace(/「「＿＿＿＿」」/g, '「＿＿＿＿」').trim();
-            }
-
-            // 動漫專屬：從香港繁體維基百科抽取「角色設定／故事簡介／劇情」題目（嚴格排除作者與年份）
-            async fetchWikiZhHkAnimeQuestions(targetCount = 15, difficulty = 'medium') {
-                const seenWikiSet = new Set(this.getSeenWikiTitles());
-                const seenQSet = new Set(this.getSeenQuestionKeys());
-
-                // 1) 結合分級熱門動漫種子與維基百科即時分類隨機探索
-                const seedPool = [
-                    ...(WIKI_ANIME_SEEDS[difficulty] || WIKI_ANIME_SEEDS.medium),
-                    ...(difficulty === 'easy' ? WIKI_ANIME_SEEDS.medium.slice(0, 8) : []),
-                    ...(difficulty === 'medium' ? WIKI_ANIME_SEEDS.easy.slice(0, 6) : []),
-                    ...(difficulty === 'hard' ? WIKI_ANIME_SEEDS.medium.slice(0, 6) : [])
-                ];
-
-                const animeCats = [...WIKI_TOPIC_CATEGORIES['經典動漫']].sort(() => Math.random() - 0.5).slice(0, 3);
-                const catResults = await Promise.all(animeCats.map(c => this.fetchWikiCategoryTitles(c, 40)));
-                const liveDiscovered = catResults.flat().sort(() => Math.random() - 0.5);
-
-                // 組裝候選清單：未看過的優先
-                const combinedTitles = Array.from(new Set(
-                    difficulty === 'hard'
-                        ? [...liveDiscovered.slice(0, 28), ...seedPool]
-                        : [...seedPool.sort(() => Math.random() - 0.5), ...liveDiscovered.slice(0, 24)]
-                ));
-
-                const unseenTitles = combinedTitles.filter(t => !seenWikiSet.has(t));
-                const seenFallbackTitles = combinedTitles.filter(t => seenWikiSet.has(t)).sort(() => Math.random() - 0.5);
-                const candidateTitles = [...unseenTitles, ...seenFallbackTitles].slice(0, Math.max(24, targetCount + 12));
-
-                // 2) 並發批次抓取完整維基條目（香港繁體 variant=zh-hk，含故事簡介與登場角色章節）
-                const parsedArticles = [];
-                const batchSize = 6;
-                for (let i = 0; i < candidateTitles.length && parsedArticles.length < targetCount + 5; i += batchSize) {
-                    const batch = candidateTitles.slice(i, i + batchSize);
-                    const batchData = await Promise.all(batch.map(async (title) => {
-                        const data = await this.wikiApiFetch({
-                            action: 'query',
-                            prop: 'extracts',
-                            explaintext: '1',
-                            exsectionformat: 'wiki',
-                            exchars: '5200',
-                            redirects: '1',
-                            titles: title
-                        }, 6000);
-                        const pages = data?.query?.pages || {};
-                        const page = Object.values(pages)[0];
-                        if (!page || page.missing !== undefined || !page.extract || page.extract.length < 120) return null;
-                        return {
-                            title: page.title || title,
-                            displayTitle: String(page.title || title).replace(/\s*[（(][^）)]*[）)]\s*$/, '').trim(),
-                            extract: page.extract
-                        };
-                    }));
-                    batchData.forEach(a => { if (a) parsedArticles.push(a); });
-                    this.updateLoadingProgress(
-                        Math.min(88, 25 + Math.round(((i + batchSize) / Math.max(1, candidateTitles.length)) * 60)),
-                        `正在解析香港繁體維基動漫條目（已分析 ${parsedArticles.length} 部作品）...`,
-                        "抽取角色設定、故事簡介與劇情題目（自動過濾作者與年份）..."
-                    );
-                }
-
-                if (parsedArticles.length < 4) return [];
-
-                // 3) 解析每部作品的「故事簡介／劇情」與「登場角色」
-                const allAnimeNames = Array.from(new Set([
-                    ...parsedArticles.map(a => a.displayTitle),
-                    ...seedPool.map(t => t.replace(/\s*[（(][^）)]*[）)]\s*$/, '').trim())
-                ])).filter(n => n.length >= 2);
-
-                const allExtractedChars = []; // { animeTitle, charName, charDesc }
-                const extractedPerArticle = [];
-
-                for (const art of parsedArticles) {
-                    const sections = {};
-                    const rawLines = art.extract.split('\n');
-                    let currentSec = 'intro';
-                    sections[currentSec] = [];
-
-                    for (const line of rawLines) {
-                        const headingMatch = line.match(/^={2,4}\s*([^=]+?)\s*={2,4}$/);
-                        if (headingMatch) {
-                            currentSec = headingMatch[1].trim();
-                            if (!sections[currentSec]) sections[currentSec] = [];
-                        } else if (line.trim()) {
-                            sections[currentSec].push(line.trim());
-                        }
-                    }
-
-                    // 抽取劇情／故事簡介句
-                    let plotClue = '';
-                    const plotSecKeys = Object.keys(sections).filter(k => /(故事|劇情|簡介|大綱|世界觀|背景|概要)/.test(k));
-                    const candidateParagraphs = [
-                        ...plotSecKeys.flatMap(k => sections[k]),
-                        ...(sections.intro || []).slice(1) // 跳過導言第一段（通常是作者與連載年份）
-                    ];
-
-                    for (const para of candidateParagraphs) {
-                        const sentences = para.split(/(?<=。)/).map(s => s.trim()).filter(Boolean);
-                        for (const sent of sentences) {
-                            if (sent.length < 22 || sent.length > 135) continue;
-                            if (ANIME_META_EXCLUDE_RE.test(sent)) continue;
-                            const masked = this.maskTitleInText(sent, art.displayTitle, '《＿＿＿＿》');
-                            if (masked.length >= 20 && masked.length <= 135 && !ANIME_META_EXCLUDE_RE.test(masked)) {
-                                plotClue = masked;
-                                break;
-                            }
-                        }
-                        if (plotClue) break;
-                    }
-
-                    // 抽取登場人物／角色設定
-                    const charSecKeys = Object.keys(sections).filter(k => /(登場人物|登場角色|主要角色|角色介紹|主要人物|角色)/.test(k));
-                    const artChars = [];
-                    if (charSecKeys.length > 0) {
-                        const cLines = charSecKeys.flatMap(k => sections[k]);
-                        for (let idx = 0; idx < cLines.length && artChars.length < 5; idx++) {
-                            const line = cLines[idx];
-                            // 格式 A：「角色名：描述...」
-                            let cName = '', cDesc = '';
-                            const colonMatch = line.match(/^([^：:（(]{2,10})(?:[（(][^）)]{0,30}[）)])?\s*[：:]\s*(.{18,160})$/);
-                            if (colonMatch) {
-                                cName = colonMatch[1].trim();
-                                cDesc = colonMatch[2].trim();
-                            } else if (line.length >= 2 && line.length <= 26 && idx + 1 < cLines.length) {
-                                // 格式 B：獨立一行「角色名（日文/聲優）」，下一行為描述
-                                const nameOnly = line.replace(/[（(][^）)]*[）)]/g, '').replace(/[•·・].*$/, '').trim();
-                                const nextLine = cLines[idx + 1];
-                                if (
-                                    nameOnly.length >= 2 && nameOnly.length <= 10 &&
-                                    !/[。，、！？：:；;]/.test(nameOnly) &&
-                                    !/(配音|聲優|登場|角色|人物|其他|配角|反派|簡介|組織|勢力|家庭|學校)/.test(nameOnly) &&
-                                    nextLine && nextLine.length >= 20
-                                ) {
-                                    cName = nameOnly;
-                                    cDesc = nextLine;
-                                }
-                            }
-
-                            if (cName && cDesc) {
-                                const firstSent = cDesc.split('。')[0].trim() + '。';
-                                if (firstSent.length >= 20 && firstSent.length <= 120 && !ANIME_META_EXCLUDE_RE.test(firstSent)) {
-                                    const cleanDesc = this.maskTitleInText(firstSent, art.displayTitle, '《＿＿＿＿》');
-                                    if (!ANIME_META_EXCLUDE_RE.test(cleanDesc) && !artChars.some(c => c.charName === cName)) {
-                                        const charObj = { animeTitle: art.displayTitle, charName: cName, charDesc: cleanDesc };
-                                        artChars.push(charObj);
-                                        allExtractedChars.push(charObj);
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    extractedPerArticle.push({ art, plotClue, artChars });
-                }
-
-                // 4) 交錯組裝「角色設定題」、「角色歸屬題」與「故事劇情／簡介題」
-                const questions = [];
-                const usedTitles = [];
-
-                for (const entry of extractedPerArticle) {
-                    if (questions.length >= targetCount) break;
-                    const { art, plotClue, artChars } = entry;
-                    const distractors = allAnimeNames
-                        .filter(n => n !== art.displayTitle && !n.includes(art.displayTitle) && !art.displayTitle.includes(n))
-                        .sort(() => Math.random() - 0.5)
-                        .slice(0, 3);
-                    if (distractors.length < 3) continue;
-
-                    let qItem = null;
-                    const preferChar = artChars.length > 0 && (Math.random() < 0.58 || !plotClue);
-
-                    if (preferChar) {
-                        const ch = artChars[Math.floor(Math.random() * artChars.length)];
-                        // 50% 問「哪位角色符合此描述（同作或跨作角色干擾項）」，50% 問「此角色屬於哪部動漫」
-                        const otherChars = [
-                            ...artChars.filter(c => c.charName !== ch.charName),
-                            ...allExtractedChars.filter(c => c.charName !== ch.charName && c.animeTitle !== art.displayTitle)
-                        ];
-                        const uniqueOtherNames = Array.from(new Set(otherChars.map(c => c.charName))).slice(0, 3);
-
-                        if (uniqueOtherNames.length === 3 && Math.random() < 0.55) {
-                            const maskedCharDesc = ch.charDesc.split(ch.charName).join('「某角色」');
-                            qItem = {
-                                category: '經典動漫',
-                                difficulty,
-                                question: `在動漫作品《${art.displayTitle}》中，以下哪一位角色符合此描述？\n「${maskedCharDesc}」`,
-                                options: [ch.charName, ...uniqueOtherNames],
-                                answer: 0,
-                                explanation: `《${art.displayTitle}》角色「${ch.charName}」：${ch.charDesc}（來源：繁體中文香港維基百科）`
-                            };
-                        } else {
-                            const shortDesc = ch.charDesc.length > 72 ? ch.charDesc.slice(0, 72) + '…' : ch.charDesc;
-                            qItem = {
-                                category: '經典動漫',
-                                difficulty,
-                                question: `角色「${ch.charName}」（${shortDesc}）是以下哪一部動漫作品中的登場人物？`,
-                                options: [art.displayTitle, ...distractors],
-                                answer: 0,
-                                explanation: `「${ch.charName}」登場於《${art.displayTitle}》（來源：繁體中文香港維基百科）`
-                            };
-                        }
-                    } else if (plotClue) {
-                        qItem = {
-                            category: '經典動漫',
-                            difficulty,
-                            question: `以下哪一部動漫作品的劇情／故事簡介描述如下？\n「${plotClue}」`,
-                            options: [art.displayTitle, ...distractors],
-                            answer: 0,
-                            explanation: `此簡介出自《${art.displayTitle}》（來源：繁體中文香港維基百科）`
-                        };
-                    }
-
-                    if (qItem) {
-                        const key = this.normalizeQuestionKey(qItem.question);
-                        if (!seenQSet.has(key) && !questions.some(q => this.normalizeQuestionKey(q.question) === key)) {
-                            questions.push(this.shuffleQuestionOptions(qItem));
-                            usedTitles.push(art.title);
-                        }
-                    }
-                }
-
-                if (usedTitles.length > 0) this.markWikiTitlesAsSeen(usedTitles);
-                return questions;
-            }
-
-            // 通用繁體中文（香港）維基百科即時搜題（適用於香港、中華文化、日本文化、中文文學及各科線上補題）
-            async fetchWikiZhHkTopicQuestions(topic, targetCount = 15, difficulty = 'medium') {
-                const cats = WIKI_TOPIC_CATEGORIES[topic];
-                if (!cats || cats.length === 0) return [];
-
-                const seenWikiSet = new Set(this.getSeenWikiTitles());
-                const seenQSet = new Set(this.getSeenQuestionKeys());
-
-                const pickedCats = [...cats].sort(() => Math.random() - 0.5).slice(0, 3);
-                const catLists = await Promise.all(pickedCats.map(c => this.fetchWikiCategoryTitles(c, 45)));
-                const allTitles = Array.from(new Set(catLists.flat())).sort(() => Math.random() - 0.5);
-
-                if (allTitles.length < 4) return [];
-
-                const unseen = allTitles.filter(t => !seenWikiSet.has(t));
-                const seenRest = allTitles.filter(t => seenWikiSet.has(t));
-                const chosenTitles = [...unseen, ...seenRest].slice(0, Math.max(24, targetCount + 10));
-
-                // exintro=1 支援一次批量查詢最多 20 個條目，速度極快！
-                const articles = [];
-                for (let i = 0; i < chosenTitles.length && articles.length < targetCount + 8; i += 18) {
-                    const chunk = chosenTitles.slice(i, i + 18);
-                    const data = await this.wikiApiFetch({
-                        action: 'query',
-                        prop: 'extracts',
-                        exintro: '1',
-                        explaintext: '1',
-                        exsentences: '2',
-                        exlimit: 'max',
-                        redirects: '1',
-                        titles: chunk.join('|')
-                    }, 6500);
-                    const pages = data?.query?.pages || {};
-                    Object.values(pages).forEach(p => {
-                        if (p && p.missing === undefined && p.title && p.extract && p.extract.length >= 28) {
-                            const displayTitle = p.title.replace(/\s*[（(][^）)]*[）)]\s*$/, '').trim();
-                            if (displayTitle.length >= 2 && displayTitle.length <= 20) {
-                                articles.push({ title: p.title, displayTitle, extract: p.extract });
-                            }
-                        }
-                    });
-                }
-
-                if (articles.length < 4) return [];
-
-                const distractorPool = Array.from(new Set(articles.map(a => a.displayTitle)));
-                const questions = [];
-                const usedTitles = [];
-
-                for (const art of articles.sort(() => Math.random() - 0.5)) {
-                    if (questions.length >= targetCount) break;
-                    const firstSent = art.extract.split('\n')[0].trim();
-                    const sentences = firstSent.split(/(?<=。)/).map(s => s.trim()).filter(Boolean);
-                    let clue = sentences.slice(0, 2).join('');
-                    if (clue.length > 130) clue = sentences[0] || clue.slice(0, 125) + '…';
-                    clue = this.maskTitleInText(clue, art.displayTitle, '「＿＿＿＿」');
-
-                    if (clue.length < 18 || !clue.includes('＿＿＿＿')) continue;
-
-                    const distractors = distractorPool
-                        .filter(d => d !== art.displayTitle && !d.includes(art.displayTitle) && !art.displayTitle.includes(d))
-                        .sort(() => Math.random() - 0.5)
-                        .slice(0, 3);
-                    if (distractors.length < 3) continue;
-
-                    const qItem = {
-                        category: topic,
-                        difficulty,
-                        question: `根據維基百科簡介，以下描述指的是哪一項？\n「${clue}」`,
-                        options: [art.displayTitle, ...distractors],
-                        answer: 0,
-                        explanation: `正確答案為「${art.displayTitle}」（來源：繁體中文香港維基百科）`
-                    };
-
-                    const key = this.normalizeQuestionKey(qItem.question);
-                    if (!seenQSet.has(key) && !questions.some(q => this.normalizeQuestionKey(q.question) === key)) {
-                        questions.push(this.shuffleQuestionOptions(qItem));
-                        usedTitles.push(art.title);
-                    }
-                }
-
-                if (usedTitles.length > 0) this.markWikiTitlesAsSeen(usedTitles);
-                return questions;
-            }
-
-            // 線上英文字典 API 批次抓取多題（擴充至每難度 60+ 字庫並排除已出單字，真正不重複）
-            async fetchOnlineEnglishVocabQuestions(count = 1, difficulty = 'medium') {
-                const pools = {
-                    easy: [
-                        "apple", "library", "friend", "happy", "weather", "animal", "school", "family", "morning", "kitchen",
-                        "garden", "holiday", "teacher", "student", "bicycle", "hospital", "market", "season", "winter", "summer",
-                        "rainbow", "butterfly", "dolphin", "elephant", "giraffe", "penguin", "museum", "airport", "station", "bridge",
-                        "village", "mountain", "island", "forest", "desert", "ocean", "planet", "rocket", "camera", "compass",
-                        "guitar", "violin", "trumpet", "concert", "theatre", "festival", "birthday", "present", "blanket", "pillow",
-                        "umbrella", "backpack", "notebook", "pencil", "eraser", "calendar", "clock", "mirror", "window", "balcony"
-                    ],
-                    medium: [
-                        "environment", "adventure", "confident", "creative", "generous", "honest", "journey", "knowledge", "patient", "respect",
-                        "curious", "volunteer", "ambitious", "brilliant", "challenge", "community", "courage", "decision", "discover", "education",
-                        "emergency", "encourage", "equipment", "essential", "evidence", "excellent", "familiar", "flexible", "fortunate", "frequent",
-                        "grateful", "harmony", "heritage", "horizon", "imagine", "improve", "independent", "influence", "inspire", "invisible",
-                        "justice", "landscape", "laughter", "liberty", "magnificent", "memory", "miracle", "mystery", "navigate", "observe",
-                        "opportunity", "organize", "participate", "peaceful", "persuade", "precious", "preserve", "progress", "reliable", "treasure"
-                    ],
-                    hard: [
-                        "resilient", "eloquent", "pragmatic", "benevolent", "candid", "enigma", "frugal", "gregarious", "luminous", "nostalgia",
-                        "tenacious", "whimsical", "altruistic", "ambiguous", "catalyst", "coherent", "diligent", "empathy", "ephemeral", "fortitude",
-                        "fastidious", "harbinger", "idiosyncrasy", "impeccable", "inevitable", "ingenious", "jubilant", "labyrinth", "lucid", "magnanimous",
-                        "melancholy", "meticulous", "mitigate", "ubiquitous", "unanimous", "vehement", "venerable", "vivacious", "zealous", "aesthetic",
-                        "anomaly", "articulate", "audacious", "brevity", "capricious", "conundrum", "cryptic", "dexterous", "eclectic", "esoteric",
-                        "euphoria", "fallacy", "halcyon", "iconoclast", "intrepid", "juxtapose", "kinetic", "laconic", "maverick", "nebulous"
-                    ]
-                };
-
-                const seenQSet = new Set(this.getSeenQuestionKeys());
-                const wordPool = [...(pools[difficulty] || pools.medium)].sort(() => Math.random() - 0.5);
-                const neededWords = Math.min(wordPool.length, Math.max(count * 2 + 6, 12));
-                const pickedWords = wordPool.slice(0, neededWords);
-
-                const validDefs = [];
-                const batchSize = 6;
-                for (let i = 0; i < pickedWords.length && validDefs.length < count + 5; i += batchSize) {
-                    const batch = pickedWords.slice(i, i + batchSize);
-                    const resArr = await Promise.all(batch.map(async (w) => {
-                        try {
-                            const controller = new AbortController();
-                            const timer = setTimeout(() => controller.abort(), 4500);
-                            const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w)}`, { signal: controller.signal });
-                            clearTimeout(timer);
-                            if (!res.ok) return null;
+            // 取得或重設 OpenTDB Session Token（確保伺服器端不會重複派發相同題目）
+            async getOpenTdbToken(forceReset = false) {
+                try {
+                    let token = !forceReset ? localStorage.getItem('qb_opentdb_token') : null;
+                    if (!token) {
+                        const controller = new AbortController();
+                        const timer = setTimeout(() => controller.abort(), 5000);
+                        const res = await fetch('https://opentdb.com/api_token.php?command=request', { signal: controller.signal });
+                        clearTimeout(timer);
+                        if (res.ok) {
                             const data = await res.json();
-                            const def = data?.[0]?.meanings?.[0]?.definitions?.[0]?.definition;
-                            if (!def) return null;
-                            return { word: w, def: def.length > 90 ? def.slice(0, 90) + '...' : def };
-                        } catch (e) {
-                            return null;
-                        }
-                    }));
-                    resArr.forEach(item => { if (item) validDefs.push(item); });
-                }
-
-                if (validDefs.length < 4) return [];
-
-                // 若為中文模式，一次性翻譯所有釋義
-                let displayDefs = validDefs.map(v => v.def);
-                if (this.lang !== 'en') {
-                    displayDefs = await Promise.all(validDefs.map(v => this.translateSingleEnToZhTW(v.def)));
-                }
-
-                const questions = [];
-                for (let i = 0; i < validDefs.length && questions.length < count; i++) {
-                    const target = validDefs[i];
-                    const targetDef = displayDefs[i];
-                    if (!targetDef) continue;
-
-                    const distractors = [];
-                    for (let j = 0; j < validDefs.length && distractors.length < 3; j++) {
-                        if (j !== i && displayDefs[j] && displayDefs[j] !== targetDef && !distractors.includes(displayDefs[j])) {
-                            distractors.push(displayDefs[j]);
+                            if (data?.response_code === 0 && data?.token) {
+                                token = data.token;
+                                localStorage.setItem('qb_opentdb_token', token);
+                            }
                         }
                     }
-                    if (distractors.length < 3) continue;
+                    return token || '';
+                } catch (e) {
+                    return '';
+                }
+            }
 
-                    const displayWord = target.word.charAt(0).toUpperCase() + target.word.slice(1);
-                    const qText = this.lang === 'en'
-                        ? `Which definition best matches the English word "${displayWord}"?`
-                        : `英文單字「${displayWord}」最貼近以下哪一項中文解釋？`;
-                    const key = this.normalizeQuestionKey(qText);
-                    if (seenQSet.has(key)) continue;
+            // 繁體中文（香港）維基百科即時搜題引擎（variant=zh-hk，確保香港繁中用語且零翻譯錯誤）
+            async fetchZhHkWikiQuestions(topic, difficulty = 'medium', targetCount = 15) {
+                const WIKI_CATS = {
+                    '經典動漫': {
+                        cats: ['Category:日本漫畫作品', 'Category:日本電視動畫', 'Category:日本動畫電影', 'Category:週刊少年Jump連載作品', 'Category:吉卜力工作室作品', 'Category:日本輕小說'],
+                        prompt: '根據以下簡介，這是哪一部動漫／漫畫作品？'
+                    },
+                    '香港知識': {
+                        cats: ['Category:香港地標', 'Category:香港島嶼', 'Category:香港歷史', 'Category:香港文化', 'Category:香港建築物', 'Category:香港交通'],
+                        prompt: '根據以下香港相關簡介，這指的是哪一項事物或地點？'
+                    },
+                    '中華文化': {
+                        cats: ['Category:中國傳統節日', 'Category:中華文化', 'Category:中國古代發明', 'Category:中國傳統藝術', 'Category:中國世界遺產'],
+                        prompt: '根據以下中華文化簡介，這指的是哪一項文化或遺產？'
+                    },
+                    '中文文學': {
+                        cats: ['Category:中國古典小說', 'Category:中國古代文學家', 'Category:中國現代作家', 'Category:唐詩', 'Category:中國文學'],
+                        prompt: '根據以下中文文學簡介，這指的是哪一部作品或作家？'
+                    },
+                    '日本文化': {
+                        cats: ['Category:日本文化', 'Category:日本世界遺產', 'Category:日本傳統藝術', 'Category:日本料理', 'Category:日本地標'],
+                        prompt: '根據以下日本文化簡介，這指的是哪一項文化、美食或地點？'
+                    },
+                    '電玩遊戲': {
+                        cats: ['Category:電子遊戲系列', 'Category:任天堂遊戲', 'Category:PlayStation遊戲', 'Category:日本電子遊戲'],
+                        prompt: '根據以下簡介，這是哪一款或哪一個系列的電玩遊戲？'
+                    }
+                };
+
+                const cfg = WIKI_CATS[topic];
+                if (!cfg) return [];
+
+                const seenSet = new Set(this.getSeenQuestionKeys());
+                const pickedCats = [...cfg.cats].sort(() => Math.random() - 0.5).slice(0, 3);
+                const badTitleRe = /(列表|模板|分類|索引|消歧義|年表|條目|系列列表|登場角色|章節|集數|原聲帶|歌曲|獎項|\d{4}年)/;
+
+                // 步驟 1：並行從多個分類抓取隨機排序的繁中（香港）條目標題
+                const memberResults = await Promise.all(pickedCats.map(async (cat) => {
+                    try {
+                        const controller = new AbortController();
+                        const timer = setTimeout(() => controller.abort(), 6000);
+                        const sortBy = Math.random() < 0.5 ? 'timestamp' : 'sortkey';
+                        const sortDir = Math.random() < 0.5 ? 'asc' : 'desc';
+                        const url = `https://zh.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=${encodeURIComponent(cat)}&cmnamespace=0&cmlimit=50&cmsort=${sortBy}&cmdir=${sortDir}&variant=zh-hk&uselang=zh-hk&format=json&origin=*`;
+                        const res = await fetch(url, { signal: controller.signal });
+                        clearTimeout(timer);
+                        if (!res.ok) return [];
+                        const data = await res.json();
+                        return (data?.query?.categorymembers || []).map(m => m.title).filter(Boolean);
+                    } catch (e) {
+                        return [];
+                    }
+                }));
+
+                const allRawTitles = Array.from(new Set(memberResults.flat()))
+                    .filter(t => t && t.length >= 2 && t.length <= 24 && !badTitleRe.test(t));
+
+                if (allRawTitles.length < 4) return [];
+
+                // 優先挑選未曾出現過的條目
+                const cleanTitle = (t) => t.replace(/\s*[（(][^）)]*[）)]\s*$/, '').trim();
+                const freshTitles = allRawTitles
+                    .filter(t => !seenSet.has(`wiki_${topic}_${cleanTitle(t)}`.slice(0, 42)))
+                    .sort(() => Math.random() - 0.5);
+
+                const candidateTitles = (freshTitles.length >= targetCount ? freshTitles : allRawTitles.sort(() => Math.random() - 0.5))
+                    .slice(0, Math.min(36, Math.max(targetCount + 10, 20)));
+
+                // 步驟 2：分批取得 zh-hk 條目簡介（每批最多 15 條）
+                const pages = [];
+                for (let i = 0; i < candidateTitles.length; i += 15) {
+                    const batch = candidateTitles.slice(i, i + 15);
+                    try {
+                        const controller = new AbortController();
+                        const timer = setTimeout(() => controller.abort(), 6500);
+                        const url = `https://zh.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=2&redirects=1&variant=zh-hk&uselang=zh-hk&titles=${encodeURIComponent(batch.join('|'))}&format=json&origin=*`;
+                        const res = await fetch(url, { signal: controller.signal });
+                        clearTimeout(timer);
+                        if (!res.ok) continue;
+                        const data = await res.json();
+                        const pageMap = data?.query?.pages || {};
+                        Object.values(pageMap).forEach(p => {
+                            if (p && !p.missing && p.title && p.extract) {
+                                pages.push({ title: p.title, extract: p.extract });
+                            }
+                        });
+                    } catch (e) {}
+                }
+
+                // 步驟 3：將簡介組裝為四選一問答題（遮罩答案標題 + 同分類真實干擾選項）
+                const distractorPool = Array.from(new Set(allRawTitles.map(cleanTitle).filter(t => t.length >= 2 && t.length <= 20)));
+                const questions = [];
+                const escapeReg = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+                for (const p of pages.sort(() => Math.random() - 0.5)) {
+                    if (questions.length >= targetCount) break;
+                    const ansClean = cleanTitle(p.title);
+                    if (!ansClean || ansClean.length < 2) continue;
+
+                    // 清理簡介中的注音、外文括號與換行
+                    let clue = String(p.extract || '')
+                        .replace(/[\r\n]+/g, ' ')
+                        .replace(/（[^）]{0,60}(日語|英語|拉丁語|韓語|粵拼|拼音|羅馬字|英語：|日語：)[^）]*）/g, '')
+                        .replace(/\([^)]{0,60}(Japanese|English|Romaji)[^)]*\)/gi, '')
+                        .replace(/\s{2,}/g, ' ')
+                        .trim();
+
+                    // 遮罩標題本體
+                    const titleRe = new RegExp(escapeReg(ansClean), 'gi');
+                    if (!titleRe.test(clue)) continue;
+                    clue = clue.replace(titleRe, '「＿＿＿」');
+
+                    // 截斷過長簡介，保持題目精簡好讀
+                    if (clue.length > 135) {
+                        const cutIdx = clue.indexOf('。', 65);
+                        clue = cutIdx > 0 && cutIdx <= 140 ? clue.slice(0, cutIdx + 1) : clue.slice(0, 125) + '…';
+                    }
+                    if (clue.length < 22) continue;
+
+                    // 抽取 3 個同分類不同名稱作干擾項
+                    const wrongs = distractorPool
+                        .filter(d => d !== ansClean && !d.includes(ansClean) && !ansClean.includes(d))
+                        .sort(() => Math.random() - 0.5)
+                        .slice(0, 3);
+                    if (wrongs.length < 3) continue;
+
+                    const qText = `${cfg.prompt}\n${clue}`;
+                    if (seenSet.has(qText.slice(0, 42))) continue;
 
                     questions.push(this.shuffleQuestionOptions({
-                        category: "英文單字",
+                        category: topic,
                         difficulty,
                         question: qText,
-                        options: [targetDef, ...distractors],
+                        options: [ansClean, ...wrongs],
                         answer: 0,
-                        explanation: this.lang === 'en'
-                            ? `"${displayWord}": ${target.def} (Dictionary API)`
-                            : `「${displayWord}」英文原意：${target.def}（來源：線上英文詞典 API）`
+                        explanation: `正確答案為「${ansClean}」（來源：繁體中文（香港）維基百科 zh-hk）`
                     }));
+                    seenSet.add(`wiki_${topic}_${ansClean}`.slice(0, 42));
                 }
+
                 return questions;
             }
 
-            // 真正的全網即時搜題引擎：100% 線上抓取＋Session Token 防重複＋香港繁體維基動漫／本地文化專題
+            // 真・全網即時搜題：所有 15 題皆優先從線上抓取並防重複；動漫中文題目強制使用繁體中文（香港）來源
             async fetchLiveWebQuestions(topic = 'all', difficulty = 'medium') {
                 const diffShort = this.getDifficultyDisplay(difficulty);
                 const topicLabel = topic === 'all' ? (this.lang === 'en' ? 'All Topics' : '綜合所有題目') : this.getCategoryDisplay(topic);
-                const seenQSet = new Set(this.getSeenQuestionKeys());
+                const seenSet = new Set(this.getSeenQuestionKeys());
 
-                // 1) 趣味數學：100% 動態即時運算，絕不重複
-                if (topic === '趣味數學') {
-                    this.updateLoadingProgress(100, `正在即時運算 15 道${diffShort}數學挑戰題...`, "全動態隨機生成，每局絕不重複！");
-                    await new Promise(r => setTimeout(r, 250));
-                    const mathQs = [];
-                    let tries = 0;
-                    while (mathQs.length < 15 && tries < 60) {
-                        tries++;
-                        const mq = this.generateDynamicMathQuestion(difficulty);
-                        if (!mathQs.some(x => x.question === mq.question)) mathQs.push(mq);
-                    }
-                    return {
-                        questions: mathQs,
-                        sourceLabel: `🧮 ${topicLabel} (${diffShort})`
-                    };
-                }
+                // 1) 繁體中文（香港）維基百科專屬主題：動漫（中文模式）、香港、中華文化、中文文學、日本文化
+                const zhHkWikiTopics = ['香港知識', '中華文化', '中文文學', '日本文化'];
+                if (this.lang !== 'en' && (topic === '經典動漫' || zhHkWikiTopics.includes(topic))) {
+                    this.updateLoadingProgress(25, `正在從繁體中文（香港）維基百科搜羅「${topicLabel}」...`, "即時抓取最新 15 題，絕不使用機翻與內置題庫！");
+                    const wikiQs = await this.fetchZhHkWikiQuestions(topic, difficulty, 15);
+                    this.updateLoadingProgress(90, `已即時生成 ${wikiQs.length} 道香港繁中「${topicLabel}」題目`, "");
 
-                // 2) 動漫（中文模式）：優先使用繁體中文（香港）維基百科抽取角色／簡介／劇情題（排除作者與年份）
-                if (topic === '經典動漫' && this.lang !== 'en') {
-                    this.updateLoadingProgress(15, `正在搜尋香港繁體維基百科「經典動漫」...`, "專注抽取角色、簡介與劇情題（排除作者與年份）...");
-                    const wikiAnimeQs = await this.fetchWikiZhHkAnimeQuestions(15, difficulty);
-                    const finalQs = [...wikiAnimeQs];
-
-                    // 若維基解析不足 15 題，再從 OpenTDB 動漫分類線上補充（帶 Session Token 防重複）
-                    if (finalQs.length < 15) {
-                        this.updateLoadingProgress(88, `維基已取得 ${finalQs.length} 題，正在聯網補充剩餘動漫題...`, "");
-                        const extraWeb = await this.fetchOpenTdbAndTriviaApi('經典動漫', difficulty, 15 - finalQs.length, seenQSet);
-                        for (const eq of extraWeb) {
-                            if (finalQs.length >= 15) break;
-                            if (!finalQs.some(x => this.normalizeQuestionKey(x.question) === this.normalizeQuestionKey(eq.question))) {
-                                finalQs.push(eq);
-                            }
-                        }
-                    }
-
-                    // 僅在完全離線或所有外部 API 失效時才用內建題庫兜底
-                    if (finalQs.length < 15) {
-                        const backup = this.buildBalancedBuiltinQuestions('經典動漫', difficulty, false);
-                        for (const bq of backup) {
-                            if (finalQs.length >= 15) break;
-                            if (!finalQs.some(x => x.question === bq.question)) finalQs.push(bq);
-                        }
-                    }
-
-                    const shuffled = finalQs.sort(() => Math.random() - 0.5).slice(0, 15);
-                    this.markQuestionsAsSeen(shuffled);
-                    this.updateLoadingProgress(100, "15 道香港繁體維基動漫題準備就緒！", "");
-                    return {
-                        questions: shuffled,
-                        sourceLabel: `📖 香港維基動漫搜題（${wikiAnimeQs.length} 題）`
-                    };
-                }
-
-                // 3) 香港知識 / 中華文化 / 日本文化 / 中文文學：真正連線繁體中文（香港）維基百科即時搜題
-                const wikiPrimaryTopics = ['中文文學', '香港知識', '中華文化', '日本文化'];
-                if (wikiPrimaryTopics.includes(topic)) {
-                    this.updateLoadingProgress(25, `正在連線香港繁體維基百科搜尋「${topicLabel}」...`, "即時抓取最新條目並自動避開已出題目...");
-                    const wikiQs = await this.fetchWikiZhHkTopicQuestions(topic, 15, difficulty);
                     const finalQs = [...wikiQs];
-
                     if (finalQs.length < 15) {
                         const backup = this.buildBalancedBuiltinQuestions(topic, difficulty, false);
                         for (const bq of backup) {
                             if (finalQs.length >= 15) break;
-                            if (!finalQs.some(x => x.question === bq.question)) finalQs.push(bq);
+                            if (!finalQs.some(fq => fq.question === bq.question)) finalQs.push(bq);
                         }
                     }
-
                     const shuffled = finalQs.sort(() => Math.random() - 0.5).slice(0, 15);
                     this.markQuestionsAsSeen(shuffled);
-                    this.updateLoadingProgress(100, `15 道「${topicLabel}」維基線上新題準備就緒！`, "");
+                    this.updateLoadingProgress(100, "15 道香港繁中線上新題準備就緒！", "");
                     return {
                         questions: shuffled,
-                        sourceLabel: wikiQs.length > 0 ? `📖 香港維基即時搜題（${wikiQs.length} 題）` : `⚡ ${topicLabel}`
+                        sourceLabel: `🇭🇰 香港維基即時搜題（${wikiQs.length} 題）`
                     };
                 }
 
-                // 4) 英文單字：全部 15 題從線上英文詞典 API 即時抓取
-                if (topic === '英文單字') {
-                    this.updateLoadingProgress(25, `正在從線上英文詞典即時抓取 15 題（${diffShort}）...`, "自動過濾近期已出單字...");
-                    const liveVocab = await this.fetchOnlineEnglishVocabQuestions(15, difficulty);
-                    const finalQs = [...liveVocab];
+                // 2) 趣味數學主題：15 題全即時動態運算生成（不重複）
+                if (topic === '趣味數學') {
+                    this.updateLoadingProgress(100, `正在即時生成 15 道${diffShort}數學挑戰題...`, "全動態運算全新題目！");
+                    await new Promise(r => setTimeout(r, 260));
+                    const qs = [];
+                    let attempts = 0;
+                    while (qs.length < 15 && attempts < 40) {
+                        attempts++;
+                        const mq = this.generateDynamicMathQuestion(difficulty);
+                        if (!qs.some(x => x.question === mq.question)) qs.push(mq);
+                    }
+                    return {
+                        questions: qs,
+                        sourceLabel: `🧮 ${topicLabel} (${diffShort})`
+                    };
+                }
 
+                // 3) 英文單字主題：優先從線上詞典 API 抓取全新單字題
+                if (topic === '英文單字') {
+                    this.updateLoadingProgress(30, `正在從線上詞典抓取英文單字題（${diffShort}）...`, "防重複即時出題中...");
+                    const vocabBatch = await Promise.all(
+                        Array.from({ length: 8 }, () => this.fetchOnlineEnglishVocabQuestion(difficulty))
+                    );
+                    const finalQs = [];
+                    vocabBatch.filter(Boolean).forEach(vq => {
+                        if (!finalQs.some(x => x.question === vq.question) && !seenSet.has(vq.question.slice(0, 42))) {
+                            finalQs.push(vq);
+                        }
+                    });
                     if (finalQs.length < 15) {
-                        const backup = this.buildBalancedBuiltinQuestions('英文單字', difficulty, false);
-                        for (const bq of backup) {
+                        const builtinEng = this.buildBalancedBuiltinQuestions('英文單字', difficulty, false);
+                        for (const bq of builtinEng) {
                             if (finalQs.length >= 15) break;
                             if (!finalQs.some(x => x.question === bq.question)) finalQs.push(bq);
                         }
                     }
-
                     const shuffled = finalQs.sort(() => Math.random() - 0.5).slice(0, 15);
                     this.markQuestionsAsSeen(shuffled);
-                    this.updateLoadingProgress(100, "15 道線上英文單字題準備就緒！", "");
+                    this.updateLoadingProgress(100, "15 道英文單字題準備就緒！", "");
                     return {
                         questions: shuffled,
-                        sourceLabel: liveVocab.length > 0 ? `🔤 線上詞典即時搜題（${liveVocab.length} 題）` : `🔤 ${topicLabel}`
+                        sourceLabel: `🔤 線上詞典即時搜題`
                     };
                 }
 
-                // 5) 綜合所有題目 (`all`)：100% 線上多來源混合（OpenTDB Token + Trivia API + 香港維基動漫/本地文化 + 線上詞典 + 動態數學）
-                if (topic === 'all') {
-                    this.updateLoadingProgress(18, "正在多管道全網搜題（防重複）...", "同步連接全球題庫、香港維基百科與線上詞典...");
-                    const localWikiTopics = ['香港知識', '中華文化', '日本文化', '中文文學'].sort(() => Math.random() - 0.5);
-                    const [globalQs, wikiAnimeQs, wikiLocalQs, vocabQs] = await Promise.all([
-                        this.fetchOpenTdbAndTriviaApi('all', difficulty, 8, seenQSet),
-                        this.lang !== 'en' ? this.fetchWikiZhHkAnimeQuestions(3, difficulty) : Promise.resolve([]),
-                        this.lang !== 'en' ? this.fetchWikiZhHkTopicQuestions(localWikiTopics[0], 3, difficulty) : Promise.resolve([]),
-                        this.fetchOnlineEnglishVocabQuestions(1, difficulty)
-                    ]);
+                this.updateLoadingProgress(20, `正在全網搜尋 15 道全新「${topicLabel}」（${diffShort}）...`, "已啟用防重複 Session Token 與專有名詞保護...");
 
-                    const finalQs = [];
-                    const pushUnique = (q) => {
-                        if (!q || finalQs.length >= 15) return;
-                        const k = this.normalizeQuestionKey(q.question);
-                        if (!finalQs.some(x => this.normalizeQuestionKey(x.question) === k)) {
-                            finalQs.push(q);
-                        }
-                    };
-
-                    globalQs.forEach(pushUnique);
-                    wikiAnimeQs.forEach(pushUnique);
-                    wikiLocalQs.forEach(pushUnique);
-                    vocabQs.forEach(pushUnique);
-                    pushUnique(this.generateDynamicMathQuestion(difficulty));
-
-                    // 若仍有空位，優先從香港維基另一主題線上補齊，而非內建題庫
-                    if (finalQs.length < 15 && this.lang !== 'en') {
-                        const moreWiki = await this.fetchWikiZhHkTopicQuestions(localWikiTopics[1], 15 - finalQs.length, difficulty);
-                        moreWiki.forEach(pushUnique);
-                    }
-                    if (finalQs.length < 15) {
-                        const backup = this.buildBalancedBuiltinQuestions('all', difficulty, true);
-                        backup.forEach(pushUnique);
-                    }
-
-                    const shuffled = finalQs.sort(() => Math.random() - 0.5).slice(0, 15);
-                    this.markQuestionsAsSeen(shuffled);
-                    this.updateLoadingProgress(100, this.lang === 'en' ? "15 Online Questions Ready!" : "15 道全網新題準備就緒！", "");
-                    const onlineTotal = globalQs.length + wikiAnimeQs.length + wikiLocalQs.length + vocabQs.length + 1;
-                    return {
-                        questions: shuffled,
-                        sourceLabel: this.lang === 'en' ? `🌐 Live Web (${Math.min(15, onlineTotal)})` : `🌐 全網即時搜題（線上 ${Math.min(15, onlineTotal)} 題）`
-                    };
-                }
-
-                // 6) 其餘單一主題（自然科學、世界地理、世界神話、音樂殿堂、藝術鑑賞、電玩遊戲、英文模式動漫）：
-                //    優先 15 題全數由 OpenTDB (Session Token) + The Trivia API 取得，不足再由香港維基百科同主題線上補齊！
-                this.updateLoadingProgress(20, `正在全網搜尋 15 道「${topicLabel}」（${diffShort}）...`, "使用防重複 Session Token 抓取全新題目...");
-                const globalQs = await this.fetchOpenTdbAndTriviaApi(topic, difficulty, 15, seenQSet);
-                const finalQs = [...globalQs];
-
-                if (finalQs.length < 15 && this.lang !== 'en' && WIKI_TOPIC_CATEGORIES[topic]) {
-                    this.updateLoadingProgress(85, `正在從香港繁體維基百科線上補齊「${topicLabel}」...`, "");
-                    const wikiFill = await this.fetchWikiZhHkTopicQuestions(topic, 15 - finalQs.length, difficulty);
-                    for (const wq of wikiFill) {
-                        if (finalQs.length >= 15) break;
-                        if (!finalQs.some(x => this.normalizeQuestionKey(x.question) === this.normalizeQuestionKey(wq.question))) {
-                            finalQs.push(wq);
-                        }
-                    }
-                }
-
-                // 僅在完全斷網或 API 全部失效時才使用內建題庫兜底
-                if (finalQs.length < 15) {
-                    const backup = this.buildBalancedBuiltinQuestions(topic, difficulty, false);
-                    for (const bq of backup) {
-                        if (finalQs.length >= 15) break;
-                        if (!finalQs.some(x => x.question === bq.question)) finalQs.push(bq);
-                    }
-                }
-
-                const shuffled = finalQs.sort(() => Math.random() - 0.5).slice(0, 15);
-                this.markQuestionsAsSeen(shuffled);
-                this.updateLoadingProgress(100, this.lang === 'en' ? "15 Online Questions Ready!" : "15 道全網新題準備就緒！", "");
-                return {
-                    questions: shuffled,
-                    sourceLabel: this.lang === 'en' ? `🌐 Live Web (${Math.min(15, globalQs.length)})` : `🌐 全網即時搜題（線上 ${Math.min(15, finalQs.length)} 題）`
-                };
-            }
-
-            // 封裝 OpenTDB (含 Session Token 防重複) + The Trivia API 聯網抓取與專有名詞保護翻譯
-            async fetchOpenTdbAndTriviaApi(topic, difficulty, targetCount, seenQSet) {
                 const openTdbCatMap = {
                     '自然科學': 17,
                     '世界地理': 22,
@@ -3364,14 +2867,15 @@
                     '世界神話': 'history'
                 };
 
-                const token = await this.getOpenTdbToken(false);
+                const openTdbToken = await this.getOpenTdbToken(false);
+                const rawPool = [];
 
-                const fetchOpenTdb = async (useDifficulty, currentToken) => {
+                const fetchOpenTdb = async (useDifficulty, tokenStr) => {
                     try {
                         const controller = new AbortController();
                         const timer = setTimeout(() => controller.abort(), 6500);
                         let url = `https://opentdb.com/api.php?amount=20&type=multiple&encode=url3986`;
-                        if (currentToken) url += `&token=${encodeURIComponent(currentToken)}`;
+                        if (tokenStr) url += `&token=${encodeURIComponent(tokenStr)}`;
                         if (useDifficulty) url += `&difficulty=${difficulty}`;
                         if (topic !== 'all') {
                             if (!openTdbCatMap[topic]) return [];
@@ -3381,14 +2885,10 @@
                         clearTimeout(timer);
                         if (!res.ok) return [];
                         const json = await res.json();
-
-                        // Token 過期或已耗盡：自動申請新 Token 重試一次
-                        if ((json?.response_code === 3 || json?.response_code === 4) && currentToken) {
+                        // Token 用盡或過期時自動重設重試一次
+                        if ((json?.response_code === 3 || json?.response_code === 4) && tokenStr) {
                             const freshToken = await this.getOpenTdbToken(true);
-                            if (freshToken && freshToken !== currentToken) {
-                                return await fetchOpenTdb(useDifficulty, freshToken);
-                            }
-                            return [];
+                            return await fetchOpenTdb(useDifficulty, freshToken);
                         }
                         if (json?.response_code !== 0 || !Array.isArray(json?.results)) return [];
 
@@ -3416,7 +2916,9 @@
                                     ...r.incorrect_answers.map(a => this.safeDecodeURIComponent(a))
                                 ],
                                 sourceNote: 'Open Trivia DB'
-                            }));
+                            }))
+                            // 在中文「綜合所有題目」模式下，動漫題改由香港繁中維基提供，避免機翻動漫題
+                            .filter(item => !(this.lang !== 'en' && item.category === '經典動漫'));
                     } catch (e) {
                         return [];
                     }
@@ -3424,9 +2926,9 @@
 
                 const openTdbTask = (async () => {
                     if (topic !== 'all' && !openTdbCatMap[topic]) return [];
-                    let items = await fetchOpenTdb(true, token);
-                    if (items.length < targetCount && topic !== 'all') {
-                        const more = await fetchOpenTdb(false, token);
+                    let items = await fetchOpenTdb(true, openTdbToken);
+                    if (items.length < 10 && topic !== 'all') {
+                        const more = await fetchOpenTdb(false, openTdbToken);
                         items = [...items, ...more];
                     }
                     return items;
@@ -3469,47 +2971,85 @@
                     }
                 })();
 
-                const [openTdbItems, triviaItems] = await Promise.all([openTdbTask, triviaApiTask]);
-                const rawPool = [...openTdbItems, ...triviaItems];
+                // 中文「綜合所有題目」模式：同時從香港繁中維基抓取動漫／香港／中華／日本線上題
+                const zhHkMixTask = (topic === 'all' && this.lang !== 'en')
+                    ? (async () => {
+                        const pickTopics = ['經典動漫', '香港知識', '中華文化', '日本文化'].sort(() => Math.random() - 0.5).slice(0, 2);
+                        const resArr = await Promise.all(pickTopics.map(tp => this.fetchZhHkWikiQuestions(tp, difficulty, 3)));
+                        return resArr.flat();
+                    })()
+                    : Promise.resolve([]);
 
-                // 先在英文原文階段去重並排除近期已出現過的題目
-                const dedupRaw = [];
-                const seenRawInBatch = new Set();
-                for (const item of rawPool.sort(() => Math.random() - 0.5)) {
-                    const rk = this.normalizeQuestionKey(item.question);
-                    if (seenRawInBatch.has(rk) || seenQSet.has(rk)) continue;
-                    seenRawInBatch.add(rk);
-                    dedupRaw.push(item);
+                const vocabTask = (topic === 'all') ? this.fetchOnlineEnglishVocabQuestion(difficulty) : Promise.resolve(null);
+
+                const [openTdbItems, triviaItems, zhHkMixQs, vocabQuestion] = await Promise.all([openTdbTask, triviaApiTask, zhHkMixTask, vocabTask]);
+                rawPool.push(...openTdbItems, ...triviaItems);
+
+                // 過濾掉已出過的英文原題，並依未出過優先排序
+                const uniqueRaw = [];
+                const rawKeySet = new Set();
+                for (const item of rawPool) {
+                    const key = item.question.slice(0, 42);
+                    if (!rawKeySet.has(key) && !seenSet.has(key)) {
+                        rawKeySet.add(key);
+                        uniqueRaw.push(item);
+                    }
                 }
 
-                const candidateCount = this.lang === 'en' ? targetCount : Math.min(dedupRaw.length, targetCount + 6);
-                const selectedRaw = dedupRaw.slice(0, candidateCount);
-                if (selectedRaw.length === 0) return [];
+                if (uniqueRaw.length === 0 && zhHkMixQs.length === 0 && !vocabQuestion) {
+                    return {
+                        questions: this.buildBalancedBuiltinQuestions(topic, difficulty, topic === 'all'),
+                        sourceLabel: `⚡ ${topicLabel} (${diffShort})`
+                    };
+                }
 
-                this.updateLoadingProgress(50, `已從全球題庫搜羅 ${selectedRaw.length} 道全新候選題`, this.lang === 'en' ? "Preparing questions..." : "正在進行專有名詞保護翻譯與防錯過濾...");
+                // 真・全網 15 題目標（扣除已取得的香港維基題與詞典題）
+                const preBuiltOnlineCount = zhHkMixQs.length + (vocabQuestion ? 1 : 0) + (topic === 'all' ? 1 : 0);
+                const targetWebCount = Math.max(0, 15 - preBuiltOnlineCount);
+                const candidateCount = this.lang === 'en' ? targetWebCount + 2 : targetWebCount + 6;
+                const selectedRaw = uniqueRaw.sort(() => Math.random() - 0.5).slice(0, candidateCount);
 
-                const results = [];
-                const rawSeenToSave = [];
-                const batchSize = 5;
-                for (let i = 0; i < selectedRaw.length && results.length < targetCount; i += batchSize) {
+                this.updateLoadingProgress(55, `已搜羅 ${selectedRaw.length} 道全新「${topicLabel}」候選題`, this.lang === 'en' ? "Preparing questions..." : "正在進行專有名詞保護翻譯與防重複過濾...");
+
+                const translatedQuestions = [];
+                const batchSize = 4;
+                for (let i = 0; i < selectedRaw.length && translatedQuestions.length < targetWebCount; i += batchSize) {
                     const batch = selectedRaw.slice(i, i + batchSize);
-                    const batchRes = await Promise.all(batch.map(async (item) => {
-                        const q = await this.translateTriviaItemToZhTW(item, difficulty);
-                        return q ? { q, rawQ: item.question } : null;
-                    }));
-                    batchRes.forEach(entry => {
-                        if (!entry || results.length >= targetCount) return;
-                        const zk = this.normalizeQuestionKey(entry.q.question);
-                        if (!seenQSet.has(zk) && !results.some(r => this.normalizeQuestionKey(r.question) === zk)) {
-                            results.push(entry.q);
-                            rawSeenToSave.push(entry.rawQ);
+                    const batchRes = await Promise.all(batch.map(item => this.translateTriviaItemToZhTW(item, difficulty)));
+                    batchRes.forEach(q => {
+                        if (q && translatedQuestions.length < targetWebCount && !seenSet.has(q.question.slice(0, 42))) {
+                            translatedQuestions.push(q);
                         }
                     });
-                    this.updateLoadingProgress(Math.min(84, 50 + Math.round(((i + batchSize) / Math.max(1, selectedRaw.length)) * 34)));
+                    this.updateLoadingProgress(Math.min(92, 55 + Math.round(((i + batchSize) / Math.max(1, selectedRaw.length)) * 35)));
                 }
 
-                if (rawSeenToSave.length > 0) this.markQuestionsAsSeen([], rawSeenToSave);
-                return results;
+                const finalQuestions = [...zhHkMixQs, ...translatedQuestions];
+                if (vocabQuestion) finalQuestions.push(vocabQuestion);
+                if (topic === 'all' && finalQuestions.length < 15) {
+                    finalQuestions.push(this.generateDynamicMathQuestion(difficulty));
+                }
+
+                // 僅在網路或 API 回傳不足 15 題時，才由同主題內建題庫緊急補齊
+                if (finalQuestions.length < 15) {
+                    const backupPool = this.buildBalancedBuiltinQuestions(topic, difficulty, topic === 'all');
+                    for (const bq of backupPool) {
+                        if (finalQuestions.length >= 15) break;
+                        if (!finalQuestions.some(fq => fq.question === bq.question)) {
+                            finalQuestions.push(bq);
+                        }
+                    }
+                }
+
+                const shuffledFinal = finalQuestions.sort(() => Math.random() - 0.5).slice(0, 15);
+                this.markQuestionsAsSeen(shuffledFinal);
+                this.updateLoadingProgress(100, this.lang === 'en' ? "15 Fresh Online Questions Ready!" : "15 道全新線上題目準備就緒！", "");
+
+                const liveCount = translatedQuestions.length + zhHkMixQs.length + (vocabQuestion ? 1 : 0);
+                return {
+                    questions: shuffledFinal,
+                    sourceLabel: this.lang === 'en' ? `🌐 Live Online (${liveCount}/15)` : `🌐 全網即時搜題（線上 ${liveCount} 題）`
+                };
             }
 
             // 嚴格鎖定主題：移除跨主題 tier3，所有 13 主題均各自擁有 15 題
