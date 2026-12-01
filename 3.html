@@ -2739,7 +2739,8 @@
                     const seenSet = new Set(this.getSeenQuestionKeys());
                     const isEn = this.lang === 'en';
 
-                    // 將動漫標題優先對應到香港繁中譯名表
+                    // 嚴格遵守語言優先序（中文模式）：1. 繁體中文（香港譯名表） -> 2. 日文原名（native），絕不回退英文/羅馬字
+                    const hasCJKOrKana = (s) => /[\u4e00-\u9fff\u3040-\u30ff]/.test(String(s || ''));
                     const resolveAnimeTitle = (m) => {
                         const candidates = [m.title.english, m.title.romaji].filter(Boolean);
                         if (!isEn) {
@@ -2747,6 +2748,11 @@
                                 const hit = GLOSSARY_EXACT_MAP.get(c.toLowerCase());
                                 if (hit) return hit.replace(/^《|》$/g, '');
                             }
+                            // 其次取日文原名（含漢字或假名），避免出現英文作品名
+                            if (m.title.native && hasCJKOrKana(m.title.native)) {
+                                return m.title.native.trim();
+                            }
+                            return '';
                         }
                         return m.title.english || m.title.romaji || m.title.native || '';
                     };
@@ -2757,8 +2763,9 @@
                         if (!isEn) {
                             const hit = GLOSSARY_EXACT_MAP.get(full.toLowerCase());
                             if (hit) return hit;
-                            // 若日文原名本身包含漢字（常見於日本角色名），直接使用原名最準確不失真
-                            if (/[\u4e00-\u9fff]/.test(nat)) return nat;
+                            // 其次取日文原名（含漢字或假名），避免英文角色名
+                            if (nat && hasCJKOrKana(nat)) return nat.trim();
+                            return '';
                         }
                         return full || nat;
                     };
@@ -2766,7 +2773,10 @@
                     const resolveVAName = (va) => {
                         const nat = va?.name?.native || '';
                         const full = va?.name?.full || '';
-                        if (!isEn && /[\u4e00-\u9fff]/.test(nat)) return nat;
+                        if (!isEn) {
+                            if (nat && hasCJKOrKana(nat)) return nat.trim();
+                            return '';
+                        }
                         return full || nat;
                     };
 
@@ -2887,8 +2897,9 @@
                 }
             }
 
-            // Wikidata 知識圖譜 SPARQL 即時搜題（原生繁體中文香港 zh-hk 標籤，只查角色／聲優／作者／地點等結構化設定細節，絕不取維基百科簡介）
+            // Wikidata 知識圖譜 SPARQL 即時搜題（嚴格優先序：繁體中文 zh-hk > zh-hant > zh-tw > 日文 ja；排除英文及簡體中文）
             async fetchWikidataDetailQuestions(topic, difficulty = 'medium', targetCount = 10) {
+                const LANG_SERVICE = 'SERVICE wikibase:label { bd:serviceParam wikibase:language "zh-hk,zh-hant,zh-tw,ja". }';
                 const QUERIES = {
                     '經典動漫': [
                         {
@@ -2896,14 +2907,13 @@
                               ?char wdt:P31/wdt:P279* wd:Q80447738 .
                               ?char wdt:P1441 ?work .
                               ?work wdt:P31/wdt:P279* wd:Q21198342 .
-                              ?char rdfs:label ?charLabel . FILTER(LANG(?charLabel) = "zh-hk" || LANG(?charLabel) = "zh-hant")
-                              ?work rdfs:label ?workLabel . FILTER(LANG(?workLabel) = "zh-hk" || LANG(?workLabel) = "zh-hant")
-                            } LIMIT 80`,
-                            build: (row, pool) => ({
+                              ${LANG_SERVICE}
+                            } LIMIT 90`,
+                            build: (row) => ({
                                 q: `動漫角色「${row.charLabel}」是在哪一部作品中登場？`,
                                 ans: row.workLabel,
                                 poolKey: 'workLabel',
-                                exp: `「${row.charLabel}」是《${row.workLabel}》的登場角色（來源：Wikidata 香港繁中知識圖譜）`
+                                exp: `「${row.charLabel}」是《${row.workLabel}》的登場角色（來源：Wikidata 繁中／日文知識圖譜）`
                             })
                         },
                         {
@@ -2911,14 +2921,25 @@
                               ?char wdt:P31/wdt:P279* wd:Q80447738 .
                               ?char wdt:P725 ?va .
                               ?va wdt:P27 wd:Q17 .
-                              ?char rdfs:label ?charLabel . FILTER(LANG(?charLabel) = "zh-hk" || LANG(?charLabel) = "zh-hant")
-                              ?va rdfs:label ?vaLabel . FILTER(LANG(?vaLabel) = "zh-hk" || LANG(?vaLabel) = "zh-hant")
-                            } LIMIT 80`,
-                            build: (row, pool) => ({
+                              ${LANG_SERVICE}
+                            } LIMIT 90`,
+                            build: (row) => ({
                                 q: `為動漫角色「${row.charLabel}」擔任日語配音的聲優是哪一位？`,
                                 ans: row.vaLabel,
                                 poolKey: 'vaLabel',
-                                exp: `「${row.charLabel}」的日語配音員為 ${row.vaLabel}（來源：Wikidata 香港繁中知識圖譜）`
+                                exp: `「${row.charLabel}」的日語配音員為 ${row.vaLabel}（來源：Wikidata 繁中／日文知識圖譜）`
+                            })
+                        },
+                        {
+                            sparql: `SELECT ?workLabel ?authorLabel WHERE {
+                              ?work wdt:P31/wdt:P279* wd:Q21198342 ; wdt:P50 ?author .
+                              ${LANG_SERVICE}
+                            } LIMIT 90`,
+                            build: (row) => ({
+                                q: `動漫／漫畫作品《${row.workLabel}》的原作者是哪一位？`,
+                                ans: row.authorLabel,
+                                poolKey: 'authorLabel',
+                                exp: `《${row.workLabel}》的原作者為 ${row.authorLabel}（來源：Wikidata 繁中／日文知識圖譜）`
                             })
                         }
                     ],
@@ -2926,14 +2947,13 @@
                         {
                             sparql: `SELECT ?stationLabel ?lineLabel WHERE {
                               ?station wdt:P31 wd:Q928830 ; wdt:P17 wd:Q148 ; wdt:P131/wdt:P131* wd:Q8646 ; wdt:P81 ?line .
-                              ?station rdfs:label ?stationLabel . FILTER(LANG(?stationLabel) = "zh-hk" || LANG(?stationLabel) = "zh-hant")
-                              ?line rdfs:label ?lineLabel . FILTER(LANG(?lineLabel) = "zh-hk" || LANG(?lineLabel) = "zh-hant")
+                              ${LANG_SERVICE}
                             } LIMIT 90`,
                             build: (row) => ({
                                 q: `香港港鐵「${row.stationLabel}」屬於以下哪一條鐵路線？`,
                                 ans: row.lineLabel,
                                 poolKey: 'lineLabel',
-                                exp: `港鐵「${row.stationLabel}」位於${row.lineLabel}（來源：Wikidata 香港繁中知識圖譜）`
+                                exp: `港鐵「${row.stationLabel}」位於${row.lineLabel}（來源：Wikidata 繁中知識圖譜）`
                             })
                         }
                     ],
@@ -2941,14 +2961,13 @@
                         {
                             sparql: `SELECT ?workLabel ?authorLabel WHERE {
                               ?work wdt:P31/wdt:P279* wd:Q7725634 ; wdt:P407 wd:Q7850 ; wdt:P50 ?author .
-                              ?work rdfs:label ?workLabel . FILTER(LANG(?workLabel) = "zh-hk" || LANG(?workLabel) = "zh-hant")
-                              ?author rdfs:label ?authorLabel . FILTER(LANG(?authorLabel) = "zh-hk" || LANG(?authorLabel) = "zh-hant")
+                              ${LANG_SERVICE}
                             } LIMIT 80`,
                             build: (row) => ({
                                 q: `中文文學名作《${row.workLabel}》是由哪一位作家所創作？`,
                                 ans: row.authorLabel,
                                 poolKey: 'authorLabel',
-                                exp: `《${row.workLabel}》的作者是${row.authorLabel}（來源：Wikidata 香港繁中知識圖譜）`
+                                exp: `《${row.workLabel}》的作者是${row.authorLabel}（來源：Wikidata 繁中知識圖譜）`
                             })
                         }
                     ],
@@ -2957,14 +2976,13 @@
                             sparql: `SELECT ?castleLabel ?prefLabel WHERE {
                               ?castle wdt:P31/wdt:P279* wd:Q91122 ; wdt:P17 wd:Q17 ; wdt:P131 ?pref .
                               ?pref wdt:P31 wd:Q50337 .
-                              ?castle rdfs:label ?castleLabel . FILTER(LANG(?castleLabel) = "zh-hk" || LANG(?castleLabel) = "zh-hant")
-                              ?pref rdfs:label ?prefLabel . FILTER(LANG(?prefLabel) = "zh-hk" || LANG(?prefLabel) = "zh-hant")
+                              ${LANG_SERVICE}
                             } LIMIT 80`,
                             build: (row) => ({
                                 q: `日本歷史名城「${row.castleLabel}」位於哪一個都道府縣？`,
                                 ans: row.prefLabel,
                                 poolKey: 'prefLabel',
-                                exp: `「${row.castleLabel}」位於日本${row.prefLabel}（來源：Wikidata 香港繁中知識圖譜）`
+                                exp: `「${row.castleLabel}」位於日本${row.prefLabel}（來源：Wikidata 繁中／日文知識圖譜）`
                             })
                         }
                     ],
@@ -2973,14 +2991,13 @@
                             sparql: `SELECT ?siteLabel ?provLabel WHERE {
                               ?site wdt:P1435 wd:Q9259 ; wdt:P17 wd:Q148 ; wdt:P131 ?prov .
                               ?prov wdt:P31/wdt:P279* wd:Q1615742 .
-                              ?site rdfs:label ?siteLabel . FILTER(LANG(?siteLabel) = "zh-hk" || LANG(?siteLabel) = "zh-hant")
-                              ?prov rdfs:label ?provLabel . FILTER(LANG(?provLabel) = "zh-hk" || LANG(?provLabel) = "zh-hant")
+                              ${LANG_SERVICE}
                             } LIMIT 80`,
                             build: (row) => ({
                                 q: `中國世界遺產「${row.siteLabel}」位於哪一個省份或直轄市？`,
                                 ans: row.provLabel,
                                 poolKey: 'provLabel',
-                                exp: `「${row.siteLabel}」位於${row.provLabel}（來源：Wikidata 香港繁中知識圖譜）`
+                                exp: `「${row.siteLabel}」位於${row.provLabel}（來源：Wikidata 繁中知識圖譜）`
                             })
                         }
                     ]
@@ -2991,6 +3008,8 @@
 
                 const seenSet = new Set(this.getSeenQuestionKeys());
                 const results = [];
+                // 確保抓回來的標籤含中文漢字或日文假名，過濾掉純英文或 Q-ID
+                const isValidZhOrJa = (v) => v && v.length >= 2 && !/^Q\d+$/.test(v) && /[\u4e00-\u9fff\u3040-\u30ff]/.test(v);
 
                 for (const tpl of templates) {
                     if (results.length >= targetCount) break;
@@ -3012,7 +3031,7 @@
                             const obj = {};
                             Object.keys(b).forEach(k => { obj[k] = b[k]?.value || ''; });
                             return obj;
-                        }).filter(r => Object.values(r).every(v => v && v.length >= 2 && !/^Q\d+$/.test(v)));
+                        }).filter(r => Object.values(r).every(isValidZhOrJa));
 
                         const shuffledRows = rows.sort(() => Math.random() - 0.5);
                         const usedQ = new Set();
@@ -3080,10 +3099,10 @@
                         }
                     })();
 
-                    const [aniListQs, wikidataQs, rawAnimeTrivia] = await Promise.all([
-                        this.fetchAniListCharacterQuestions(difficulty, 6),
-                        this.lang !== 'en' ? this.fetchWikidataDetailQuestions('經典動漫', difficulty, 5) : Promise.resolve([]),
-                        openTdbAnimeTask
+                    const [wikidataQs, aniListQs, rawAnimeTrivia] = await Promise.all([
+                        this.lang !== 'en' ? this.fetchWikidataDetailQuestions('經典動漫', difficulty, 9) : Promise.resolve([]),
+                        this.fetchAniListCharacterQuestions(difficulty, this.lang !== 'en' ? 7 : 8),
+                        this.lang === 'en' ? openTdbAnimeTask : Promise.resolve([])
                     ]);
 
                     this.updateLoadingProgress(60, "正在進行香港動漫專有名詞譯名校正與過濾...", "確保角色名、招式與設定細節準確無誤...");
