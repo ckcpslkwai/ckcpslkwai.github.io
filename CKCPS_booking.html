@@ -1,0 +1,2726 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校舍特別室預約系統 | School Special Room Booking System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Identity Services (GIS) SDK for @ckcps.edu.hk OAuth Login -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    }
+    /* Custom thin scrollbars for dense calendar cells and panels */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body, html { height: auto !important; overflow: visible !important; }
+      #calendar-container { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden select-none">
+
+  <!-- ==================== TOP HEADER BAR (COMPACT) ==================== -->
+  <header class="bg-white border-b border-slate-200 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0 shadow-xs z-20 no-print">
+    <!-- Left: Brand + Academic Year + Compact Month Switcher -->
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-1.5">
+        <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          🏫
+        </div>
+        <div>
+          <h1 id="app-title" class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">校舍特別室預約系統</h1>
+          <p id="app-subtitle" class="text-[10px] text-slate-500 leading-none hidden sm:block">圓玄學院陳國超興德小學</p>
+        </div>
+      </div>
+
+      <div class="w-px h-5 bg-slate-200 hidden sm:block"></div>
+
+      <!-- Academic Year Selector -->
+      <div class="flex items-center gap-1">
+        <select id="academic-year-select" class="text-[11px] font-bold bg-slate-50 border border-slate-300 rounded-md px-1.5 py-1 text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          <option value="2025">2025/2026</option>
+          <option value="2026" selected>2026/2027</option>
+          <option value="2027">2027/2028</option>
+        </select>
+
+        <!-- Compact Month Switcher right next to Academic Year -->
+        <div class="flex items-center bg-slate-50 border border-slate-300 rounded-md overflow-hidden">
+          <button id="btn-prev-month" class="px-2 py-1 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 font-bold text-xs transition" title="上個月 / Prev Month">
+            ←
+          </button>
+          <select id="month-select" class="text-[11px] font-bold bg-transparent px-1.5 py-1 text-indigo-800 focus:outline-none cursor-pointer"></select>
+          <button id="btn-next-month" class="px-2 py-1 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 font-bold text-xs transition" title="下個月 / Next Month">
+            →
+          </button>
+        </div>
+
+        <button id="btn-today" class="px-2 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 transition">
+          本月
+        </button>
+
+        <span id="header-stats" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">
+          0 項預約
+        </span>
+      </div>
+    </div>
+
+    <!-- Right: Quick Add, Auth Status, Language, Admin Tools Dropdown -->
+    <div class="flex items-center gap-1.5">
+      <button id="btn-new-booking" class="px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-xs transition flex items-center gap-1">
+        <span>＋</span><span id="txt-new-booking">新增預約</span>
+      </button>
+
+      <!-- Auth Status & Google Login Button -->
+      <div id="auth-header-box" class="flex items-center"></div>
+
+      <!-- Language Toggle -->
+      <button id="btn-lang" class="px-2 py-1 rounded-md border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[11px] font-bold transition">
+        EN / 中
+      </button>
+
+      <!-- Tools / Admin Dropdown -->
+      <div class="relative">
+        <button id="btn-tools-menu" class="px-2 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold transition flex items-center gap-1">
+          <span>⚙️</span><span id="txt-tools" class="hidden sm:inline">匯出/管理</span><span>▾</span>
+        </button>
+        <div id="tools-dropdown" class="hidden absolute right-0 mt-1 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1 z-40 text-xs">
+          <button id="btn-holidays" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between text-slate-700">
+            <span id="txt-menu-holidays">🗓️ 假期配色設定</span>
+            <span class="text-[9px] px-1 rounded bg-amber-100 text-amber-800 font-bold">Admin</span>
+          </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button id="btn-export-month-csv" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700">
+            <span id="txt-menu-export-month">📤 匯出本月 CSV</span>
+          </button>
+          <button id="btn-export-year-csv" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700">
+            <span id="txt-menu-export-year">📦 匯出全學年 CSV</span>
+          </button>
+          <button id="btn-import-csv" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center justify-between text-slate-700">
+            <span id="txt-menu-import-csv">📥 匯入 CSV 預約</span>
+            <span class="text-[9px] px-1 rounded bg-amber-100 text-amber-800 font-bold">Admin</span>
+          </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button id="btn-print" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700">
+            <span id="txt-menu-print">🖨️ 列印本月預約表</span>
+          </button>
+          <button id="btn-reset-demo" class="w-full text-left px-3 py-1.5 hover:bg-rose-50 flex items-center justify-between text-rose-600 font-medium">
+            <span id="txt-menu-reset">🔄 重設預設資料</span>
+            <span class="text-[9px] px-1 rounded bg-rose-100 text-rose-700 font-bold">Admin</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== COMPACT SUB-BAR: SMART QUERIES + FILTERS + LEGEND ==================== -->
+  <div class="bg-slate-50 border-b border-slate-200 px-2.5 py-1 flex flex-wrap items-center justify-between gap-1.5 shrink-0 no-print">
+    <!-- Left: 3 One-Click Smart Queries + Room/Slot Filters -->
+    <div class="flex flex-wrap items-center gap-1">
+      <button id="btn-query-date-rooms" class="px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition">
+        🔍 <span id="txt-q-date">查某日可用室</span>
+      </button>
+      <button id="btn-query-room-dates" class="px-2 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-bold transition">
+        🏫 <span id="txt-q-room">查某室可用日</span>
+      </button>
+      <button id="btn-query-person" class="px-2 py-0.5 rounded-md bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 text-[11px] font-bold transition">
+        👤 <span id="txt-q-person">查代號預約</span>
+      </button>
+
+      <div class="w-px h-3.5 bg-slate-300 mx-0.5"></div>
+
+      <select id="filter-room" class="text-[11px] bg-white border border-slate-300 rounded-md px-1.5 py-0.5 text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-indigo-400"></select>
+      <select id="filter-slot" class="text-[11px] bg-white border border-slate-300 rounded-md px-1.5 py-0.5 text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-indigo-400"></select>
+
+      <button id="btn-clear-highlight" class="hidden px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-bold transition">
+        ✕ <span id="txt-clear-hl">清除可用日高亮</span>
+      </button>
+    </div>
+
+    <!-- Right: Compact Inline Legend (14 Rooms + Holidays) -->
+    <div id="legend-bar" class="flex flex-wrap items-center gap-1 text-[10px]"></div>
+  </div>
+
+  <!-- ==================== MAIN CALENDAR CONTAINER (SINGLE SCREEN FIT) ==================== -->
+  <main id="calendar-container" class="flex-1 flex flex-col overflow-hidden bg-white">
+    <!-- Weekday Header Row: Week | Sun - Sat | Weekly Memo -->
+    <div class="flex border-b border-slate-200 bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0">
+      <div id="col-hdr-week" class="w-10 sm:w-12 shrink-0 py-1 text-center border-r border-slate-200">週次</div>
+      <div id="weekday-headers" class="flex-1 grid grid-cols-7 divide-x divide-slate-200"></div>
+      <div id="col-hdr-memo" class="w-28 sm:w-40 shrink-0 py-1 px-2 text-left border-l border-slate-200 flex items-center justify-between">
+        <span id="txt-hdr-memo">每週備忘</span>
+        <span id="memo-lock-hint" class="text-[9px] text-slate-400 font-normal"></span>
+      </div>
+    </div>
+
+    <!-- Calendar Weeks Rows (Flex-1 so all 4-6 weeks fill screen naturally without scrolling) -->
+    <div id="calendar-grid" class="flex-1 flex flex-col divide-y divide-slate-200 overflow-y-auto sm:overflow-hidden"></div>
+  </main>
+
+  <!-- ==================== FULL-SCREEN DAY MATRIX WORKSPACE ==================== -->
+  <div id="day-view-overlay" class="fixed inset-0 z-40 hidden flex-col bg-slate-950">
+    <!-- Day View Top Bar -->
+    <div class="px-3 py-2 bg-slate-900 border-b border-slate-800 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2">
+        <button id="dv-btn-back" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
+          ← <span id="dv-txt-back">返回月曆</span>
+        </button>
+        <div class="flex items-center bg-slate-800 rounded-lg border border-slate-700 overflow-hidden">
+          <button id="dv-btn-prev" class="px-2.5 py-1 hover:bg-slate-700 text-xs font-bold">◀</button>
+          <span id="dv-date-title" class="px-3 py-1 text-xs sm:text-sm font-bold text-indigo-300">2026-12-08</span>
+          <button id="dv-btn-next" class="px-2.5 py-1 hover:bg-slate-700 text-xs font-bold">▶</button>
+        </div>
+        <span id="dv-holiday-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="dv-hint" class="hidden lg:inline text-[11px] text-slate-400">點擊左側空白時段快速填表，點擊色塊查看或修改</span>
+        <button id="dv-btn-new-reset" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+          ＋ <span id="dv-txt-new-reset">新增模式</span>
+        </button>
+        <button id="dv-btn-lang" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs font-bold border border-slate-700">
+          EN / 中
+        </button>
+      </div>
+    </div>
+
+    <!-- Day View Main Split: Left Matrix | Right Booking Panel -->
+    <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+      <!-- Left: 14-Room × Time Timeline Matrix -->
+      <div class="flex-1 bg-white overflow-auto relative">
+        <div id="dv-matrix-wrapper" class="min-w-[920px] flex flex-col">
+          <!-- Sticky Room Column Headers -->
+          <div id="dv-room-headers" class="sticky top-0 z-20 flex bg-slate-100 border-b border-slate-300 shadow-xs"></div>
+          <!-- Timeline Body -->
+          <div id="dv-matrix-body" class="flex relative"></div>
+        </div>
+      </div>
+
+      <!-- Right: Booking Form Panel -->
+      <div class="w-full md:w-80 lg:w-96 bg-slate-900 text-slate-100 border-t md:border-t-0 md:border-l border-slate-800 flex flex-col shrink-0">
+        <div class="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+          <h3 id="dv-form-title" class="text-xs font-bold text-indigo-300">➕ 新增預約</h3>
+          <span id="dv-permission-badge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold"></span>
+        </div>
+
+        <form id="dv-booking-form" class="p-3.5 space-y-2.5 overflow-y-auto flex-1 text-xs">
+          <input type="hidden" id="dv-booking-id" />
+          <input type="hidden" id="dv-owner-email" />
+
+          <div id="dv-readonly-notice" class="hidden p-2.5 rounded-lg bg-rose-950/70 border border-rose-700/70 text-rose-200 text-[11px] leading-snug"></div>
+
+          <div>
+            <label id="dv-lbl-room" class="block text-[11px] font-medium text-slate-400 mb-1">特別室／地點</label>
+            <select id="dv-room" required class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"></select>
+          </div>
+
+          <div>
+            <label id="dv-lbl-activity" class="block text-[11px] font-medium text-slate-400 mb-1">活動名稱</label>
+            <input type="text" id="dv-activity" required placeholder="例如：英語話劇排練" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-white placeholder-slate-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label id="dv-lbl-preset" class="block text-[11px] font-medium text-slate-400 mb-1">快速選擇校內時段</label>
+            <select id="dv-slot-preset" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label id="dv-lbl-start" class="block text-[11px] font-medium text-slate-400 mb-1">開始時間</label>
+              <input type="time" id="dv-start" required value="08:15" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div>
+              <label id="dv-lbl-end" class="block text-[11px] font-medium text-slate-400 mb-1">結束時間</label>
+              <input type="time" id="dv-end" required value="09:35" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label id="dv-lbl-person" class="block text-[11px] font-medium text-slate-400 mb-1">負責人代號</label>
+            <input type="text" id="dv-person" required placeholder="例如：Barry / 馮" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-white placeholder-slate-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <div id="dv-owner-meta" class="hidden text-[10px] text-slate-400 mt-1 font-mono"></div>
+          </div>
+
+          <div>
+            <label id="dv-lbl-remark" class="block text-[11px] font-medium text-slate-400 mb-1">備註（選填）</label>
+            <textarea id="dv-remark" rows="2" placeholder="器材需求或特別安排..." class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-white placeholder-slate-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none resize-none"></textarea>
+          </div>
+
+          <div id="dv-form-actions" class="pt-2 flex items-center gap-2">
+            <button type="submit" id="dv-btn-save" class="flex-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition shadow">
+              💾 <span id="dv-txt-save">儲存預約</span>
+            </button>
+            <button type="button" id="dv-btn-delete" class="hidden px-3 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold transition">
+              🗑 <span id="dv-txt-delete">刪除</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: ADD / EDIT BOOKING (WITH MULTI-DATE REPEAT) ==================== -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h3 id="modal-title" class="font-bold text-slate-800 text-sm">新增特別室預約</h3>
+          <span id="modal-permission-badge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold"></span>
+        </div>
+        <button id="btn-close-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded">✕</button>
+      </div>
+
+      <form id="booking-form" class="p-4 space-y-2.5 text-xs max-h-[85vh] overflow-y-auto">
+        <input type="hidden" id="booking-id" />
+        <input type="hidden" id="booking-owner-email" />
+
+        <div id="modal-readonly-notice" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-medium"></div>
+
+        <!-- Room -->
+        <div>
+          <label id="lbl-room" class="block font-semibold text-slate-700 mb-1">特別室／地點</label>
+          <select id="booking-room" required class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></select>
+        </div>
+
+        <!-- Activity -->
+        <div>
+          <label id="lbl-activity" class="block font-semibold text-slate-700 mb-1">活動名稱</label>
+          <input type="text" id="booking-activity" required placeholder="例如：小五英語話劇排練" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+        </div>
+
+        <!-- Date & Person -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label id="lbl-date" class="block font-semibold text-slate-700 mb-1">開始日期</label>
+            <input type="date" id="booking-date" required class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label id="lbl-person" class="block font-semibold text-slate-700 mb-1">負責人代號</label>
+            <input type="text" id="booking-person" required placeholder="例如：Barry / 馮" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Preset Slot + Start/End Time -->
+        <div>
+          <label id="lbl-preset-slot" class="block font-semibold text-slate-700 mb-1">快速選擇校內時段</label>
+          <select id="booking-slot-preset" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-slate-700 bg-slate-50 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label id="lbl-start" class="block font-semibold text-slate-700 mb-1">開始時間</label>
+            <input type="time" id="booking-start" required value="08:15" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label id="lbl-end" class="block font-semibold text-slate-700 mb-1">結束時間</label>
+            <input type="time" id="booking-end" required value="09:35" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Multi-date Repeat Options (New Bookings Only) -->
+        <div id="repeat-mode-wrapper" class="p-2.5 rounded-lg bg-indigo-50/70 border border-indigo-200 space-y-2">
+          <div>
+            <label id="lbl-repeat-mode" class="block font-bold text-indigo-900 mb-1">🔁 重複／多日同時段預留模式</label>
+            <select id="repeat-mode" class="w-full rounded-lg border border-indigo-300 bg-white px-2 py-1.5 text-slate-800 font-medium focus:ring-2 focus:ring-indigo-500">
+              <option value="single">單日預約 (僅限上述日期)</option>
+              <option value="weekly">每週重複 (逢星期幾)</option>
+              <option value="biweekly">隔週重複 (每兩週同一星期)</option>
+              <option value="monthly">每月重複 (每月同一日)</option>
+              <option value="custom">自選多個不關連日期</option>
+            </select>
+          </div>
+
+          <!-- Weekly Weekday Checkboxes -->
+          <div id="repeat-weekdays-box" class="hidden space-y-1">
+            <div class="text-[11px] font-semibold text-indigo-800">選擇逢星期幾（可多選）：</div>
+            <div class="flex flex-wrap gap-1.5">
+              <label class="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-indigo-200 cursor-pointer"><input type="checkbox" class="repeat-weekday-cb" value="1" /><span>一</span></label>
+              <label class="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-indigo-200 cursor-pointer"><input type="checkbox" class="repeat-weekday-cb" value="2" /><span>二</span></label>
+              <label class="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-indigo-200 cursor-pointer"><input type="checkbox" class="repeat-weekday-cb" value="3" /><span>三</span></label>
+              <label class="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-indigo-200 cursor-pointer"><input type="checkbox" class="repeat-weekday-cb" value="4" /><span>四</span></label>
+              <label class="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-indigo-200 cursor-pointer"><input type="checkbox" class="repeat-weekday-cb" value="5" /><span>五</span></label>
+              <label class="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-indigo-200 cursor-pointer"><input type="checkbox" class="repeat-weekday-cb" value="6" /><span>六</span></label>
+              <label class="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-indigo-200 cursor-pointer"><input type="checkbox" class="repeat-weekday-cb" value="0" /><span>日</span></label>
+            </div>
+          </div>
+
+          <!-- End Date + Skip Holidays (for weekly/biweekly/monthly) -->
+          <div id="repeat-end-box" class="hidden space-y-1.5">
+            <div class="flex items-center gap-2">
+              <label class="text-[11px] font-semibold text-indigo-800 shrink-0">重複截止日期：</label>
+              <input type="date" id="repeat-end-date" class="flex-1 rounded border border-indigo-300 bg-white px-2 py-1 text-slate-800" />
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-indigo-900 cursor-pointer">
+              <input type="checkbox" id="skip-holidays-cb" checked class="rounded text-indigo-600" />
+              <span>自動略過公眾假期及學校假期</span>
+            </label>
+          </div>
+
+          <!-- Custom Multiple Non-Consecutive Dates -->
+          <div id="repeat-custom-box" class="hidden space-y-1.5">
+            <div class="flex items-center gap-1.5">
+              <input type="date" id="custom-date-picker" class="flex-1 rounded border border-indigo-300 bg-white px-2 py-1 text-slate-800" />
+              <button type="button" id="btn-add-custom-date" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-bold">＋ 加入日期</button>
+            </div>
+            <div id="custom-dates-tags" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto"></div>
+          </div>
+
+          <!-- Repeat Preview Summary -->
+          <div id="repeat-summary-box" class="hidden pt-1.5 border-t border-indigo-200/80 space-y-1">
+            <div id="repeat-summary-text" class="text-[11px] font-semibold text-indigo-900"></div>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-amber-800 font-semibold cursor-pointer">
+              <input type="checkbox" id="skip-conflict-cb" checked class="rounded text-amber-600" />
+              <span>如遇個別日期衝堂，自動略過並儲存其餘日期</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Remark -->
+        <div>
+          <label id="lbl-remark" class="block font-semibold text-slate-700 mb-1">備註（選填）</label>
+          <textarea id="booking-remark" rows="2" placeholder="器材需求、開冷氣或特別安排..." class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Actions -->
+        <div class="pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
+          <button type="button" id="btn-delete-booking" class="hidden px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-semibold transition">
+            🗑 <span id="txt-delete">刪除</span>
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="btn-cancel-modal" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium">
+              <span id="txt-cancel">取消</span>
+            </button>
+            <button type="submit" id="btn-save-booking" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 font-semibold shadow-xs">
+              <span id="txt-save">儲存預約</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: SMART QUERIES (3 TABS) ==================== -->
+  <div id="query-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <button data-tab="date-rooms" class="q-tab-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">🔍 某日可用室</button>
+          <button data-tab="room-dates" class="q-tab-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">🏫 某室可用日</button>
+          <button data-tab="person-bookings" class="q-tab-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">👤 代號所有預約</button>
+        </div>
+        <button id="btn-close-query" class="text-slate-400 hover:text-slate-600 p-1 rounded">✕</button>
+      </div>
+
+      <!-- Tab 1: Available Rooms on Date -->
+      <div id="q-panel-date-rooms" class="p-4 flex-1 overflow-y-auto space-y-3 text-xs">
+        <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+          <label class="font-bold text-slate-700">選擇查詢日期：</label>
+          <input type="date" id="q-input-date" class="rounded-lg border border-slate-300 px-2.5 py-1 bg-white font-semibold" />
+          <span id="q-date-holiday-info" class="text-[11px] font-bold"></span>
+        </div>
+        <div id="q-date-rooms-result" class="space-y-3"></div>
+      </div>
+
+      <!-- Tab 2: Available Dates for Room -->
+      <div id="q-panel-room-dates" class="hidden p-4 flex-1 overflow-y-auto space-y-3 text-xs">
+        <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+          <select id="q-input-room" class="rounded-lg border border-slate-300 px-2.5 py-1 bg-white font-semibold"></select>
+          <select id="q-room-scope" class="rounded-lg border border-slate-300 px-2.5 py-1 bg-white font-semibold">
+            <option value="month">只查當前月份</option>
+            <option value="year">查詢全學年 (9月–8月)</option>
+          </select>
+          <button id="btn-highlight-room-dates" class="ml-auto px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
+            ✨ 於月曆高亮標示可用日
+          </button>
+        </div>
+        <div id="q-room-dates-result" class="space-y-2"></div>
+      </div>
+
+      <!-- Tab 3: All Bookings by Person Code -->
+      <div id="q-panel-person-bookings" class="hidden p-4 flex-1 overflow-y-auto space-y-3 text-xs">
+        <div class="space-y-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="q-input-person" placeholder="輸入教師代號，例如：Barry、馮、歡..." class="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-2.5 py-1 bg-white font-semibold" />
+            <select id="q-person-scope" class="rounded-lg border border-slate-300 px-2.5 py-1 bg-white font-semibold">
+              <option value="year">全學年預約</option>
+              <option value="month">只查當前月份</option>
+            </select>
+          </div>
+          <div id="q-person-quick-tags" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto pt-1"></div>
+        </div>
+        <div id="q-person-result" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: HOLIDAY SETTINGS (ADMIN) ==================== -->
+  <div id="holiday-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-slate-800 text-sm">🗓️ 公眾假期及學校假期配色設定 (Admin)</h3>
+        <button id="btn-close-hol-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto text-xs flex-1">
+        <form id="holiday-form" class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+          <div class="font-bold text-slate-700">新增單日或連續假期</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-slate-600 mb-0.5">開始日期</label>
+              <input type="date" id="hol-start" required class="w-full rounded border border-slate-300 px-2 py-1 bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-600 mb-0.5">結束日期（單日可留空）</label>
+              <input type="date" id="hol-end" class="w-full rounded border border-slate-300 px-2 py-1 bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-slate-600 mb-0.5">假期類別</label>
+              <select id="hol-type" class="w-full rounded border border-slate-300 px-2 py-1 bg-white font-semibold">
+                <option value="public">🔴 公眾假期 (玫瑰紅)</option>
+                <option value="school">🟡 學校假期／教師發展日 (琥珀黃)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-600 mb-0.5">假期名稱 (中/英)</label>
+              <input type="text" id="hol-name" required placeholder="例如：教師發展日" class="w-full rounded border border-slate-300 px-2 py-1 bg-white" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold">＋ 加入假期</button>
+          </div>
+        </form>
+        <div id="holiday-list" class="space-y-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: CSV IMPORT (ADMIN) ==================== -->
+  <div id="csv-import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-slate-800 text-sm">📥 批次匯入 CSV 預約 (Admin)</h3>
+        <button id="btn-close-csv-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto text-xs flex-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-indigo-50 border border-indigo-200">
+          <span class="text-indigo-900">支援格式：日期(YYYY-MM-DD), 開始時間, 結束時間, 室名/縮寫(如 7e), 活動, 負責人代號, 備註</span>
+          <button id="btn-download-csv-tpl" class="px-2.5 py-1 rounded bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-100 font-bold">
+            📄 下載範本 CSV
+          </button>
+        </div>
+        <input type="file" id="csv-file-input" accept=".csv,text/csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700" />
+        <div id="csv-preview-area" class="hidden space-y-2">
+          <div id="csv-preview-summary" class="font-bold text-slate-800"></div>
+          <div id="csv-preview-list" class="max-h-48 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100"></div>
+          <div class="flex items-center justify-between pt-2">
+            <label class="inline-flex items-center gap-1.5 text-slate-700 font-semibold cursor-pointer">
+              <input type="checkbox" id="csv-skip-conflict" checked />
+              <span>略過衝堂項目並匯入其餘有效預約</span>
+            </label>
+            <button id="btn-confirm-csv-import" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+              確認匯入
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: @ckcps.edu.hk GOOGLE LOGIN & ADMIN SETTINGS ==================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-4 py-3 bg-indigo-950 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🔐</span>
+          <h3 id="auth-modal-title" class="font-bold text-sm">校內 Google 帳戶登入 (@ckcps.edu.hk)</h3>
+        </div>
+        <button id="btn-close-auth-modal" class="text-indigo-200 hover:text-white p-1 rounded">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3.5 text-xs overflow-y-auto flex-1">
+        <!-- Domain & Two-Tier Policy Banner -->
+        <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 space-y-1">
+          <div class="font-bold flex items-center gap-1.5">
+            <span>🛡️</span>
+            <span id="auth-policy-title">圓玄學院陳國超興德小學 — 雙級權限驗證</span>
+          </div>
+          <p id="auth-policy-desc" class="text-[11px] text-indigo-800 leading-relaxed">
+            僅限 <strong class="font-mono bg-white px-1 rounded border border-indigo-200">@ckcps.edu.hk</strong> 帳戶登入：<br />
+            • <strong>一般教師</strong>：可新增預約（自動鎖定本人教師代號），<strong>只能修改或刪除自己的預約</strong>。<br />
+            • <strong>管理員 (Admin)</strong>：可修改／刪除所有教師預約、代為填寫代號、編輯每週備忘、管理校曆假期及匯入 CSV。
+          </p>
+        </div>
+
+        <!-- Logged-In User Profile Card -->
+        <div id="auth-logged-in-panel" class="hidden p-3 rounded-lg bg-emerald-50 border border-emerald-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] text-emerald-700 font-bold uppercase tracking-wide" id="auth-current-label">目前登入帳戶</div>
+              <div class="text-sm font-bold text-slate-900" id="auth-user-name">-</div>
+              <div class="text-[11px] font-mono text-slate-600" id="auth-user-email">-</div>
+            </div>
+            <span id="auth-user-role-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0"></span>
+          </div>
+          <div class="pt-2 border-t border-emerald-200/80 flex justify-end">
+            <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold transition">
+              登出帳戶 / Sign Out
+            </button>
+          </div>
+        </div>
+
+        <!-- Login Form Panel (When Logged Out) -->
+        <div id="auth-login-panel" class="space-y-3">
+          <!-- Real Google Identity Services Button (Visible when Client ID is configured) -->
+          <div id="google-gsi-wrapper" class="hidden flex-col items-center justify-center p-2.5 border border-slate-200 rounded-lg bg-slate-50 space-y-1">
+            <div class="text-[10px] text-slate-500 font-semibold">Google Workspace 官方單一登入</div>
+            <div id="google-signin-btn"></div>
+          </div>
+
+          <!-- School Email Login -->
+          <div class="space-y-2 border border-slate-200 rounded-lg p-3 bg-slate-50/80">
+            <div class="font-bold text-slate-700 flex items-center justify-between">
+              <span id="auth-quick-title">學校 Google 帳戶驗證</span>
+              <span class="text-[10px] font-mono text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200">*@ckcps.edu.hk</span>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1" id="auth-lbl-email">學校電郵地址 (School Email)</label>
+              <input type="email" id="auth-input-email" placeholder="例如：barry@ckcps.edu.hk 或 admin@ckcps.edu.hk" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1" id="auth-lbl-code">教師代號（如已建於對照表將自動帶入）</label>
+              <input type="text" id="auth-input-code" placeholder="留空則按電郵對照表自動帶入" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div id="auth-error-msg" class="hidden text-[11px] text-rose-600 font-semibold bg-rose-50 border border-rose-200 rounded p-2"></div>
+            <button type="button" id="btn-submit-school-login" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 bg-white rounded-full p-0.5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+              <span id="btn-login-text">以 @ckcps.edu.hk 帳戶登入</span>
+            </button>
+
+            <!-- Quick Test Switcher -->
+            <div class="pt-2 border-t border-slate-200 flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] text-slate-500 font-semibold">快速測試切換：</span>
+              <button type="button" class="quick-demo-login px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px] border border-amber-300" data-email="admin@ckcps.edu.hk">
+                👑 管理員
+              </button>
+              <button type="button" class="quick-demo-login px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-[10px]" data-email="barry@ckcps.edu.hk">
+                👩‍🏫 Barry
+              </button>
+              <button type="button" class="quick-demo-login px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-[10px]" data-email="fong@ckcps.edu.hk">
+                👨‍🏫 馮
+              </button>
+              <button type="button" class="quick-demo-login px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10px] border border-rose-200" data-email="test@gmail.com">
+                🚫 測試外域攔截
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Configuration Panel (Visible ONLY to Admins) -->
+        <div id="admin-config-panel" class="hidden border-t border-slate-200 pt-3 space-y-2.5">
+          <div class="font-bold text-amber-800 flex items-center gap-1.5">
+            <span>👑</span>
+            <span>管理員系統設定 (Admin Controls)</span>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">管理員 @ckcps.edu.hk 白名單（每行一個）</label>
+            <textarea id="admin-whitelist-input" rows="3" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-[11px] text-slate-800"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">電郵 ↔ 教師代號對照表（格式：email=代號，每行一筆）</label>
+            <textarea id="email-code-map-input" rows="3" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-[11px] text-slate-800"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Google Cloud OAuth Client ID（選填，填入後啟用正式 Google 登入鈕）</label>
+            <input type="text" id="google-client-id-input" placeholder="xxxxxx.apps.googleusercontent.com" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-[11px] text-slate-800" />
+          </div>
+          <div class="flex justify-end">
+            <button type="button" id="btn-save-admin-config" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px]">
+              儲存管理員設定
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: CUSTOM CONFIRMATION MODAL ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-sm p-4 space-y-3 text-xs">
+      <div class="font-bold text-slate-900 text-sm" id="confirm-modal-title">確認操作</div>
+      <p class="text-slate-600 leading-relaxed" id="confirm-modal-msg"></p>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="btn-confirm-cancel" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold">取消</button>
+        <button id="btn-confirm-ok" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ==================== CORE CONSTANTS & CONFIGURATION ====================
+    const ALLOWED_DOMAIN = 'ckcps.edu.hk';
+
+    const ROOMS = [
+      { id: '7e', zh: '7樓英語室', en: '7/F English Room', bg: '#dbeafe', text: '#1e40af', border: '#93c5fd', solid: '#2563eb' },
+      { id: '7m', zh: '7樓音樂室', en: '7/F Music Room', bg: '#fce7f3', text: '#9d174d', border: '#f9a8d4', solid: '#db2777' },
+      { id: '7d', zh: '7樓舞蹈室', en: '7/F Dance Room', bg: '#f3e8ff', text: '#6b21a8', border: '#d8b4fe', solid: '#9333ea' },
+      { id: '4h', zh: '4樓禮堂',   en: '4/F School Hall', bg: '#fee2e2', text: '#991b1b', border: '#fca5a5', solid: '#dc2626' },
+      { id: '3c', zh: '3樓電腦室', en: '3/F Computer Room', bg: '#e0f2fe', text: '#075985', border: '#7dd3fc', solid: '#0284c7' },
+      { id: '3m', zh: '3樓音樂室', en: '3/F Music Room', bg: '#fae8ff', text: '#86198f', border: '#f0abfc', solid: '#c026d3' },
+      { id: '3a', zh: '3樓活動室', en: '3/F Activity Room', bg: '#ffedd5', text: '#9a3412', border: '#fdba74', solid: '#ea580c' },
+      { id: '2s', zh: '2樓STEM室', en: '2/F STEM Room', bg: '#ccfbf1', text: '#115e59', border: '#5eead4', solid: '#0d9488' },
+      { id: '2v', zh: '2樓視藝室', en: '2/F Visual Arts', bg: '#fef3c7', text: '#92400e', border: '#fcd34d', solid: '#d97706' },
+      { id: '2l', zh: '2樓實驗室', en: '2/F Laboratory', bg: '#d1fae5', text: '#065f46', border: '#6ee7b7', solid: '#059669' },
+      { id: '1e', zh: '1樓英語室', en: '1/F English Room', bg: '#e0e7ff', text: '#3730a3', border: '#a5b4fc', solid: '#4f46e5' },
+      { id: '1p', zh: '1樓平台',   en: '1/F Podium', bg: '#ecfccb', text: '#3f6212', border: '#bef264', solid: '#65a30d' },
+      { id: 'gc', zh: '有蓋操場',  en: 'Covered Playground', bg: '#cffafe', text: '#155e75', border: '#67e8f9', solid: '#0891b2' },
+      { id: 'gb', zh: '籃球場',    en: 'Basketball Court', bg: '#ffe4e6', text: '#9f1239', border: '#fda4af', solid: '#e11d48' }
+    ];
+
+    const TIME_SLOTS = [
+      { id: 'p1_2', start: '08:15', end: '09:35', zh: '第1–2節 (08:15–09:35)', en: 'Period 1–2 (08:15–09:35)' },
+      { id: 'p3_4', start: '09:50', end: '11:10', zh: '第3–4節 (09:50–11:10)', en: 'Period 3–4 (09:50–11:10)' },
+      { id: 'p5_6', start: '11:25', end: '12:45', zh: '第5–6節 (11:25–12:45)', en: 'Period 5–6 (11:25–12:45)' },
+      { id: 'lunch', start: '12:45', end: '13:45', zh: '午膳時段 (12:45–13:45)', en: 'Lunch Time (12:45–13:45)' },
+      { id: 'p7_8', start: '13:45', end: '15:15', zh: '第7–8節 (13:45–15:15)', en: 'Period 7–8 (13:45–15:15)' },
+      { id: 'after', start: '15:30', end: '17:00', zh: '放學課外活動 (15:30–17:00)', en: 'After-school ECA (15:30–17:00)' }
+    ];
+
+    // Academic year months order: Sep(8) to Aug(7)
+    const ACAD_MONTHS = [
+      { m: 8,  yearOffset: 0, zh: '9月',  en: 'Sep' },
+      { m: 9,  yearOffset: 0, zh: '10月', en: 'Oct' },
+      { m: 10, yearOffset: 0, zh: '11月', en: 'Nov' },
+      { m: 11, yearOffset: 0, zh: '12月', en: 'Dec' },
+      { m: 0,  yearOffset: 1, zh: '1月',  en: 'Jan' },
+      { m: 1,  yearOffset: 1, zh: '2月',  en: 'Feb' },
+      { m: 2,  yearOffset: 1, zh: '3月',  en: 'Mar' },
+      { m: 3,  yearOffset: 1, zh: '4月',  en: 'Apr' },
+      { m: 4,  yearOffset: 1, zh: '5月',  en: 'May' },
+      { m: 5,  yearOffset: 1, zh: '6月',  en: 'Jun' },
+      { m: 6,  yearOffset: 1, zh: '7月',  en: 'Jul' },
+      { m: 7,  yearOffset: 1, zh: '8月',  en: 'Aug' }
+    ];
+
+    const DEFAULT_ADMIN_EMAILS = [
+      'admin@ckcps.edu.hk',
+      'it@ckcps.edu.hk',
+      'principal@ckcps.edu.hk',
+      'vp@ckcps.edu.hk'
+    ];
+
+    // Email <-> Teacher Code Mapping (Editable by Admin)
+    const DEFAULT_EMAIL_CODE_MAP = {
+      'admin@ckcps.edu.hk': 'ADMIN',
+      'it@ckcps.edu.hk': 'IT',
+      'principal@ckcps.edu.hk': '校長',
+      'vp@ckcps.edu.hk': '副校',
+      'barry@ckcps.edu.hk': 'Barry',
+      'fong@ckcps.edu.hk': '馮',
+      'francis@ckcps.edu.hk': 'Francis',
+      'jake@ckcps.edu.hk': 'Jake',
+      'smith@ckcps.edu.hk': 'Smith',
+      'alex@ckcps.edu.hk': 'Alex',
+      'peter@ckcps.edu.hk': 'Peter',
+      'michael@ckcps.edu.hk': 'Michael',
+      'nathan@ckcps.edu.hk': 'Nathan',
+      'shikaar@ckcps.edu.hk': 'Shikaar',
+      'edrich@ckcps.edu.hk': 'Edrich',
+      'niky@ckcps.edu.hk': 'Niky',
+      'wong@ckcps.edu.hk': '黃',
+      'yeung@ckcps.edu.hk': '楊',
+      'yu@ckcps.edu.hk': '余',
+      'lam@ckcps.edu.hk': '林'
+    };
+
+    // ==================== APPLICATION STATE (IN-MEMORY) ====================
+    const state = {
+      lang: 'zh',
+      acadStartYear: 2026,
+      monthIndex: 3, // Index in ACAD_MONTHS: 3 = Dec 2026
+      filterRoom: 'ALL',
+      filterSlot: 'ALL',
+      highlightRoomId: null,
+      bookings: [],
+      holidays: {},      // { 'YYYY-MM-DD': { type: 'public'|'school', zh: '...', en: '...' } }
+      weeklyMemos: {},   // { weekNum: 'text' }
+      selectedDatesList: [],
+      dayViewDate: null,
+      pendingCsvRows: [],
+      currentUser: null, // { email, name, code, role: 'admin'|'teacher' }
+      adminEmails: [...DEFAULT_ADMIN_EMAILS],
+      emailCodeMap: { ...DEFAULT_EMAIL_CODE_MAP },
+      googleClientId: ''
+    };
+
+    // ==================== I18N DICTIONARY ====================
+    const I18N = {
+      zh: {
+        appTitle: '校舍特別室預約系統',
+        appSubtitle: '圓玄學院陳國超興德小學',
+        today: '本月',
+        newBooking: '新增預約',
+        tools: '匯出/管理',
+        weekdays: ['日', '一', '二', '三', '四', '五', '六'],
+        colWeek: '週次',
+        colMemo: '每週備忘',
+        memoPlaceholder: '備忘...',
+        allRooms: '全部特別室 (14)',
+        allSlots: '全部時段',
+        qDate: '查某日可用室',
+        qRoom: '查某室可用日',
+        qPerson: '查代號預約',
+        clearHl: '清除可用日高亮',
+        statsFmt: (n) => `${n} 項預約`,
+        modalNewTitle: '新增特別室預約',
+        modalEditTitle: '修改特別室預約',
+        save: '儲存預約',
+        cancel: '取消',
+        del: '刪除',
+        customTimeOpt: '— 自訂時間 (下方填寫) —',
+        toastAdded: '✅ 已成功新增預約！',
+        toastBatchAdded: (ok, skip) => `✅ 已批次新增 ${ok} 筆預約${skip > 0 ? `（略過 ${skip} 個衝堂日期）` : ''}！`,
+        toastUpdated: '✅ 預約已更新！',
+        toastDeleted: '🗑 預約已刪除！',
+        toastMemoSaved: '📝 每週備忘已更新',
+        alertInvalidTime: '結束時間必須晚於開始時間！',
+        alertConflict: (r, s, e, act, p) => `⚠️ 時間衝突！${r} 在 ${s}–${e} 已被「${act} (${p})」預約。`,
+        alertNoDates: '請至少選擇一個有效的預約日期！',
+        alertAllConflict: '所選日期全部已有預約衝突，未能儲存！',
+        loginBtn: 'Google 登入',
+        roleAdmin: '管理員',
+        roleTeacher: '教師',
+        loginRequired: '請先以 @ckcps.edu.hk 校內 Google 帳戶登入後再進行預約！',
+        noEditPermission: '權限不足：一般教師只能修改或刪除自己建立的預約（唯有管理員可改動他人預約）。',
+        readonlyOwnNotice: '🔒 唯讀模式：此預約由其他教師建立，只有管理員或原預約教師可以修改或刪除。',
+        domainError: '登入失敗：只接受 @ckcps.edu.hk 學校電郵帳戶！',
+        adminOnlyErr: '權限不足：此功能只限管理員 (Admin) 使用！',
+        holPublic: '公眾假期',
+        holSchool: '學校假期'
+      },
+      en: {
+        appTitle: 'Special Room Booking',
+        appSubtitle: 'YYI Chan Kwok Chiu Hing Tak Primary',
+        today: 'Current',
+        newBooking: 'New Booking',
+        tools: 'Export/Admin',
+        weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        colWeek: 'Wk',
+        colMemo: 'Weekly Memo',
+        memoPlaceholder: 'Memo...',
+        allRooms: 'All Rooms (14)',
+        allSlots: 'All Time Slots',
+        qDate: 'Free Rooms',
+        qRoom: 'Room Dates',
+        qPerson: 'By Code',
+        clearHl: 'Clear Highlight',
+        statsFmt: (n) => `${n} Bookings`,
+        modalNewTitle: 'New Room Booking',
+        modalEditTitle: 'Edit Room Booking',
+        save: 'Save Booking',
+        cancel: 'Cancel',
+        del: 'Delete',
+        customTimeOpt: '— Custom Time Below —',
+        toastAdded: '✅ Booking added!',
+        toastBatchAdded: (ok, skip) => `✅ Added ${ok} bookings${skip > 0 ? ` (${skip} conflicts skipped)` : ''}!`,
+        toastUpdated: '✅ Booking updated!',
+        toastDeleted: '🗑 Booking deleted!',
+        toastMemoSaved: '📝 Weekly memo saved',
+        alertInvalidTime: 'End time must be after start time!',
+        alertConflict: (r, s, e, act, p) => `⚠️ Conflict! ${r} is booked ${s}–${e} by "${act} (${p})".`,
+        alertNoDates: 'Please select at least one valid date!',
+        alertAllConflict: 'All selected dates have conflicts!',
+        loginBtn: 'Google Sign In',
+        roleAdmin: 'Admin',
+        roleTeacher: 'Teacher',
+        loginRequired: 'Please sign in with your @ckcps.edu.hk Google account first!',
+        noEditPermission: 'Permission Denied: Teachers can only edit/delete their own bookings.',
+        readonlyOwnNotice: '🔒 Read-Only: Created by another teacher. Only Admins or the owner can modify.',
+        domainError: 'Access Denied: Only @ckcps.edu.hk accounts are allowed!',
+        adminOnlyErr: 'Permission Denied: Admin access required!',
+        holPublic: 'Public Holiday',
+        holSchool: 'School Holiday'
+      }
+    };
+
+    function t(key, ...args) {
+      const val = I18N[state.lang][key];
+      return typeof val === 'function' ? val(...args) : (val ?? key);
+    }
+
+    // ==================== UTILITY FUNCTIONS ====================
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatDateStr(y, mZeroBased, d) {
+      return `${y}-${String(mZeroBased + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function getRoomById(id) {
+      return ROOMS.find(r => r.id === id) || ROOMS[0];
+    }
+
+    function timeToMinutes(tStr) {
+      if (!tStr) return 0;
+      const [h, m] = tStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToTime(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function isTimeOverlap(s1, e1, s2, e2) {
+      return timeToMinutes(s1) < timeToMinutes(e2) && timeToMinutes(e1) > timeToMinutes(s2);
+    }
+
+    function getCurrentYearMonth() {
+      const info = ACAD_MONTHS[state.monthIndex];
+      return { year: state.acadStartYear + info.yearOffset, month: info.m, info };
+    }
+
+    // Compute academic week number (Week 1 contains Sep 1 of acadStartYear)
+    function getAcademicWeekNumber(dateObj) {
+      const sep1 = new Date(state.acadStartYear, 8, 1);
+      const week1Sun = new Date(sep1);
+      week1Sun.setDate(sep1.getDate() - sep1.getDay());
+      week1Sun.setHours(0, 0, 0, 0);
+      const target = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const diffDays = Math.floor((target - week1Sun) / (1000 * 60 * 60 * 24));
+      return Math.floor(diffDays / 7) + 1;
+    }
+
+    function showToast(msg, isError = false) {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto px-3.5 py-2 rounded-xl shadow-lg text-xs font-bold border transition-all duration-300 ${
+        isError ? 'bg-rose-600 text-white border-rose-700' : 'bg-slate-900 text-white border-slate-700'
+      }`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        setTimeout(() => div.remove(), 300);
+      }, 3200);
+    }
+
+    function showConfirmModal(msg, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-modal-msg').textContent = msg;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const okBtn = document.getElementById('btn-confirm-ok');
+      const cancelBtn = document.getElementById('btn-confirm-cancel');
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      okBtn.onclick = () => { cleanup(); onConfirm(); };
+      cancelBtn.onclick = cleanup;
+    }
+
+    // ==================== 2026/2027 SCHOOL CALENDAR DEFAULT DATA ====================
+    function addDateRangeHoliday(map, startStr, endStr, type, zh, en) {
+      const cur = new Date(startStr + 'T00:00:00');
+      const end = new Date(endStr + 'T00:00:00');
+      while (cur <= end) {
+        map[formatDateStr(cur.getFullYear(), cur.getMonth(), cur.getDate())] = { type, zh, en };
+        cur.setDate(cur.getDate() + 1);
+      }
+    }
+
+    function getDefaultHolidays() {
+      const h = {};
+      // School Holidays & Staff Development Days (2026/2027 Calendar)
+      h['2026-11-20'] = { type: 'school', zh: '教師發展日(一)', en: 'Teacher Dev Day (1)' };
+      addDateRangeHoliday(h, '2026-12-21', '2026-12-31', 'school', '聖誕假期', 'Christmas Holidays');
+      h['2027-01-15'] = { type: 'school', zh: '學校旅行日補假', en: 'Day after School Picnic' };
+      addDateRangeHoliday(h, '2027-02-04', '2027-02-13', 'school', '農曆新年假期', 'Lunar New Year Holidays');
+      h['2027-03-12'] = { type: 'school', zh: '教師發展日(二)', en: 'Teacher Dev Day (2)' };
+      addDateRangeHoliday(h, '2027-03-24', '2027-04-03', 'school', '復活節假期', 'Easter Holidays');
+      h['2027-05-21'] = { type: 'school', zh: '運動會後假期', en: 'Day after Sports Day' };
+      addDateRangeHoliday(h, '2027-07-15', '2027-08-31', 'school', '暑假', 'Summer Holidays');
+
+      // Public Holidays (overwrite overlapping school holiday dates with Public Holiday rose color)
+      h['2026-09-26'] = { type: 'public', zh: '中秋節翌日', en: 'Day following Mid-Autumn' };
+      h['2026-10-01'] = { type: 'public', zh: '國慶日', en: 'National Day' };
+      h['2026-10-19'] = { type: 'public', zh: '重陽節假期', en: 'Cheung Yeung Festival' };
+      h['2026-12-25'] = { type: 'public', zh: '聖誕節', en: 'Christmas Day' };
+      h['2026-12-26'] = { type: 'public', zh: '聖誕節後首日', en: 'Boxing Day' };
+      h['2027-01-01'] = { type: 'public', zh: '元旦假期', en: "New Year's Day" };
+      h['2027-02-06'] = { type: 'public', zh: '農曆年初一', en: 'Lunar New Year Day 1' };
+      h['2027-02-07'] = { type: 'public', zh: '農曆年初二', en: 'Lunar New Year Day 2' };
+      h['2027-02-08'] = { type: 'public', zh: '農曆年初三', en: 'Lunar New Year Day 3' };
+      h['2027-03-26'] = { type: 'public', zh: '耶穌受難節', en: 'Good Friday' };
+      h['2027-03-27'] = { type: 'public', zh: '耶穌受難節翌日', en: 'Day following Good Friday' };
+      h['2027-03-29'] = { type: 'public', zh: '復活節星期一', en: 'Easter Monday' };
+      h['2027-04-05'] = { type: 'public', zh: '清明節', en: 'Ching Ming Festival' };
+      h['2027-05-01'] = { type: 'public', zh: '勞動節假期', en: 'Labour Day' };
+      h['2027-05-13'] = { type: 'public', zh: '佛誕假期', en: "Buddha's Birthday" };
+      h['2027-06-09'] = { type: 'public', zh: '端午節假期', en: 'Dragon Boat Festival' };
+      h['2027-07-01'] = { type: 'public', zh: '香港特區成立紀念日', en: 'HKSAR Establishment Day' };
+      return h;
+    }
+
+    function getDefaultWeeklyMemos() {
+      return {
+        1: '1-3/9 半天上課\n4/9 全日上課開始',
+        3: '14/9 第一期ECA及校隊訓練開始',
+        4: '25/9 中秋節活動(半天)\n26/9 中秋翌日假期',
+        5: '[中默] 1/10 國慶日',
+        6: '[英默]',
+        7: '[中默]',
+        8: '[英默] 19/10 重陽節假期',
+        9: '[中默] 30/10 萬聖節活動(半天)',
+        10: '[英默]',
+        11: '14/11 第一期ECA及校隊完結',
+        12: '16-19/11 考試(一) 暫停ECA\n20/11 教師發展日(一)',
+        13: '23/11 第二期ECA及校隊開始\n27/11 生日之星',
+        14: '[中默] 5/12 家長日(一)',
+        15: '[英默]',
+        16: '[中默] 18/12 聖誕聯歡(半天)',
+        17: '21-31/12 聖誕假期',
+        18: '聖誕假期 / 1/1 元旦',
+        19: '[英默]',
+        20: '[中默] 14/1 學校旅行日\n15/1 學校旅行日補假',
+        21: '[英默]',
+        23: '3/2 中華文化日(半天)\n4-13/2 農曆新年假期',
+        24: '農曆新年假期',
+        25: '[中默]',
+        26: '[英默]',
+        27: '6/3 第二期ECA及校隊完結',
+        28: '8-11/3 考試(二) 暫停ECA\n12/3 教師發展日(二)',
+        29: '15/3 第三期ECA開始\n19/3 生日之星',
+        30: '24/3-3/4 復活節假期',
+        31: '復活節假期',
+        32: '5/4 清明節\n10/4 家長日(二)',
+        33: '[中默]',
+        34: '[英默] 19-23/4 專題周\n21-23/4 P6營 / P4-5交流',
+        35: '[中默] 1/5 勞動節',
+        36: '[英默] 4或5/5 P3 TSA說話',
+        37: '[中默] 13/5 佛誕\n10/5 P3後備 / 11-12/5 P6 TSA',
+        38: '[英默] 17/5 P6後備\n20/5 運動會 / 21/5 補假',
+        40: '5/6 課後活動及校隊完結',
+        41: '7-11/6 考試(三)\n9/6 端午節假期',
+        42: '14-15/6 P3及P6 TSA紙筆評估',
+        43: '21/6 TSA後備日\n25/6 生日之星',
+        44: '30/6 所有ECA完結\n1/7 回歸紀念日',
+        45: '2/7-14/7 試後活動(半天)',
+        46: '15/7-31/8 暑假'
+      };
+    }
+
+    // Generate 100 distinct non-overlapping bookings in December 2026 using user's teacher codes
+    function generateInitialBookings() {
+      const teacherCodes = [
+        '歡','威','Barry','郭','諭','偉','家','呂','余','楊','馮','凌','Francis','Jake','玉','Smith',
+        '媚','嘉','謝','Alex','綺','錦','儀','丹','黃','正','Peter','Michael','Nathan','俊','林','慧',
+        '鄧','霞','惠','Shikaar','曾','榕','卓','趙','銳','李','凱','Edrich','良','朱','Niky','琴',
+        '陳','甘','恩','何','肇','永','宋'
+      ];
+      const activitiesByRoom = {
+        '7e': ['英語話劇排練', '外籍教師會話班', '英文朗誦訓練', 'P.5 英語故事坊'],
+        '7m': ['歌詠團排練', '手鈴隊練習', '音樂科拔尖課', '節奏樂合奏'],
+        '7d': ['中國舞校隊', '現代舞訓練', '拉丁舞興趣班', '聖誕聯歡舞蹈綵排'],
+        '4h': ['週會及講座', '聖誕聯歡綵排', '管弦樂團合奏', '升旗禮預演'],
+        '3c': ['編程校隊訓練', '電腦科專題課', 'AI 繪圖工作坊', '資訊素養講座'],
+        '3m': ['牧童笛合奏', '小提琴班', '敲擊樂訓練', '音樂評核'],
+        '3a': ['童軍集會', '圖書分享會', '家長義工聚會', '棋藝學會'],
+        '2s': ['機械人校隊', '無人機編程課', '3D 打印工作坊', '創科比賽備戰'],
+        '2v': ['水彩畫創作班', '陶藝工作坊', '聖誕佈置製作', '國畫興趣班'],
+        '2l': ['科學探究實驗', '顯微鏡觀察課', '環保能源實驗', '常識科專題'],
+        '1e': ['拼音趣學班', '英語閱讀角', '英文話劇小組', '故事演講訓練'],
+        '1p': ['午間花式跳繩', '園藝學會活動', '小息英語遊戲', '午間音樂分享'],
+        'gc': ['乒乓球校隊', '羽毛球訓練', '體適能測試', '集隊綵排'],
+        'gb': ['籃球校隊訓練', '班際籃球賽', '投籃技術班', '體育科評估']
+      };
+      const schoolDaysDec = [1, 2, 3, 4, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18];
+      const bookings = [];
+      const usedKeys = new Set();
+
+      // Reverse lookup from code to email if present in DEFAULT_EMAIL_CODE_MAP
+      const codeToEmail = {};
+      Object.entries(DEFAULT_EMAIL_CODE_MAP).forEach(([em, cd]) => {
+        codeToEmail[cd.toLowerCase()] = em;
+      });
+
+      let seed = 42;
+      const nextRand = () => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      };
+
+      let count = 0;
+      let attempts = 0;
+      while (count < 100 && attempts < 2000) {
+        attempts++;
+        const day = schoolDaysDec[Math.floor(nextRand() * schoolDaysDec.length)];
+        const room = ROOMS[Math.floor(nextRand() * ROOMS.length)];
+        const slot = TIME_SLOTS[Math.floor(nextRand() * TIME_SLOTS.length)];
+        // On Dec 18 (half-day Christmas party), only morning slots
+        if (day === 18 && timeToMinutes(slot.start) >= 12 * 60 + 45) continue;
+
+        const key = `${day}_${room.id}_${slot.id}`;
+        if (usedKeys.has(key)) continue;
+        usedKeys.add(key);
+
+        const code = teacherCodes[count % teacherCodes.length];
+        const actList = activitiesByRoom[room.id];
+        const act = actList[Math.floor(nextRand() * actList.length)];
+        const ownerEmail = codeToEmail[code.toLowerCase()] || `${code.toLowerCase()}@${ALLOWED_DOMAIN}`;
+
+        bookings.push({
+          id: `dec_bk_${String(count + 1).padStart(3, '0')}`,
+          date: formatDateStr(2026, 11, day),
+          roomId: room.id,
+          startTime: slot.start,
+          endTime: slot.end,
+          activity: act,
+          person: code,
+          ownerEmail,
+          remark: ''
+        });
+        count++;
+      }
+      return bookings;
+    }
+
+    // ==================== AUTH & TWO-TIER PERMISSION LOGIC ====================
+    function isAdminUser() {
+      return !!(state.currentUser && state.currentUser.role === 'admin');
+    }
+
+    function canModifyBooking(booking) {
+      if (!state.currentUser) return false;
+      if (isAdminUser()) return true;
+      if (!booking) return true; // Logged-in teacher can create new booking
+      const userEmail = state.currentUser.email.toLowerCase();
+      const userCode = (state.currentUser.code || '').trim().toLowerCase();
+      const ownerEmail = (booking.ownerEmail || '').toLowerCase();
+      const bookingPerson = (booking.person || '').trim().toLowerCase();
+      return (ownerEmail && ownerEmail === userEmail) || (userCode && bookingPerson === userCode);
+    }
+
+    function loginWithSchoolEmail(emailRaw, customCode = '') {
+      const email = (emailRaw || '').trim().toLowerCase();
+      if (!email || !email.endsWith('@' + ALLOWED_DOMAIN)) {
+        return { ok: false, msg: t('domainError') };
+      }
+      const prefix = email.split('@')[0];
+      if (!prefix) return { ok: false, msg: t('domainError') };
+
+      const role = state.adminEmails.includes(email) ? 'admin' : 'teacher';
+      const mappedCode = state.emailCodeMap[email];
+      const code = mappedCode || (customCode || '').trim() || prefix.toUpperCase();
+
+      state.currentUser = { email, name: prefix, code, role };
+      renderAuthHeader();
+      renderAll();
+      if (state.dayViewDate) renderDayView();
+      return { ok: true };
+    }
+
+    function logoutUser() {
+      state.currentUser = null;
+      renderAuthHeader();
+      renderAll();
+      if (state.dayViewDate) renderDayView();
+    }
+
+    function parseJwtPayload(token) {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+      return JSON.parse(jsonPayload);
+    }
+
+    function handleGoogleCredentialResponse(response) {
+      try {
+        const payload = parseJwtPayload(response.credential);
+        const email = (payload.email || '').toLowerCase();
+        if (!email.endsWith('@' + ALLOWED_DOMAIN)) {
+          showToast(t('domainError'), true);
+          return;
+        }
+        const res = loginWithSchoolEmail(email, payload.given_name || '');
+        if (res.ok) {
+          closeAuthModal();
+          showToast(`${state.lang === 'zh' ? '歡迎登入' : 'Welcome'}, ${email}`);
+        }
+      } catch (e) {
+        showToast(t('domainError'), true);
+      }
+    }
+
+    function initGoogleGSI() {
+      const wrapper = document.getElementById('google-gsi-wrapper');
+      const btnContainer = document.getElementById('google-signin-btn');
+      if (state.googleClientId && window.google && window.google.accounts && window.google.accounts.id) {
+        wrapper.classList.remove('hidden');
+        wrapper.classList.add('flex');
+        btnContainer.innerHTML = '';
+        window.google.accounts.id.initialize({
+          client_id: state.googleClientId,
+          hd: ALLOWED_DOMAIN,
+          callback: handleGoogleCredentialResponse
+        });
+        window.google.accounts.id.renderButton(btnContainer, {
+          theme: 'outline',
+          size: 'medium',
+          width: 300
+        });
+      } else {
+        wrapper.classList.add('hidden');
+        wrapper.classList.remove('flex');
+      }
+    }
+
+    function renderAuthHeader() {
+      const box = document.getElementById('auth-header-box');
+      if (!box) return;
+      if (!state.currentUser) {
+        box.innerHTML = `
+          <button id="btn-open-auth" class="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs transition">
+            <span>🔐</span><span>${t('loginBtn')}</span><span class="hidden lg:inline">(@${ALLOWED_DOMAIN})</span>
+          </button>
+        `;
+      } else {
+        const isAdm = isAdminUser();
+        const cls = isAdm
+          ? 'bg-amber-100 text-amber-900 border-amber-300'
+          : 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        const roleTxt = isAdm ? `👑 ${t('roleAdmin')}` : `👤 ${t('roleTeacher')}`;
+        box.innerHTML = `
+          <button id="btn-open-auth" class="px-2 py-1 rounded-md border ${cls} hover:opacity-90 text-[11px] font-bold flex items-center gap-1 transition" title="${escapeHTML(state.currentUser.email)}">
+            <span>${roleTxt}</span>
+            <span class="font-mono">${escapeHTML(state.currentUser.code)}</span>
+          </button>
+        `;
+      }
+      document.getElementById('btn-open-auth').addEventListener('click', openAuthModal);
+    }
+
+    function openAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      const loggedPanel = document.getElementById('auth-logged-in-panel');
+      const loginPanel = document.getElementById('auth-login-panel');
+      const adminPanel = document.getElementById('admin-config-panel');
+      const errBox = document.getElementById('auth-error-msg');
+      errBox.classList.add('hidden');
+
+      if (state.currentUser) {
+        loggedPanel.classList.remove('hidden');
+        loginPanel.classList.add('hidden');
+        document.getElementById('auth-user-name').textContent = state.currentUser.code;
+        document.getElementById('auth-user-email').textContent = state.currentUser.email;
+        const badge = document.getElementById('auth-user-role-badge');
+        if (isAdminUser()) {
+          badge.textContent = `👑 ${t('roleAdmin')} (全權)`;
+          badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300';
+          adminPanel.classList.remove('hidden');
+          document.getElementById('admin-whitelist-input').value = state.adminEmails.join('\n');
+          document.getElementById('email-code-map-input').value = Object.entries(state.emailCodeMap)
+            .map(([k, v]) => `${k}=${v}`).join('\n');
+          document.getElementById('google-client-id-input').value = state.googleClientId;
+        } else {
+          badge.textContent = `👤 ${t('roleTeacher')} (僅限本人預約)`;
+          badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+          adminPanel.classList.add('hidden');
+        }
+      } else {
+        loggedPanel.classList.add('hidden');
+        loginPanel.classList.remove('hidden');
+        adminPanel.classList.add('hidden');
+        initGoogleGSI();
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==================== UI RENDERING ====================
+    function populateDropdowns() {
+      // Month Dropdown
+      const monthSel = document.getElementById('month-select');
+      monthSel.innerHTML = ACAD_MONTHS.map((mObj, idx) => {
+        const y = state.acadStartYear + mObj.yearOffset;
+        const label = state.lang === 'zh' ? `${y}年 ${mObj.zh}` : `${mObj.en} ${y}`;
+        return `<option value="${idx}" ${idx === state.monthIndex ? 'selected' : ''}>${label}</option>`;
+      }).join('');
+
+      // Room Filter
+      const fRoom = document.getElementById('filter-room');
+      const curFRoom = state.filterRoom;
+      fRoom.innerHTML = `<option value="ALL">${t('allRooms')}</option>` + ROOMS.map(r =>
+        `<option value="${r.id}">${r.id} ${state.lang === 'zh' ? r.zh : r.en}</option>`
+      ).join('');
+      fRoom.value = curFRoom;
+
+      // Slot Filter
+      const fSlot = document.getElementById('filter-slot');
+      const curFSlot = state.filterSlot;
+      fSlot.innerHTML = `<option value="ALL">${t('allSlots')}</option>` + TIME_SLOTS.map(s =>
+        `<option value="${s.id}">${state.lang === 'zh' ? s.zh : s.en}</option>`
+      ).join('');
+      fSlot.value = curFSlot;
+
+      // Modal & DayView & Query Room Selects
+      const roomOpts = ROOMS.map(r =>
+        `<option value="${r.id}">[${r.id}] ${state.lang === 'zh' ? r.zh : r.en}</option>`
+      ).join('');
+      document.getElementById('booking-room').innerHTML = roomOpts;
+      document.getElementById('dv-room').innerHTML = roomOpts;
+      document.getElementById('q-input-room').innerHTML = roomOpts;
+
+      // Slot Presets
+      const slotOpts = `<option value="">${t('customTimeOpt')}</option>` + TIME_SLOTS.map(s =>
+        `<option value="${s.id}">${state.lang === 'zh' ? s.zh : s.en}</option>`
+      ).join('');
+      document.getElementById('booking-slot-preset').innerHTML = slotOpts;
+      document.getElementById('dv-slot-preset').innerHTML = slotOpts;
+    }
+
+    function renderLegend() {
+      const bar = document.getElementById('legend-bar');
+      const roomChips = ROOMS.map(r => {
+        const active = state.filterRoom === r.id ? 'ring-2 ring-indigo-600 scale-105' : 'opacity-90 hover:opacity-100';
+        const title = state.lang === 'zh' ? r.zh : r.en;
+        return `<button data-room-chip="${r.id}" class="px-1.5 py-0.5 rounded font-bold border transition cursor-pointer ${active}"
+          style="background:${r.bg};color:${r.text};border-color:${r.border};" title="${title}">
+          ${r.id} <span class="hidden xl:inline font-normal">${title}</span>
+        </button>`;
+      }).join('');
+
+      const holChips = `
+        <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 font-bold">🔴 ${t('holPublic')}</span>
+        <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 font-bold">🟡 ${t('holSchool')}</span>
+      `;
+      bar.innerHTML = roomChips + holChips;
+
+      bar.querySelectorAll('[data-room-chip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rid = btn.getAttribute('data-room-chip');
+          state.filterRoom = state.filterRoom === rid ? 'ALL' : rid;
+          document.getElementById('filter-room').value = state.filterRoom;
+          renderAll();
+        });
+      });
+    }
+
+    function renderCalendar() {
+      const { year, month } = getCurrentYearMonth();
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+      // Update Header Texts
+      document.getElementById('app-title').textContent = t('appTitle');
+      document.getElementById('app-subtitle').textContent = t('appSubtitle');
+      document.getElementById('btn-today').textContent = t('today');
+      document.getElementById('txt-new-booking').textContent = t('newBooking');
+      document.getElementById('txt-tools').textContent = t('tools');
+      document.getElementById('col-hdr-week').textContent = t('colWeek');
+      document.getElementById('txt-hdr-memo').textContent = t('colMemo');
+      document.getElementById('memo-lock-hint').textContent = isAdminUser() ? '✏️' : '🔒';
+      document.getElementById('txt-q-date').textContent = t('qDate');
+      document.getElementById('txt-q-room').textContent = t('qRoom');
+      document.getElementById('txt-q-person').textContent = t('qPerson');
+      document.getElementById('txt-clear-hl').textContent = t('clearHl');
+
+      const hlBtn = document.getElementById('btn-clear-highlight');
+      if (state.highlightRoomId) hlBtn.classList.remove('hidden');
+      else hlBtn.classList.add('hidden');
+
+      // Weekday Headers
+      document.getElementById('weekday-headers').innerHTML = t('weekdays').map((wd, idx) =>
+        `<div class="py-1 text-center ${idx === 0 || idx === 6 ? 'text-rose-600' : 'text-slate-700'}">${wd}</div>`
+      ).join('');
+
+      // Stats
+      const monthBookings = state.bookings.filter(b => b.date.startsWith(monthPrefix));
+      document.getElementById('header-stats').textContent = t('statsFmt', monthBookings.length);
+
+      // Compute weeks spanning this month (Sun to Sat)
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const startGrid = new Date(firstDay);
+      startGrid.setDate(firstDay.getDate() - firstDay.getDay());
+
+      const weeks = [];
+      const cur = new Date(startGrid);
+      while (cur <= lastDay || weeks.length === 0) {
+        const weekDays = [];
+        for (let i = 0; i < 7; i++) {
+          weekDays.push(new Date(cur));
+          cur.setDate(cur.getDate() + 1);
+        }
+        weeks.push(weekDays);
+      }
+
+      const todayStr = formatDateStr(2026, 11, 8); // Current date context: Dec 8, 2026
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      weeks.forEach(weekDays => {
+        // Use Wednesday (index 3) or first day in target month to compute week number
+        const refDay = weekDays.find(d => d.getMonth() === month) || weekDays[3];
+        const weekNum = getAcademicWeekNumber(refDay);
+        const memoText = state.weeklyMemos[weekNum] || '';
+
+        const row = document.createElement('div');
+        row.className = 'flex flex-1 min-h-[96px] sm:min-h-0';
+
+        // Left: Week Number Column
+        const wkCell = document.createElement('div');
+        wkCell.className = 'w-10 sm:w-12 shrink-0 border-r border-slate-200 bg-slate-50 flex flex-col items-center justify-center text-[11px] font-bold text-indigo-700';
+        wkCell.innerHTML = `<span>W${weekNum}</span>`;
+        row.appendChild(wkCell);
+
+        // Middle: 7 Days Grid
+        const daysWrap = document.createElement('div');
+        daysWrap.className = 'flex-1 grid grid-cols-7 divide-x divide-slate-200';
+
+        weekDays.forEach(dObj => {
+          const dStr = formatDateStr(dObj.getFullYear(), dObj.getMonth(), dObj.getDate());
+          const isCurrentMonth = dObj.getMonth() === month;
+          const isWeekend = dObj.getDay() === 0 || dObj.getDay() === 6;
+          const isToday = dStr === todayStr;
+          const hol = state.holidays[dStr];
+
+          // Filter bookings for this date
+          let dayBks = state.bookings.filter(b => b.date === dStr);
+          if (state.filterRoom !== 'ALL') dayBks = dayBks.filter(b => b.roomId === state.filterRoom);
+          if (state.filterSlot !== 'ALL') {
+            const slotObj = TIME_SLOTS.find(s => s.id === state.filterSlot);
+            if (slotObj) dayBks = dayBks.filter(b => isTimeOverlap(b.startTime, b.endTime, slotObj.start, slotObj.end));
+          }
+          dayBks.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+
+          // Highlight available dates for a specific room
+          let isHighlightedAvail = false;
+          if (state.highlightRoomId && isCurrentMonth && !hol) {
+            const hasRoomBk = state.bookings.some(b => b.date === dStr && b.roomId === state.highlightRoomId);
+            if (!hasRoomBk) isHighlightedAvail = true;
+          }
+
+          let cellBg = isCurrentMonth ? 'bg-white' : 'bg-slate-50/70 opacity-50';
+          if (isCurrentMonth && isWeekend) cellBg = 'bg-slate-50/80';
+          if (hol && hol.type === 'public') cellBg = 'bg-rose-50/90';
+          else if (hol && hol.type === 'school') cellBg = 'bg-amber-50/90';
+          if (isHighlightedAvail) cellBg = 'bg-emerald-50 ring-1 ring-inset ring-emerald-400';
+
+          const cell = document.createElement('div');
+          cell.className = `${cellBg} p-1 flex flex-col overflow-hidden hover:bg-indigo-50/40 transition cursor-pointer group relative`;
+          cell.addEventListener('click', () => openDayView(dStr));
+
+          // Cell Top Row: Date number + Holiday label + Quick Free Room icon
+          const holLabel = hol ? (state.lang === 'zh' ? hol.zh : hol.en) : '';
+          const holBadgeCls = hol?.type === 'public' ? 'text-rose-700 bg-rose-100/90' : 'text-amber-800 bg-amber-100/90';
+
+          cell.innerHTML = `
+            <div class="flex items-center justify-between gap-0.5 mb-0.5 shrink-0">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="text-[11px] font-bold leading-none px-1 py-0.5 rounded ${
+                  isToday ? 'bg-indigo-600 text-white' : (isWeekend || hol?.type === 'public' ? 'text-rose-600' : 'text-slate-700')
+                }">${dObj.getDate()}</span>
+                ${holLabel ? `<span class="text-[9px] font-bold px-1 rounded truncate ${holBadgeCls}" title="${escapeHTML(holLabel)}">${escapeHTML(holLabel)}</span>` : ''}
+              </div>
+              <button class="btn-cell-free hidden group-hover:inline-block text-[9px] px-1 rounded bg-emerald-100 text-emerald-800 hover:bg-emerald-200 font-bold shrink-0" title="查當日可用室">🔍</button>
+            </div>
+            <div class="flex-1 overflow-y-auto space-y-0.5 pr-0.5">
+              ${dayBks.map(bk => {
+                const rm = getRoomById(bk.roomId);
+                const isMine = state.currentUser && canModifyBooking(bk) && !isAdminUser();
+                const mineRing = isMine ? 'ring-1 ring-indigo-500' : '';
+                return `<div data-bk-id="${bk.id}" class="bk-chip text-[9.5px] leading-tight px-1 py-0.5 rounded border truncate flex items-center gap-1 hover:brightness-95 ${mineRing}"
+                  style="background:${rm.bg};color:${rm.text};border-color:${rm.border};"
+                  title="${bk.startTime}-${bk.endTime} [${rm.id}] ${escapeHTML(bk.activity)} (${escapeHTML(bk.person)})">
+                  <span class="font-mono font-bold shrink-0">${bk.startTime}-${bk.endTime}</span>
+                  <span class="font-extrabold uppercase shrink-0">${rm.id}</span>
+                  <span class="truncate">${escapeHTML(bk.activity)}</span>
+                  <span class="font-bold shrink-0 ml-auto opacity-85">${escapeHTML(bk.person)}</span>
+                </div>`;
+              }).join('')}
+            </div>
+          `;
+
+          // Quick free room button click
+          const freeBtn = cell.querySelector('.btn-cell-free');
+          if (freeBtn) {
+            freeBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openQueryModal('date-rooms', dStr);
+            });
+          }
+
+          // Booking chip click -> Edit/View modal directly
+          cell.querySelectorAll('.bk-chip').forEach(chip => {
+            chip.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const bk = state.bookings.find(b => b.id === chip.getAttribute('data-bk-id'));
+              if (bk) openBookingModal(bk.date, bk);
+            });
+          });
+
+          daysWrap.appendChild(cell);
+        });
+
+        row.appendChild(daysWrap);
+
+        // Right: Weekly Memo Column
+        const memoCell = document.createElement('div');
+        memoCell.className = 'w-28 sm:w-40 shrink-0 border-l border-slate-200 bg-amber-50/40 p-1 flex flex-col';
+        memoCell.innerHTML = `<textarea class="memo-input w-full flex-1 bg-transparent text-[10px] leading-tight text-slate-700 resize-none focus:outline-none focus:bg-white focus:ring-1 focus:ring-indigo-300 rounded p-0.5"
+          data-week="${weekNum}" placeholder="${t('memoPlaceholder')}">${escapeHTML(memoText)}</textarea>`;
+        row.appendChild(memoCell);
+
+        grid.appendChild(row);
+      });
+
+      // Bind Weekly Memo (Admins only; Teachers/Guests read-only)
+      grid.querySelectorAll('.memo-input').forEach(ta => {
+        if (!isAdminUser()) {
+          ta.readOnly = true;
+          ta.title = state.lang === 'zh' ? '只有管理員可編輯每週備忘' : 'Admins only';
+        }
+        ta.addEventListener('change', (e) => {
+          if (!isAdminUser()) return;
+          state.weeklyMemos[e.target.getAttribute('data-week')] = e.target.value;
+          showToast(t('toastMemoSaved'));
+        });
+      });
+    }
+
+    function renderAll() {
+      populateDropdowns();
+      renderAuthHeader();
+      renderLegend();
+      renderCalendar();
+    }
+
+    // ==================== FULL-SCREEN DAY MATRIX WORKSPACE ====================
+    const DV_START_MIN = 8 * 60;  // 08:00
+    const DV_END_MIN = 18 * 60;   // 18:00
+    const DV_PX_PER_MIN = 1.1;    // 66px per hour -> 660px total height
+
+    function openDayView(dateStr) {
+      state.dayViewDate = dateStr;
+      const overlay = document.getElementById('day-view-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      resetDayViewForm();
+      renderDayView();
+    }
+
+    function closeDayView() {
+      state.dayViewDate = null;
+      const overlay = document.getElementById('day-view-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function setDayViewFormReadOnly(isReadOnly, customNotice = null) {
+      const form = document.getElementById('dv-booking-form');
+      const notice = document.getElementById('dv-readonly-notice');
+      const actions = document.getElementById('dv-form-actions');
+      form.querySelectorAll('input, select, textarea').forEach(el => {
+        if (el.type !== 'hidden') el.disabled = isReadOnly;
+      });
+      if (isReadOnly) {
+        notice.textContent = customNotice || t('readonlyOwnNotice');
+        notice.classList.remove('hidden');
+        actions.classList.add('hidden');
+      } else {
+        notice.classList.add('hidden');
+        actions.classList.remove('hidden');
+      }
+    }
+
+    function resetDayViewForm(presetRoomId = '7e', presetStart = '08:15', presetEnd = '09:35') {
+      document.getElementById('dv-booking-id').value = '';
+      document.getElementById('dv-owner-email').value = state.currentUser ? state.currentUser.email : '';
+      document.getElementById('dv-form-title').textContent = state.lang === 'zh'
+        ? `➕ 新增預約 (${state.dayViewDate})`
+        : `➕ New Booking (${state.dayViewDate})`;
+      document.getElementById('dv-room').value = presetRoomId;
+      document.getElementById('dv-activity').value = '';
+      document.getElementById('dv-slot-preset').value = '';
+      document.getElementById('dv-start').value = presetStart;
+      document.getElementById('dv-end').value = presetEnd;
+      document.getElementById('dv-person').value = state.currentUser ? state.currentUser.code : '';
+      document.getElementById('dv-person').readOnly = !!(state.currentUser && !isAdminUser());
+      document.getElementById('dv-remark').value = '';
+      document.getElementById('dv-owner-meta').classList.add('hidden');
+      document.getElementById('dv-btn-delete').classList.add('hidden');
+
+      const badge = document.getElementById('dv-permission-badge');
+      if (!state.currentUser) {
+        badge.textContent = state.lang === 'zh' ? '🔒 請先登入' : '🔒 Login Required';
+        badge.classList.remove('hidden');
+        setDayViewFormReadOnly(true, t('loginRequired'));
+      } else {
+        badge.classList.add('hidden');
+        setDayViewFormReadOnly(false);
+      }
+    }
+
+    function loadBookingIntoDayViewForm(bk) {
+      document.getElementById('dv-booking-id').value = bk.id;
+      document.getElementById('dv-owner-email').value = bk.ownerEmail || '';
+      document.getElementById('dv-form-title').textContent = state.lang === 'zh'
+        ? `✏️ 預約詳情 (${state.dayViewDate})`
+        : `✏️ Booking Details (${state.dayViewDate})`;
+      document.getElementById('dv-room').value = bk.roomId;
+      document.getElementById('dv-activity').value = bk.activity;
+      document.getElementById('dv-slot-preset').value = '';
+      document.getElementById('dv-start').value = bk.startTime;
+      document.getElementById('dv-end').value = bk.endTime;
+      document.getElementById('dv-person').value = bk.person;
+      document.getElementById('dv-person').readOnly = !isAdminUser();
+      document.getElementById('dv-remark').value = bk.remark || '';
+
+      const ownerMeta = document.getElementById('dv-owner-meta');
+      if (bk.ownerEmail) {
+        ownerMeta.textContent = `Owner: ${bk.ownerEmail}`;
+        ownerMeta.classList.remove('hidden');
+      } else {
+        ownerMeta.classList.add('hidden');
+      }
+
+      const badge = document.getElementById('dv-permission-badge');
+      if (canModifyBooking(bk)) {
+        badge.classList.add('hidden');
+        setDayViewFormReadOnly(false);
+        document.getElementById('dv-btn-delete').classList.remove('hidden');
+      } else {
+        badge.textContent = state.lang === 'zh' ? '🔒 唯讀' : '🔒 Read-Only';
+        badge.classList.remove('hidden');
+        setDayViewFormReadOnly(true, state.currentUser ? t('readonlyOwnNotice') : t('loginRequired'));
+        document.getElementById('dv-btn-delete').classList.add('hidden');
+      }
+    }
+
+    function renderDayView() {
+      const dateStr = state.dayViewDate;
+      if (!dateStr) return;
+
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dObj = new Date(y, m - 1, d);
+      const wdZh = ['日', '一', '二', '三', '四', '五', '六'][dObj.getDay()];
+      const wdEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dObj.getDay()];
+      document.getElementById('dv-date-title').textContent = state.lang === 'zh'
+        ? `${y}年${m}月${d}日 (星期${wdZh})`
+        : `${dateStr} (${wdEn})`;
+
+      const holBadge = document.getElementById('dv-holiday-badge');
+      const hol = state.holidays[dateStr];
+      if (hol) {
+        holBadge.textContent = state.lang === 'zh' ? hol.zh : hol.en;
+        holBadge.className = `px-2 py-0.5 rounded-full text-[11px] font-bold ${
+          hol.type === 'public' ? 'bg-rose-500 text-white' : 'bg-amber-400 text-amber-950'
+        }`;
+      } else {
+        holBadge.className = 'hidden';
+      }
+
+      // Room Column Headers
+      const hdr = document.getElementById('dv-room-headers');
+      hdr.innerHTML = `<div class="w-14 shrink-0 py-2 text-center text-[11px] font-bold text-slate-600 border-r border-slate-300 bg-slate-200">時間</div>` +
+        ROOMS.map(r => `
+          <div class="flex-1 min-w-[64px] py-1.5 px-1 text-center border-r border-slate-300 text-[10px] font-bold leading-tight"
+            style="background:${r.solid};color:#fff;">
+            <div class="truncate">${state.lang === 'zh' ? r.zh : r.en}</div>
+            <div class="opacity-90 font-mono">(${r.id})</div>
+          </div>
+        `).join('');
+
+      // Timeline Body
+      const totalHeight = (DV_END_MIN - DV_START_MIN) * DV_PX_PER_MIN;
+      const body = document.getElementById('dv-matrix-body');
+      body.style.height = totalHeight + 'px';
+
+      // Time axis column
+      let timeAxisHtml = `<div class="w-14 shrink-0 border-r border-slate-300 bg-slate-50 relative">`;
+      for (let mins = DV_START_MIN; mins <= DV_END_MIN; mins += 30) {
+        const top = (mins - DV_START_MIN) * DV_PX_PER_MIN;
+        const isHour = mins % 60 === 0;
+        timeAxisHtml += `<div class="absolute left-0 right-0 pr-1.5 text-right text-[10px] font-mono ${isHour ? 'font-bold text-slate-700' : 'text-slate-400'}" style="top:${top - 6}px;">${minutesToTime(mins)}</div>`;
+      }
+      timeAxisHtml += `</div>`;
+
+      // 14 Room Columns
+      const dayBks = state.bookings.filter(b => b.date === dateStr);
+      let colsHtml = '';
+      ROOMS.forEach(r => {
+        const roomBks = dayBks.filter(b => b.roomId === r.id);
+        // Background 30-min grid lines
+        let gridLines = '';
+        for (let mins = DV_START_MIN; mins < DV_END_MIN; mins += 30) {
+          const top = (mins - DV_START_MIN) * DV_PX_PER_MIN;
+          const h = 30 * DV_PX_PER_MIN;
+          const borderCls = mins % 60 === 0 ? 'border-t border-slate-200' : 'border-t border-slate-100 border-dashed';
+          gridLines += `<div class="dv-empty-slot absolute left-0 right-0 ${borderCls} hover:bg-indigo-50/70 cursor-pointer"
+            data-room="${r.id}" data-start="${minutesToTime(mins)}" data-end="${minutesToTime(Math.min(mins + 60, DV_END_MIN))}"
+            style="top:${top}px;height:${h}px;"></div>`;
+        }
+
+        // Booking blocks
+        let blocksHtml = roomBks.map(bk => {
+          const sMin = Math.max(DV_START_MIN, timeToMinutes(bk.startTime));
+          const eMin = Math.min(DV_END_MIN, timeToMinutes(bk.endTime));
+          const top = (sMin - DV_START_MIN) * DV_PX_PER_MIN;
+          const height = Math.max(22, (eMin - sMin) * DV_PX_PER_MIN - 2);
+          const editable = canModifyBooking(bk);
+          return `<div class="dv-bk-block absolute left-0.5 right-0.5 rounded-md px-1.5 py-1 text-white shadow-sm cursor-pointer overflow-hidden hover:brightness-110 transition z-10 flex flex-col justify-between"
+            data-bk-id="${bk.id}"
+            style="top:${top + 1}px;height:${height}px;background:${r.solid};">
+            <div class="text-[10px] font-bold leading-tight truncate">${escapeHTML(bk.activity)}</div>
+            <div class="text-[9px] opacity-90 flex items-center justify-between gap-1">
+              <span class="truncate font-semibold">${editable ? '✏️' : '🔒'} ${escapeHTML(bk.person)}</span>
+              <span class="font-mono shrink-0">${bk.startTime}</span>
+            </div>
+          </div>`;
+        }).join('');
+
+        colsHtml += `<div class="flex-1 min-w-[64px] border-r border-slate-200 relative">${gridLines}${blocksHtml}</div>`;
+      });
+
+      body.innerHTML = timeAxisHtml + colsHtml;
+
+      // Empty slot click -> populate right form
+      body.querySelectorAll('.dv-empty-slot').forEach(slotEl => {
+        slotEl.addEventListener('click', () => {
+          resetDayViewForm(
+            slotEl.getAttribute('data-room'),
+            slotEl.getAttribute('data-start'),
+            slotEl.getAttribute('data-end')
+          );
+        });
+      });
+
+      // Existing booking block click -> load into right form
+      body.querySelectorAll('.dv-bk-block').forEach(bkEl => {
+        bkEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const bk = state.bookings.find(b => b.id === bkEl.getAttribute('data-bk-id'));
+          if (bk) loadBookingIntoDayViewForm(bk);
+        });
+      });
+    }
+
+    // ==================== MODAL 1: ADD / EDIT BOOKING & MULTI-DATE REPEAT ====================
+    function setBookingModalReadOnly(isReadOnly) {
+      const form = document.getElementById('booking-form');
+      const notice = document.getElementById('modal-readonly-notice');
+      const saveBtn = document.getElementById('btn-save-booking');
+      form.querySelectorAll('input, select, textarea').forEach(el => {
+        if (el.type !== 'hidden') el.disabled = isReadOnly;
+      });
+      if (isReadOnly) {
+        notice.textContent = state.currentUser ? t('readonlyOwnNotice') : t('loginRequired');
+        notice.classList.remove('hidden');
+        saveBtn.classList.add('hidden');
+      } else {
+        notice.classList.add('hidden');
+        saveBtn.classList.remove('hidden');
+      }
+    }
+
+    function openBookingModal(dateStr, bookingToEdit = null, presetRoomId = null, presetStart = null, presetEnd = null) {
+      if (!bookingToEdit && !state.currentUser) {
+        showToast(t('loginRequired'), true);
+        openAuthModal();
+        return;
+      }
+
+      const modal = document.getElementById('booking-modal');
+      const deleteBtn = document.getElementById('btn-delete-booking');
+      const repeatWrapper = document.getElementById('repeat-mode-wrapper');
+      const permBadge = document.getElementById('modal-permission-badge');
+
+      document.getElementById('booking-form').reset();
+      document.getElementById('booking-date').value = dateStr;
+      document.getElementById('repeat-mode').value = 'single';
+      state.selectedDatesList = [dateStr];
+      document.getElementById('repeat-end-date').value = `${state.acadStartYear + 1}-08-31`;
+
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dow = new Date(y, m - 1, d).getDay();
+      document.querySelectorAll('.repeat-weekday-cb').forEach(cb => {
+        cb.checked = (Number(cb.value) === dow);
+      });
+
+      if (bookingToEdit) {
+        document.getElementById('modal-title').textContent = t('modalEditTitle');
+        document.getElementById('booking-id').value = bookingToEdit.id;
+        document.getElementById('booking-owner-email').value = bookingToEdit.ownerEmail || '';
+        document.getElementById('booking-room').value = bookingToEdit.roomId;
+        document.getElementById('booking-activity').value = bookingToEdit.activity;
+        document.getElementById('booking-start').value = bookingToEdit.startTime;
+        document.getElementById('booking-end').value = bookingToEdit.endTime;
+        document.getElementById('booking-person').value = bookingToEdit.person;
+        document.getElementById('booking-person').readOnly = !isAdminUser();
+        document.getElementById('booking-remark').value = bookingToEdit.remark || '';
+        repeatWrapper.classList.add('hidden');
+
+        if (canModifyBooking(bookingToEdit)) {
+          permBadge.classList.add('hidden');
+          setBookingModalReadOnly(false);
+          deleteBtn.classList.remove('hidden');
+        } else {
+          permBadge.textContent = state.lang === 'zh' ? '🔒 唯讀檢視' : '🔒 Read-Only';
+          permBadge.classList.remove('hidden');
+          setBookingModalReadOnly(true);
+          deleteBtn.classList.add('hidden');
+        }
+      } else {
+        document.getElementById('modal-title').textContent = t('modalNewTitle');
+        document.getElementById('booking-id').value = '';
+        document.getElementById('booking-owner-email').value = state.currentUser ? state.currentUser.email : '';
+        document.getElementById('booking-room').value = presetRoomId || (state.filterRoom !== 'ALL' ? state.filterRoom : '7e');
+        document.getElementById('booking-start').value = presetStart || '08:15';
+        document.getElementById('booking-end').value = presetEnd || '09:35';
+        document.getElementById('booking-person').value = state.currentUser ? state.currentUser.code : '';
+        document.getElementById('booking-person').readOnly = !isAdminUser();
+        deleteBtn.classList.add('hidden');
+        permBadge.classList.add('hidden');
+        setBookingModalReadOnly(false);
+        repeatWrapper.classList.remove('hidden');
+      }
+
+      updateRepeatUI();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('booking-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function computeRepeatTargetDates() {
+      const mode = document.getElementById('repeat-mode').value;
+      const startDateStr = document.getElementById('booking-date').value;
+      if (!startDateStr) return [];
+      if (mode === 'single') return [startDateStr];
+      if (mode === 'custom') return [...new Set(state.selectedDatesList)].sort();
+
+      const endDateStr = document.getElementById('repeat-end-date').value;
+      if (!endDateStr || endDateStr < startDateStr) return [startDateStr];
+      const skipHols = document.getElementById('skip-holidays-cb').checked;
+
+      const results = [];
+      const startObj = new Date(startDateStr + 'T00:00:00');
+      const endObj = new Date(endDateStr + 'T00:00:00');
+
+      if (mode === 'weekly') {
+        const checkedDays = [...document.querySelectorAll('.repeat-weekday-cb:checked')].map(cb => Number(cb.value));
+        if (checkedDays.length === 0) return [];
+        const cur = new Date(startObj);
+        while (cur <= endObj && results.length < 366) {
+          if (checkedDays.includes(cur.getDay())) {
+            const dStr = formatDateStr(cur.getFullYear(), cur.getMonth(), cur.getDate());
+            if (!skipHols || !state.holidays[dStr]) results.push(dStr);
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+      } else if (mode === 'biweekly') {
+        const cur = new Date(startObj);
+        while (cur <= endObj && results.length < 100) {
+          const dStr = formatDateStr(cur.getFullYear(), cur.getMonth(), cur.getDate());
+          if (!skipHols || !state.holidays[dStr]) results.push(dStr);
+          cur.setDate(cur.getDate() + 14);
+        }
+      } else if (mode === 'monthly') {
+        const targetDay = startObj.getDate();
+        let y = startObj.getFullYear();
+        let m = startObj.getMonth();
+        while (results.length < 24) {
+          const daysInMonth = new Date(y, m + 1, 0).getDate();
+          if (targetDay <= daysInMonth) {
+            const cur = new Date(y, m, targetDay);
+            if (cur > endObj) break;
+            if (cur >= startObj) {
+              const dStr = formatDateStr(y, m, targetDay);
+              if (!skipHols || !state.holidays[dStr]) results.push(dStr);
+            }
+          }
+          m++;
+          if (m > 11) { m = 0; y++; }
+          if (new Date(y, m, 1) > endObj) break;
+        }
+      }
+      return results;
+    }
+
+    function updateRepeatUI() {
+      const mode = document.getElementById('repeat-mode').value;
+      document.getElementById('repeat-weekdays-box').classList.toggle('hidden', mode !== 'weekly');
+      document.getElementById('repeat-end-box').classList.toggle('hidden', !['weekly', 'biweekly', 'monthly'].includes(mode));
+      document.getElementById('repeat-custom-box').classList.toggle('hidden', mode !== 'custom');
+      document.getElementById('repeat-summary-box').classList.toggle('hidden', mode === 'single');
+
+      if (mode === 'custom') {
+        const tags = document.getElementById('custom-dates-tags');
+        tags.innerHTML = state.selectedDatesList.sort().map(dStr => `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-indigo-300 text-indigo-800 font-mono text-[10px]">
+            ${dStr}
+            <button type="button" data-rm-date="${dStr}" class="text-rose-500 hover:text-rose-700 font-bold">×</button>
+          </span>
+        `).join('');
+        tags.querySelectorAll('[data-rm-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rm = btn.getAttribute('data-rm-date');
+            state.selectedDatesList = state.selectedDatesList.filter(d => d !== rm);
+            updateRepeatUI();
+          });
+        });
+      }
+
+      if (mode !== 'single') {
+        const targetDates = computeRepeatTargetDates();
+        const roomId = document.getElementById('booking-room').value;
+        const sTime = document.getElementById('booking-start').value;
+        const eTime = document.getElementById('booking-end').value;
+        let conflicts = 0;
+        targetDates.forEach(dStr => {
+          if (state.bookings.some(b => b.date === dStr && b.roomId === roomId && isTimeOverlap(sTime, eTime, b.startTime, b.endTime))) {
+            conflicts++;
+          }
+        });
+        document.getElementById('repeat-summary-text').textContent =
+          `共選取 ${targetDates.length} 天：✅ 可預約 ${targetDates.length - conflicts} 天${conflicts > 0 ? ` ｜ ⚠️ 衝堂 ${conflicts} 天` : ''}`;
+      }
+    }
+
+    // ==================== MODAL 2: SMART QUERIES ====================
+    function openQueryModal(tabName = 'date-rooms', presetDate = null) {
+      const modal = document.getElementById('query-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const { year, month } = getCurrentYearMonth();
+      const dateInput = document.getElementById('q-input-date');
+      if (presetDate) dateInput.value = presetDate;
+      else if (!dateInput.value) dateInput.value = formatDateStr(year, month, 8);
+
+      switchQueryTab(tabName);
+    }
+
+    function switchQueryTab(tabName) {
+      document.querySelectorAll('.q-tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tabName;
+        btn.className = `q-tab-btn px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+          active ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+        }`;
+      });
+      ['date-rooms', 'room-dates', 'person-bookings'].forEach(p => {
+        document.getElementById(`q-panel-${p}`).classList.toggle('hidden', p !== tabName);
+      });
+
+      if (tabName === 'date-rooms') runQueryDateRooms();
+      if (tabName === 'room-dates') runQueryRoomDates();
+      if (tabName === 'person-bookings') runQueryPersonBookings();
+    }
+
+    function runQueryDateRooms() {
+      const dateStr = document.getElementById('q-input-date').value;
+      const resBox = document.getElementById('q-date-rooms-result');
+      const holInfo = document.getElementById('q-date-holiday-info');
+      const hol = state.holidays[dateStr];
+      holInfo.textContent = hol ? `⚠️ ${state.lang === 'zh' ? hol.zh : hol.en}` : '';
+      holInfo.className = hol ? (hol.type === 'public' ? 'text-[11px] font-bold text-rose-600' : 'text-[11px] font-bold text-amber-700') : '';
+
+      const dayBks = state.bookings.filter(b => b.date === dateStr);
+      const allDayFree = [];
+      const partialFree = [];
+
+      ROOMS.forEach(r => {
+        const rBks = dayBks.filter(b => b.roomId === r.id).sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+        if (rBks.length === 0) {
+          allDayFree.push(r);
+        } else {
+          // Calculate free gaps between 08:00 and 18:00
+          const gaps = [];
+          let cursor = 8 * 60;
+          rBks.forEach(bk => {
+            const s = timeToMinutes(bk.startTime);
+            const e = timeToMinutes(bk.endTime);
+            if (s > cursor) gaps.push(`${minutesToTime(cursor)}–${minutesToTime(s)}`);
+            cursor = Math.max(cursor, e);
+          });
+          if (cursor < 18 * 60) gaps.push(`${minutesToTime(cursor)}–18:00`);
+          partialFree.push({ room: r, gaps, count: rBks.length });
+        }
+      });
+
+      resBox.innerHTML = `
+        <div>
+          <div class="font-bold text-emerald-700 mb-1.5">✅ 全日空閒特別室 (${allDayFree.length})</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            ${allDayFree.length === 0 ? '<div class="text-slate-400">當日沒有全日空閒的特別室</div>' : allDayFree.map(r => `
+              <div class="p-2 rounded-lg border flex items-center justify-between gap-1" style="background:${r.bg};border-color:${r.border};color:${r.text};">
+                <span class="font-bold truncate">${r.id} ${state.lang === 'zh' ? r.zh : r.en}</span>
+                <button data-q-book="${r.id}" class="px-1.5 py-0.5 rounded bg-white/90 hover:bg-white text-[10px] font-bold shadow-xs shrink-0">預約</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="font-bold text-amber-700 mb-1.5">🕒 部分時段可用 (${partialFree.length})</div>
+          <div class="space-y-1">
+            ${partialFree.map(item => `
+              <div class="p-2 rounded-lg border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold px-1.5 py-0.5 rounded mr-1" style="background:${item.room.bg};color:${item.room.text};">${item.room.id} ${state.lang === 'zh' ? item.room.zh : item.room.en}</span>
+                  <span class="text-slate-600">空檔：${item.gaps.join('、') || '已滿'}</span>
+                </div>
+                <button data-q-book="${item.room.id}" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold">預約</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      resBox.querySelectorAll('[data-q-book]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('query-modal').classList.add('hidden');
+          openBookingModal(dateStr, null, btn.getAttribute('data-q-book'));
+        });
+      });
+    }
+
+    function runQueryRoomDates() {
+      const roomId = document.getElementById('q-input-room').value;
+      const scope = document.getElementById('q-room-scope').value;
+      const resBox = document.getElementById('q-room-dates-result');
+      const { year, month } = getCurrentYearMonth();
+
+      let startObj, endObj;
+      if (scope === 'month') {
+        startObj = new Date(year, month, 1);
+        endObj = new Date(year, month + 1, 0);
+      } else {
+        startObj = new Date(state.acadStartYear, 8, 1);
+        endObj = new Date(state.acadStartYear + 1, 7, 31);
+      }
+
+      const bookedDates = new Set(state.bookings.filter(b => b.roomId === roomId).map(b => b.date));
+      const freeDates = [];
+      const cur = new Date(startObj);
+      while (cur <= endObj) {
+        const dStr = formatDateStr(cur.getFullYear(), cur.getMonth(), cur.getDate());
+        const isWknd = cur.getDay() === 0 || cur.getDay() === 6;
+        if (!isWknd && !state.holidays[dStr] && !bookedDates.has(dStr)) {
+          freeDates.push(dStr);
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      resBox.innerHTML = `
+        <div class="font-bold text-slate-700">全日空閒上課日（已自動排除週末及假期）：共 ${freeDates.length} 天</div>
+        <div class="flex flex-wrap gap-1.5">
+          ${freeDates.slice(0, 120).map(dStr => `
+            <button data-book-free-date="${dStr}" class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-mono font-semibold text-[11px]">
+              ${dStr}
+            </button>
+          `).join('')}
+          ${freeDates.length > 120 ? `<span class="text-slate-400 self-center">...等共 ${freeDates.length} 天</span>` : ''}
+        </div>
+      `;
+
+      resBox.querySelectorAll('[data-book-free-date]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('query-modal').classList.add('hidden');
+          openBookingModal(btn.getAttribute('data-book-free-date'), null, roomId);
+        });
+      });
+    }
+
+    function runQueryPersonBookings() {
+      const inputVal = document.getElementById('q-input-person').value.trim().toLowerCase();
+      const scope = document.getElementById('q-person-scope').value;
+      const { year, month } = getCurrentYearMonth();
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+      // Render quick tags of all existing codes
+      const allCodes = [...new Set(state.bookings.map(b => b.person))].sort();
+      const tagsBox = document.getElementById('q-person-quick-tags');
+      tagsBox.innerHTML = allCodes.map(c => `
+        <button data-code-tag="${escapeHTML(c)}" class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${
+          inputVal === c.toLowerCase() ? 'bg-violet-600 text-white border-violet-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-violet-50'
+        }">${escapeHTML(c)}</button>
+      `).join('');
+      tagsBox.querySelectorAll('[data-code-tag]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('q-input-person').value = btn.getAttribute('data-code-tag');
+          runQueryPersonBookings();
+        });
+      });
+
+      let list = state.bookings;
+      if (scope === 'month') list = list.filter(b => b.date.startsWith(monthPrefix));
+      if (inputVal) list = list.filter(b => b.person.toLowerCase().includes(inputVal));
+      list = [...list].sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+
+      const resBox = document.getElementById('q-person-result');
+      if (list.length === 0) {
+        resBox.innerHTML = `<div class="text-slate-400 py-4 text-center">沒有找到符合條件的預約紀錄</div>`;
+        return;
+      }
+
+      resBox.innerHTML = `
+        <div class="font-bold text-violet-800 mb-1">共找到 ${list.length} 筆預約：</div>
+        ${list.map(bk => {
+          const rm = getRoomById(bk.roomId);
+          return `<div data-q-edit="${bk.id}" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-mono font-bold text-slate-700 shrink-0">${bk.date} ${bk.startTime}–${bk.endTime}</span>
+              <span class="px-1.5 py-0.5 rounded font-bold shrink-0" style="background:${rm.bg};color:${rm.text};">${rm.id} ${state.lang === 'zh' ? rm.zh : rm.en}</span>
+              <span class="truncate font-semibold text-slate-800">${escapeHTML(bk.activity)}</span>
+            </div>
+            <span class="font-bold text-violet-700 shrink-0">${escapeHTML(bk.person)}</span>
+          </div>`;
+        }).join('')}
+      `;
+
+      resBox.querySelectorAll('[data-q-edit]').forEach(el => {
+        el.addEventListener('click', () => {
+          const bk = state.bookings.find(b => b.id === el.getAttribute('data-q-edit'));
+          if (bk) {
+            document.getElementById('query-modal').classList.add('hidden');
+            openBookingModal(bk.date, bk);
+          }
+        });
+      });
+    }
+
+    // ==================== MODAL 3: HOLIDAYS & MODAL 4: CSV ====================
+    function openHolidayModal() {
+      const modal = document.getElementById('holiday-modal');
+      renderHolidayList();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderHolidayList() {
+      const list = document.getElementById('holiday-list');
+      const entries = Object.entries(state.holidays).sort((a, b) => a[0].localeCompare(b[0]));
+      list.innerHTML = entries.map(([dStr, h]) => `
+        <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${h.type === 'public' ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'}">
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold text-slate-700">${dStr}</span>
+            <span class="font-bold ${h.type === 'public' ? 'text-rose-700' : 'text-amber-800'}">${escapeHTML(state.lang === 'zh' ? h.zh : h.en)}</span>
+          </div>
+          <button data-del-hol="${dStr}" class="text-rose-600 hover:text-rose-800 font-bold px-1.5">✕</button>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-del-hol]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          delete state.holidays[btn.getAttribute('data-del-hol')];
+          renderHolidayList();
+          renderCalendar();
+        });
+      });
+    }
+
+    function exportCSV(scope = 'month') {
+      const { year, month } = getCurrentYearMonth();
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+      const list = scope === 'month'
+        ? state.bookings.filter(b => b.date.startsWith(monthPrefix))
+        : [...state.bookings];
+
+      list.sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+      const header = ['Date', 'StartTime', 'EndTime', 'RoomCode', 'RoomName', 'Activity', 'TeacherCode', 'OwnerEmail', 'Remark'];
+      const rows = list.map(b => {
+        const rm = getRoomById(b.roomId);
+        return [b.date, b.startTime, b.endTime, rm.id, rm.zh, b.activity, b.person, b.ownerEmail || '', b.remark || '']
+          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = scope === 'month' ? `room_bookings_${monthPrefix}.csv` : `room_bookings_${state.acadStartYear}_${state.acadStartYear + 1}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`📤 已匯出 ${list.length} 筆預約 CSV`);
+    }
+
+    function parseCsvLine(line) {
+      const res = [];
+      let cur = '', inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          res.push(cur.trim()); cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    function matchRoomIdFromCsv(val) {
+      const v = (val || '').trim().toLowerCase();
+      const found = ROOMS.find(r => r.id === v || r.zh.toLowerCase() === v || r.en.toLowerCase() === v);
+      return found ? found.id : null;
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    function initEventListeners() {
+      // Academic Year & Month Switcher
+      document.getElementById('academic-year-select').addEventListener('change', (e) => {
+        state.acadStartYear = Number(e.target.value);
+        renderAll();
+      });
+      document.getElementById('month-select').addEventListener('change', (e) => {
+        state.monthIndex = Number(e.target.value);
+        renderAll();
+      });
+      document.getElementById('btn-prev-month').addEventListener('click', () => {
+        if (state.monthIndex > 0) state.monthIndex--;
+        renderAll();
+      });
+      document.getElementById('btn-next-month').addEventListener('click', () => {
+        if (state.monthIndex < 11) state.monthIndex++;
+        renderAll();
+      });
+      document.getElementById('btn-today').addEventListener('click', () => {
+        state.acadStartYear = 2026;
+        state.monthIndex = 3; // Dec 2026
+        document.getElementById('academic-year-select').value = '2026';
+        renderAll();
+      });
+
+      // Language Toggle
+      const toggleLang = () => {
+        state.lang = state.lang === 'zh' ? 'en' : 'zh';
+        renderAll();
+        if (state.dayViewDate) renderDayView();
+      };
+      document.getElementById('btn-lang').addEventListener('click', toggleLang);
+      document.getElementById('dv-btn-lang').addEventListener('click', toggleLang);
+
+      // New Booking Button
+      document.getElementById('btn-new-booking').addEventListener('click', () => {
+        const { year, month } = getCurrentYearMonth();
+        openBookingModal(formatDateStr(year, month, 8));
+      });
+
+      // Filters
+      document.getElementById('filter-room').addEventListener('change', (e) => {
+        state.filterRoom = e.target.value;
+        renderAll();
+      });
+      document.getElementById('filter-slot').addEventListener('change', (e) => {
+        state.filterSlot = e.target.value;
+        renderCalendar();
+      });
+      document.getElementById('btn-clear-highlight').addEventListener('click', () => {
+        state.highlightRoomId = null;
+        renderCalendar();
+      });
+
+      // Tools Dropdown
+      const toolsBtn = document.getElementById('btn-tools-menu');
+      const toolsMenu = document.getElementById('tools-dropdown');
+      toolsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toolsMenu.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => toolsMenu.classList.add('hidden'));
+
+      document.getElementById('btn-holidays').addEventListener('click', () => {
+        if (!isAdminUser()) {
+          showToast(t('adminOnlyErr'), true);
+          if (!state.currentUser) openAuthModal();
+          return;
+        }
+        openHolidayModal();
+      });
+      document.getElementById('btn-export-month-csv').addEventListener('click', () => exportCSV('month'));
+      document.getElementById('btn-export-year-csv').addEventListener('click', () => exportCSV('year'));
+      document.getElementById('btn-import-csv').addEventListener('click', () => {
+        if (!isAdminUser()) {
+          showToast(t('adminOnlyErr'), true);
+          if (!state.currentUser) openAuthModal();
+          return;
+        }
+        document.getElementById('csv-file-input').value = '';
+        document.getElementById('csv-preview-area').classList.add('hidden');
+        document.getElementById('csv-import-modal').classList.remove('hidden');
+        document.getElementById('csv-import-modal').classList.add('flex');
+      });
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        if (!isAdminUser()) {
+          showToast(t('adminOnlyErr'), true);
+          if (!state.currentUser) openAuthModal();
+          return;
+        }
+        showConfirmModal('確定要重設為 12 月 100 項教師預約及 2026/2027 校曆表預設資料嗎？', () => {
+          state.bookings = generateInitialBookings();
+          state.holidays = getDefaultHolidays();
+          state.weeklyMemos = getDefaultWeeklyMemos();
+          renderAll();
+          showToast('🔄 已重設為預設資料');
+        });
+      });
+
+      // Smart Query Buttons
+      document.getElementById('btn-query-date-rooms').addEventListener('click', () => openQueryModal('date-rooms'));
+      document.getElementById('btn-query-room-dates').addEventListener('click', () => openQueryModal('room-dates'));
+      document.getElementById('btn-query-person').addEventListener('click', () => openQueryModal('person-bookings'));
+      document.getElementById('btn-close-query').addEventListener('click', () => {
+        document.getElementById('query-modal').classList.add('hidden');
+        document.getElementById('query-modal').classList.remove('flex');
+      });
+      document.querySelectorAll('.q-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchQueryTab(btn.getAttribute('data-tab')));
+      });
+      document.getElementById('q-input-date').addEventListener('change', runQueryDateRooms);
+      document.getElementById('q-input-room').addEventListener('change', runQueryRoomDates);
+      document.getElementById('q-room-scope').addEventListener('change', runQueryRoomDates);
+      document.getElementById('btn-highlight-room-dates').addEventListener('click', () => {
+        state.highlightRoomId = document.getElementById('q-input-room').value;
+        document.getElementById('query-modal').classList.add('hidden');
+        document.getElementById('query-modal').classList.remove('flex');
+        renderCalendar();
+        showToast(`✨ 已於月曆綠色高亮「${state.highlightRoomId}」可用日期`);
+      });
+      document.getElementById('q-input-person').addEventListener('input', runQueryPersonBookings);
+      document.getElementById('q-person-scope').addEventListener('change', runQueryPersonBookings);
+
+      // Booking Modal Controls
+      document.getElementById('btn-close-modal').addEventListener('click', closeBookingModal);
+      document.getElementById('btn-cancel-modal').addEventListener('click', closeBookingModal);
+      document.getElementById('booking-slot-preset').addEventListener('change', (e) => {
+        const s = TIME_SLOTS.find(x => x.id === e.target.value);
+        if (s) {
+          document.getElementById('booking-start').value = s.start;
+          document.getElementById('booking-end').value = s.end;
+          updateRepeatUI();
+        }
+      });
+      ['repeat-mode', 'booking-date', 'repeat-end-date', 'skip-holidays-cb', 'booking-room', 'booking-start', 'booking-end'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updateRepeatUI);
+      });
+      document.querySelectorAll('.repeat-weekday-cb').forEach(cb => cb.addEventListener('change', updateRepeatUI));
+      document.getElementById('btn-add-custom-date').addEventListener('click', () => {
+        const val = document.getElementById('custom-date-picker').value;
+        if (val && !state.selectedDatesList.includes(val)) {
+          state.selectedDatesList.push(val);
+          updateRepeatUI();
+        }
+      });
+
+      // Booking Form Submit (Single & Batch Multi-date)
+      document.getElementById('booking-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!state.currentUser) {
+          showToast(t('loginRequired'), true);
+          openAuthModal();
+          return;
+        }
+        const id = document.getElementById('booking-id').value;
+        const existingBk = id ? state.bookings.find(b => b.id === id) : null;
+        if (existingBk && !canModifyBooking(existingBk)) {
+          showToast(t('noEditPermission'), true);
+          return;
+        }
+
+        const roomId = document.getElementById('booking-room').value;
+        const activity = document.getElementById('booking-activity').value.trim();
+        const date = document.getElementById('booking-date').value;
+        const startTime = document.getElementById('booking-start').value;
+        const endTime = document.getElementById('booking-end').value;
+        const person = isAdminUser()
+          ? document.getElementById('booking-person').value.trim()
+          : state.currentUser.code;
+        const remark = document.getElementById('booking-remark').value.trim();
+
+        if (!activity || !person || !date || !startTime || !endTime) return;
+        if (timeToMinutes(startTime) >= timeToMinutes(endTime)) {
+          showToast(t('alertInvalidTime'), true);
+          return;
+        }
+
+        if (id) {
+          const conflict = state.bookings.find(b =>
+            b.id !== id && b.date === date && b.roomId === roomId && isTimeOverlap(startTime, endTime, b.startTime, b.endTime)
+          );
+          if (conflict) {
+            const rName = state.lang === 'zh' ? getRoomById(roomId).zh : getRoomById(roomId).en;
+            showToast(t('alertConflict', rName, conflict.startTime, conflict.endTime, conflict.activity, conflict.person), true);
+            return;
+          }
+          const idx = state.bookings.findIndex(b => b.id === id);
+          if (idx !== -1) {
+            state.bookings[idx] = { ...state.bookings[idx], roomId, activity, date, startTime, endTime, person, remark };
+          }
+          showToast(t('toastUpdated'));
+          closeBookingModal();
+          renderCalendar();
+          return;
+        }
+
+        const targetDates = computeRepeatTargetDates();
+        if (targetDates.length === 0) {
+          showToast(t('alertNoDates'), true);
+          return;
+        }
+        const skipConflicts = document.getElementById('skip-conflict-cb').checked;
+        const validDates = [];
+        const conflictDates = [];
+        targetDates.forEach(dStr => {
+          const conflict = state.bookings.find(b => b.date === dStr && b.roomId === roomId && isTimeOverlap(startTime, endTime, b.startTime, b.endTime));
+          if (conflict) conflictDates.push({ dStr, conflict });
+          else validDates.push(dStr);
+        });
+
+        if (conflictDates.length > 0 && !skipConflicts) {
+          const c = conflictDates[0];
+          const rName = state.lang === 'zh' ? getRoomById(roomId).zh : getRoomById(roomId).en;
+          showToast(`${c.dStr}: ${t('alertConflict', rName, c.conflict.startTime, c.conflict.endTime, c.conflict.activity, c.conflict.person)}`, true);
+          return;
+        }
+        if (validDates.length === 0) {
+          showToast(t('alertAllConflict'), true);
+          return;
+        }
+
+        validDates.forEach((dStr, i) => {
+          state.bookings.push({
+            id: `bk_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 5)}`,
+            date: dStr,
+            roomId,
+            startTime,
+            endTime,
+            activity,
+            person,
+            ownerEmail: state.currentUser.email,
+            remark
+          });
+        });
+
+        showToast(validDates.length === 1 && conflictDates.length === 0 ? t('toastAdded') : t('toastBatchAdded', validDates.length, conflictDates.length));
+        closeBookingModal();
+        renderCalendar();
+      });
+
+      document.getElementById('btn-delete-booking').addEventListener('click', () => {
+        const id = document.getElementById('booking-id').value;
+        const target = state.bookings.find(b => b.id === id);
+        if (!target || !canModifyBooking(target)) {
+          showToast(t('noEditPermission'), true);
+          return;
+        }
+        state.bookings = state.bookings.filter(b => b.id !== id);
+        showToast(t('toastDeleted'));
+        closeBookingModal();
+        renderCalendar();
+      });
+
+      // Day View Controls
+      document.getElementById('dv-btn-back').addEventListener('click', closeDayView);
+      document.getElementById('dv-btn-new-reset').addEventListener('click', () => resetDayViewForm());
+      const shiftDay = (delta) => {
+        if (!state.dayViewDate) return;
+        const d = new Date(state.dayViewDate + 'T00:00:00');
+        d.setDate(d.getDate() + delta);
+        state.dayViewDate = formatDateStr(d.getFullYear(), d.getMonth(), d.getDate());
+        resetDayViewForm();
+        renderDayView();
+      };
+      document.getElementById('dv-btn-prev').addEventListener('click', () => shiftDay(-1));
+      document.getElementById('dv-btn-next').addEventListener('click', () => shiftDay(1));
+      document.getElementById('dv-slot-preset').addEventListener('change', (e) => {
+        const s = TIME_SLOTS.find(x => x.id === e.target.value);
+        if (s) {
+          document.getElementById('dv-start').value = s.start;
+          document.getElementById('dv-end').value = s.end;
+        }
+      });
+
+      document.getElementById('dv-booking-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!state.currentUser) {
+          showToast(t('loginRequired'), true);
+          openAuthModal();
+          return;
+        }
+        const id = document.getElementById('dv-booking-id').value;
+        const existingBk = id ? state.bookings.find(b => b.id === id) : null;
+        if (existingBk && !canModifyBooking(existingBk)) {
+          showToast(t('noEditPermission'), true);
+          return;
+        }
+        const roomId = document.getElementById('dv-room').value;
+        const activity = document.getElementById('dv-activity').value.trim();
+        const startTime = document.getElementById('dv-start').value;
+        const endTime = document.getElementById('dv-end').value;
+        const person = isAdminUser() ? document.getElementById('dv-person').value.trim() : state.currentUser.code;
+        const remark = document.getElementById('dv-remark').value.trim();
+
+        if (!activity || !person || !startTime || !endTime) return;
+        if (timeToMinutes(startTime) >= timeToMinutes(endTime)) {
+          showToast(t('alertInvalidTime'), true);
+          return;
+        }
+
+        const conflict = state.bookings.find(b =>
+          b.id !== id && b.date === state.dayViewDate && b.roomId === roomId && isTimeOverlap(startTime, endTime, b.startTime, b.endTime)
+        );
+        if (conflict) {
+          const rName = state.lang === 'zh' ? getRoomById(roomId).zh : getRoomById(roomId).en;
+          showToast(t('alertConflict', rName, conflict.startTime, conflict.endTime, conflict.activity, conflict.person), true);
+          return;
+        }
+
+        if (id) {
+          const idx = state.bookings.findIndex(b => b.id === id);
+          if (idx !== -1) state.bookings[idx] = { ...state.bookings[idx], roomId, activity, startTime, endTime, person, remark };
+          showToast(t('toastUpdated'));
+        } else {
+          state.bookings.push({
+            id: `bk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            date: state.dayViewDate,
+            roomId,
+            startTime,
+            endTime,
+            activity,
+            person,
+            ownerEmail: state.currentUser.email,
+            remark
+          });
+          showToast(t('toastAdded'));
+        }
+        renderDayView();
+        renderCalendar();
+      });
+
+      document.getElementById('dv-btn-delete').addEventListener('click', () => {
+        const id = document.getElementById('dv-booking-id').value;
+        const target = state.bookings.find(b => b.id === id);
+        if (!target || !canModifyBooking(target)) {
+          showToast(t('noEditPermission'), true);
+          return;
+        }
+        state.bookings = state.bookings.filter(b => b.id !== id);
+        showToast(t('toastDeleted'));
+        resetDayViewForm();
+        renderDayView();
+        renderCalendar();
+      });
+
+      // Holiday Modal
+      document.getElementById('btn-close-hol-modal').addEventListener('click', () => {
+        document.getElementById('holiday-modal').classList.add('hidden');
+        document.getElementById('holiday-modal').classList.remove('flex');
+      });
+      document.getElementById('holiday-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!isAdminUser()) return;
+        const s = document.getElementById('hol-start').value;
+        const end = document.getElementById('hol-end').value || s;
+        const type = document.getElementById('hol-type').value;
+        const name = document.getElementById('hol-name').value.trim();
+        if (!s || !name) return;
+        addDateRangeHoliday(state.holidays, s, end, type, name, name);
+        document.getElementById('holiday-form').reset();
+        renderHolidayList();
+        renderCalendar();
+        showToast('✅ 假期已更新');
+      });
+
+      // CSV Import Modal
+      document.getElementById('btn-close-csv-modal').addEventListener('click', () => {
+        document.getElementById('csv-import-modal').classList.add('hidden');
+        document.getElementById('csv-import-modal').classList.remove('flex');
+      });
+      document.getElementById('btn-download-csv-tpl').addEventListener('click', () => {
+        const tpl = '\uFEFFDate,StartTime,EndTime,RoomCode,Activity,TeacherCode,Remark\n2026-12-08,15:30,17:00,7e,英語辯論隊,Barry,需投影機\n2026-12-09,09:50,11:10,4h,全校講座,馮,需無線咪';
+        const blob = new Blob([tpl], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'room_booking_template.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+      document.getElementById('csv-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const lines = ev.target.result.split(/\r?\n/).filter(l => l.trim());
+          state.pendingCsvRows = [];
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseCsvLine(lines[i]);
+            if (cols.length < 6) continue;
+            const date = cols[0];
+            const startTime = cols[1];
+            const endTime = cols[2];
+            const roomId = matchRoomIdFromCsv(cols[3]);
+            // Support both 7-col template and 9-col exported CSV
+            const isExportedFmt = cols.length >= 8 && ROOMS.some(r => r.zh === cols[4] || r.en === cols[4]);
+            const activity = isExportedFmt ? cols[5] : cols[4];
+            const person = isExportedFmt ? cols[6] : cols[5];
+            const ownerEmail = isExportedFmt ? (cols[7] || `${person.toLowerCase()}@${ALLOWED_DOMAIN}`) : `${person.toLowerCase()}@${ALLOWED_DOMAIN}`;
+            const remark = isExportedFmt ? (cols[8] || '') : (cols[6] || '');
+
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !roomId || !activity) continue;
+            const hasConflict = state.bookings.some(b => b.date === date && b.roomId === roomId && isTimeOverlap(startTime, endTime, b.startTime, b.endTime));
+            state.pendingCsvRows.push({ date, startTime, endTime, roomId, activity, person, ownerEmail, remark, hasConflict });
+          }
+
+          const conflicts = state.pendingCsvRows.filter(r => r.hasConflict).length;
+          document.getElementById('csv-preview-summary').textContent =
+            `解析完成：共 ${state.pendingCsvRows.length} 筆（✅ 可匯入 ${state.pendingCsvRows.length - conflicts} 筆 ｜ ⚠️ 衝堂 ${conflicts} 筆）`;
+          document.getElementById('csv-preview-list').innerHTML = state.pendingCsvRows.map(r => `
+            <div class="px-2.5 py-1 flex items-center justify-between ${r.hasConflict ? 'bg-rose-50 text-rose-700' : 'bg-white text-slate-700'}">
+              <span>${r.date} ${r.startTime}-${r.endTime} [${r.roomId}] ${escapeHTML(r.activity)} (${escapeHTML(r.person)})</span>
+              <span class="font-bold">${r.hasConflict ? '⚠️ 衝堂' : '✅ 有效'}</span>
+            </div>
+          `).join('');
+          document.getElementById('csv-preview-area').classList.remove('hidden');
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-confirm-csv-import').addEventListener('click', () => {
+        if (!isAdminUser()) return;
+        const skipC = document.getElementById('csv-skip-conflict').checked;
+        let added = 0;
+        state.pendingCsvRows.forEach((r, i) => {
+          if (r.hasConflict && skipC) return;
+          state.bookings.push({
+            id: `csv_${Date.now()}_${i}`,
+            date: r.date,
+            roomId: r.roomId,
+            startTime: r.startTime,
+            endTime: r.endTime,
+            activity: r.activity,
+            person: r.person,
+            ownerEmail: r.ownerEmail,
+            remark: r.remark
+          });
+          added++;
+        });
+        document.getElementById('csv-import-modal').classList.add('hidden');
+        document.getElementById('csv-import-modal').classList.remove('flex');
+        renderCalendar();
+        showToast(`📥 成功匯入 ${added} 筆預約！`);
+      });
+
+      // Auth Modal Controls
+      document.getElementById('btn-close-auth-modal').addEventListener('click', closeAuthModal);
+      document.getElementById('btn-submit-school-login').addEventListener('click', () => {
+        const email = document.getElementById('auth-input-email').value;
+        const code = document.getElementById('auth-input-code').value;
+        const res = loginWithSchoolEmail(email, code);
+        const errBox = document.getElementById('auth-error-msg');
+        if (!res.ok) {
+          errBox.textContent = res.msg;
+          errBox.classList.remove('hidden');
+        } else {
+          errBox.classList.add('hidden');
+          closeAuthModal();
+          showToast(`${state.lang === 'zh' ? '已登入' : 'Signed in'}: ${state.currentUser.email}`);
+        }
+      });
+
+      document.querySelectorAll('.quick-demo-login').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const email = btn.getAttribute('data-email');
+          const res = loginWithSchoolEmail(email);
+          const errBox = document.getElementById('auth-error-msg');
+          if (!res.ok) {
+            document.getElementById('auth-input-email').value = email;
+            errBox.textContent = res.msg;
+            errBox.classList.remove('hidden');
+          } else {
+            errBox.classList.add('hidden');
+            closeAuthModal();
+            showToast(`${state.lang === 'zh' ? '已登入' : 'Signed in'}: ${email}`);
+          }
+        });
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        logoutUser();
+        closeAuthModal();
+        showToast(state.lang === 'zh' ? '已安全登出帳戶' : 'Signed out');
+      });
+
+      document.getElementById('btn-save-admin-config').addEventListener('click', () => {
+        if (!isAdminUser()) return;
+        const adminLines = document.getElementById('admin-whitelist-input').value
+          .split('\n').map(s => s.trim().toLowerCase()).filter(s => s && s.endsWith('@' + ALLOWED_DOMAIN));
+        if (adminLines.length > 0) state.adminEmails = [...new Set(adminLines)];
+
+        const mapLines = document.getElementById('email-code-map-input').value.split('\n');
+        const newMap = {};
+        mapLines.forEach(line => {
+          const parts = line.split('=');
+          if (parts.length === 2) {
+            const k = parts[0].trim().toLowerCase();
+            const v = parts[1].trim();
+            if (k && v) newMap[k] = v;
+          }
+        });
+        if (Object.keys(newMap).length > 0) state.emailCodeMap = newMap;
+
+        state.googleClientId = document.getElementById('google-client-id-input').value.trim();
+        showToast('✅ 管理員白名單、電郵代號對照表及 Google Client ID 已更新');
+      });
+    }
+
+    // ==================== INITIALIZE APP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      state.holidays = getDefaultHolidays();
+      state.weeklyMemos = getDefaultWeeklyMemos();
+      state.bookings = generateInitialBookings();
+      initEventListeners();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
