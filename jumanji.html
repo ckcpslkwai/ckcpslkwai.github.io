@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jumanji 星際引力大冒險 1-1 / Gravity Adventure | STEM 體感橫向捲軸遊戲</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Press Start 2P (像素數字/英文) & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .mirror-x {
+      transform: scaleX(-1);
+    }
+
+    /* 動態填滿可用畫面空間並維持 16:9 比例 */
+    #stageContainer {
+      aspect-ratio: 16 / 9;
+      width: min(100%, calc((100vh - 116px) * 16 / 9));
+      max-height: 100%;
+    }
+
+    /* 像素畫布保持清晰銳利 */
+    canvas#gameCanvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* 自訂滑桿樣式 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #facc15;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.5);
+    }
+
+    /* 復古街機按鈕陰影 */
+    .btn-arcade {
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-arcade:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col justify-between p-1.5 sm:p-2 select-none bg-slate-950">
+
+  <!-- 頂部標題與狀態列 -->
+  <header class="w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl px-3 py-1.5 shadow-lg shrink-0">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-3 h-3 rounded-full bg-slate-600 transition-colors shrink-0" id="camStatusDot"></div>
+      <div class="min-w-0">
+        <h1 class="text-xs sm:text-sm font-bold tracking-wide text-amber-400 flex items-center gap-2 truncate">
+          <span class="truncate">🌴 Jumanji 星際引力大冒險 1-1 / Gravity Adventure</span>
+          <span id="headerPlayerBadge" class="hidden text-[11px] font-medium bg-slate-800 text-sky-300 border border-slate-700 px-2 py-0.5 rounded-full shrink-0"></span>
+        </h1>
+        <p class="text-[10px] sm:text-xs text-slate-400 truncate" id="camStatusText">待命中（支援前置鏡頭 + 鍵盤操作） / Standby (Webcam + Keyboard)</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btnCalibrate" type="button"
+        class="btn-arcade px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 disabled:opacity-40"
+        disabled>
+        🎯 重新校準 / Recalibrate
+      </button>
+      <button id="btnAudioToggle" type="button"
+        class="btn-arcade px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+        🔊 音效：開 / SFX: ON
+      </button>
+      <button id="btnRestart" type="button"
+        class="btn-arcade px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950">
+        ↺ 重新開始 / Restart
+      </button>
+    </div>
+  </header>
+
+  <!-- 提示訊息條（取代 alert） -->
+  <div id="toastBox" class="hidden w-full mt-1.5 px-3 py-1.5 rounded-xl border text-xs flex items-center justify-between gap-2 shrink-0">
+    <span id="toastText"></span>
+    <button id="btnCloseToast" type="button" class="text-xs px-2 py-0.5 rounded bg-black/25 hover:bg-black/40 shrink-0">關閉 / Close</button>
+  </div>
+
+  <!-- 遊戲主舞台容器 -->
+  <main class="relative w-full flex-1 min-h-0 my-1.5 flex items-center justify-center">
+    <div id="stageContainer" class="relative bg-[#134e4a] rounded-2xl overflow-hidden border-4 border-slate-800 shadow-2xl">
+
+      <!-- HTML5 遊戲畫布 -->
+      <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+      <!-- 右上角鏡像前置鏡頭預覽 HUD -->
+      <div id="camPip"
+        class="hidden absolute top-2.5 right-2.5 w-44 sm:w-60 aspect-[4/3] bg-slate-950/90 border-2 border-slate-700 rounded-xl overflow-hidden shadow-2xl z-20">
+        <video id="webcamVideo" class="w-full h-full object-cover mirror-x" autoplay playsinline muted></video>
+        <canvas id="camOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        <!-- 左右舉手與跳躍即時亮燈標籤 -->
+        <div class="absolute top-1 left-1 right-1 flex items-center justify-between pointer-events-none gap-1">
+          <span id="leftHandBadge" class="bg-slate-950/80 text-[9px] sm:text-[10px] font-bold text-slate-400 px-1.5 py-0.5 rounded border border-slate-700/80 transition-colors">✋ 左手：向左 / L: Left</span>
+          <span id="rightHandBadge" class="bg-slate-950/80 text-[9px] sm:text-[10px] font-bold text-slate-400 px-1.5 py-0.5 rounded border border-slate-700/80 transition-colors">右手：向右 / R: Right 🤚</span>
+        </div>
+        <div class="absolute bottom-1 left-1 right-1 flex items-center justify-between pointer-events-none">
+          <span id="dirBadge" class="bg-slate-950/80 text-[10px] sm:text-xs font-bold text-slate-200 px-1.5 py-0.5 rounded">● 靜止 / Idle</span>
+          <span id="jumpBadge" class="hidden bg-amber-400 text-slate-950 text-[10px] sm:text-xs font-black px-1.5 py-0.5 rounded animate-pulse">JUMP! 跳躍!</span>
+        </div>
+      </div>
+
+      <!-- 啟動封面卡 Overlay -->
+      <div id="startOverlay" class="absolute inset-0 bg-slate-950/85 backdrop-blur-sm z-30 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-2xl bg-slate-900 border-2 border-amber-400/60 rounded-3xl p-4 sm:p-6 shadow-2xl text-center my-auto">
+          <div class="inline-block bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full mb-2">
+            WORLD 1-1 · STEM 星體引力體感版 / Planetary Gravity Motion Edition
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight mb-1">
+            Jumanji 星際引力大冒險 / Gravity Adventure
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mb-4">
+            化身叢林探險家穿越三大星體，親身用跳躍感受地球、月球與火星的引力差異！<br class="hidden sm:inline" />
+            <span class="text-slate-500">Jump across Earth, Moon &amp; Mars to experience real planetary gravity!</span>
+          </p>
+
+          <!-- 三大星體引力區段預覽 -->
+          <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+            <div class="bg-emerald-950/70 border border-emerald-700/60 rounded-xl p-2">
+              <div class="text-xs font-black text-emerald-300">🌍 地球叢林 / Earth</div>
+              <div class="text-[11px] text-emerald-200/80 mt-0.5">引力 1.0G (9.8 m/s²)</div>
+            </div>
+            <div class="bg-slate-800/90 border border-sky-500/50 rounded-xl p-2">
+              <div class="text-xs font-black text-sky-300">🌕 月球表面 / Moon</div>
+              <div class="text-[11px] text-sky-200/80 mt-0.5">引力 0.165G (1.62 m/s²)</div>
+            </div>
+            <div class="bg-orange-950/70 border border-orange-600/60 rounded-xl p-2">
+              <div class="text-xs font-black text-orange-300">🔴 火星峽谷 / Mars</div>
+              <div class="text-[11px] text-orange-200/80 mt-0.5">引力 0.38G (3.72 m/s²)</div>
+            </div>
+          </div>
+
+          <!-- 3 步驟圖解說明 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4 text-left">
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-2.5">
+              <div class="text-xs sm:text-sm font-bold mb-1">🧍 1. 站正校準 / Calibrate</div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">面對鏡頭自然站立，自動偵測骨架。<span class="block text-slate-400 mt-0.5">Stand naturally facing the camera.</span></p>
+            </div>
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-2.5">
+              <div class="text-xs sm:text-sm font-bold mb-1">🙌 2. 舉手探險 / Raise Hand</div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">舉右手向右跑、舉左手向左跑。<span class="block text-slate-400 mt-0.5">Right hand = Right, Left hand = Left.</span></p>
+            </div>
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-2.5">
+              <div class="text-xs sm:text-sm font-bold mb-1">🚀 3. 感受引力 / Jump!</div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">輕跳越過障礙，月球火星更輕飄！<span class="block text-slate-400 mt-0.5">Jump to leap; float higher on Moon/Mars!</span></p>
+            </div>
+          </div>
+
+          <!-- 玩家名稱輸入區（開始前必填） -->
+          <div class="mb-4 text-left bg-slate-950/70 border border-slate-800 rounded-2xl p-3">
+            <label for="playerNameInput" class="block text-xs font-bold text-amber-300 mb-1.5">
+              👤 玩家名稱 / Player Name（必填，將紀錄於排行榜 / Required for Leaderboard）
+            </label>
+            <input id="playerNameInput" type="text" maxlength="16" autocomplete="off"
+              placeholder="輸入名字或暱稱 / Enter your name (max 16 chars)"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white placeholder-slate-500 transition-colors" />
+            <p id="nameErrorHint" class="hidden text-xs text-rose-400 mt-1.5 font-medium">
+              ⚠️ 請先輸入玩家名稱再開始遊戲！ / Please enter your name first!
+            </p>
+          </div>
+
+          <!-- 啟動按鈕 -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button id="btnStartWithCam" type="button"
+              class="btn-arcade w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm">
+              📷 啟動前置鏡頭並開始 / Start with Webcam
+            </button>
+            <button id="btnStartKeyboardOnly" type="button"
+              class="btn-arcade w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm border border-slate-700">
+              ⌨️ 僅用鍵盤遊玩 / Keyboard Only
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 過關 / 遊戲結束 Overlay（含即日及歷史排行榜） -->
+      <div id="endOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm z-30 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="w-full max-w-lg my-auto bg-slate-900 border-2 border-slate-700 rounded-3xl p-4 sm:p-5 text-center shadow-2xl">
+          <div class="flex items-center justify-center gap-2 mb-1">
+            <span id="endIcon" class="text-3xl sm:text-4xl">🏆</span>
+            <h2 id="endTitle" class="text-lg sm:text-xl font-black text-amber-400">星際探險任務完成！ / Mission Complete!</h2>
+          </div>
+          <p id="endSubtitle" class="text-xs sm:text-sm text-slate-300 mb-3">恭喜抵達火星基地！ / Welcome to Mars Base!</p>
+
+          <!-- 本局成績摘要 -->
+          <div class="grid grid-cols-3 gap-2 bg-slate-950/70 rounded-2xl p-2.5 mb-3 border border-slate-800">
+            <div>
+              <div class="text-[10px] text-slate-400">探險家 / Explorer</div>
+              <div id="endPlayerName" class="text-xs sm:text-sm font-bold text-sky-300 mt-1 truncate px-1">-</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">最終分數 / Score</div>
+              <div id="endScore" class="font-pixel text-xs sm:text-sm text-amber-300 mt-1">000000</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">獲得寶石 / Gems</div>
+              <div id="endCoins" class="font-pixel text-xs sm:text-sm text-yellow-400 mt-1">x00</div>
+            </div>
+          </div>
+
+          <!-- 即日 / 歷史排行榜區塊 -->
+          <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3 mb-4 text-left">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-800 gap-1">
+                <button id="tabTodayBoard" type="button"
+                  class="px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-400 text-slate-950 transition-colors">
+                  📅 即日排行榜 / Today
+                </button>
+                <button id="tabAllBoard" type="button"
+                  class="px-2.5 py-1 text-xs font-bold rounded-lg text-slate-400 hover:text-slate-200 transition-colors">
+                  🏆 歷史排行榜 / All-Time
+                </button>
+              </div>
+              <span id="saveScoreStatus" class="text-[10px] text-emerald-400 font-medium"></span>
+            </div>
+
+            <div id="leaderboardList" class="max-h-40 sm:max-h-44 overflow-y-auto space-y-1.5 pr-1">
+              <p class="text-xs text-slate-500 text-center py-4">載入排行榜中… / Loading leaderboard…</p>
+            </div>
+          </div>
+
+          <!-- 操作按鈕 -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button id="btnPlayAgain" type="button"
+              class="btn-arcade flex-1 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm">
+              ↺ 再玩一次 / Play Again
+            </button>
+            <button id="btnChangePlayer" type="button"
+              class="btn-arcade sm:w-44 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm border border-slate-700">
+              👤 更換玩家 / Change Player
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- 底部即時調整控制列 -->
+  <footer class="w-full bg-slate-900/90 border border-slate-800 rounded-2xl px-3 py-1.5 flex flex-col lg:flex-row items-center justify-between gap-2 shrink-0">
+    <!-- 跳躍靈敏度（偏向高靈敏度） -->
+    <div class="flex items-center gap-2 w-full lg:w-1/3">
+      <label for="sliderJumpSens" class="text-[11px] sm:text-xs font-medium text-slate-300 whitespace-nowrap">跳躍靈敏度 / Jump Sens.</label>
+      <input id="sliderJumpSens" type="range" min="1" max="10" step="1" value="8" class="w-full" />
+      <span id="valJumpSens" class="text-[11px] text-amber-400 w-20 text-right font-medium whitespace-nowrap">高 / High</span>
+    </div>
+
+    <!-- 舉手觸發高度 -->
+    <div class="flex items-center gap-2 w-full lg:w-1/3">
+      <label for="sliderHandHeight" class="text-[11px] sm:text-xs font-medium text-slate-300 whitespace-nowrap">舉手高度 / Hand Height</label>
+      <input id="sliderHandHeight" type="range" min="-0.06" max="0.14" step="0.01" value="0.05" class="w-full" />
+      <span id="valHandHeight" class="text-[11px] text-sky-400 w-20 text-right font-medium whitespace-nowrap">輕鬆 / Easy</span>
+    </div>
+
+    <!-- 左右鏡像修正開關 + 鍵盤提示 -->
+    <div class="flex items-center justify-between lg:justify-end gap-2.5 w-full lg:w-auto">
+      <button id="btnFlipHands" type="button"
+        class="btn-arcade px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap">
+        ⇄ 左右修正：關 / Flip: OFF
+      </button>
+      <div class="text-[11px] text-slate-400 hidden sm:flex items-center gap-1.5 whitespace-nowrap">
+        <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">← →</span> 移動 Move
+        <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">Space</span> 跳躍 Jump
+      </div>
+    </div>
+  </footer>
+
+  <!-- 隱藏的動態追蹤備援畫布 -->
+  <canvas id="motionCanvas" width="80" height="60" class="hidden"></canvas>
+
+  <!-- 遊戲與體感核心程式碼 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. DOM 元素參照、畫布 Context 與提示訊息函式
+    // =========================================================================
+    const gameCanvas = document.getElementById('gameCanvas');
+    const ctx = gameCanvas.getContext('2d');
+
+    const camPip = document.getElementById('camPip');
+    const webcamVideo = document.getElementById('webcamVideo');
+    const camOverlay = document.getElementById('camOverlay');
+    const camCtx = camOverlay.getContext('2d');
+
+    const motionCanvas = document.getElementById('motionCanvas');
+    const motionCtx = motionCanvas.getContext('2d', { willReadFrequently: true });
+
+    const camStatusDot = document.getElementById('camStatusDot');
+    const camStatusText = document.getElementById('camStatusText');
+    const headerPlayerBadge = document.getElementById('headerPlayerBadge');
+
+    const btnCalibrate = document.getElementById('btnCalibrate');
+    const btnAudioToggle = document.getElementById('btnAudioToggle');
+    const btnRestart = document.getElementById('btnRestart');
+
+    const toastBox = document.getElementById('toastBox');
+    const toastText = document.getElementById('toastText');
+    const btnCloseToast = document.getElementById('btnCloseToast');
+
+    const leftHandBadge = document.getElementById('leftHandBadge');
+    const rightHandBadge = document.getElementById('rightHandBadge');
+    const dirBadge = document.getElementById('dirBadge');
+    const jumpBadge = document.getElementById('jumpBadge');
+
+    const startOverlay = document.getElementById('startOverlay');
+    const playerNameInput = document.getElementById('playerNameInput');
+    const nameErrorHint = document.getElementById('nameErrorHint');
+    const btnStartWithCam = document.getElementById('btnStartWithCam');
+    const btnStartKeyboardOnly = document.getElementById('btnStartKeyboardOnly');
+
+    const endOverlay = document.getElementById('endOverlay');
+    const endIcon = document.getElementById('endIcon');
+    const endTitle = document.getElementById('endTitle');
+    const endSubtitle = document.getElementById('endSubtitle');
+    const endPlayerName = document.getElementById('endPlayerName');
+    const endScore = document.getElementById('endScore');
+    const endCoins = document.getElementById('endCoins');
+    const tabTodayBoard = document.getElementById('tabTodayBoard');
+    const tabAllBoard = document.getElementById('tabAllBoard');
+    const saveScoreStatus = document.getElementById('saveScoreStatus');
+    const leaderboardList = document.getElementById('leaderboardList');
+    const btnPlayAgain = document.getElementById('btnPlayAgain');
+    const btnChangePlayer = document.getElementById('btnChangePlayer');
+
+    const sliderJumpSens = document.getElementById('sliderJumpSens');
+    const valJumpSens = document.getElementById('valJumpSens');
+    const sliderHandHeight = document.getElementById('sliderHandHeight');
+    const valHandHeight = document.getElementById('valHandHeight');
+    const btnFlipHands = document.getElementById('btnFlipHands');
+
+    function showToast(msg, type = 'info') {
+      toastText.textContent = msg;
+      toastBox.classList.remove(
+        'hidden',
+        'bg-sky-950/80', 'border-sky-700', 'text-sky-200',
+        'bg-amber-950/80', 'border-amber-700', 'text-amber-200',
+        'bg-rose-950/80', 'border-rose-700', 'text-rose-200'
+      );
+      if (type === 'error') {
+        toastBox.classList.add('bg-rose-950/80', 'border-rose-700', 'text-rose-200');
+      } else if (type === 'warn') {
+        toastBox.classList.add('bg-amber-950/80', 'border-amber-700', 'text-amber-200');
+      } else {
+        toastBox.classList.add('bg-sky-950/80', 'border-sky-700', 'text-sky-200');
+      }
+    }
+
+    btnCloseToast.addEventListener('click', () => {
+      toastBox.classList.add('hidden');
+    });
+
+    // =========================================================================
+    // 1.5 排行榜與成績紀錄系統（雲端即時同步 + localStorage 本機永久備援）
+    // =========================================================================
+    const LeaderboardSys = {
+      db: null,
+      auth: null,
+      user: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id',
+      storageKey: 'jumanji_gravity_1_1_leaderboard_v1',
+      nameStorageKey: 'jumanji_gravity_1_1_last_player_v1',
+      records: [],
+      activeTab: 'today',
+      lastRecordId: null,
+      ready: false,
+      unsubscribe: null,
+
+      getTodayKey() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      },
+
+      loadLocalRecords() {
+        try {
+          const raw = window.localStorage.getItem(this.storageKey);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          console.warn('無法讀取本機排行榜紀錄：', err);
+          return [];
+        }
+      },
+
+      saveLocalRecords(list) {
+        try {
+          const trimmed = [...list]
+            .sort((a, b) => (b.score || 0) - (a.score || 0))
+            .slice(0, 200);
+          window.localStorage.setItem(this.storageKey, JSON.stringify(trimmed));
+          return true;
+        } catch (err) {
+          console.warn('無法寫入本機排行榜紀錄：', err);
+          return false;
+        }
+      },
+
+      loadSavedPlayerName() {
+        try {
+          return window.localStorage.getItem(this.nameStorageKey) || '';
+        } catch {
+          return '';
+        }
+      },
+
+      savePlayerName(name) {
+        try {
+          if (name) window.localStorage.setItem(this.nameStorageKey, name);
+        } catch {
+          // 忽略私密瀏覽限制
+        }
+      },
+
+      async init() {
+        this.records = this.loadLocalRecords();
+        const savedName = this.loadSavedPlayerName();
+        if (savedName && !playerNameInput.value) {
+          playerNameInput.value = savedName;
+        }
+        this.render();
+
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+            this.ready = true;
+            return;
+          }
+          const firebaseConfig = typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+
+          const app = initializeApp(firebaseConfig);
+          this.db = getFirestore(app);
+          this.auth = getAuth(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
+            this.user = cred.user;
+          } else {
+            const cred = await signInAnonymously(this.auth);
+            this.user = cred.user;
+          }
+
+          if (!this.user) return;
+          this.ready = true;
+
+          const colRef = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'leaderboard');
+          this.unsubscribe = onSnapshot(
+            colRef,
+            (snapshot) => {
+              const list = [];
+              snapshot.forEach((docSnap) => {
+                list.push({ id: docSnap.id, ...docSnap.data() });
+              });
+              this.records = list;
+              this.saveLocalRecords(list);
+              this.render();
+            },
+            (err) => {
+              console.warn('排行榜讀取失敗，維持顯示本機紀錄：', err);
+              this.render();
+            }
+          );
+        } catch (err) {
+          console.warn('排行榜初始化改用 localStorage 本機永久模式：', err);
+          this.ready = true;
+          this.render();
+        }
+      },
+
+      async saveScore({ playerName, score, coins, cleared }) {
+        const entry = {
+          playerName: playerName || '無名探險家 / Explorer',
+          score: Number(score) || 0,
+          coins: Number(coins) || 0,
+          cleared: Boolean(cleared),
+          dateKey: this.getTodayKey(),
+          createdAt: Date.now(),
+          userId: this.user?.uid || 'guest'
+        };
+
+        saveScoreStatus.textContent = '紀錄中… / Saving…';
+        saveScoreStatus.className = 'text-[10px] text-amber-300 font-medium';
+
+        if (this.db && this.user) {
+          try {
+            const colRef = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'leaderboard');
+            const docRef = await addDoc(colRef, entry);
+            this.lastRecordId = docRef.id;
+            saveScoreStatus.textContent = '✓ 已存雲端 / Saved to Cloud';
+            saveScoreStatus.className = 'text-[10px] text-emerald-400 font-medium';
+            this.render();
+            return;
+          } catch (err) {
+            console.warn('寫入雲端排行榜失敗，改為儲存至本機：', err);
+          }
+        }
+
+        const localId = `local_${Date.now()}`;
+        this.lastRecordId = localId;
+        this.records.push({ id: localId, ...entry });
+        const savedLocally = this.saveLocalRecords(this.records);
+        saveScoreStatus.textContent = savedLocally
+          ? '✓ 已存本機 / Saved Locally'
+          : '✓ 已紀錄 / Recorded';
+        saveScoreStatus.className = 'text-[10px] text-sky-400 font-medium';
+        this.render();
+      },
+
+      setTab(tab) {
+        this.activeTab = tab;
+        if (tab === 'today') {
+          tabTodayBoard.className = 'px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-400 text-slate-950 transition-colors';
+          tabAllBoard.className = 'px-2.5 py-1 text-xs font-bold rounded-lg text-slate-400 hover:text-slate-200 transition-colors';
+        } else {
+          tabAllBoard.className = 'px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-400 text-slate-950 transition-colors';
+          tabTodayBoard.className = 'px-2.5 py-1 text-xs font-bold rounded-lg text-slate-400 hover:text-slate-200 transition-colors';
+        }
+        this.render();
+      },
+
+      render() {
+        const todayKey = this.getTodayKey();
+        const filtered = this.activeTab === 'today'
+          ? this.records.filter((r) => r.dateKey === todayKey)
+          : [...this.records];
+
+        filtered.sort((a, b) => {
+          if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+          if ((b.coins || 0) !== (a.coins || 0)) return (b.coins || 0) - (a.coins || 0);
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        });
+
+        const topList = filtered.slice(0, 10);
+        leaderboardList.innerHTML = '';
+
+        if (topList.length === 0) {
+          const emptyMsg = document.createElement('p');
+          emptyMsg.className = 'text-xs text-slate-500 text-center py-4';
+          emptyMsg.textContent = this.activeTab === 'today'
+            ? '今日暫無紀錄 / No records today yet!'
+            : '暫無歷史紀錄 / No all-time records yet!';
+          leaderboardList.appendChild(emptyMsg);
+          return;
+        }
+
+        const medals = ['🥇', '🥈', '🥉'];
+        topList.forEach((rec, idx) => {
+          const isCurrent = rec.id === this.lastRecordId;
+          const row = document.createElement('div');
+          row.className = isCurrent
+            ? 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/50 text-xs'
+            : 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800/80 text-xs';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2 min-w-0';
+
+          const rankEl = document.createElement('span');
+          rankEl.className = 'w-6 text-center font-bold shrink-0 ' + (idx < 3 ? 'text-sm' : 'text-slate-400');
+          rankEl.textContent = idx < 3 ? medals[idx] : `#${idx + 1}`;
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'font-bold truncate ' + (isCurrent ? 'text-amber-300' : 'text-slate-100');
+          nameEl.textContent = rec.playerName || '無名探險家';
+
+          left.appendChild(rankEl);
+          left.appendChild(nameEl);
+
+          if (rec.cleared) {
+            const badge = document.createElement('span');
+            badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0';
+            badge.textContent = '通關 / Clear';
+            left.appendChild(badge);
+          }
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-2.5 shrink-0';
+
+          const coinEl = document.createElement('span');
+          coinEl.className = 'text-[10px] text-emerald-400';
+          coinEl.textContent = `💎${rec.coins || 0}`;
+
+          const scoreEl = document.createElement('span');
+          scoreEl.className = 'font-pixel text-[11px] text-amber-300';
+          scoreEl.textContent = String(rec.score || 0).padStart(6, '0');
+
+          right.appendChild(coinEl);
+          right.appendChild(scoreEl);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          leaderboardList.appendChild(row);
+        });
+      }
+    };
+
+    tabTodayBoard.addEventListener('click', () => LeaderboardSys.setTab('today'));
+    tabAllBoard.addEventListener('click', () => LeaderboardSys.setTab('all'));
+
+    // =========================================================================
+    // 2. 8-bit Web Audio 音效合成器
+    // =========================================================================
+    const AudioSys = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      tone(freqStart, freqEnd, duration, type = 'square', gainVal = 0.12, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, now);
+        if (freqEnd !== freqStart) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+        }
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      },
+
+      jump(isBig) {
+        this.tone(isBig ? 180 : 240, isBig ? 520 : 660, 0.16, 'square', 0.11);
+      },
+      coin() {
+        this.tone(988, 988, 0.08, 'square', 0.1, 0);
+        this.tone(1319, 1319, 0.22, 'square', 0.1, 0.07);
+      },
+      bump() {
+        this.tone(150, 70, 0.09, 'triangle', 0.18);
+      },
+      breakBlock() {
+        this.tone(240, 60, 0.12, 'sawtooth', 0.15);
+        this.tone(180, 50, 0.12, 'square', 0.1, 0.04);
+      },
+      powerup() {
+        const notes = [523, 659, 784, 1046, 1319];
+        notes.forEach((n, i) => this.tone(n, n, 0.08, 'square', 0.1, i * 0.06));
+      },
+      stomp() {
+        this.tone(420, 120, 0.11, 'square', 0.14);
+      },
+      hurt() {
+        this.tone(360, 110, 0.25, 'sawtooth', 0.14);
+      },
+      flagpole() {
+        const notes = [523, 659, 784, 1046, 784, 1046];
+        notes.forEach((n, i) => this.tone(n, n, 0.12, 'square', 0.11, i * 0.11));
+      },
+      gameover() {
+        const notes = [392, 349, 330, 261];
+        notes.forEach((n, i) => this.tone(n, n, 0.18, 'triangle', 0.15, i * 0.18));
+      },
+      zoneChange() {
+        const notes = [392, 523, 659, 880];
+        notes.forEach((n, i) => this.tone(n, n * 1.05, 0.11, 'triangle', 0.12, i * 0.08));
+      }
+    };
+
+    // =========================================================================
+    // 3. 鍵盤輸入控制（自動避開輸入玩家名稱時）
+    // =========================================================================
+    const Keys = {
+      left: false,
+      right: false,
+      jumpPressed: false,
+      jumpHeld: false
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement === playerNameInput) return;
+
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+        Keys.left = true;
+      } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+        Keys.right = true;
+      } else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        if (!Keys.jumpHeld) {
+          Keys.jumpPressed = true;
+        }
+        Keys.jumpHeld = true;
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+        Keys.left = false;
+      } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+        Keys.right = false;
+      } else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        Keys.jumpHeld = false;
+      }
+    });
+
+    // =========================================================================
+    // 4. 前置鏡頭體感偵測（MediaPipe Pose 舉手移動 + 高靈敏跳躍 + 動態備援）
+    // =========================================================================
+    const Vision = {
+      active: false,
+      stream: null,
+      poseLandmarker: null,
+      mode: 'pose', // 'pose' | 'motion'
+      lastVideoTime: -1,
+
+      // 控制輸出
+      moveX: 0,           // -1 (左) | 0 (停) | +1 (右)
+      jumpTriggered: false,
+      jumpBadgeTimer: 0,
+
+      // 校準與靈敏度參數
+      baseHeadY: null,    // 校準基準高度（0~1，越小越高）
+      prevHeadY: null,
+      lastFrameMs: 0,
+      jumpCooldown: 0,
+      jumpSensLevel: 8,   // 1 ~ 10，預設 8（高靈敏）
+      handHeightOffset: 0.05, // 手腕相對於肩膀的寬容偏移（正值代表在肩膀略下方即可觸發）
+      flipHands: false,   // 左右鏡像修正
+
+      // 舉手狀態
+      leftHandUp: false,
+      rightHandUp: false,
+
+      // 純 JS 動態備援
+      prevMotionFrame: null,
+
+      async start() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('此瀏覽器不支援前置鏡頭或非 HTTPS 環境，將改用鍵盤遊玩。 / Webcam not supported, using keyboard.', 'warn');
+          return false;
+        }
+
+        try {
+          camStatusDot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-pulse shrink-0';
+          camStatusText.textContent = '正在啟動前置鏡頭與 AI 骨架偵測… / Starting webcam & AI Pose…';
+
+          this.stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+            audio: false
+          });
+
+          webcamVideo.srcObject = this.stream;
+          await webcamVideo.play();
+
+          this.active = true;
+          this.baseHeadY = null;
+          this.prevHeadY = null;
+          camPip.classList.remove('hidden');
+          btnCalibrate.disabled = false;
+
+          // 嘗試載入 MediaPipe Pose Landmarker
+          try {
+            const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+            const { PoseLandmarker, FilesetResolver } = vision;
+            const filesetResolver = await FilesetResolver.forVisionTasks(
+              'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+            );
+            this.poseLandmarker = await PoseLandmarker.createFromOptions(filesetResolver, {
+              baseOptions: {
+                modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+                delegate: 'GPU'
+              },
+              runningMode: 'VIDEO',
+              numPoses: 1,
+              minPoseDetectionConfidence: 0.45,
+              minPosePresenceConfidence: 0.45,
+              minTrackingConfidence: 0.45
+            });
+            this.mode = 'pose';
+            camStatusDot.className = 'w-3 h-3 rounded-full bg-emerald-400 shrink-0';
+            camStatusText.textContent = 'AI 骨架偵測運行中（舉右手右跑、舉左手左跑、輕跳起跳） / AI Pose Active';
+          } catch (modelErr) {
+            console.warn('MediaPipe Pose 載入失敗，切換為備援動態追蹤：', modelErr);
+            this.mode = 'motion';
+            camStatusDot.className = 'w-3 h-3 rounded-full bg-sky-400 shrink-0';
+            camStatusText.textContent = '備援動態偵測中（左/右揮手移動，向上跳躍） / Motion Fallback Active';
+            showToast('AI 骨架模型載入受限，已切換為備援動態偵測（同時支援鍵盤）。 / Switched to motion fallback (keyboard supported).', 'warn');
+          }
+
+          return true;
+        } catch (err) {
+          console.error('鏡頭開啟失敗:', err);
+          camStatusDot.className = 'w-3 h-3 rounded-full bg-rose-500 shrink-0';
+          camStatusText.textContent = '無法存取前置鏡頭（可使用鍵盤遊玩） / Webcam unavailable (Use keyboard)';
+          showToast('無法開啟前置鏡頭，請檢查權限設定，或直接用鍵盤遊玩。 / Cannot access webcam; check permissions or use keyboard.', 'error');
+          return false;
+        }
+      },
+
+      calibrate() {
+        this.baseHeadY = null;
+        this.prevHeadY = null;
+        showToast('已重新校準站姿基準高度！請面對鏡頭自然站立。 / Posture recalibrated! Stand naturally.', 'info');
+      },
+
+      getJumpThresholds() {
+        // 靈敏度 1~10：數值越高，門檻越小（越容易觸發跳躍）
+        const t = (this.jumpSensLevel - 1) / 9; // 0 ~ 1
+        return {
+          yDelta: 0.085 - t * 0.055,     // 0.085 (低) -> 0.030 (高)
+          velUp: 0.34 - t * 0.19         // 每秒向上速度門檻
+        };
+      },
+
+      update(nowMs, dt) {
+        this.jumpTriggered = false;
+        if (this.jumpCooldown > 0) this.jumpCooldown = Math.max(0, this.jumpCooldown - dt);
+        if (this.jumpBadgeTimer > 0) {
+          this.jumpBadgeTimer = Math.max(0, this.jumpBadgeTimer - dt);
+          if (this.jumpBadgeTimer <= 0) jumpBadge.classList.add('hidden');
+        }
+
+        if (!this.active || webcamVideo.readyState < 2) return;
+        if (webcamVideo.currentTime === this.lastVideoTime) return;
+        this.lastVideoTime = webcamVideo.currentTime;
+
+        const frameDt = this.lastFrameMs ? Math.max(0.016, (nowMs - this.lastFrameMs) / 1000) : 0.033;
+        this.lastFrameMs = nowMs;
+
+        // 同步預覽疊加畫布解析度
+        if (camOverlay.width !== camOverlay.clientWidth || camOverlay.height !== camOverlay.clientHeight) {
+          camOverlay.width = camOverlay.clientWidth;
+          camOverlay.height = camOverlay.clientHeight;
+        }
+        camCtx.clearRect(0, 0, camOverlay.width, camOverlay.height);
+
+        if (this.mode === 'pose' && this.poseLandmarker) {
+          this.processPose(nowMs, frameDt);
+        } else {
+          this.processMotionFallback(frameDt);
+        }
+
+        this.updateBadgesUI();
+      },
+
+      processPose(nowMs, frameDt) {
+        try {
+          const result = this.poseLandmarker.detectForVideo(webcamVideo, nowMs);
+          if (!result.landmarks || result.landmarks.length === 0) {
+            this.moveX = 0;
+            this.leftHandUp = false;
+            this.rightHandUp = false;
+            return;
+          }
+
+          const lm = result.landmarks[0];
+          const nose = lm[0];
+          const lShoulder = lm[11];
+          const rShoulder = lm[12];
+          const lWrist = lm[15];
+          const rWrist = lm[16];
+
+          const shoulderMidY = (lShoulder.y + rShoulder.y) * 0.5;
+          const headRefY = (nose.y * 0.55) + (shoulderMidY * 0.45);
+
+          // 自動校準站姿基準高度
+          if (this.baseHeadY === null) {
+            this.baseHeadY = headRefY;
+            this.prevHeadY = headRefY;
+          }
+
+          const { yDelta, velUp } = this.getJumpThresholds();
+          const upwardVel = this.prevHeadY !== null ? (this.prevHeadY - headRefY) / frameDt : 0;
+          const aboveJumpLine = (this.baseHeadY - headRefY) > yDelta;
+
+          // 雙重高靈敏跳躍判定：越過跳躍線 OR 瞬間向上速度達標
+          if (this.jumpCooldown <= 0 && (aboveJumpLine || upwardVel > velUp)) {
+            this.jumpTriggered = true;
+            this.jumpCooldown = 0.24;
+            this.jumpBadgeTimer = 0.28;
+            jumpBadge.classList.remove('hidden');
+          } else if (!aboveJumpLine && Math.abs(upwardVel) < 0.08) {
+            // 靜止站立時緩慢跟隨微調基準高度（適應身體微動）
+            this.baseHeadY += (headRefY - this.baseHeadY) * 0.015;
+          }
+
+          this.prevHeadY = headRefY;
+
+          // 判斷舉左手 / 舉右手（Y 值越小代表越靠近畫面頂部）
+          const triggerYLeft = lShoulder.y + this.handHeightOffset;
+          const triggerYRight = rShoulder.y + this.handHeightOffset;
+
+          let isLeftUp = (lWrist.visibility ?? 1) > 0.35 && lWrist.y < triggerYLeft;
+          let isRightUp = (rWrist.visibility ?? 1) > 0.35 && rWrist.y < triggerYRight;
+
+          if (this.flipHands) {
+            const tmp = isLeftUp;
+            isLeftUp = isRightUp;
+            isRightUp = tmp;
+          }
+
+          this.leftHandUp = isLeftUp;
+          this.rightHandUp = isRightUp;
+
+          if (isRightUp && !isLeftUp) this.moveX = 1;
+          else if (isLeftUp && !isRightUp) this.moveX = -1;
+          else this.moveX = 0;
+
+          this.drawPoseOverlay(lm, shoulderMidY, this.baseHeadY - yDelta);
+        } catch (err) {
+          console.warn('Pose 偵測影格錯誤:', err);
+        }
+      },
+
+      drawPoseOverlay(lm, shoulderMidY, jumpLineY) {
+        const w = camOverlay.width;
+        const h = camOverlay.height;
+        const px = (pt) => (1 - pt.x) * w;
+        const py = (pt) => pt.y * h;
+
+        // 1. 跳躍觸發線（黃色虛線）
+        const jy = Math.max(8, Math.min(h - 8, jumpLineY * h));
+        camCtx.save();
+        camCtx.setLineDash([5, 4]);
+        camCtx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+        camCtx.lineWidth = 1.8;
+        camCtx.beginPath();
+        camCtx.moveTo(0, jy);
+        camCtx.lineTo(w, jy);
+        camCtx.stroke();
+
+        // 2. 舉手觸發參考線（天藍色虛線）
+        const hy = Math.max(8, Math.min(h - 8, (shoulderMidY + this.handHeightOffset) * h));
+        camCtx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+        camCtx.beginPath();
+        camCtx.moveTo(0, hy);
+        camCtx.lineTo(w, hy);
+        camCtx.stroke();
+        camCtx.restore();
+
+        // 3. 上半身骨架連線
+        const pairs = [
+          [11, 12], [11, 13], [13, 15], [12, 14], [14, 16]
+        ];
+        camCtx.strokeStyle = '#38bdf8';
+        camCtx.lineWidth = 2.5;
+        for (const [a, b] of pairs) {
+          if (lm[a] && lm[b]) {
+            camCtx.beginPath();
+            camCtx.moveTo(px(lm[a]), py(lm[a]));
+            camCtx.lineTo(px(lm[b]), py(lm[b]));
+            camCtx.stroke();
+          }
+        }
+
+        // 4. 關鍵點圓點（左手腕/右手腕舉起時亮綠燈）
+        const drawDot = (pt, color, r = 4) => {
+          if (!pt) return;
+          camCtx.fillStyle = color;
+          camCtx.beginPath();
+          camCtx.arc(px(pt), py(pt), r, 0, Math.PI * 2);
+          camCtx.fill();
+        };
+        drawDot(lm[0], '#facc15', 4.5);
+        drawDot(lm[11], '#e2e8f0', 3.5);
+        drawDot(lm[12], '#e2e8f0', 3.5);
+        drawDot(lm[15], this.leftHandUp ? '#34d399' : '#94a3b8', this.leftHandUp ? 6 : 4);
+        drawDot(lm[16], this.rightHandUp ? '#34d399' : '#94a3b8', this.rightHandUp ? 6 : 4);
+      },
+
+      processMotionFallback() {
+        const mw = motionCanvas.width;
+        const mh = motionCanvas.height;
+        motionCtx.drawImage(webcamVideo, 0, 0, mw, mh);
+        const cur = motionCtx.getImageData(0, 0, mw, mh).data;
+
+        if (this.prevMotionFrame) {
+          let leftAct = 0, rightAct = 0, topAct = 0;
+          for (let y = 0; y < mh; y++) {
+            for (let x = 0; x < mw; x++) {
+              const i = (y * mw + x) * 4;
+              const diff =
+                Math.abs(cur[i] - this.prevMotionFrame[i]) +
+                Math.abs(cur[i + 1] - this.prevMotionFrame[i + 1]) +
+                Math.abs(cur[i + 2] - this.prevMotionFrame[i + 2]);
+              if (diff > 90) {
+                const mx = mw - 1 - x; // 鏡像 X
+                if (y < mh * 0.28) topAct++;
+                if (mx < mw * 0.35) leftAct++;
+                else if (mx > mw * 0.65) rightAct++;
+              }
+            }
+          }
+          this.leftHandUp = leftAct > 30;
+          this.rightHandUp = rightAct > 30;
+          if (this.rightHandUp && !this.leftHandUp) this.moveX = 1;
+          else if (this.leftHandUp && !this.rightHandUp) this.moveX = -1;
+          else this.moveX = 0;
+
+          if (topAct > 35 && this.jumpCooldown <= 0) {
+            this.jumpTriggered = true;
+            this.jumpCooldown = 0.28;
+            this.jumpBadgeTimer = 0.28;
+            jumpBadge.classList.remove('hidden');
+          }
+        }
+        this.prevMotionFrame = new Uint8ClampedArray(cur);
+      },
+
+      updateBadgesUI() {
+        if (this.leftHandUp) {
+          leftHandBadge.className = 'bg-emerald-500 text-slate-950 text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded border border-emerald-300 transition-colors';
+        } else {
+          leftHandBadge.className = 'bg-slate-950/80 text-[9px] sm:text-[10px] font-bold text-slate-400 px-1.5 py-0.5 rounded border border-slate-700/80 transition-colors';
+        }
+
+        if (this.rightHandUp) {
+          rightHandBadge.className = 'bg-emerald-500 text-slate-950 text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded border border-emerald-300 transition-colors';
+        } else {
+          rightHandBadge.className = 'bg-slate-950/80 text-[9px] sm:text-[10px] font-bold text-slate-400 px-1.5 py-0.5 rounded border border-slate-700/80 transition-colors';
+        }
+
+        if (this.moveX < 0) {
+          dirBadge.textContent = '◀ 向左 / Left';
+          dirBadge.className = 'bg-sky-500/90 text-slate-950 text-[10px] sm:text-xs font-black px-1.5 py-0.5 rounded';
+        } else if (this.moveX > 0) {
+          dirBadge.textContent = '向右 / Right ▶';
+          dirBadge.className = 'bg-emerald-500/90 text-slate-950 text-[10px] sm:text-xs font-black px-1.5 py-0.5 rounded';
+        } else {
+          dirBadge.textContent = '● 靜止 / Idle';
+          dirBadge.className = 'bg-slate-950/80 text-[10px] sm:text-xs font-bold text-slate-200 px-1.5 py-0.5 rounded';
+        }
+      }
+    };
+
+    // =========================================================================
+    // 5. Jumanji 星際引力大冒險 1-1 核心引擎（地球 1.0G -> 月球 0.165G -> 火星 0.38G）
+    // =========================================================================
+    const TILE = 32;
+    const VIEW_W = 800;
+    const VIEW_H = 448; // 14 tiles high (ground at row 12-13)
+    const LEVEL_COLS = 132;
+    const LEVEL_ROWS = 14;
+
+    gameCanvas.width = VIEW_W;
+    gameCanvas.height = VIEW_H;
+
+    // 三大星體區段設定（中英對照）
+    const PLANET_ZONES = [
+      {
+        id: 'earth',
+        startCol: 0,
+        endCol: 45,
+        gravity: 1.0,
+        ms2: '9.8 m/s²',
+        label: '地球叢林 / Earth Jungle',
+        hudLabel: 'EARTH 1.0G',
+        icon: '🌍',
+        accent: '#34d399',
+        bannerSub: '標準地球重力 (9.8 m/s²) · Standard Earth Gravity'
+      },
+      {
+        id: 'moon',
+        startCol: 46,
+        endCol: 88,
+        gravity: 0.165,
+        ms2: '1.62 m/s²',
+        label: '月球表面 / Moon Surface',
+        hudLabel: 'MOON 0.165G',
+        icon: '🌕',
+        accent: '#38bdf8',
+        bannerSub: '地球 1/6 引力 (1.62 m/s²) · Low Gravity, Jump Higher!'
+      },
+      {
+        id: 'mars',
+        startCol: 89,
+        endCol: 132,
+        gravity: 0.38,
+        ms2: '3.72 m/s²',
+        label: '火星峽谷 / Mars Canyon',
+        hudLabel: 'MARS 0.38G',
+        icon: '🔴',
+        accent: '#fb923c',
+        bannerSub: '地球 38% 引力 (3.72 m/s²) · Race to Mars Base!'
+      }
+    ];
+
+    // 方塊類型
+    const T = {
+      EMPTY: 0,
+      GROUND: 1,
+      BRICK: 2,
+      Q_COIN: 3,
+      Q_MUSH: 4,
+      USED: 5,
+      HARD: 6,
+      PIPE_TL: 7,
+      PIPE_TR: 8,
+      PIPE_BL: 9,
+      PIPE_BR: 10,
+      MULTI_COIN: 11
+    };
+
+    const Game = {
+      state: 'title', // 'title' | 'playing' | 'win' | 'gameover'
+      playerName: '',
+      grid: [],
+      tileBumps: {},
+      multiCoinsLeft: {},
+      enemies: [],
+      items: [],
+      particles: [],
+      cameraX: 0,
+
+      score: 0,
+      coins: 0,
+      lives: 3,
+      timeLeft: 400,
+      animTime: 0,
+
+      // 星體引力區段狀態與切換提示橫幅
+      currentZoneId: 'earth',
+      zoneBannerTimer: 0,
+      zoneBannerZone: PLANET_ZONES[0],
+
+      // 終點旗桿與基地位置
+      flagCol: 114,
+      flagY: 3 * TILE,
+      flagSliding: false,
+
+      player: null,
+
+      getZoneAtCol(col) {
+        if (col >= PLANET_ZONES[2].startCol) return PLANET_ZONES[2];
+        if (col >= PLANET_ZONES[1].startCol) return PLANET_ZONES[1];
+        return PLANET_ZONES[0];
+      },
+
+      isSolidTile(tile) {
+        return tile !== T.EMPTY;
+      },
+
+      addPipe(col, heightTiles) {
+        const topRow = 12 - heightTiles;
+        for (let r = topRow; r < 12; r++) {
+          if (r === topRow) {
+            this.grid[r][col] = T.PIPE_TL;
+            this.grid[r][col + 1] = T.PIPE_TR;
+          } else {
+            this.grid[r][col] = T.PIPE_BL;
+            this.grid[r][col + 1] = T.PIPE_BR;
+          }
+        }
+      },
+
+      initLevel(resetStats = true) {
+        if (resetStats) {
+          this.score = 0;
+          this.coins = 0;
+          this.lives = 3;
+        }
+        this.timeLeft = 400;
+        this.cameraX = 0;
+        this.tileBumps = {};
+        this.multiCoinsLeft = {};
+        this.enemies = [];
+        this.items = [];
+        this.particles = [];
+        this.flagY = 3 * TILE;
+        this.flagSliding = false;
+        this.currentZoneId = 'earth';
+        this.zoneBannerZone = PLANET_ZONES[0];
+        this.zoneBannerTimer = 2.6;
+
+        // 建立空地圖
+        this.grid = Array.from({ length: LEVEL_ROWS }, () => new Array(LEVEL_COLS).fill(T.EMPTY));
+
+        // 1. 鋪設地板（地球小峽谷、月球超寬環形山深坑、火星紅岩裂谷）
+        for (let c = 0; c < LEVEL_COLS; c++) {
+          const isEarthPit = (c >= 41 && c <= 42);
+          const isMoonPit = (c >= 60 && c <= 63); // 月球低重力專屬 4 格大坑
+          const isMarsPit = (c >= 91 && c <= 93); // 火星中低重力 3 格峽谷
+          if (!isEarthPit && !isMoonPit && !isMarsPit) {
+            this.grid[12][c] = T.GROUND;
+            this.grid[13][c] = T.GROUND;
+          }
+        }
+
+        // 2. 頭段：地球 Jumanji 叢林區（Col 0 - 45，1.0G）
+        this.grid[8][10] = T.Q_COIN;
+        this.grid[8][14] = T.BRICK;
+        this.grid[8][15] = T.Q_MUSH; // 叢林能量寶石！
+        this.grid[8][16] = T.BRICK;
+        this.grid[8][17] = T.Q_COIN;
+        this.grid[8][18] = T.BRICK;
+        this.grid[4][16] = T.Q_COIN;
+
+        // 叢林圖騰柱（高度適應地球 1.0G）
+        this.addPipe(23, 2);
+        this.addPipe(30, 3);
+        this.addPipe(36, 4);
+
+        // 3. 中段：月球表面區（Col 46 - 88，0.165G 低重力高空平台）
+        this.addPipe(51, 3);
+        this.grid[7][55] = T.BRICK;
+        this.grid[7][56] = T.Q_COIN;
+        this.grid[7][57] = T.BRICK;
+        // 月球高空浮動平台（低重力才能輕鬆跳上去！）
+        this.grid[4][59] = T.BRICK;
+        this.grid[4][60] = T.Q_COIN;
+        this.grid[4][61] = T.BRICK;
+        this.grid[4][62] = T.Q_COIN;
+        this.grid[4][63] = T.BRICK;
+
+        this.grid[7][67] = T.MULTI_COIN;
+        this.multiCoinsLeft['67,7'] = 5;
+        this.grid[7][69] = T.Q_COIN;
+        this.grid[7][72] = T.Q_MUSH;
+        this.grid[4][74] = T.Q_COIN;
+
+        // 月球環形山雙側階梯
+        for (let i = 0; i < 4; i++) {
+          for (let h = 0; h <= i; h++) {
+            this.grid[11 - h][78 + i] = T.HARD;
+            this.grid[11 - h][87 - i] = T.HARD;
+          }
+        }
+
+        // 4. 尾段：火星峽谷區（Col 89 - 132，0.38G）
+        this.grid[8][95] = T.BRICK;
+        this.grid[8][96] = T.Q_COIN;
+        this.grid[8][97] = T.BRICK;
+        this.grid[5][98] = T.Q_COIN;
+
+        // 終點前經典八層火星岩梯
+        for (let i = 0; i < 7; i++) {
+          for (let h = 0; h <= i; h++) {
+            this.grid[11 - h][102 + i] = T.HARD;
+          }
+        }
+        for (let h = 0; h < 7; h++) {
+          this.grid[11 - h][109] = T.HARD;
+        }
+        // 旗桿底座
+        this.grid[11][this.flagCol] = T.HARD;
+
+        // 5. 放置各星體專屬巡邏生物（加入 speed 屬性，撞牆/懸崖皆可穩定折返）
+        const enemyCols = [16, 27, 34, 54, 66, 73, 84, 96, 99];
+        for (const ec of enemyCols) {
+          this.enemies.push({
+            x: ec * TILE,
+            y: 11 * TILE,
+            w: 28,
+            h: 28,
+            speed: 58,
+            vx: -58,
+            vy: 0,
+            alive: true,
+            squishTimer: 0,
+            active: false
+          });
+        }
+
+        // 6. 初始化叢林探險家
+        this.spawnPlayer();
+      },
+
+      spawnPlayer() {
+        this.player = {
+          x: 3 * TILE,
+          y: 10 * TILE,
+          w: 24,
+          h: 32,
+          vx: 0,
+          vy: 0,
+          facing: 1,
+          onGround: false,
+          isBig: false,
+          invulnTimer: 0,
+          coyoteTimer: 0,
+          jumpBufferTimer: 0,
+          walkFrame: 0
+        };
+      },
+
+      start() {
+        AudioSys.init();
+        startOverlay.classList.add('hidden');
+        endOverlay.classList.add('hidden');
+        this.initLevel(true);
+        this.state = 'playing';
+      },
+
+      addScore(pts, x, y) {
+        this.score += pts;
+        if (x !== undefined && y !== undefined) {
+          this.particles.push({
+            kind: 'text',
+            text: `+${pts}`,
+            x,
+            y,
+            vx: 0,
+            vy: -45,
+            life: 0.75
+          });
+        }
+      },
+
+      loseLife() {
+        AudioSys.hurt();
+        this.lives--;
+        if (this.lives <= 0) {
+          this.state = 'gameover';
+          AudioSys.gameover();
+          this.showEndScreen(false);
+        } else {
+          this.initLevel(false);
+          this.state = 'playing';
+        }
+      },
+
+      winLevel() {
+        if (this.state === 'win') return;
+        this.state = 'win';
+        const timeBonus = Math.ceil(this.timeLeft) * 10;
+        this.score += timeBonus;
+        AudioSys.flagpole();
+        this.showEndScreen(true);
+      },
+
+      showEndScreen(won) {
+        endOverlay.classList.remove('hidden');
+        endPlayerName.textContent = this.playerName || '無名探險家';
+        endScore.textContent = String(this.score).padStart(6, '0');
+        endCoins.textContent = `x${String(this.coins).padStart(2, '0')}`;
+        if (won) {
+          endIcon.textContent = '🚀';
+          endTitle.textContent = '星際探險任務完成！ / Mission Complete!';
+          endTitle.className = 'text-lg sm:text-xl font-black text-amber-400';
+          endSubtitle.textContent = `太厲害了 ${this.playerName}！成功征服三大星體！ / Great job conquering Earth, Moon & Mars!`;
+        } else {
+          endIcon.textContent = '🧭';
+          endTitle.textContent = '探險中斷 / Game Over';
+          endTitle.className = 'text-lg sm:text-xl font-black text-rose-400';
+          endSubtitle.textContent = `別氣餒 ${this.playerName}，再挑戰一次！ / Nice try! Check the leaderboard & play again!`;
+        }
+
+        LeaderboardSys.saveScore({
+          playerName: this.playerName,
+          score: this.score,
+          coins: this.coins,
+          cleared: won
+        });
+      },
+
+      hitTile(col, row) {
+        const tile = this.grid[row]?.[col];
+        if (!tile) return;
+
+        const key = `${col},${row}`;
+        this.tileBumps[key] = 0.14;
+
+        if (tile === T.Q_COIN) {
+          this.grid[row][col] = T.USED;
+          this.coins++;
+          this.addScore(200, col * TILE, row * TILE - 10);
+          AudioSys.coin();
+          this.particles.push({
+            kind: 'coin',
+            x: col * TILE + 8,
+            y: row * TILE - 18,
+            vx: 0,
+            vy: -220,
+            life: 0.45
+          });
+        } else if (tile === T.MULTI_COIN) {
+          const left = this.multiCoinsLeft[key] ?? 0;
+          if (left > 0) {
+            this.multiCoinsLeft[key] = left - 1;
+            if (this.multiCoinsLeft[key] <= 0) this.grid[row][col] = T.USED;
+            this.coins++;
+            this.addScore(200, col * TILE, row * TILE - 10);
+            AudioSys.coin();
+            this.particles.push({
+              kind: 'coin',
+              x: col * TILE + 8,
+              y: row * TILE - 18,
+              vx: 0,
+              vy: -220,
+              life: 0.45
+            });
+          }
+        } else if (tile === T.Q_MUSH) {
+          this.grid[row][col] = T.USED;
+          AudioSys.powerup();
+          this.items.push({
+            x: col * TILE + 2,
+            y: (row - 1) * TILE,
+            w: 28,
+            h: 28,
+            vx: 85,
+            vy: -120
+          });
+        } else if (tile === T.BRICK) {
+          if (this.player && this.player.isBig) {
+            this.grid[row][col] = T.EMPTY;
+            this.addScore(50);
+            AudioSys.breakBlock();
+            const dirs = [[-90, -240], [90, -240], [-60, -160], [60, -160]];
+            for (const [vx, vy] of dirs) {
+              this.particles.push({
+                kind: 'brick',
+                x: col * TILE + 10,
+                y: row * TILE + 10,
+                vx,
+                vy,
+                life: 0.7
+              });
+            }
+          } else {
+            AudioSys.bump();
+          }
+        } else {
+          AudioSys.bump();
+        }
+      },
+
+      resolveHorizontal(ent) {
+        let hitWall = false;
+        const topRow = Math.max(0, Math.floor((ent.y + 2) / TILE));
+        const botRow = Math.min(LEVEL_ROWS - 1, Math.floor((ent.y + ent.h - 2) / TILE));
+
+        if (ent.vx > 0) {
+          const rightCol = Math.floor((ent.x + ent.w) / TILE);
+          if (rightCol >= 0 && rightCol < LEVEL_COLS) {
+            for (let r = topRow; r <= botRow; r++) {
+              if (this.isSolidTile(this.grid[r][rightCol])) {
+                ent.x = rightCol * TILE - ent.w;
+                ent.vx = 0;
+                hitWall = true;
+                break;
+              }
+            }
+          }
+        } else if (ent.vx < 0) {
+          const leftCol = Math.floor(ent.x / TILE);
+          if (leftCol >= 0 && leftCol < LEVEL_COLS) {
+            for (let r = topRow; r <= botRow; r++) {
+              if (this.isSolidTile(this.grid[r][leftCol])) {
+                ent.x = (leftCol + 1) * TILE;
+                ent.vx = 0;
+                hitWall = true;
+                break;
+              }
+            }
+          }
+        }
+        return hitWall;
+      },
+
+      resolveVertical(ent, isPlayer) {
+        const leftCol = Math.max(0, Math.floor((ent.x + 3) / TILE));
+        const rightCol = Math.min(LEVEL_COLS - 1, Math.floor((ent.x + ent.w - 3) / TILE));
+
+        if (ent.vy >= 0) {
+          const botRow = Math.floor((ent.y + ent.h) / TILE);
+          if (botRow >= 0 && botRow < LEVEL_ROWS) {
+            for (let c = leftCol; c <= rightCol; c++) {
+              if (this.isSolidTile(this.grid[botRow][c])) {
+                ent.y = botRow * TILE - ent.h;
+                ent.vy = 0;
+                if (isPlayer) ent.onGround = true;
+                return;
+              }
+            }
+          }
+        } else if (ent.vy < 0) {
+          const topRow = Math.floor(ent.y / TILE);
+          if (topRow >= 0 && topRow < LEVEL_ROWS) {
+            for (let c = leftCol; c <= rightCol; c++) {
+              if (this.isSolidTile(this.grid[topRow][c])) {
+                ent.y = (topRow + 1) * TILE;
+                ent.vy = 0;
+                if (isPlayer) {
+                  const hitCol = Math.floor((ent.x + ent.w / 2) / TILE);
+                  const targetCol = this.isSolidTile(this.grid[topRow][hitCol]) ? hitCol : c;
+                  this.hitTile(targetCol, topRow);
+                }
+                return;
+              }
+            }
+          }
+        }
+      },
+
+      rectsOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      },
+
+      update(dt) {
+        this.animTime += dt;
+        if (this.zoneBannerTimer > 0) {
+          this.zoneBannerTimer = Math.max(0, this.zoneBannerTimer - dt);
+        }
+
+        // 更新磚塊頂起回彈計時器
+        for (const k of Object.keys(this.tileBumps)) {
+          this.tileBumps[k] -= dt;
+          if (this.tileBumps[k] <= 0) delete this.tileBumps[k];
+        }
+
+        // 更新粒子
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const pt = this.particles[i];
+          pt.life -= dt;
+          if (pt.life <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          if (pt.kind === 'coin' || pt.kind === 'brick') {
+            pt.vy += 800 * dt;
+          }
+        }
+
+        if (this.state !== 'playing' || !this.player) return;
+
+        // 倒數計時
+        this.timeLeft = Math.max(0, this.timeLeft - dt);
+        if (this.timeLeft <= 0) {
+          this.loseLife();
+          return;
+        }
+
+        const p = this.player;
+        if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
+
+        // 旗桿滑降過關動畫
+        if (this.flagSliding) {
+          const groundY = 11 * TILE - p.h;
+          if (this.flagY < 9.5 * TILE) this.flagY += 180 * dt;
+          if (p.y < groundY) {
+            p.y = Math.min(groundY, p.y + 180 * dt);
+          } else {
+            p.x += 120 * dt;
+            p.walkFrame += 120 * dt * 0.06;
+            if (p.x >= (this.flagCol + 5.5) * TILE) {
+              this.winLevel();
+            }
+          }
+          return;
+        }
+
+        // 偵測目前所在星體區段並切換對應引力參數
+        const playerCol = Math.floor((p.x + p.w * 0.5) / TILE);
+        const zone = this.getZoneAtCol(playerCol);
+        if (zone.id !== this.currentZoneId) {
+          this.currentZoneId = zone.id;
+          this.zoneBannerZone = zone;
+          this.zoneBannerTimer = 3.0;
+          AudioSys.zoneChange();
+        }
+
+        // 整合鍵盤 + 前置鏡頭舉手輸入
+        let inputX = 0;
+        if (Keys.left && !Keys.right) inputX = -1;
+        else if (Keys.right && !Keys.left) inputX = 1;
+        else if (Vision.active) inputX = Vision.moveX;
+
+        const wantJump = Vision.jumpTriggered || Keys.jumpPressed;
+        Keys.jumpPressed = false;
+
+        // 寬容的跳躍預輸入緩衝 (150ms) 與土狼時間 (130ms)
+        if (wantJump) p.jumpBufferTimer = 0.15;
+        else if (p.jumpBufferTimer > 0) p.jumpBufferTimer -= dt;
+
+        if (p.onGround) p.coyoteTimer = 0.13;
+        else if (p.coyoteTimer > 0) p.coyoteTimer -= dt;
+
+        // 水平移動物理（最高速度減慢 25%：235 * 0.75 = 176.25 px/s）
+        const maxSpeed = 176.25;
+        const accel = p.onGround ? 1400 : (zone.id === 'earth' ? 950 : 720);
+        const friction = p.onGround ? 1300 : (zone.id === 'earth' ? 220 : 120);
+
+        if (Math.abs(inputX) > 0.05) {
+          const targetVx = inputX * maxSpeed;
+          if (p.vx < targetVx) p.vx = Math.min(targetVx, p.vx + accel * dt);
+          else p.vx = Math.max(targetVx, p.vx - accel * dt);
+          p.facing = Math.sign(inputX);
+          p.walkFrame += Math.abs(p.vx) * dt * 0.05;
+        } else {
+          if (p.vx > 0) p.vx = Math.max(0, p.vx - friction * dt);
+          else if (p.vx < 0) p.vx = Math.min(0, p.vx + friction * dt);
+          p.walkFrame = 0;
+        }
+
+        // 起跳判斷：採用星體引力比例，同時兼顧畫面可視高度
+        if (p.jumpBufferTimer > 0 && p.coyoteTimer > 0) {
+          p.vy = -610 * Math.pow(zone.gravity, 0.24);
+          p.onGround = false;
+          p.coyoteTimer = 0;
+          p.jumpBufferTimer = 0;
+          AudioSys.jump(p.isBig);
+        }
+
+        // 套用該星體的實際重力倍率（地球 1.0G / 月球 0.165G / 火星 0.38G）
+        const baseGravity = p.vy < 0 ? 1120 : 1260;
+        const gravity = baseGravity * zone.gravity;
+        p.vy += gravity * dt;
+        const maxFallSpeed = 680 * Math.pow(zone.gravity, 0.35);
+        if (p.vy > maxFallSpeed) p.vy = maxFallSpeed;
+
+        // 水平移動與牆壁碰撞
+        p.x += p.vx * dt;
+        if (p.x < this.cameraX) {
+          p.x = this.cameraX;
+          p.vx = 0;
+        }
+        this.resolveHorizontal(p);
+
+        // 垂直移動與地板/天花板碰撞
+        p.y += p.vy * dt;
+        if (p.y < 44) {
+          p.y = 44;
+          if (p.vy < 0) p.vy = 0;
+        }
+        p.onGround = false;
+        this.resolveVertical(p, true);
+
+        // 掉進深坑判定
+        if (p.y > VIEW_H + 40) {
+          this.loseLife();
+          return;
+        }
+
+        // 觸碰終點旗桿判定
+        const flagPx = this.flagCol * TILE + 8;
+        if (p.x + p.w >= flagPx && p.x <= flagPx + 20) {
+          this.flagSliding = true;
+          p.vx = 0;
+          p.vy = 0;
+          p.x = flagPx - p.w + 8;
+          this.addScore(1000, p.x, p.y - 10);
+          AudioSys.flagpole();
+          return;
+        }
+
+        // 攝影機平滑跟隨
+        const targetCam = Math.max(0, Math.min(LEVEL_COLS * TILE - VIEW_W, p.x - VIEW_W * 0.36));
+        if (targetCam > this.cameraX) {
+          this.cameraX += (targetCam - this.cameraX) * Math.min(1, dt * 8);
+        }
+
+        // 更新能量寶石道具（修復撞牆反彈避免卡住）
+        for (let i = this.items.length - 1; i >= 0; i--) {
+          const it = this.items[i];
+          const itZone = this.getZoneAtCol(Math.floor(it.x / TILE));
+          it.vy += 1100 * itZone.gravity * dt;
+          const prevItVx = it.vx;
+          it.x += it.vx * dt;
+          if (this.resolveHorizontal(it)) {
+            it.vx = -prevItVx;
+          }
+          it.y += it.vy * dt;
+          this.resolveVertical(it, false);
+
+          if (it.y > VIEW_H + 50) {
+            this.items.splice(i, 1);
+            continue;
+          }
+
+          if (this.rectsOverlap(p, it)) {
+            this.items.splice(i, 1);
+            this.addScore(1000, p.x, p.y - 12);
+            AudioSys.powerup();
+            if (!p.isBig) {
+              p.isBig = true;
+              p.y -= 12;
+              p.h = 44;
+            }
+          }
+        }
+
+        // 更新各星體巡邏生物（撞牆/邊界折返不卡住 + 偵測懸崖防跳死）
+        for (let i = this.enemies.length - 1; i >= 0; i--) {
+          const e = this.enemies[i];
+          if (!e.alive) {
+            e.squishTimer -= dt;
+            if (e.squishTimer <= 0) this.enemies.splice(i, 1);
+            continue;
+          }
+
+          if (!e.active) {
+            if (e.x < this.cameraX + VIEW_W + 90) e.active = true;
+            else continue;
+          }
+
+          const eZone = this.getZoneAtCol(Math.floor(e.x / TILE));
+          e.vy += 1100 * eZone.gravity * dt;
+
+          // 1. 水平移動與撞牆／邊界折返（記錄碰撞前速度，避免變成 -0 卡住）
+          const prevVx = e.vx !== 0 ? e.vx : -e.speed;
+          e.x += e.vx * dt;
+          let hitObstacle = this.resolveHorizontal(e);
+          if (e.x <= 0) {
+            e.x = 0;
+            hitObstacle = true;
+          } else if (e.x + e.w >= LEVEL_COLS * TILE) {
+            e.x = LEVEL_COLS * TILE - e.w;
+            hitObstacle = true;
+          }
+          if (hitObstacle) {
+            e.vx = prevVx > 0 ? -e.speed : e.speed;
+          }
+
+          // 2. 垂直移動與落地碰撞
+          e.y += e.vy * dt;
+          this.resolveVertical(e, false);
+
+          // 3. 懸崖／深坑邊緣偵測：站在地面上時探測前方腳下是否有地板，沒有就立即折返
+          const feetRow = Math.floor((e.y + e.h + 2) / TILE);
+          const centerCol = Math.floor((e.x + e.w * 0.5) / TILE);
+          const onSolidGround =
+            feetRow >= 0 && feetRow < LEVEL_ROWS &&
+            centerCol >= 0 && centerCol < LEVEL_COLS &&
+            this.isSolidTile(this.grid[feetRow][centerCol]);
+
+          if (onSolidGround) {
+            const probeX = e.vx < 0 ? e.x - 2 : e.x + e.w + 2;
+            const probeCol = Math.floor(probeX / TILE);
+            if (
+              probeCol < 0 ||
+              probeCol >= LEVEL_COLS ||
+              !this.isSolidTile(this.grid[feetRow][probeCol])
+            ) {
+              e.vx = e.vx < 0 ? e.speed : -e.speed;
+            }
+          }
+
+          if (e.y > VIEW_H + 50) {
+            this.enemies.splice(i, 1);
+            continue;
+          }
+
+          if (this.rectsOverlap(p, e)) {
+            // 放寬踩扁判定：正在下降且腳部高於怪物中線
+            const isStomp = p.vy > 0 && (p.y + p.h - e.y) < 20;
+            if (isStomp) {
+              e.alive = false;
+              e.squishTimer = 0.4;
+              p.vy = -340 * Math.pow(zone.gravity, 0.25);
+              this.addScore(200, e.x, e.y - 8);
+              AudioSys.stomp();
+            } else if (p.invulnTimer <= 0) {
+              if (p.isBig) {
+                p.isBig = false;
+                p.h = 32;
+                p.y += 12;
+                p.invulnTimer = 1.8;
+                AudioSys.hurt();
+              } else {
+                this.loseLife();
+                return;
+              }
+            }
+          }
+        }
+      },
+
+      // =======================================================================
+      // 6. 三大星體主題像素風渲染（Jumanji 地球叢林 / 月球 / 火星）
+      // =======================================================================
+      draw() {
+        this.drawPlanetSkies();
+
+        ctx.save();
+        ctx.translate(-Math.floor(this.cameraX), 0);
+
+        this.drawScenery();
+        this.drawGravityPortal(PLANET_ZONES[1].startCol, PLANET_ZONES[1]);
+        this.drawGravityPortal(PLANET_ZONES[2].startCol, PLANET_ZONES[2]);
+
+        const startCol = Math.max(0, Math.floor(this.cameraX / TILE) - 1);
+        const endCol = Math.min(LEVEL_COLS - 1, Math.ceil((this.cameraX + VIEW_W) / TILE) + 1);
+        for (let r = 0; r < LEVEL_ROWS; r++) {
+          for (let c = startCol; c <= endCol; c++) {
+            const tile = this.grid[r][c];
+            if (tile !== T.EMPTY) {
+              const bump = this.tileBumps[`${c},${r}`] ? -Math.sin((this.tileBumps[`${c},${r}`] / 0.14) * Math.PI) * 8 : 0;
+              this.drawTile(tile, c * TILE, r * TILE + bump, c);
+            }
+          }
+        }
+
+        this.drawFlagAndCastle();
+
+        for (const it of this.items) {
+          this.drawPowerGem(it.x, it.y, it.w, it.h);
+        }
+
+        for (const e of this.enemies) {
+          this.drawEnemy(e);
+        }
+
+        if (this.player) {
+          this.drawPlayer(this.player);
+        }
+
+        for (const pt of this.particles) {
+          if (pt.kind === 'coin') {
+            ctx.fillStyle = '#34d399';
+            ctx.beginPath();
+            ctx.moveTo(pt.x + 8, pt.y - 2);
+            ctx.lineTo(pt.x + 15, pt.y + 8);
+            ctx.lineTo(pt.x + 8, pt.y + 18);
+            ctx.lineTo(pt.x + 1, pt.y + 8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#ecfdf5';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          } else if (pt.kind === 'brick') {
+            ctx.fillStyle = '#a16207';
+            ctx.fillRect(pt.x, pt.y, 12, 12);
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(pt.x, pt.y, 12, 12);
+          } else if (pt.kind === 'text') {
+            ctx.font = 'bold 12px "Press Start 2P", monospace';
+            ctx.fillStyle = '#fff';
+            ctx.fillText(pt.text, pt.x, pt.y);
+          }
+        }
+
+        ctx.restore();
+
+        this.drawHUD();
+        this.drawZoneBanner();
+      },
+
+      drawPlanetSkies() {
+        const segments = [
+          { startX: 0, endX: PLANET_ZONES[1].startCol * TILE, top: '#134e4a', mid: '#14b8a6', bot: '#bbf7d0' },
+          { startX: PLANET_ZONES[1].startCol * TILE, endX: PLANET_ZONES[2].startCol * TILE, top: '#020617', mid: '#0f172a', bot: '#1e293b' },
+          { startX: PLANET_ZONES[2].startCol * TILE, endX: LEVEL_COLS * TILE, top: '#7c2d12', mid: '#c2410c', bot: '#fdba74' }
+        ];
+
+        for (const seg of segments) {
+          const sx = Math.max(0, seg.startX - this.cameraX);
+          const ex = Math.min(VIEW_W, seg.endX - this.cameraX);
+          if (ex <= sx) continue;
+          const grad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
+          grad.addColorStop(0, seg.top);
+          grad.addColorStop(0.55, seg.mid);
+          grad.addColorStop(1, seg.bot);
+          ctx.fillStyle = grad;
+          ctx.fillRect(sx, 0, ex - sx + 1, VIEW_H);
+        }
+      },
+
+      drawScenery() {
+        const moonStartX = PLANET_ZONES[1].startCol * TILE;
+        const marsStartX = PLANET_ZONES[2].startCol * TILE;
+
+        // --- 1. 地球 Jumanji 叢林景觀 ---
+        for (let x = 60; x < moonStartX - 60; x += 220) {
+          ctx.fillStyle = 'rgba(6, 95, 70, 0.55)';
+          ctx.beginPath();
+          ctx.moveTo(x - 60, 12 * TILE);
+          ctx.quadraticCurveTo(x + 40, 7.2 * TILE, x + 150, 12 * TILE);
+          ctx.fill();
+
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(x + 28, 7.6 * TILE, 10, 4.4 * TILE);
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath();
+          ctx.ellipse(x + 12, 7.7 * TILE, 26, 8, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(x + 54, 7.7 * TILE, 26, 8, 0.35, 0, Math.PI * 2);
+          ctx.ellipse(x + 33, 7.1 * TILE, 22, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#166534';
+        ctx.lineWidth = 3;
+        for (let x = 140; x < moonStartX - 40; x += 260) {
+          const sway = Math.sin(this.animTime * 2 + x) * 6;
+          ctx.beginPath();
+          ctx.moveTo(x, 42);
+          ctx.quadraticCurveTo(x + sway, 90, x + sway * 1.3, 130);
+          ctx.stroke();
+        }
+
+        // --- 2. 月球星空與環形山景觀 ---
+        for (let i = 0; i < 48; i++) {
+          const sx = moonStartX + 20 + ((i * 97) % (marsStartX - moonStartX - 40));
+          const sy = 52 + ((i * 53) % 210);
+          const alpha = 0.45 + 0.55 * Math.abs(Math.sin(this.animTime * 2 + i));
+          ctx.fillStyle = `rgba(248, 250, 252, ${alpha.toFixed(2)})`;
+          ctx.fillRect(sx, sy, i % 3 === 0 ? 3 : 2, i % 3 === 0 ? 3 : 2);
+        }
+        const earthX = moonStartX + 420;
+        const earthY = 125;
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath();
+        ctx.arc(earthX, earthY, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(earthX - 10, earthY - 6, 13, 0, Math.PI * 2);
+        ctx.arc(earthX + 12, earthY + 8, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(147, 197, 253, 0.5)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(earthX, earthY, 36, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let x = moonStartX + 80; x < marsStartX - 60; x += 260) {
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.moveTo(x, 12 * TILE);
+          ctx.quadraticCurveTo(x + 85, 8.8 * TILE, x + 170, 12 * TILE);
+          ctx.fill();
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.ellipse(x + 85, 11.1 * TILE, 24, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // --- 3. 火星紅岩峽谷與雙衛星景觀 ---
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(marsStartX + 260, 105, 14, 0, Math.PI * 2);
+        ctx.arc(marsStartX + 610, 88, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let x = marsStartX + 60; x < LEVEL_COLS * TILE - 120; x += 280) {
+          ctx.fillStyle = '#9a3412';
+          ctx.beginPath();
+          ctx.moveTo(x, 12 * TILE);
+          ctx.lineTo(x + 35, 8.6 * TILE);
+          ctx.lineTo(x + 125, 8.6 * TILE);
+          ctx.lineTo(x + 165, 12 * TILE);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#c2410c';
+          ctx.fillRect(x + 35, 8.6 * TILE, 90, 8);
+        }
+      },
+
+      drawGravityPortal(col, zone) {
+        const px = col * TILE;
+        const glow = 0.55 + 0.35 * Math.sin(this.animTime * 5);
+
+        const grad = ctx.createLinearGradient(px - 14, 0, px + 18, 0);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(0.5, zone.id === 'moon' ? `rgba(56, 189, 248, ${glow})` : `rgba(251, 146, 60, ${glow})`);
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(px - 14, 48, 32, 12 * TILE - 48);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(px - 58, 62, 148, 38);
+        ctx.strokeStyle = zone.accent;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px - 58, 62, 148, 38);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        ctx.fillText(`${zone.icon} ${zone.id === 'moon' ? '進入月球 / Moon' : '進入火星 / Mars'}`, px - 50, 78);
+        ctx.fillStyle = zone.accent;
+        ctx.font = 'bold 10px "Press Start 2P", monospace';
+        ctx.fillText(`${zone.gravity}G`, px - 18, 93);
+      },
+
+      drawTile(tile, x, y, col) {
+        const zone = this.getZoneAtCol(col);
+
+        if (tile === T.GROUND) {
+          if (zone.id === 'earth') {
+            ctx.fillStyle = '#5c4033';
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(x, y, TILE, 7);
+            ctx.strokeStyle = '#291c15';
+          } else if (zone.id === 'moon') {
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(x + 2, y + 2, TILE - 4, 5);
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            ctx.arc(x + 16, y + 19, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#1e293b';
+          } else {
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.fillStyle = '#ea580c';
+            ctx.fillRect(x, y, TILE, 6);
+            ctx.strokeStyle = '#431407';
+          }
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+        } else if (tile === T.BRICK || tile === T.MULTI_COIN) {
+          ctx.fillStyle = zone.id === 'earth' ? '#78716c' : zone.id === 'moon' ? '#475569' : '#9a3412';
+          ctx.fillRect(x, y, TILE, TILE);
+          ctx.fillStyle = zone.id === 'earth' ? '#a8a29e' : zone.id === 'moon' ? '#cbd5e1' : '#f97316';
+          ctx.fillRect(x + 2, y + 2, 12, 11);
+          ctx.fillRect(x + 18, y + 2, 12, 11);
+          ctx.fillRect(x + 8, y + 17, 16, 11);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+        } else if (tile === T.Q_COIN || tile === T.Q_MUSH) {
+          const pulse = Math.sin(this.animTime * 6) > 0 ? '#facc15' : '#eab308';
+          ctx.fillStyle = zone.id === 'moon' ? (Math.sin(this.animTime * 6) > 0 ? '#38bdf8' : '#0284c7') : pulse;
+          ctx.fillRect(x, y, TILE, TILE);
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 18px "Press Start 2P", monospace';
+          ctx.fillText('?', x + 8, y + 24);
+        } else if (tile === T.USED) {
+          ctx.fillStyle = '#44403c';
+          ctx.fillRect(x, y, TILE, TILE);
+          ctx.strokeStyle = '#1c1917';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+        } else if (tile === T.HARD) {
+          ctx.fillStyle = zone.id === 'earth' ? '#65a30d' : zone.id === 'moon' ? '#94a3b8' : '#c2410c';
+          ctx.fillRect(x, y, TILE, TILE);
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          ctx.fillRect(x + 3, y + 3, TILE - 6, 4);
+          ctx.fillRect(x + 3, y + 3, 4, TILE - 6);
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+        } else if (tile === T.PIPE_TL || tile === T.PIPE_TR || tile === T.PIPE_BL || tile === T.PIPE_BR) {
+          const isTop = tile === T.PIPE_TL || tile === T.PIPE_TR;
+          const isLeft = tile === T.PIPE_TL || tile === T.PIPE_BL;
+          ctx.fillStyle = zone.id === 'earth' ? '#854d0e' : '#0284c7';
+          ctx.fillRect(isTop ? x - (isLeft ? 3 : 0) : x, y, isTop ? TILE + 3 : TILE, TILE);
+          if (isLeft) {
+            ctx.fillStyle = zone.id === 'earth' ? '#ca8a04' : '#38bdf8';
+            ctx.fillRect(x + 5, y, 7, TILE);
+          } else {
+            ctx.fillStyle = zone.id === 'earth' ? '#422006' : '#0c4a6e';
+            ctx.fillRect(x + TILE - 8, y, 6, TILE);
+          }
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(isTop ? x - (isLeft ? 3 : 0) : x, y, isTop ? TILE + 3 : TILE, TILE);
+        }
+      },
+
+      drawFlagAndCastle() {
+        const fx = this.flagCol * TILE + 14;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(fx, 2.5 * TILE, 5, 8.5 * TILE);
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(fx + 2.5, 2.5 * TILE, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(fx, this.flagY);
+        ctx.lineTo(fx - 34, this.flagY + 14);
+        ctx.lineTo(fx, this.flagY + 28);
+        ctx.closePath();
+        ctx.fill();
+
+        const cx = (this.flagCol + 4) * TILE;
+        const cy = 7 * TILE;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(cx + 2.5 * TILE, cy + 2.5 * TILE, 2.4 * TILE, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(cx + 4, cy + 2.5 * TILE, 5 * TILE - 8, 2.5 * TILE);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cx + 1.2 * TILE, cy + 1.2 * TILE, 2.6 * TILE, 18);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(cx + 2.5 * TILE, cy + 3.6 * TILE, 20, Math.PI, 0);
+        ctx.lineTo(cx + 2.5 * TILE + 20, cy + 5 * TILE);
+        ctx.lineTo(cx + 2.5 * TILE - 20, cy + 5 * TILE);
+        ctx.closePath();
+        ctx.fill();
+      },
+
+      drawPowerGem(x, y, w, h) {
+        ctx.save();
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.moveTo(x + w / 2, y);
+        ctx.lineTo(x + w, y + h / 2);
+        ctx.lineTo(x + w / 2, y + h);
+        ctx.lineTo(x, y + h / 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#a7f3d0';
+        ctx.beginPath();
+        ctx.moveTo(x + w / 2, y + 4);
+        ctx.lineTo(x + w - 6, y + h / 2);
+        ctx.lineTo(x + w / 2, y + h / 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#064e3b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      },
+
+      drawEnemy(e) {
+        const zone = this.getZoneAtCol(Math.floor(e.x / TILE));
+        if (!e.alive) {
+          ctx.fillStyle = zone.id === 'moon' ? '#38bdf8' : zone.id === 'mars' ? '#dc2626' : '#78350f';
+          ctx.fillRect(e.x, e.y + e.h - 10, e.w, 10);
+          return;
+        }
+
+        ctx.fillStyle = zone.id === 'earth' ? '#4d7c0f' : zone.id === 'moon' ? '#0284c7' : '#b91c1c';
+        ctx.beginPath();
+        ctx.arc(e.x + e.w / 2, e.y + 13, 13, Math.PI, 0);
+        ctx.lineTo(e.x + e.w, e.y + 21);
+        ctx.lineTo(e.x, e.y + 21);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(e.x + 6, e.y + 9, 5, 6);
+        ctx.fillRect(e.x + 17, e.y + 9, 5, 6);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(e.x + 8, e.y + 11, 2, 4);
+        ctx.fillRect(e.x + 18, e.y + 11, 2, 4);
+
+        const step = Math.sin(this.animTime * 12) > 0 ? 2 : -2;
+        ctx.fillStyle = '#1e1b18';
+        ctx.fillRect(e.x + 3 + step, e.y + 21, 8, 7);
+        ctx.fillRect(e.x + 17 - step, e.y + 21, 8, 7);
+      },
+
+      drawPlayer(p) {
+        if (p.invulnTimer > 0 && Math.floor(p.invulnTimer * 16) % 2 === 0) return;
+
+        const zone = this.getZoneAtCol(Math.floor((p.x + p.w * 0.5) / TILE));
+
+        ctx.save();
+        ctx.translate(p.x + p.w / 2, p.y);
+        ctx.scale(p.facing, 1);
+
+        const bodyH = p.isBig ? 24 : 13;
+        const headY = 4;
+
+        // 探險背包
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(-13, headY + 12, 6, Math.max(10, bodyH - 2));
+        ctx.fillStyle = '#a16207';
+        ctx.fillRect(-12, headY + 14, 4, 4);
+
+        // Jumanji 探險遮陽帽（Pith Helmet）
+        ctx.fillStyle = '#d6c29f';
+        ctx.fillRect(-13, 3, 26, 4);
+        ctx.fillRect(-9, -2, 18, 6);
+        ctx.fillStyle = '#713f12';
+        ctx.fillRect(-9, 1, 18, 2);
+        if (p.isBig) {
+          ctx.fillStyle = '#34d399';
+          ctx.fillRect(2, -1, 4, 3);
+        }
+
+        // 臉部與眼睛
+        ctx.fillStyle = '#fed7aa';
+        ctx.fillRect(-7, headY + 3, 15, 9);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(3, headY + 5, 3, 3);
+
+        // 紅色探險領巾
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(-8, headY + 11, 16, 3);
+
+        // 卡其色 Jumanji 探險服與皮帶
+        const torsoY = headY + 14;
+        ctx.fillStyle = '#d4a373';
+        ctx.fillRect(-8, torsoY, 16, bodyH - 2);
+        ctx.fillStyle = '#b08968';
+        ctx.fillRect(1, torsoY + 2, 5, 4);
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(-8, torsoY + bodyH - 6, 16, 3);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(1, torsoY + bodyH - 6, 3, 3);
+
+        // 雙腿與探險靴
+        const legOffset = p.onGround ? Math.sin(p.walkFrame) * 4 : 4;
+        ctx.fillStyle = '#5c4033';
+        ctx.fillRect(-8 + legOffset, p.h - 6, 7, 6);
+        ctx.fillRect(1 - legOffset, p.h - 6, 7, 6);
+
+        // 進入月球或火星時自動套上透明太空頭盔面罩
+        if (zone.id === 'moon' || zone.id === 'mars') {
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.9)';
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.18)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, headY + 5, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      },
+
+      drawHUD() {
+        const curZone = this.getZoneAtCol(this.player ? Math.floor((this.player.x + this.player.w * 0.5) / TILE) : 0);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.fillRect(0, 0, VIEW_W, 42);
+
+        ctx.font = 'bold 11px "Press Start 2P", monospace';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`EXPLORER`, 16, 17);
+        ctx.fillText(String(this.score).padStart(6, '0'), 16, 35);
+
+        ctx.fillStyle = '#34d399';
+        ctx.fillText(`GEMS`, 155, 17);
+        ctx.fillText(`x${String(this.coins).padStart(2, '0')}`, 155, 35);
+
+        ctx.fillStyle = curZone.accent;
+        ctx.fillText(`GRAVITY`, 265, 17);
+        ctx.fillText(curZone.hudLabel, 265, 35);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`TIME`, 465, 17);
+        ctx.fillText(String(Math.ceil(this.timeLeft)).padStart(3, '0'), 470, 35);
+
+        ctx.fillStyle = '#fb7185';
+        ctx.fillText(`LIVES`, 555, 17);
+        ctx.fillText(`x${this.lives}`, 565, 35);
+      },
+
+      drawZoneBanner() {
+        if (this.zoneBannerTimer <= 0 || !this.zoneBannerZone) return;
+        const z = this.zoneBannerZone;
+        const alpha = Math.min(1, this.zoneBannerTimer * 1.5);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const bw = 540;
+        const bh = 64;
+        const bx = (VIEW_W - bw) / 2;
+        const by = 56;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(bx, by, bw, bh, 14);
+        } else {
+          ctx.rect(bx, by, bw, bh);
+        }
+        ctx.fill();
+
+        ctx.strokeStyle = z.accent;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = z.accent;
+        ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+        ctx.fillText(`${z.icon} ${z.label}（${z.gravity}G）`, VIEW_W / 2, by + 28);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '500 12px "Noto Sans TC", sans-serif';
+        ctx.fillText(z.bannerSub, VIEW_W / 2, by + 50);
+        ctx.restore();
+      }
+    };
+
+    // =========================================================================
+    // 7. UI 事件綁定（名稱驗證、按鈕、滑桿）
+    // =========================================================================
+    function validateAndSavePlayerName() {
+      const name = playerNameInput.value.trim();
+      if (!name) {
+        nameErrorHint.classList.remove('hidden');
+        playerNameInput.focus();
+        return false;
+      }
+      nameErrorHint.classList.add('hidden');
+      Game.playerName = name;
+      LeaderboardSys.savePlayerName(name);
+      headerPlayerBadge.textContent = `👤 ${name}`;
+      headerPlayerBadge.classList.remove('hidden');
+      return true;
+    }
+
+    playerNameInput.addEventListener('input', () => {
+      if (playerNameInput.value.trim()) {
+        nameErrorHint.classList.add('hidden');
+      }
+    });
+
+    btnStartWithCam.addEventListener('click', async () => {
+      if (!validateAndSavePlayerName()) return;
+      btnStartWithCam.disabled = true;
+      btnStartWithCam.textContent = '啟動鏡頭中… / Starting…';
+      await Vision.start();
+      btnStartWithCam.disabled = false;
+      btnStartWithCam.textContent = '📷 啟動前置鏡頭並開始 / Start with Webcam';
+      Game.start();
+    });
+
+    btnStartKeyboardOnly.addEventListener('click', () => {
+      if (!validateAndSavePlayerName()) return;
+      Game.start();
+    });
+
+    btnRestart.addEventListener('click', () => {
+      if (!Game.playerName && !validateAndSavePlayerName()) {
+        startOverlay.classList.remove('hidden');
+        return;
+      }
+      Game.start();
+    });
+
+    btnPlayAgain.addEventListener('click', () => {
+      Game.start();
+    });
+
+    btnChangePlayer.addEventListener('click', () => {
+      endOverlay.classList.add('hidden');
+      startOverlay.classList.remove('hidden');
+      Game.state = 'title';
+      playerNameInput.focus();
+      playerNameInput.select();
+    });
+
+    btnCalibrate.addEventListener('click', () => {
+      Vision.calibrate();
+    });
+
+    btnAudioToggle.addEventListener('click', () => {
+      AudioSys.enabled = !AudioSys.enabled;
+      btnAudioToggle.textContent = AudioSys.enabled ? '🔊 音效：開 / SFX: ON' : '🔇 音效：關 / SFX: OFF';
+    });
+
+    sliderJumpSens.addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      Vision.jumpSensLevel = v;
+      valJumpSens.textContent = v >= 8 ? '高 / High' : v >= 4 ? '中 / Med' : '標準 / Std';
+    });
+
+    sliderHandHeight.addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      Vision.handHeightOffset = v;
+      valHandHeight.textContent = v >= 0.04 ? '輕鬆 / Easy' : v >= 0 ? '齊肩 / Mid' : '高舉 / High';
+    });
+
+    btnFlipHands.addEventListener('click', () => {
+      Vision.flipHands = !Vision.flipHands;
+      btnFlipHands.textContent = Vision.flipHands ? '⇄ 左右修正：開 / Flip: ON' : '⇄ 左右修正：關 / Flip: OFF';
+      btnFlipHands.className = Vision.flipHands
+        ? 'btn-arcade px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 border border-sky-400 whitespace-nowrap'
+        : 'btn-arcade px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap';
+    });
+
+    // =========================================================================
+    // 8. 主動畫迴圈與初始化
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function mainLoop(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      Vision.update(now, dt);
+      Game.update(dt);
+      Game.draw();
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    // 啟動初始化
+    LeaderboardSys.init();
+    Game.initLevel(true);
+    requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>
