@@ -1,0 +1,4576 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Primary Vocab Explorer | 小學英語詞彙樂園</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Fredoka & Nunito for English, Noto Sans TC for Traditional Chinese -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-en: 'Fredoka', 'Nunito', sans-serif;
+      --font-zh: 'Noto Sans TC', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-en), var(--font-zh), sans-serif;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 35%, #e0f2fe 100%);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Viewport-locked layout for Homepage (never scrolls on any screen size) */
+    body.view-home-lock {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Viewport-fitted layout for Topic Matrix on large screens (all topics fit in 1 screen) */
+    @media (min-width: 1024px) and (min-height: 600px) {
+      body.view-themes-fit {
+        height: 100dvh;
+        overflow: hidden;
+      }
+    }
+
+    /* Compact mobile topic cards so at least 8 topics (2x4) are always visible on small screens */
+    .topic-card-compact {
+      min-height: 104px;
+    }
+    @media (max-width: 639px) {
+      .topic-card-compact {
+        min-height: calc((100dvh - 156px) / 4);
+      }
+    }
+
+    /* Compact hero subtitle on very short screens without hiding any card content */
+    @media (max-height: 640px) {
+      .home-hero-sub {
+        display: none;
+      }
+    }
+
+    .font-zh {
+      font-family: var(--font-zh), sans-serif;
+    }
+
+    /* 3D Flashcard Flip Styles (cross-browser & mobile WebKit safe) */
+    .perspective-1000 {
+      perspective: 1000px;
+      -webkit-perspective: 1000px;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+    }
+
+    .flashcard-container.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.5rem;
+    }
+
+    .flashcard-front {
+      transform: rotateY(0deg) translateZ(1px);
+      -webkit-transform: rotateY(0deg) translateZ(1px);
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    .flashcard-back {
+      transform: rotateY(180deg) translateZ(1px);
+      -webkit-transform: rotateY(180deg) translateZ(1px);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .flashcard-container.flipped .flashcard-front {
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .flashcard-container.flipped .flashcard-back {
+      z-index: 3;
+      pointer-events: auto;
+    }
+
+    /* Subtle floating animation for hero icons */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* Toast animation */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 20px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show {
+      animation: slideUpFade 0.3s ease-out forwards;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 shrink-0 bg-white/85 backdrop-blur-md border-b border-amber-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand / Home Button -->
+      <button onclick="navigateHome()" class="flex items-center gap-2.5 sm:gap-3 text-left group focus:outline-none">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-xl sm:text-2xl shadow-md group-hover:scale-105 transition-transform">
+          🎒
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-bold tracking-tight text-slate-800 leading-tight">
+            Primary Vocab Explorer
+          </h1>
+          <p class="text-[11px] sm:text-xs font-zh font-bold text-amber-600 leading-tight">
+            小學英語詞彙樂園 (P.1 – P.6)
+          </p>
+        </div>
+      </button>
+
+      <!-- Global Controls (Speech Speed + Progress Badge) -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 font-semibold text-xs">
+          <span>🇬🇧</span>
+          <span>👩 UK Female</span>
+          <span class="text-sky-300">•</span>
+          <span id="headerSpeedLabel">1.0x</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-bold text-xs sm:text-sm">
+          <span>⭐</span>
+          <span id="totalStarsCount">0</span>
+          <span class="font-zh text-[11px] sm:text-xs font-medium text-amber-600">已掌握</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="appRoot" class="w-full max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex-1 flex flex-col">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- Friendly Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div id="toastMessage" class="toast-show flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-slate-800 text-white font-semibold text-sm sm:text-base shadow-xl border border-slate-700 whitespace-nowrap">
+      <span>✨</span>
+      <span id="toastText">Coming soon!</span>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. VOCABULARY DATA (16 P.1 Themes, 22-24 Words Each = 370 Words Total)
+       ========================================================================= */
+    const P1_THEMES = [
+      {
+        id: 'numbers',
+        title: 'Numbers',
+        zh: '數字',
+        icon: '🔢',
+        type: 'number',
+        gradient: 'from-blue-500 to-indigo-500',
+        lightBg: 'bg-blue-50',
+        border: 'border-blue-200',
+        badge: 'bg-blue-100 text-blue-700',
+        words: [
+          { en: 'zero', zh: '零', val: 0 },
+          { en: 'one', zh: '一', val: 1 },
+          { en: 'two', zh: '二', val: 2 },
+          { en: 'three', zh: '三', val: 3 },
+          { en: 'four', zh: '四', val: 4 },
+          { en: 'five', zh: '五', val: 5 },
+          { en: 'six', zh: '六', val: 6 },
+          { en: 'seven', zh: '七', val: 7 },
+          { en: 'eight', zh: '八', val: 8 },
+          { en: 'nine', zh: '九', val: 9 },
+          { en: 'ten', zh: '十', val: 10 },
+          { en: 'eleven', zh: '十一', val: 11 },
+          { en: 'twelve', zh: '十二', val: 12 },
+          { en: 'thirteen', zh: '十三', val: 13 },
+          { en: 'fourteen', zh: '十四', val: 14 },
+          { en: 'fifteen', zh: '十五', val: 15 },
+          { en: 'sixteen', zh: '十六', val: 16 },
+          { en: 'seventeen', zh: '十七', val: 17 },
+          { en: 'eighteen', zh: '十八', val: 18 },
+          { en: 'nineteen', zh: '十九', val: 19 },
+          { en: 'twenty', zh: '二十', val: 20 },
+          { en: 'thirty', zh: '三十', val: 30 },
+          { en: 'forty', zh: '四十', val: 40 },
+          { en: 'fifty', zh: '五十', val: 50 }
+        ]
+      },
+      {
+        id: 'colours',
+        title: 'Colours',
+        zh: '顏色',
+        icon: '🎨',
+        type: 'colour',
+        gradient: 'from-pink-500 to-rose-500',
+        lightBg: 'bg-pink-50',
+        border: 'border-pink-200',
+        badge: 'bg-pink-100 text-pink-700',
+        words: [
+          { en: 'red', zh: '紅色', hex: '#EF4444' },
+          { en: 'blue', zh: '藍色', hex: '#3B82F6' },
+          { en: 'yellow', zh: '黃色', hex: '#FACC15' },
+          { en: 'green', zh: '綠色', hex: '#22C55E' },
+          { en: 'orange', zh: '橙色', hex: '#F97316' },
+          { en: 'purple', zh: '紫色', hex: '#A855F7' },
+          { en: 'pink', zh: '粉紅色', hex: '#F472B6' },
+          { en: 'brown', zh: '棕色 / 啡色', hex: '#92400E' },
+          { en: 'black', zh: '黑色', hex: '#1E293B' },
+          { en: 'white', zh: '白色', hex: '#FFFFFF', light: true },
+          { en: 'grey', zh: '灰色', hex: '#94A3B8' },
+          { en: 'gold', zh: '金色', hex: '#EAB308' },
+          { en: 'silver', zh: '銀色', hex: '#CBD5E1', light: true },
+          { en: 'beige', zh: '米色', hex: '#F5F0DC', light: true },
+          { en: 'turquoise', zh: '青綠色', hex: '#2DD4BF' },
+          { en: 'navy', zh: '深藍色 / 海軍藍', hex: '#1E3A8A' },
+          { en: 'maroon', zh: '栗紅色 / 深紅', hex: '#881337' },
+          { en: 'lavender', zh: '薰衣草紫', hex: '#C4B5FD' },
+          { en: 'peach', zh: '桃紅色', hex: '#FDBA74' },
+          { en: 'cream', zh: '忌廉色 / 乳白', hex: '#FFFDD0', light: true },
+          { en: 'cyan', zh: '青色', hex: '#06B6D4' },
+          { en: 'rainbow', zh: '彩虹色', hex: 'rainbow' }
+        ]
+      },
+      {
+        id: 'school-supplies',
+        title: 'School Supplies',
+        zh: '文具與學校用品',
+        icon: '✏️',
+        type: 'emoji',
+        gradient: 'from-amber-500 to-orange-500',
+        lightBg: 'bg-amber-50',
+        border: 'border-amber-200',
+        badge: 'bg-amber-100 text-amber-700',
+        words: [
+          { en: 'pencil', zh: '鉛筆', icon: '✏️' },
+          { en: 'pen', zh: '原子筆', icon: '🖊️' },
+          { en: 'rubber', zh: '擦膠', icon: '🧽' },
+          { en: 'ruler', zh: '間尺', icon: '📏' },
+          { en: 'book', zh: '書本', icon: '📖' },
+          { en: 'notebook', zh: '筆記簿', icon: '📓' },
+          { en: 'school bag', zh: '書包', icon: '🎒' },
+          { en: 'pencil case', zh: '筆袋 / 筆盒', icon: '👝' },
+          { en: 'sharpener', zh: '筆刨', icon: '⚙️' },
+          { en: 'scissors', zh: '剪刀', icon: '✂️' },
+          { en: 'glue', zh: '膠水', icon: '🧴' },
+          { en: 'crayon', zh: '蠟筆', icon: '🖍️' },
+          { en: 'paintbrush', zh: '畫筆', icon: '🖌️' },
+          { en: 'paper', zh: '紙張', icon: '📄' },
+          { en: 'desk', zh: '書桌', icon: '🪑' },
+          { en: 'chair', zh: '椅子', icon: '🪑' },
+          { en: 'blackboard', zh: '黑板', icon: '🏫' },
+          { en: 'chalk', zh: '粉筆', icon: '🖍️' },
+          { en: 'folder', zh: '文件夾', icon: '📁' },
+          { en: 'paperclip', zh: '萬字夾', icon: '📎' },
+          { en: 'tape', zh: '膠紙', icon: '🩹' },
+          { en: 'marker', zh: '箱頭筆 / 螢光筆', icon: '🖍️' },
+          { en: 'calculator', zh: '計算機', icon: '🧮' },
+          { en: 'dictionary', zh: '字典', icon: '📚' }
+        ]
+      },
+      {
+        id: 'toys',
+        title: 'Toys',
+        zh: '玩具',
+        icon: '🧸',
+        type: 'emoji',
+        gradient: 'from-purple-500 to-fuchsia-500',
+        lightBg: 'bg-purple-50',
+        border: 'border-purple-200',
+        badge: 'bg-purple-100 text-purple-700',
+        words: [
+          { en: 'teddy bear', zh: '泰迪熊', icon: '🧸' },
+          { en: 'doll', zh: '洋娃娃', icon: '🪆' },
+          { en: 'ball', zh: '皮球', icon: '⚽' },
+          { en: 'robot', zh: '機械人', icon: '🤖' },
+          { en: 'toy car', zh: '玩具車', icon: '🚗' },
+          { en: 'toy train', zh: '玩具火車', icon: '🚂' },
+          { en: 'kite', zh: '風箏', icon: '🪁' },
+          { en: 'yo-yo', zh: '搖搖', icon: '🪀' },
+          { en: 'puzzle', zh: '拼圖', icon: '🧩' },
+          { en: 'blocks', zh: '積木', icon: '🧱' },
+          { en: 'balloon', zh: '氣球', icon: '🎈' },
+          { en: 'drum', zh: '鼓', icon: '🥁' },
+          { en: 'bicycle', zh: '單車', icon: '🚲' },
+          { en: 'scooter', zh: '滑板車', icon: '🛴' },
+          { en: 'skateboard', zh: '滑板', icon: '🛹' },
+          { en: 'dice', zh: '骰子', icon: '🎲' },
+          { en: 'chess', zh: '國際象棋', icon: '♟️' },
+          { en: 'video game', zh: '電子遊戲', icon: '🎮' },
+          { en: 'toy plane', zh: '玩具飛機', icon: '✈️' },
+          { en: 'toy boat', zh: '玩具船', icon: '⛵' },
+          { en: 'marble', zh: '波子 / 彈珠', icon: '🔮' },
+          { en: 'puppet', zh: '布偶', icon: '🧸' }
+        ]
+      },
+      {
+        id: 'body-parts',
+        title: 'Body Parts',
+        zh: '身體部位',
+        icon: '🖐️',
+        type: 'emoji',
+        gradient: 'from-rose-500 to-orange-400',
+        lightBg: 'bg-rose-50',
+        border: 'border-rose-200',
+        badge: 'bg-rose-100 text-rose-700',
+        words: [
+          { en: 'head', zh: '頭', icon: '🗣️' },
+          { en: 'hair', zh: '頭髮', icon: '💇' },
+          { en: 'face', zh: '臉', icon: '😊' },
+          { en: 'eye', zh: '眼睛', icon: '👁️' },
+          { en: 'ear', zh: '耳朵', icon: '👂' },
+          { en: 'nose', zh: '鼻子', icon: '👃' },
+          { en: 'mouth', zh: '嘴巴', icon: '👄' },
+          { en: 'tooth', zh: '牙齒', icon: '🦷' },
+          { en: 'tongue', zh: '舌頭', icon: '👅' },
+          { en: 'neck', zh: '頸', icon: '🧣' },
+          { en: 'shoulder', zh: '肩膀', icon: '🤷' },
+          { en: 'arm', zh: '手臂', icon: '💪' },
+          { en: 'hand', zh: '手', icon: '🖐️' },
+          { en: 'finger', zh: '手指', icon: '☝️' },
+          { en: 'thumb', zh: '拇指', icon: '👍' },
+          { en: 'nail', zh: '指甲', icon: '💅' },
+          { en: 'leg', zh: '腿', icon: '🦵' },
+          { en: 'knee', zh: '膝蓋', icon: '🦵' },
+          { en: 'foot', zh: '腳', icon: '🦶' },
+          { en: 'toe', zh: '腳趾', icon: '🦶' },
+          { en: 'stomach', zh: '肚子', icon: '🧍' },
+          { en: 'back', zh: '背部', icon: '🧍' },
+          { en: 'cheek', zh: '臉頰', icon: '😊' },
+          { en: 'chin', zh: '下巴', icon: '🧔' }
+        ]
+      },
+      {
+        id: 'family-members',
+        title: 'Family Members',
+        zh: '家庭成員',
+        icon: '👨‍👩‍👧‍👦',
+        type: 'emoji',
+        gradient: 'from-teal-500 to-emerald-500',
+        lightBg: 'bg-teal-50',
+        border: 'border-teal-200',
+        badge: 'bg-teal-100 text-teal-700',
+        words: [
+          { en: 'father', zh: '爸爸 / 父親', icon: '👨' },
+          { en: 'mother', zh: '媽媽 / 母親', icon: '👩' },
+          { en: 'dad', zh: '爹哋', icon: '👨‍🦰' },
+          { en: 'mum', zh: '媽咪', icon: '👩‍🦰' },
+          { en: 'brother', zh: '哥哥 / 弟弟', icon: '👦' },
+          { en: 'sister', zh: '姐姐 / 妹妹', icon: '👧' },
+          { en: 'baby', zh: '嬰兒 / 寶寶', icon: '👶' },
+          { en: 'grandfather', zh: '爺爺 / 公公', icon: '👴' },
+          { en: 'grandmother', zh: '嫲嫲 / 婆婆', icon: '👵' },
+          { en: 'uncle', zh: '叔叔 / 舅父', icon: '🧔' },
+          { en: 'aunt', zh: '阿姨 / 姑媽', icon: '👩‍🦱' },
+          { en: 'cousin', zh: '表兄弟姊妹 / 堂兄弟姊妹', icon: '🧒' },
+          { en: 'son', zh: '兒子', icon: '👦' },
+          { en: 'daughter', zh: '女兒', icon: '👧' },
+          { en: 'parents', zh: '父母', icon: '👫' },
+          { en: 'grandparents', zh: '祖父母', icon: '👴' },
+          { en: 'family', zh: '家庭', icon: '👨‍👩‍👧‍👦' },
+          { en: 'twins', zh: '雙胞胎', icon: '👯' },
+          { en: 'husband', zh: '丈夫', icon: '🤵' },
+          { en: 'wife', zh: '妻子', icon: '👰' },
+          { en: 'child', zh: '小朋友 / 孩子', icon: '🧒' },
+          { en: 'pet', zh: '寵物', icon: '🐶' }
+        ]
+      },
+      {
+        id: 'animals-pets',
+        title: 'Animals & Pets',
+        zh: '動物與寵物',
+        icon: '🐶',
+        type: 'emoji',
+        gradient: 'from-orange-500 to-amber-500',
+        lightBg: 'bg-orange-50',
+        border: 'border-orange-200',
+        badge: 'bg-orange-100 text-orange-700',
+        words: [
+          { en: 'dog', zh: '狗', icon: '🐶' },
+          { en: 'cat', zh: '貓', icon: '🐱' },
+          { en: 'rabbit', zh: '兔子', icon: '🐰' },
+          { en: 'hamster', zh: '倉鼠', icon: '🐹' },
+          { en: 'turtle', zh: '烏龜', icon: '🐢' },
+          { en: 'fish', zh: '魚', icon: '🐟' },
+          { en: 'bird', zh: '小鳥', icon: '🐦' },
+          { en: 'duck', zh: '鴨子', icon: '🦆' },
+          { en: 'chicken', zh: '雞', icon: '🐔' },
+          { en: 'pig', zh: '豬', icon: '🐷' },
+          { en: 'cow', zh: '乳牛', icon: '🐄' },
+          { en: 'sheep', zh: '綿羊', icon: '🐑' },
+          { en: 'horse', zh: '馬', icon: '🐴' },
+          { en: 'monkey', zh: '猴子', icon: '🐒' },
+          { en: 'lion', zh: '獅子', icon: '🦁' },
+          { en: 'tiger', zh: '老虎', icon: '🐯' },
+          { en: 'elephant', zh: '大象', icon: '🐘' },
+          { en: 'giraffe', zh: '長頸鹿', icon: '🦒' },
+          { en: 'zebra', zh: '斑馬', icon: '🦓' },
+          { en: 'panda', zh: '熊貓', icon: '🐼' },
+          { en: 'bear', zh: '熊', icon: '🐻' },
+          { en: 'frog', zh: '青蛙', icon: '🐸' },
+          { en: 'snake', zh: '蛇', icon: '🐍' },
+          { en: 'mouse', zh: '老鼠', icon: '🐭' }
+        ]
+      },
+      {
+        id: 'insects-nature',
+        title: 'Insects & Nature',
+        zh: '昆蟲與大自然',
+        icon: '🦋',
+        type: 'emoji',
+        gradient: 'from-emerald-500 to-green-500',
+        lightBg: 'bg-emerald-50',
+        border: 'border-emerald-200',
+        badge: 'bg-emerald-100 text-emerald-700',
+        words: [
+          { en: 'butterfly', zh: '蝴蝶', icon: '🦋' },
+          { en: 'bee', zh: '蜜蜂', icon: '🐝' },
+          { en: 'ant', zh: '螞蟻', icon: '🐜' },
+          { en: 'ladybird', zh: '瓢蟲', icon: '🐞' },
+          { en: 'spider', zh: '蜘蛛', icon: '🕷️' },
+          { en: 'snail', zh: '蝸牛', icon: '🐌' },
+          { en: 'caterpillar', zh: '毛毛蟲', icon: '🐛' },
+          { en: 'mosquito', zh: '蚊子', icon: '🦟' },
+          { en: 'fly', zh: '蒼蠅', icon: '🪰' },
+          { en: 'beetle', zh: '甲蟲', icon: '🪲' },
+          { en: 'cricket', zh: '蟋蟀', icon: '🦗' },
+          { en: 'sun', zh: '太陽', icon: '☀️' },
+          { en: 'moon', zh: '月亮', icon: '🌙' },
+          { en: 'star', zh: '星星', icon: '⭐' },
+          { en: 'cloud', zh: '雲', icon: '☁️' },
+          { en: 'rain', zh: '雨', icon: '🌧️' },
+          { en: 'rainbow', zh: '彩虹', icon: '🌈' },
+          { en: 'wind', zh: '風', icon: '💨' },
+          { en: 'tree', zh: '樹', icon: '🌳' },
+          { en: 'flower', zh: '花', icon: '🌸' },
+          { en: 'leaf', zh: '樹葉', icon: '🍃' },
+          { en: 'grass', zh: '草', icon: '🌿' },
+          { en: 'mountain', zh: '山', icon: '⛰️' },
+          { en: 'sea', zh: '海', icon: '🌊' }
+        ]
+      },
+      {
+        id: 'things-in-park',
+        title: 'Things in the Park',
+        zh: '公園裡的東西',
+        icon: '🛝',
+        type: 'emoji',
+        gradient: 'from-lime-500 to-emerald-500',
+        lightBg: 'bg-lime-50',
+        border: 'border-lime-200',
+        badge: 'bg-lime-100 text-lime-700',
+        words: [
+          { en: 'slide', zh: '滑梯', icon: '🛝' },
+          { en: 'swing', zh: '鞦韆', icon: '🎡' },
+          { en: 'seesaw', zh: '搖搖板', icon: '⚖️' },
+          { en: 'bench', zh: '長凳', icon: '🪑' },
+          { en: 'pond', zh: '池塘', icon: '🏞️' },
+          { en: 'bridge', zh: '橋', icon: '🌉' },
+          { en: 'fountain', zh: '噴水池', icon: '⛲' },
+          { en: 'path', zh: '小路', icon: '🛤️' },
+          { en: 'bin', zh: '垃圾桶', icon: '🗑️' },
+          { en: 'fence', zh: '圍欄', icon: '🚧' },
+          { en: 'gate', zh: '大門', icon: '⛩️' },
+          { en: 'sign', zh: '告示牌', icon: '🪧' },
+          { en: 'lamp post', zh: '街燈', icon: '💡' },
+          { en: 'bush', zh: '灌木叢', icon: '🌿' },
+          { en: 'stone', zh: '石頭', icon: '🪨' },
+          { en: 'sandbox', zh: '沙池', icon: '🏖️' },
+          { en: 'picnic mat', zh: '野餐墊', icon: '🧺' },
+          { en: 'pigeon', zh: '白鴿', icon: '🕊️' },
+          { en: 'squirrel', zh: '松鼠', icon: '🐿️' },
+          { en: 'playground', zh: '遊樂場', icon: '🎠' },
+          { en: 'lawn', zh: '草地', icon: '🌱' },
+          { en: 'pavilion', zh: '涼亭', icon: '⛺' }
+        ]
+      },
+      {
+        id: 'food-drinks',
+        title: 'Food & Drinks',
+        zh: '食物與飲品',
+        icon: '🍔',
+        type: 'emoji',
+        gradient: 'from-red-500 to-amber-500',
+        lightBg: 'bg-red-50',
+        border: 'border-red-200',
+        badge: 'bg-red-100 text-red-700',
+        words: [
+          { en: 'rice', zh: '白飯', icon: '🍚' },
+          { en: 'noodles', zh: '麵條', icon: '🍜' },
+          { en: 'bread', zh: '麵包', icon: '🍞' },
+          { en: 'sandwich', zh: '三文治', icon: '🥪' },
+          { en: 'hamburger', zh: '漢堡包', icon: '🍔' },
+          { en: 'pizza', zh: '薄餅 / 披薩', icon: '🍕' },
+          { en: 'hot dog', zh: '熱狗', icon: '🌭' },
+          { en: 'egg', zh: '雞蛋', icon: '🥚' },
+          { en: 'cheese', zh: '芝士', icon: '🧀' },
+          { en: 'cake', zh: '蛋糕', icon: '🍰' },
+          { en: 'cookie', zh: '曲奇餅', icon: '🍪' },
+          { en: 'ice cream', zh: '雪糕', icon: '🍦' },
+          { en: 'chocolate', zh: '朱古力', icon: '🍫' },
+          { en: 'candy', zh: '糖果', icon: '🍬' },
+          { en: 'soup', zh: '湯', icon: '🥣' },
+          { en: 'salad', zh: '沙律', icon: '🥗' },
+          { en: 'french fries', zh: '薯條', icon: '🍟' },
+          { en: 'chicken wing', zh: '雞翼', icon: '🍗' },
+          { en: 'water', zh: '水', icon: '💧' },
+          { en: 'milk', zh: '牛奶', icon: '🥛' },
+          { en: 'juice', zh: '果汁', icon: '🧃' },
+          { en: 'tea', zh: '茶', icon: '🍵' },
+          { en: 'lemon tea', zh: '檸檬茶', icon: '🧋' },
+          { en: 'cola', zh: '可樂', icon: '🥤' }
+        ]
+      },
+      {
+        id: 'fruit',
+        title: 'Fruit',
+        zh: '水果',
+        icon: '🍓',
+        type: 'emoji',
+        gradient: 'from-rose-500 to-pink-500',
+        lightBg: 'bg-rose-50',
+        border: 'border-rose-200',
+        badge: 'bg-rose-100 text-rose-700',
+        words: [
+          { en: 'apple', zh: '蘋果', icon: '🍎' },
+          { en: 'banana', zh: '香蕉', icon: '🍌' },
+          { en: 'orange', zh: '橙', icon: '🍊' },
+          { en: 'pear', zh: '梨', icon: '🍐' },
+          { en: 'grape', zh: '提子 / 葡萄', icon: '🍇' },
+          { en: 'strawberry', zh: '士多啤梨', icon: '🍓' },
+          { en: 'watermelon', zh: '西瓜', icon: '🍉' },
+          { en: 'mango', zh: '芒果', icon: '🥭' },
+          { en: 'pineapple', zh: '菠蘿', icon: '🍍' },
+          { en: 'peach', zh: '水蜜桃', icon: '🍑' },
+          { en: 'cherry', zh: '車厘子 / 櫻桃', icon: '🍒' },
+          { en: 'lemon', zh: '檸檬', icon: '🍋' },
+          { en: 'kiwi', zh: '奇異果', icon: '🥝' },
+          { en: 'blueberry', zh: '藍莓', icon: '🫐' },
+          { en: 'coconut', zh: '椰子', icon: '🥥' },
+          { en: 'melon', zh: '哈密瓜', icon: '🍈' },
+          { en: 'avocado', zh: '牛油果', icon: '🥑' },
+          { en: 'tomato', zh: '番茄', icon: '🍅' },
+          { en: 'green apple', zh: '青蘋果', icon: '🍏' },
+          { en: 'tangerine', zh: '柑橘', icon: '🍊' },
+          { en: 'papaya', zh: '木瓜', icon: '🥭' },
+          { en: 'plum', zh: '李子', icon: '🟣' }
+        ]
+      },
+      {
+        id: 'clothes',
+        title: 'Clothes',
+        zh: '衣服',
+        icon: '👕',
+        type: 'emoji',
+        gradient: 'from-sky-500 to-blue-500',
+        lightBg: 'bg-sky-50',
+        border: 'border-sky-200',
+        badge: 'bg-sky-100 text-sky-700',
+        words: [
+          { en: 'T-shirt', zh: 'T恤', icon: '👕' },
+          { en: 'shirt', zh: '恤衫', icon: '👔' },
+          { en: 'dress', zh: '連身裙', icon: '👗' },
+          { en: 'skirt', zh: '半身裙', icon: '👗' },
+          { en: 'shorts', zh: '短褲', icon: '🩳' },
+          { en: 'trousers', zh: '長褲', icon: '👖' },
+          { en: 'jeans', zh: '牛仔褲', icon: '👖' },
+          { en: 'jacket', zh: '外套', icon: '🧥' },
+          { en: 'coat', zh: '大衣', icon: '🧥' },
+          { en: 'sweater', zh: '毛衣 / 冷衫', icon: '🧶' },
+          { en: 'socks', zh: '襪子', icon: '🧦' },
+          { en: 'shoes', zh: '鞋子', icon: '👟' },
+          { en: 'boots', zh: '靴子', icon: '🥾' },
+          { en: 'sandals', zh: '涼鞋', icon: '👡' },
+          { en: 'slippers', zh: '拖鞋', icon: '🩴' },
+          { en: 'hat', zh: '帽子', icon: '👒' },
+          { en: 'cap', zh: '鴨舌帽', icon: '🧢' },
+          { en: 'scarf', zh: '頸巾', icon: '🧣' },
+          { en: 'gloves', zh: '手套', icon: '🧤' },
+          { en: 'glasses', zh: '眼鏡', icon: '👓' },
+          { en: 'sunglasses', zh: '太陽眼鏡', icon: '🕶️' },
+          { en: 'belt', zh: '皮帶', icon: '🥋' },
+          { en: 'uniform', zh: '校服', icon: '🎽' },
+          { en: 'pyjamas', zh: '睡衣', icon: '👚' }
+        ]
+      },
+      {
+        id: 'action-verbs',
+        title: 'Action Verbs',
+        zh: '動作詞',
+        icon: '🏃',
+        type: 'emoji',
+        gradient: 'from-violet-500 to-purple-500',
+        lightBg: 'bg-violet-50',
+        border: 'border-violet-200',
+        badge: 'bg-violet-100 text-violet-700',
+        words: [
+          { en: 'run', zh: '跑', icon: '🏃' },
+          { en: 'walk', zh: '走 / 行', icon: '🚶' },
+          { en: 'jump', zh: '跳', icon: '🦘' },
+          { en: 'swim', zh: '游泳', icon: '🏊' },
+          { en: 'eat', zh: '吃', icon: '🍽️' },
+          { en: 'drink', zh: '喝', icon: '🥤' },
+          { en: 'sleep', zh: '睡覺', icon: '😴' },
+          { en: 'read', zh: '閱讀', icon: '📖' },
+          { en: 'write', zh: '寫字', icon: '✍️' },
+          { en: 'draw', zh: '畫畫', icon: '🎨' },
+          { en: 'sing', zh: '唱歌', icon: '🎤' },
+          { en: 'dance', zh: '跳舞', icon: '💃' },
+          { en: 'play', zh: '玩耍', icon: '⚽' },
+          { en: 'sit', zh: '坐', icon: '🪑' },
+          { en: 'stand', zh: '站立', icon: '🧍' },
+          { en: 'clap', zh: '拍手', icon: '👏' },
+          { en: 'wave', zh: '揮手', icon: '👋' },
+          { en: 'cry', zh: '哭', icon: '😢' },
+          { en: 'laugh', zh: '大笑', icon: '😂' },
+          { en: 'wash', zh: '洗', icon: '🧼' },
+          { en: 'climb', zh: '爬', icon: '🧗' },
+          { en: 'fly', zh: '飛', icon: '🦅' },
+          { en: 'open', zh: '打開', icon: '📂' },
+          { en: 'close', zh: '關上', icon: '🚪' }
+        ]
+      },
+      {
+        id: 'feelings-emotions',
+        title: 'Feelings & Emotions',
+        zh: '感受與情緒',
+        icon: '😊',
+        type: 'emoji',
+        gradient: 'from-yellow-500 to-amber-500',
+        lightBg: 'bg-yellow-50',
+        border: 'border-yellow-200',
+        badge: 'bg-yellow-100 text-yellow-800',
+        words: [
+          { en: 'happy', zh: '開心', icon: '😊' },
+          { en: 'sad', zh: '傷心', icon: '😢' },
+          { en: 'angry', zh: '生氣 / 嬲', icon: '😠' },
+          { en: 'scared', zh: '害怕 / 驚', icon: '😨' },
+          { en: 'tired', zh: '疲倦 / 攰', icon: '😫' },
+          { en: 'sleepy', zh: '想睡 / 眼瞓', icon: '😴' },
+          { en: 'hungry', zh: '肚餓', icon: '🤤' },
+          { en: 'thirsty', zh: '口渴', icon: '🥵' },
+          { en: 'excited', zh: '興奮', icon: '🤩' },
+          { en: 'surprised', zh: '驚訝', icon: '😲' },
+          { en: 'bored', zh: '無聊 / 悶', icon: '😑' },
+          { en: 'shy', zh: '害羞', icon: '😳' },
+          { en: 'proud', zh: '自豪', icon: '😌' },
+          { en: 'worried', zh: '擔心', icon: '😟' },
+          { en: 'sick', zh: '生病', icon: '🤒' },
+          { en: 'brave', zh: '勇敢', icon: '🦸' },
+          { en: 'kind', zh: '友善', icon: '🤗' },
+          { en: 'calm', zh: '平靜', icon: '🧘' },
+          { en: 'confused', zh: '困惑', icon: '😕' },
+          { en: 'silly', zh: '傻氣', icon: '🤪' },
+          { en: 'lonely', zh: '孤單', icon: '😔' },
+          { en: 'loved', zh: '被愛', icon: '🥰' }
+        ]
+      },
+      {
+        id: 'descriptive-adjectives',
+        title: 'Descriptive Adjectives',
+        zh: '形容詞',
+        icon: '✨',
+        type: 'emoji',
+        gradient: 'from-cyan-500 to-teal-500',
+        lightBg: 'bg-cyan-50',
+        border: 'border-cyan-200',
+        badge: 'bg-cyan-100 text-cyan-700',
+        words: [
+          { en: 'big', zh: '大的', icon: '🐘', contrast: 'big' },
+          { en: 'small', zh: '小的', icon: '🐭', contrast: 'small' },
+          { en: 'tall', zh: '高的', icon: '🦒', contrast: 'tall' },
+          { en: 'short', zh: '矮的 / 短的', icon: '🐧', contrast: 'short' },
+          { en: 'long', zh: '長的', icon: '🐍', contrast: 'long' },
+          { en: 'fat', zh: '胖的', icon: '🦛', contrast: 'big' },
+          { en: 'thin', zh: '瘦的', icon: '🦩', contrast: 'tall' },
+          { en: 'fast', zh: '快的', icon: '🚀', contrast: 'fast' },
+          { en: 'slow', zh: '慢的', icon: '🐌', contrast: 'slow' },
+          { en: 'hot', zh: '熱的', icon: '☕', contrast: 'hot' },
+          { en: 'cold', zh: '冷的', icon: '❄️', contrast: 'cold' },
+          { en: 'new', zh: '新的', icon: '✨', contrast: 'sparkle' },
+          { en: 'old', zh: '舊的 / 老的', icon: '🕰️' },
+          { en: 'clean', zh: '乾淨的', icon: '🫧', contrast: 'sparkle' },
+          { en: 'dirty', zh: '骯髒的', icon: '🐾' },
+          { en: 'heavy', zh: '重的', icon: '🪨', contrast: 'heavy' },
+          { en: 'light', zh: '輕的', icon: '🪶', contrast: 'light' },
+          { en: 'hard', zh: '硬的', icon: '💎' },
+          { en: 'soft', zh: '軟的', icon: '☁️' },
+          { en: 'sweet', zh: '甜的', icon: '🍯' },
+          { en: 'sour', zh: '酸的', icon: '🍋' },
+          { en: 'loud', zh: '大聲的', icon: '📢', contrast: 'loud' },
+          { en: 'quiet', zh: '安靜的', icon: '🤫', contrast: 'quiet' },
+          { en: 'cute', zh: '可愛的', icon: '🐣', contrast: 'sparkle' }
+        ]
+      },
+      {
+        id: 'prepositions-place',
+        title: 'Prepositions of Place',
+        zh: '方位介詞',
+        icon: '📦',
+        type: 'preposition',
+        gradient: 'from-indigo-500 to-blue-600',
+        lightBg: 'bg-indigo-50',
+        border: 'border-indigo-200',
+        badge: 'bg-indigo-100 text-indigo-700',
+        words: [
+          { en: 'in', zh: '在...裡面', key: 'in' },
+          { en: 'on', zh: '在...上面', key: 'on' },
+          { en: 'under', zh: '在...下面', key: 'under' },
+          { en: 'next to', zh: '在...旁邊', key: 'next_to' },
+          { en: 'behind', zh: '在...後面', key: 'behind' },
+          { en: 'in front of', zh: '在...前面', key: 'in_front_of' },
+          { en: 'between', zh: '在...中間', key: 'between' },
+          { en: 'above', zh: '在...上方', key: 'above' },
+          { en: 'below', zh: '在...下方', key: 'below' },
+          { en: 'near', zh: '在...附近', key: 'near' },
+          { en: 'far from', zh: '遠離...', key: 'far' },
+          { en: 'inside', zh: '在...內部', key: 'inside' },
+          { en: 'outside', zh: '在...外面', key: 'outside' },
+          { en: 'into', zh: '進入...', key: 'into' },
+          { en: 'out of', zh: '從...出來', key: 'out_of' },
+          { en: 'over', zh: '越過 / 在...之上', key: 'over' },
+          { en: 'through', zh: '穿過', key: 'through' },
+          { en: 'across', zh: '橫過 / 穿過', key: 'across' },
+          { en: 'around', zh: '圍繞 / 在...周圍', key: 'around' },
+          { en: 'opposite', zh: '在...對面', key: 'opposite' },
+          { en: 'on the left', zh: '在左邊', key: 'left' },
+          { en: 'on the right', zh: '在右邊', key: 'right' }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       1B. P.2 VOCABULARY DATA — HONG KONG EDB SPACE TOWN (UNITS 7–12)
+       6 Official Units × 24 Words = 144 Words
+       ========================================================================= */
+    const P2_THEMES = [
+      {
+        id: 'p2-u7-museum',
+        title: 'Unit 7: The Magic Science Museum',
+        zh: '奇妙科學館（交通與探索）',
+        icon: '🦕',
+        type: 'emoji',
+        gradient: 'from-indigo-500 to-purple-600',
+        lightBg: 'bg-indigo-50',
+        border: 'border-indigo-200',
+        badge: 'bg-indigo-100 text-indigo-700',
+        words: [
+          { en: 'science museum', zh: '科學館', icon: '🏛️' },
+          { en: 'dinosaur', zh: '恐龍', icon: '🦕' },
+          { en: 'skeleton', zh: '骸骨 / 骨骼', icon: '🦴' },
+          { en: 'planet', zh: '行星', icon: '🪐' },
+          { en: 'rocket', zh: '火箭', icon: '🚀' },
+          { en: 'astronaut', zh: '太空人', icon: '🧑‍🚀' },
+          { en: 'magnet', zh: '磁石 / 磁鐵', icon: '🧲' },
+          { en: 'robot', zh: '機械人', icon: '🤖' },
+          { en: 'telescope', zh: '望遠鏡', icon: '🔭' },
+          { en: 'microscope', zh: '顯微鏡', icon: '🔬' },
+          { en: 'electricity', zh: '電力', icon: '⚡' },
+          { en: 'mirror', zh: '鏡子', icon: '🪞' },
+          { en: 'ticket', zh: '門票 / 車票', icon: '🎫' },
+          { en: 'map', zh: '地圖', icon: '🗺️' },
+          { en: 'bus', zh: '巴士', icon: '🚌' },
+          { en: 'train', zh: '火車 / 港鐵', icon: '🚆' },
+          { en: 'ferry', zh: '渡輪', icon: '⛴️' },
+          { en: 'tram', zh: '電車', icon: '🚋' },
+          { en: 'taxi', zh: '的士', icon: '🚕' },
+          { en: 'minibus', zh: '小巴', icon: '🚐' },
+          { en: 'entrance', zh: '入口', icon: '🚪' },
+          { en: 'exit', zh: '出口', icon: '🚶' },
+          { en: 'exhibition', zh: '展覽', icon: '🖼️' },
+          { en: 'experiment', zh: '實驗', icon: '🧪' }
+        ]
+      },
+      {
+        id: 'p2-u8-beach',
+        title: 'Unit 8: At the Beach',
+        zh: '在海灘（海邊與野餐）',
+        icon: '🏖️',
+        type: 'emoji',
+        gradient: 'from-sky-400 to-cyan-500',
+        lightBg: 'bg-sky-50',
+        border: 'border-sky-200',
+        badge: 'bg-sky-100 text-sky-700',
+        words: [
+          { en: 'beach', zh: '海灘', icon: '🏖️' },
+          { en: 'sand', zh: '沙', icon: '🏜️' },
+          { en: 'wave', zh: '海浪', icon: '🌊' },
+          { en: 'seashell', zh: '貝殼', icon: '🐚' },
+          { en: 'crab', zh: '螃蟹', icon: '🦀' },
+          { en: 'starfish', zh: '海星', icon: '⭐' },
+          { en: 'sandcastle', zh: '沙堡', icon: '🏰' },
+          { en: 'bucket', zh: '水桶', icon: '🪣' },
+          { en: 'spade', zh: '小鏟子', icon: '⛏️' },
+          { en: 'swimsuit', zh: '泳衣', icon: '🩱' },
+          { en: 'sunglasses', zh: '太陽眼鏡', icon: '🕶️' },
+          { en: 'sunblock', zh: '防曬霜', icon: '🧴' },
+          { en: 'towel', zh: '毛巾', icon: '🧻' },
+          { en: 'beach umbrella', zh: '沙灘傘', icon: '⛱️' },
+          { en: 'lifeguard', zh: '救生員', icon: '🛟' },
+          { en: 'surfboard', zh: '衝浪板', icon: '🏄' },
+          { en: 'sailboat', zh: '帆船', icon: '⛵' },
+          { en: 'seagull', zh: '海鷗', icon: '🕊️' },
+          { en: 'picnic basket', zh: '野餐籃', icon: '🧺' },
+          { en: 'sandwich', zh: '三文治', icon: '🥪' },
+          { en: 'watermelon', zh: '西瓜', icon: '🍉' },
+          { en: 'ice lolly', zh: '雪條', icon: '🍧' },
+          { en: 'flip-flops', zh: '人字拖', icon: '🩴' },
+          { en: 'sunshine', zh: '陽光', icon: '☀️' }
+        ]
+      },
+      {
+        id: 'p2-u9-canada',
+        title: 'Unit 9: Our Cousins in Canada',
+        zh: '加拿大表親（四季與天氣）',
+        icon: '🍁',
+        type: 'emoji',
+        gradient: 'from-rose-500 to-red-600',
+        lightBg: 'bg-rose-50',
+        border: 'border-rose-200',
+        badge: 'bg-rose-100 text-rose-700',
+        words: [
+          { en: 'Canada', zh: '加拿大', icon: '🇨🇦' },
+          { en: 'maple leaf', zh: '楓葉', icon: '🍁' },
+          { en: 'cousin', zh: '表兄弟姊妹', icon: '🧒' },
+          { en: 'spring', zh: '春天', icon: '🌸' },
+          { en: 'summer', zh: '夏天', icon: '☀️' },
+          { en: 'autumn', zh: '秋天', icon: '🍂' },
+          { en: 'winter', zh: '冬天', icon: '❄️' },
+          { en: 'snowy', zh: '下雪的', icon: '🌨️' },
+          { en: 'windy', zh: '大風的', icon: '🌬️' },
+          { en: 'sunny', zh: '晴朗的', icon: '🌤️' },
+          { en: 'rainy', zh: '下雨的', icon: '🌧️' },
+          { en: 'cloudy', zh: '多雲的', icon: '☁️' },
+          { en: 'foggy', zh: '大霧的', icon: '🌫️' },
+          { en: 'stormy', zh: '暴風雨的', icon: '⛈️' },
+          { en: 'snowman', zh: '雪人', icon: '⛄' },
+          { en: 'ski', zh: '滑雪', icon: '⛷️' },
+          { en: 'ice-skate', zh: '溜冰', icon: '⛸️' },
+          { en: 'sledge', zh: '雪橇', icon: '🛷' },
+          { en: 'mittens', zh: '連指手套', icon: '🧤' },
+          { en: 'scarf', zh: '頸巾', icon: '🧣' },
+          { en: 'winter coat', zh: '冬裝大衣', icon: '🧥' },
+          { en: 'boots', zh: '雪靴', icon: '🥾' },
+          { en: 'fireplace', zh: '壁爐', icon: '🔥' },
+          { en: 'hot chocolate', zh: '熱朱古力', icon: '☕' }
+        ]
+      },
+      {
+        id: 'p2-u10-turtles',
+        title: 'Unit 10: A Tale of Two Turtles',
+        zh: '兩隻烏龜的故事（海洋生物）',
+        icon: '🐢',
+        type: 'emoji',
+        gradient: 'from-teal-500 to-emerald-600',
+        lightBg: 'bg-teal-50',
+        border: 'border-teal-200',
+        badge: 'bg-teal-100 text-teal-700',
+        words: [
+          { en: 'sea turtle', zh: '海龜', icon: '🐢' },
+          { en: 'ocean', zh: '海洋', icon: '🌊' },
+          { en: 'coral', zh: '珊瑚', icon: '🪸' },
+          { en: 'jellyfish', zh: '水母', icon: '🪼' },
+          { en: 'whale', zh: '鯨魚', icon: '🐳' },
+          { en: 'dolphin', zh: '海豚', icon: '🐬' },
+          { en: 'shark', zh: '鯊魚', icon: '🦈' },
+          { en: 'octopus', zh: '八爪魚', icon: '🐙' },
+          { en: 'squid', zh: '魷魚', icon: '🦑' },
+          { en: 'shrimp', zh: '蝦', icon: '🦐' },
+          { en: 'lobster', zh: '龍蝦', icon: '🦞' },
+          { en: 'seal', zh: '海豹', icon: '🦭' },
+          { en: 'seaweed', zh: '海草', icon: '🌿' },
+          { en: 'island', zh: '島嶼', icon: '🏝️' },
+          { en: 'nest', zh: '巢', icon: '🪺' },
+          { en: 'hatch', zh: '孵化', icon: '🐣' },
+          { en: 'shell', zh: '龜殼', icon: '🐚' },
+          { en: 'flipper', zh: '鰭肢', icon: '🏊' },
+          { en: 'plastic bag', zh: '膠袋', icon: '🛍️' },
+          { en: 'rubbish', zh: '垃圾', icon: '🗑️' },
+          { en: 'danger', zh: '危險', icon: '⚠️' },
+          { en: 'rescue', zh: '拯救', icon: '🛟' },
+          { en: 'crawl', zh: '爬行', icon: '🐾' },
+          { en: 'protect', zh: '保護', icon: '🛡️' }
+        ]
+      },
+      {
+        id: 'p2-u11-souperman',
+        title: 'Unit 11: Souperman',
+        zh: '湯超人（蔬菜與烹飪）',
+        icon: '🍲',
+        type: 'emoji',
+        gradient: 'from-orange-500 to-amber-500',
+        lightBg: 'bg-orange-50',
+        border: 'border-orange-200',
+        badge: 'bg-orange-100 text-orange-700',
+        words: [
+          { en: 'soup', zh: '湯', icon: '🍲' },
+          { en: 'superhero', zh: '超級英雄', icon: '🦸' },
+          { en: 'chef', zh: '廚師', icon: '👩‍🍳' },
+          { en: 'carrot', zh: '紅蘿蔔', icon: '🥕' },
+          { en: 'potato', zh: '薯仔 / 馬鈴薯', icon: '🥔' },
+          { en: 'tomato', zh: '番茄', icon: '🍅' },
+          { en: 'onion', zh: '洋蔥', icon: '🧅' },
+          { en: 'garlic', zh: '蒜頭', icon: '🧄' },
+          { en: 'mushroom', zh: '蘑菇', icon: '🍄' },
+          { en: 'broccoli', zh: '西蘭花', icon: '🥦' },
+          { en: 'corn', zh: '粟米 / 玉米', icon: '🌽' },
+          { en: 'pumpkin', zh: '南瓜', icon: '🎃' },
+          { en: 'cabbage', zh: '椰菜 / 捲心菜', icon: '🥬' },
+          { en: 'peas', zh: '青豆', icon: '🫛' },
+          { en: 'pepper', zh: '甜椒 / 胡椒', icon: '🫑' },
+          { en: 'salt', zh: '鹽', icon: '🧂' },
+          { en: 'cooking pot', zh: '煮食煲', icon: '🫕' },
+          { en: 'bowl', zh: '碗', icon: '🥣' },
+          { en: 'spoon', zh: '湯匙', icon: '🥄' },
+          { en: 'knife', zh: '刀', icon: '🔪' },
+          { en: 'chop', zh: '切碎', icon: '🪓' },
+          { en: 'stir', zh: '攪拌', icon: '🥄' },
+          { en: 'boil', zh: '煮沸', icon: '♨️' },
+          { en: 'delicious', zh: '美味的', icon: '😋' }
+        ]
+      },
+      {
+        id: 'p2-u12-hamster',
+        title: "Unit 12: Henry Hamster's Week",
+        zh: '倉鼠亨利的一週（星期與日常）',
+        icon: '🐹',
+        type: 'emoji',
+        gradient: 'from-amber-500 to-yellow-500',
+        lightBg: 'bg-amber-50',
+        border: 'border-amber-200',
+        badge: 'bg-amber-100 text-amber-800',
+        words: [
+          { en: 'hamster', zh: '倉鼠', icon: '🐹' },
+          { en: 'Monday', zh: '星期一', icon: '📅' },
+          { en: 'Tuesday', zh: '星期二', icon: '📅' },
+          { en: 'Wednesday', zh: '星期三', icon: '📅' },
+          { en: 'Thursday', zh: '星期四', icon: '📅' },
+          { en: 'Friday', zh: '星期五', icon: '📅' },
+          { en: 'Saturday', zh: '星期六', icon: '🎉' },
+          { en: 'Sunday', zh: '星期日', icon: '☀️' },
+          { en: 'weekend', zh: '週末', icon: '🗓️' },
+          { en: 'morning', zh: '早上', icon: '🌅' },
+          { en: 'afternoon', zh: '下午', icon: '☀️' },
+          { en: 'evening', zh: '傍晚', icon: '🌇' },
+          { en: 'night', zh: '晚上', icon: '🌙' },
+          { en: 'wake up', zh: '起床', icon: '⏰' },
+          { en: 'brush teeth', zh: '刷牙', icon: '🪥' },
+          { en: 'have breakfast', zh: '吃早餐', icon: '🥞' },
+          { en: 'do homework', zh: '做功課', icon: '📝' },
+          { en: 'play football', zh: '踢足球', icon: '⚽' },
+          { en: 'ride a bike', zh: '踏單車', icon: '🚲' },
+          { en: 'paint', zh: '畫畫', icon: '🎨' },
+          { en: 'bake', zh: '烘焙', icon: '🧁' },
+          { en: 'tidy up', zh: '收拾整齊', icon: '🧹' },
+          { en: 'visit friends', zh: '探訪朋友', icon: '🤝' },
+          { en: 'go to bed', zh: '上床睡覺', icon: '🛏️' }
+        ]
+      }
+    ];
+
+    /* Helper to concisely parse "en | zh | icon" lines into flashcard word objects */
+    function parseWords(str) {
+      return str.trim().split('\n').map(line => {
+        const [en, zh, icon] = line.split('|').map(s => s.trim());
+        return { en, zh, icon };
+      });
+    }
+
+    /* P.2 Additional Space Town HK / Primary 2 Extension Units (+168 words → 312 total) */
+    P2_THEMES.push(
+      {
+        id: 'p2-u13-school',
+        title: 'Ext 1: School Rooms & Subjects',
+        zh: '校園設施與科目',
+        icon: '🏫',
+        type: 'emoji',
+        gradient: 'from-blue-500 to-indigo-500',
+        lightBg: 'bg-blue-50',
+        border: 'border-blue-200',
+        badge: 'bg-blue-100 text-blue-700',
+        words: parseWords(`
+          classroom | 課室 | 🏫
+          library | 圖書館 | 📚
+          art room | 視藝室 | 🎨
+          music room | 音樂室 | 🎵
+          computer room | 電腦室 | 💻
+          playground | 操場 | 🛝
+          hall | 禮堂 | 🏛️
+          tuck shop | 小食部 | 🧃
+          staff room | 教員室 | 👩‍🏫
+          medical room | 醫療室 | 🩹
+          English | 英文科 | 🔤
+          Chinese | 中文科 | 🀄
+          Maths | 數學科 | ➕
+          General Studies | 常識科 | 🌍
+          Visual Arts | 視覺藝術 | 🖌️
+          Music | 音樂科 | 🎼
+          PE | 體育科 | 🏃
+          Putonghua | 普通話 | 🗣️
+          assembly | 早會 | 🎤
+          recess | 小息 | 🔔
+          lunchtime | 午膳時間 | 🍱
+          timetable | 時間表 | 📅
+          whiteboard | 白板 | 📝
+          principal | 校長 | 🧑‍💼
+        `)
+      },
+      {
+        id: 'p2-u14-house',
+        title: 'Ext 2: Rooms & Furniture at Home',
+        zh: '家居房間與傢俬',
+        icon: '🏠',
+        type: 'emoji',
+        gradient: 'from-amber-500 to-orange-500',
+        lightBg: 'bg-amber-50',
+        border: 'border-amber-200',
+        badge: 'bg-amber-100 text-amber-800',
+        words: parseWords(`
+          living room | 客廳 | 🛋️
+          bedroom | 睡房 | 🛏️
+          kitchen | 廚房 | 🍳
+          bathroom | 浴室 | 🛁
+          dining room | 飯廳 | 🍽️
+          balcony | 露台 | 🪴
+          study | 書房 | 📖
+          sofa | 梳化 | 🛋️
+          armchair | 扶手椅 | 🪑
+          bed | 床 | 🛏️
+          pillow | 枕頭 | 🛌
+          blanket | 毛氈 | 🧶
+          wardrobe | 衣櫃 | 🚪
+          bookshelf | 書架 | 📚
+          table | 餐桌 | 🪵
+          lamp | 檯燈 | 💡
+          curtain | 窗簾 | 🪟
+          carpet | 地氈 | 🟫
+          fridge | 雪櫃 | 🧊
+          oven | 焗爐 | ♨️
+          sink | 洗手盆 | 🚰
+          mirror | 鏡子 | 🪞
+          clock | 時鐘 | 🕰️
+          television | 電視機 | 📺
+        `)
+      },
+      {
+        id: 'p2-u15-jobs',
+        title: 'Ext 3: Community Helpers & Jobs',
+        zh: '社區人物與職業',
+        icon: '👩‍🚒',
+        type: 'emoji',
+        gradient: 'from-rose-500 to-pink-500',
+        lightBg: 'bg-rose-50',
+        border: 'border-rose-200',
+        badge: 'bg-rose-100 text-rose-700',
+        words: parseWords(`
+          teacher | 老師 | 👩‍🏫
+          doctor | 醫生 | 👨‍⚕️
+          nurse | 護士 | 👩‍⚕️
+          dentist | 牙醫 | 🦷
+          police officer | 警察 | 👮
+          firefighter | 消防員 | 🧑‍🚒
+          postman | 郵差 | 📮
+          bus driver | 巴士司機 | 🚌
+          pilot | 機師 | 🧑‍✈️
+          chef | 廚師 | 👨‍🍳
+          baker | 麵包師 | 🥐
+          waiter | 侍應 | 🍽️
+          farmer | 農夫 | 👨‍🌾
+          cleaner | 清潔工人 | 🧹
+          librarian | 圖書管理員 | 📚
+          vet | 獸醫 | 🐾
+          singer | 歌手 | 🎤
+          dancer | 舞蹈員 | 💃
+          artist | 畫家 | 🎨
+          guard | 保安員 | 🛡️
+          shopkeeper | 店主 | 🏪
+          hairdresser | 髮型師 | 💇
+          tailor | 裁縫 | 🧵
+          builder | 建築工人 | 👷
+        `)
+      },
+      {
+        id: 'p2-u16-places',
+        title: 'Ext 4: Places Around Town',
+        zh: '社區場所與設施',
+        icon: '🏙️',
+        type: 'emoji',
+        gradient: 'from-cyan-500 to-blue-500',
+        lightBg: 'bg-cyan-50',
+        border: 'border-cyan-200',
+        badge: 'bg-cyan-100 text-cyan-700',
+        words: parseWords(`
+          park | 公園 | 🌳
+          zoo | 動物園 | 🦁
+          supermarket | 超級市場 | 🛒
+          bakery | 麵包店 | 🥖
+          bookshop | 書店 | 📖
+          toy shop | 玩具店 | 🧸
+          hospital | 醫院 | 🏥
+          clinic | 診所 | 🩺
+          post office | 郵政局 | ✉️
+          fire station | 消防局 | 🚒
+          police station | 警署 | 🚓
+          bank | 銀行 | 🏦
+          cinema | 戲院 | 🎬
+          restaurant | 餐廳 | 🍜
+          cafe | 咖啡店 | ☕
+          swimming pool | 游泳池 | 🏊
+          sports centre | 體育館 | 🏟️
+          church | 教堂 | ⛪
+          temple | 廟宇 | ⛩️
+          market | 街市 | 🥬
+          hotel | 酒店 | 🏨
+          airport | 機場 | ✈️
+          station | 車站 | 🚉
+          pier | 碼頭 | ⛴️
+        `)
+      },
+      {
+        id: 'p2-u17-time',
+        title: 'Ext 5: Months, Time & Birthdays',
+        zh: '月份、時間與生日',
+        icon: '🎂',
+        type: 'emoji',
+        gradient: 'from-purple-500 to-fuchsia-500',
+        lightBg: 'bg-purple-50',
+        border: 'border-purple-200',
+        badge: 'bg-purple-100 text-purple-700',
+        words: parseWords(`
+          January | 一月 | ❄️
+          February | 二月 | 🧧
+          March | 三月 | 🌱
+          April | 四月 | 🌧️
+          May | 五月 | 🌸
+          June | 六月 | ☀️
+          July | 七月 | 🏖️
+          August | 八月 | 🍉
+          September | 九月 | 🎒
+          October | 十月 | 🎃
+          November | 十一月 | 🍁
+          December | 十二月 | 🎄
+          birthday | 生日 | 🎂
+          candle | 蠟燭 | 🕯️
+          gift | 禮物 | 🎁
+          party hat | 派對帽 | 🥳
+          card | 生日卡 | 💌
+          balloon | 氣球 | 🎈
+          o'clock | 正點 | 🕛
+          half past | 半點 | 🕧
+          minute | 分鐘 | ⏱️
+          hour | 小時 | ⏳
+          watch | 手錶 | ⌚
+          alarm clock | 鬧鐘 | ⏰
+        `)
+      },
+      {
+        id: 'p2-u18-sports',
+        title: 'Ext 6: Sports & Playground Games',
+        zh: '運動與遊戲',
+        icon: '⚽',
+        type: 'emoji',
+        gradient: 'from-emerald-500 to-green-500',
+        lightBg: 'bg-emerald-50',
+        border: 'border-emerald-200',
+        badge: 'bg-emerald-100 text-emerald-700',
+        words: parseWords(`
+          football | 足球 | ⚽
+          basketball | 籃球 | 🏀
+          tennis | 網球 | 🎾
+          badminton | 羽毛球 | 🏸
+          table tennis | 乒乓球 | 🏓
+          volleyball | 排球 | 🏐
+          swimming | 游泳 | 🏊
+          running | 跑步 | 🏃
+          skipping | 跳繩 | 🪢
+          cycling | 踏單車 | 🚴
+          skating | 溜冰 | ⛸️
+          dancing | 跳舞 | 💃
+          hiking | 遠足 | 🥾
+          hide-and-seek | 捉迷藏 | 🙈
+          tag | 捉人遊戲 | 🏃
+          hopscotch | 跳飛機 | 🔢
+          kick | 踢 | 🦵
+          throw | 拋 / 投 | ⚾
+          catch | 接住 | 🧤
+          bounce | 拍球 | 🏀
+          win | 贏 | 🏆
+          lose | 輸 | 😞
+          team | 隊伍 | 🤝
+          whistle | 哨子 | 📣
+        `)
+      },
+      {
+        id: 'p2-u19-shopping',
+        title: 'Ext 7: Shopping, Toys & Money',
+        zh: '購物、玩具與金錢',
+        icon: '🛍️',
+        type: 'emoji',
+        gradient: 'from-pink-500 to-rose-500',
+        lightBg: 'bg-pink-50',
+        border: 'border-pink-200',
+        badge: 'bg-pink-100 text-pink-700',
+        words: parseWords(`
+          dollar | 元 | 💵
+          coin | 硬幣 | 🪙
+          banknote | 紙幣 | 💴
+          wallet | 銀包 | 👛
+          piggy bank | 錢罌 | 🐷
+          price tag | 價錢牌 | 🏷️
+          receipt | 收據 | 🧾
+          shopping bag | 購物袋 | 🛍️
+          trolley | 購物車 | 🛒
+          cashier | 收銀員 | 💳
+          buy | 買 | 🛍️
+          sell | 賣 | 🏪
+          pay | 付款 | 💰
+          change | 找續 | 🪙
+          cheap | 便宜的 | 👍
+          expensive | 昂貴的 | 💎
+          sale | 大減價 | 🔖
+          customer | 顧客 | 🧑
+          shelf | 貨架 | 📦
+          basket | 購物籃 | 🧺
+          gift wrap | 禮物紙 | 🎁
+          pocket money | 零用錢 | 💵
+          save | 儲蓄 | 🏦
+          spend | 花費 | 💸
+        `)
+      }
+    );
+
+    /* =========================================================================
+       1C. P.3 VOCABULARY DATA — HONG KONG EDB SPACE TOWN (UNITS 13–18)
+       6 Official Units × 24 Words = 144 Words
+       ========================================================================= */
+    const P3_THEMES = [
+      {
+        id: 'p3-u13-mouse',
+        title: 'Unit 13: Mouse to Mouse',
+        zh: '滑鼠傳情（電腦與數碼通訊）',
+        icon: '💻',
+        type: 'emoji',
+        gradient: 'from-blue-500 to-cyan-500',
+        lightBg: 'bg-blue-50',
+        border: 'border-blue-200',
+        badge: 'bg-blue-100 text-blue-700',
+        words: [
+          { en: 'computer', zh: '電腦', icon: '🖥️' },
+          { en: 'mouse', zh: '滑鼠', icon: '🖱️' },
+          { en: 'keyboard', zh: '鍵盤', icon: '⌨️' },
+          { en: 'laptop', zh: '手提電腦', icon: '💻' },
+          { en: 'tablet', zh: '平板電腦', icon: '📱' },
+          { en: 'printer', zh: '打印機', icon: '🖨️' },
+          { en: 'speaker', zh: '喇叭', icon: '🔊' },
+          { en: 'headphones', zh: '耳機', icon: '🎧' },
+          { en: 'microphone', zh: '咪高峰', icon: '🎤' },
+          { en: 'camera', zh: '相機 / 鏡頭', icon: '📷' },
+          { en: 'email', zh: '電郵', icon: '📧' },
+          { en: 'message', zh: '訊息', icon: '💬' },
+          { en: 'website', zh: '網站', icon: '🌐' },
+          { en: 'internet', zh: '互聯網', icon: '📡' },
+          { en: 'password', zh: '密碼', icon: '🔐' },
+          { en: 'search', zh: '搜尋', icon: '🔍' },
+          { en: 'click', zh: '點擊', icon: '👆' },
+          { en: 'type', zh: '打字', icon: '✍️' },
+          { en: 'download', zh: '下載', icon: '⬇️' },
+          { en: 'send', zh: '發送', icon: '📤' },
+          { en: 'reply', zh: '回覆', icon: '↩️' },
+          { en: 'video call', zh: '視像通話', icon: '📹' },
+          { en: 'battery', zh: '電池', icon: '🔋' },
+          { en: 'charger', zh: '充電器', icon: '🔌' }
+        ]
+      },
+      {
+        id: 'p3-u14-coolkids',
+        title: 'Unit 14: Cool Kids',
+        zh: '世界酷小孩（國家與多元文化）',
+        icon: '🌍',
+        type: 'emoji',
+        gradient: 'from-violet-500 to-indigo-600',
+        lightBg: 'bg-violet-50',
+        border: 'border-violet-200',
+        badge: 'bg-violet-100 text-violet-700',
+        words: [
+          { en: 'Hong Kong', zh: '香港', icon: '🇭🇰' },
+          { en: 'China', zh: '中國', icon: '🇨🇳' },
+          { en: 'Japan', zh: '日本', icon: '🇯🇵' },
+          { en: 'South Korea', zh: '韓國', icon: '🇰🇷' },
+          { en: 'Australia', zh: '澳洲', icon: '🇦🇺' },
+          { en: 'United Kingdom', zh: '英國', icon: '🇬🇧' },
+          { en: 'France', zh: '法國', icon: '🇫🇷' },
+          { en: 'Italy', zh: '意大利', icon: '🇮🇹' },
+          { en: 'Egypt', zh: '埃及', icon: '🇪🇬' },
+          { en: 'Brazil', zh: '巴西', icon: '🇧🇷' },
+          { en: 'passport', zh: '護照', icon: '🛂' },
+          { en: 'aeroplane', zh: '飛機', icon: '✈️' },
+          { en: 'globe', zh: '地球儀', icon: '🌍' },
+          { en: 'flag', zh: '旗幟', icon: '🚩' },
+          { en: 'Eiffel Tower', zh: '艾菲爾鐵塔', icon: '🗼' },
+          { en: 'pyramid', zh: '金字塔', icon: '🔺' },
+          { en: 'koala', zh: '樹熊 / 無尾熊', icon: '🐨' },
+          { en: 'kangaroo', zh: '袋鼠', icon: '🦘' },
+          { en: 'sushi', zh: '壽司', icon: '🍣' },
+          { en: 'kimono', zh: '和服', icon: '👘' },
+          { en: 'dim sum', zh: '點心', icon: '🥟' },
+          { en: 'language', zh: '語言', icon: '🗣️' },
+          { en: 'culture', zh: '文化', icon: '🎭' },
+          { en: 'friendship', zh: '友誼', icon: '🤝' }
+        ]
+      },
+      {
+        id: 'p3-u15-bunfestival',
+        title: 'Unit 15: The Pirate, the Parrot & Bun Festival',
+        zh: '海盜、鸚鵡與長洲太平清醮',
+        icon: '🏴‍☠️',
+        type: 'emoji',
+        gradient: 'from-red-500 to-orange-500',
+        lightBg: 'bg-red-50',
+        border: 'border-red-200',
+        badge: 'bg-red-100 text-red-700',
+        words: [
+          { en: 'pirate', zh: '海盜', icon: '🏴‍☠️' },
+          { en: 'parrot', zh: '鸚鵡', icon: '🦜' },
+          { en: 'treasure', zh: '寶藏', icon: '💎' },
+          { en: 'compass', zh: '指南針', icon: '🧭' },
+          { en: 'pirate ship', zh: '海盜船', icon: '⛵' },
+          { en: 'anchor', zh: '船錨', icon: '⚓' },
+          { en: 'telescope', zh: '單筒望遠鏡', icon: '🔭' },
+          { en: 'gold coin', zh: '金幣', icon: '🪙' },
+          { en: 'ferry', zh: '渡輪', icon: '⛴️' },
+          { en: 'island', zh: '離島 / 島嶼', icon: '🏝️' },
+          { en: 'lucky bun', zh: '平安包', icon: '🥟' },
+          { en: 'bun tower', zh: '包山', icon: '🗼' },
+          { en: 'parade', zh: '飄色巡遊', icon: '🎊' },
+          { en: 'lion dance', zh: '舞獅', icon: '🦁' },
+          { en: 'drum', zh: '大鼓', icon: '🥁' },
+          { en: 'lantern', zh: '燈籠', icon: '🏮' },
+          { en: 'temple', zh: '廟宇', icon: '⛩️' },
+          { en: 'festival', zh: '節日', icon: '🎉' },
+          { en: 'costume', zh: '服裝', icon: '👘' },
+          { en: 'climb', zh: '攀爬', icon: '🧗' },
+          { en: 'cheer', zh: '歡呼', icon: '🙌' },
+          { en: 'crowd', zh: '人群', icon: '👥' },
+          { en: 'lucky', zh: '幸運的', icon: '🍀' },
+          { en: 'tradition', zh: '傳統', icon: '🧧' }
+        ]
+      },
+      {
+        id: 'p3-u16-greenearth',
+        title: 'Unit 16: Green Earth Project Week',
+        zh: '綠色地球專題週（環保生活）',
+        icon: '♻️',
+        type: 'emoji',
+        gradient: 'from-emerald-500 to-green-600',
+        lightBg: 'bg-emerald-50',
+        border: 'border-emerald-200',
+        badge: 'bg-emerald-100 text-emerald-700',
+        words: [
+          { en: 'Earth', zh: '地球', icon: '🌏' },
+          { en: 'recycle', zh: '循環再造', icon: '♻️' },
+          { en: 'reduce', zh: '減少使用', icon: '📉' },
+          { en: 'reuse', zh: '重覆使用', icon: '🔄' },
+          { en: 'recycling bin', zh: '回收箱', icon: '🗑️' },
+          { en: 'paper', zh: '廢紙', icon: '📄' },
+          { en: 'plastic bottle', zh: '膠樽', icon: '🧴' },
+          { en: 'aluminium can', zh: '鋁罐', icon: '🥫' },
+          { en: 'glass jar', zh: '玻璃樽', icon: '🫙' },
+          { en: 'reusable bag', zh: '環保袋', icon: '🛍️' },
+          { en: 'water bottle', zh: '水樽', icon: '💧' },
+          { en: 'turn off', zh: '關掉（電源）', icon: '💡' },
+          { en: 'save water', zh: '節約用水', icon: '🚰' },
+          { en: 'solar energy', zh: '太陽能', icon: '☀️' },
+          { en: 'wind power', zh: '風力發電', icon: '🌬️' },
+          { en: 'plant a tree', zh: '植樹', icon: '🌱' },
+          { en: 'forest', zh: '森林', icon: '🌲' },
+          { en: 'compost', zh: '堆肥', icon: '🪴' },
+          { en: 'pollution', zh: '污染', icon: '🏭' },
+          { en: 'litter', zh: '亂拋垃圾', icon: '🚮' },
+          { en: 'clean air', zh: '清新空氣', icon: '🍃' },
+          { en: 'nature', zh: '大自然', icon: '🌿' },
+          { en: 'environment', zh: '環境', icon: '🏞️' },
+          { en: 'green habits', zh: '環保習慣', icon: '💚' }
+        ]
+      },
+      {
+        id: 'p3-u17-diary',
+        title: "Unit 17: Amy's Diary",
+        zh: '艾米的日記（校園生活與心情）',
+        icon: '📔',
+        type: 'emoji',
+        gradient: 'from-pink-500 to-rose-500',
+        lightBg: 'bg-pink-50',
+        border: 'border-pink-200',
+        badge: 'bg-pink-100 text-pink-700',
+        words: [
+          { en: 'diary', zh: '日記', icon: '📔' },
+          { en: 'calendar', zh: '日曆', icon: '📆' },
+          { en: 'yesterday', zh: '昨天', icon: '⏪' },
+          { en: 'today', zh: '今天', icon: '📍' },
+          { en: 'tomorrow', zh: '明天', icon: '⏩' },
+          { en: 'school picnic', zh: '學校旅行', icon: '🧺' },
+          { en: 'sports day', zh: '運動會', icon: '🏅' },
+          { en: 'library', zh: '圖書館', icon: '📚' },
+          { en: 'concert', zh: '音樂會', icon: '🎵' },
+          { en: 'birthday party', zh: '生日派對', icon: '🎂' },
+          { en: 'present', zh: '禮物', icon: '🎁' },
+          { en: 'surprise', zh: '驚喜', icon: '🎉' },
+          { en: 'excited', zh: '興奮的', icon: '🤩' },
+          { en: 'nervous', zh: '緊張的', icon: '😬' },
+          { en: 'proud', zh: '自豪的', icon: '😌' },
+          { en: 'disappointed', zh: '失望的', icon: '😞' },
+          { en: 'cheerful', zh: '愉快的', icon: '😄' },
+          { en: 'grateful', zh: '感恩的', icon: '🙏' },
+          { en: 'memory', zh: '回憶', icon: '💭' },
+          { en: 'photograph', zh: '照片', icon: '📸' },
+          { en: 'postcard', zh: '明信片', icon: '📮' },
+          { en: 'best friend', zh: '好朋友', icon: '👯' },
+          { en: 'secret', zh: '秘密', icon: '🤫' },
+          { en: 'unforgettable', zh: '難忘的', icon: '✨' }
+        ]
+      },
+      {
+        id: 'p3-u18-florence',
+        title: 'Unit 18: Florence and Drago',
+        zh: '弗洛倫斯與小龍（奇幻童話）',
+        icon: '🐉',
+        type: 'emoji',
+        gradient: 'from-purple-500 to-fuchsia-600',
+        lightBg: 'bg-purple-50',
+        border: 'border-purple-200',
+        badge: 'bg-purple-100 text-purple-700',
+        words: [
+          { en: 'dragon', zh: '龍', icon: '🐉' },
+          { en: 'castle', zh: '城堡', icon: '🏰' },
+          { en: 'princess', zh: '公主', icon: '👸' },
+          { en: 'prince', zh: '王子', icon: '🤴' },
+          { en: 'king', zh: '國王', icon: '👑' },
+          { en: 'queen', zh: '王后', icon: '👑' },
+          { en: 'knight', zh: '騎士', icon: '🛡️' },
+          { en: 'wizard', zh: '巫師', icon: '🧙' },
+          { en: 'fairy', zh: '仙子', icon: '🧚' },
+          { en: 'magic wand', zh: '魔法棒', icon: '🪄' },
+          { en: 'crown', zh: '皇冠', icon: '👑' },
+          { en: 'sword', zh: '寶劍', icon: '⚔️' },
+          { en: 'shield', zh: '盾牌', icon: '🛡️' },
+          { en: 'tower', zh: '高塔', icon: '🗼' },
+          { en: 'bridge', zh: '橋樑', icon: '🌉' },
+          { en: 'cave', zh: '山洞', icon: '⛰️' },
+          { en: 'fire', zh: '火焰', icon: '🔥' },
+          { en: 'wings', zh: '翅膀', icon: '🪽' },
+          { en: 'brave', zh: '勇敢的', icon: '🦸' },
+          { en: 'clever', zh: '聰明的', icon: '💡' },
+          { en: 'gentle', zh: '溫柔的', icon: '🕊️' },
+          { en: 'mysterious', zh: '神秘的', icon: '🔮' },
+          { en: 'adventure', zh: '冒險', icon: '🗺️' },
+          { en: 'magical', zh: '神奇的', icon: '✨' }
+        ]
+      }
+    ];
+
+    /* P.3 Additional Space Town HK / Primary 3 Extension Units (+168 words → 312 total) */
+    P3_THEMES.push(
+      {
+        id: 'p3-u19-festivals',
+        title: 'Ext 1: Hong Kong Festivals',
+        zh: '香港傳統節日',
+        icon: '🏮',
+        type: 'emoji',
+        gradient: 'from-red-500 to-amber-500',
+        lightBg: 'bg-red-50',
+        border: 'border-red-200',
+        badge: 'bg-red-100 text-red-700',
+        words: parseWords(`
+          Chinese New Year | 農曆新年 | 🧧
+          red packet | 利是 | 🧧
+          flower market | 年宵花市 | 🌸
+          rice cake | 年糕 | 🍮
+          firecracker | 爆竹 | 🧨
+          lion dance | 舞獅 | 🦁
+          Dragon Boat | 龍舟 | 🚣
+          rice dumpling | 糭子 | 🍙
+          Mid-Autumn | 中秋節 | 🌕
+          mooncake | 月餅 | 🥮
+          lantern | 燈籠 | 🏮
+          pomelo | 柚子 | 🍈
+          Christmas | 聖誕節 | 🎄
+          Santa Claus | 聖誕老人 | 🎅
+          reindeer | 馴鹿 | 🦌
+          stocking | 聖誕襪 | 🧦
+          Easter | 復活節 | 🐰
+          Easter egg | 復活蛋 | 🥚
+          Halloween | 萬聖節 | 🎃
+          pumpkin | 南瓜 | 🎃
+          ghost | 鬼怪 | 👻
+          witch | 女巫 | 🧙‍♀️
+          trick or treat | 不給糖就搗蛋 | 🍬
+          holiday | 假期 | 🎉
+        `)
+      },
+      {
+        id: 'p3-u20-food-taste',
+        title: 'Ext 2: Yummy Food & Tastes',
+        zh: '美食與味道形容',
+        icon: '🍜',
+        type: 'emoji',
+        gradient: 'from-orange-500 to-amber-500',
+        lightBg: 'bg-orange-50',
+        border: 'border-orange-200',
+        badge: 'bg-orange-100 text-orange-700',
+        words: parseWords(`
+          sweet | 甜的 | 🍯
+          sour | 酸的 | 🍋
+          salty | 鹹的 | 🧂
+          bitter | 苦的 | ☕
+          spicy | 辣的 | 🌶️
+          crispy | 香脆的 | 🍟
+          juicy | 多汁的 | 🍊
+          fresh | 新鮮的 | 🥗
+          yummy | 美味的 | 😋
+          horrible | 難吃的 | 😖
+          dim sum | 點心 | 🥟
+          egg tart | 蛋撻 | 🥧
+          pineapple bun | 菠蘿包 | 🥐
+          milk tea | 奶茶 | 🧋
+          fish ball | 魚蛋 | 🍢
+          wonton noodles | 雲吞麵 | 🍜
+          fried rice | 炒飯 | 🍛
+          roast duck | 燒鴨 | 🍗
+          pancake | 班戟 / 鬆餅 | 🥞
+          waffle | 格仔餅 | 🧇
+          yoghurt | 乳酪 | 🥛
+          popcorn | 爆谷 | 🍿
+          pudding | 布甸 | 🍮
+          biscuit | 餅乾 | 🍪
+        `)
+      },
+      {
+        id: 'p3-u21-health',
+        title: 'Ext 3: Staying Healthy & Clean',
+        zh: '健康生活與衛生',
+        icon: '🪥',
+        type: 'emoji',
+        gradient: 'from-teal-500 to-emerald-500',
+        lightBg: 'bg-teal-50',
+        border: 'border-teal-200',
+        badge: 'bg-teal-100 text-teal-700',
+        words: parseWords(`
+          healthy | 健康的 | 💪
+          fit | 強壯的 | 🏃
+          exercise | 做運動 | 🤸
+          stretch | 伸展 | 🧘
+          wash hands | 洗手 | 🧼
+          soap | 肥皂 | 🫧
+          toothbrush | 牙刷 | 🪥
+          toothpaste | 牙膏 | 🧴
+          comb | 梳子 | 💇
+          towel | 毛巾 | 🧻
+          shower | 淋浴 | 🚿
+          bath | 浸浴 | 🛁
+          tissue | 紙巾 | 🤧
+          mask | 口罩 | 😷
+          germs | 細菌 | 🦠
+          vitamin | 維他命 | 🍊
+          vegetable | 蔬菜 | 🥦
+          water | 清水 | 💧
+          sleep early | 早睡 | 😴
+          rest | 休息 | 🛌
+          dentist | 牙醫 | 🦷
+          check-up | 身體檢查 | 🩺
+          strong | 強壯的 | 🏋️
+          energy | 精力 | ⚡
+        `)
+      },
+      {
+        id: 'p3-u22-weather-clothes',
+        title: 'Ext 4: Weather & Seasonal Gear',
+        zh: '天氣變化與衣物',
+        icon: '☔',
+        type: 'emoji',
+        gradient: 'from-sky-500 to-blue-600',
+        lightBg: 'bg-sky-50',
+        border: 'border-sky-200',
+        badge: 'bg-sky-100 text-sky-700',
+        words: parseWords(`
+          humid | 潮濕的 | 💧
+          dry | 乾燥的 | 🏜️
+          warm | 溫暖的 | 🌤️
+          cool | 涼爽的 | 🍃
+          freezing | 嚴寒的 | 🥶
+          boiling | 酷熱的 | 🥵
+          thunder | 雷聲 | ⛈️
+          lightning | 閃電 | ⚡
+          typhoon | 颱風 | 🌀
+          breeze | 微風 | 🌬️
+          drizzle | 毛毛雨 | 🌦️
+          puddle | 水氹 | 💦
+          raincoat | 雨衣 | 🧥
+          rain boots | 雨靴 | 🥾
+          umbrella | 雨傘 | ☔
+          sun hat | 太陽帽 | 👒
+          vest | 背心 | 🦺
+          hoodie | 連帽衛衣 | 👕
+          cardigan | 開胸冷衫 | 🧶
+          tracksuit | 運動服 | 🏃
+          sneakers | 波鞋 | 👟
+          earmuffs | 耳罩 | 🎧
+          sunglasses | 太陽眼鏡 | 🕶️
+          fan | 扇子 | 🪭
+        `)
+      },
+      {
+        id: 'p3-u23-music',
+        title: 'Ext 5: Music & Art Class',
+        zh: '音樂與視覺藝術',
+        icon: '🎻',
+        type: 'emoji',
+        gradient: 'from-fuchsia-500 to-purple-600',
+        lightBg: 'bg-fuchsia-50',
+        border: 'border-fuchsia-200',
+        badge: 'bg-fuchsia-100 text-fuchsia-700',
+        words: parseWords(`
+          piano | 鋼琴 | 🎹
+          violin | 小提琴 | 🎻
+          guitar | 結他 | 🎸
+          flute | 長笛 | 🪈
+          recorder | 牧童笛 | 🎵
+          trumpet | 小號 | 🎺
+          drum | 鼓 | 🥁
+          xylophone | 木琴 | 🎶
+          choir | 合唱團 | 🎤
+          orchestra | 管弦樂團 | 🎼
+          melody | 旋律 | 🎵
+          rhythm | 節奏 | 🥁
+          watercolour | 水彩 | 🎨
+          palette | 調色盤 | 🎨
+          canvas | 畫布 | 🖼️
+          sketch | 素描 | ✏️
+          clay | 黏土 | 🏺
+          origami | 摺紙 | 🦢
+          collage | 拼貼畫 | ✂️
+          glitter | 閃粉 | ✨
+          craft | 手工藝 | 🧶
+          sculpture | 雕塑 | 🗿
+          exhibition | 藝術展 | 🖼️
+          creative | 有創意的 | 💡
+        `)
+      },
+      {
+        id: 'p3-u24-transport',
+        title: 'Ext 6: Travel & Transport in HK',
+        zh: '香港交通與旅遊',
+        icon: '🚠',
+        type: 'emoji',
+        gradient: 'from-indigo-500 to-blue-600',
+        lightBg: 'bg-indigo-50',
+        border: 'border-indigo-200',
+        badge: 'bg-indigo-100 text-indigo-700',
+        words: parseWords(`
+          cable car | 纜車 | 🚠
+          Peak Tram | 山頂纜車 | 🚋
+          double-decker | 雙層巴士 | 🚌
+          light rail | 輕鐵 | 🚊
+          helicopter | 直升機 | 🚁
+          speedboat | 快艇 | 🚤
+          cruise ship | 郵輪 | 🛳️
+          motorbike | 電單車 | 🏍️
+          lorry | 貨車 | 🚛
+          van | 客貨車 | 🚐
+          fire engine | 消防車 | 🚒
+          ambulance | 救護車 | 🚑
+          police car | 警車 | 🚓
+          Octopus card | 八達通 | 💳
+          platform | 月台 | 🚉
+          passenger | 乘客 | 🧑
+          seatbelt | 安全帶 | 🚗
+          helmet | 頭盔 | ⛑️
+          traffic jam | 塞車 | 🚦
+          tunnel | 隧道 | 🚇
+          highway | 高速公路 | 🛣️
+          bridge | 大橋 | 🌉
+          luggage | 行李 | 🧳
+          journey | 旅程 | 🗺️
+        `)
+      },
+      {
+        id: 'p3-u25-verbs',
+        title: 'Ext 7: Past Tense & Story Actions',
+        zh: '故事常用動詞',
+        icon: '📖',
+        type: 'emoji',
+        gradient: 'from-amber-500 to-yellow-500',
+        lightBg: 'bg-amber-50',
+        border: 'border-amber-200',
+        badge: 'bg-amber-100 text-amber-800',
+        words: parseWords(`
+          went | 去了 | 🚶
+          saw | 看見了 | 👀
+          ate | 吃了 | 🍽️
+          drank | 喝了 | 🥤
+          bought | 買了 | 🛍️
+          made | 製作了 | 🛠️
+          gave | 給予了 | 🎁
+          took | 拿了 / 拍了 | 📸
+          found | 找到了 | 🔍
+          lost | 遺失了 | 😟
+          wrote | 寫了 | ✍️
+          read | 閱讀了 | 📖
+          sang | 唱了 | 🎤
+          swam | 游泳了 | 🏊
+          ran | 跑了 | 🏃
+          flew | 飛了 | 🕊️
+          slept | 睡了 | 😴
+          woke up | 醒來了 | ⏰
+          met | 遇見了 | 🤝
+          heard | 聽見了 | 👂
+          thought | 想了 | 💭
+          felt | 感覺到 | ❤️
+          caught | 捉住了 | 🧤
+          drew | 畫了 | 🎨
+        `)
+      }
+    );
+
+    /* =========================================================================
+       1D. P.4 VOCABULARY DATA — PRIMARY LONGMAN ELECT (2ND EDITION, 4A–4B)
+       6 Curriculum Units × 24 Words = 144 Words
+       ========================================================================= */
+    const P4_THEMES = [
+      {
+        id: 'p4-u1-hobbies',
+        title: '4A • Spare Time & Hobbies',
+        zh: '課餘活動與興趣',
+        icon: '🏸',
+        type: 'emoji',
+        gradient: 'from-violet-500 to-purple-600',
+        lightBg: 'bg-violet-50',
+        border: 'border-violet-200',
+        badge: 'bg-violet-100 text-violet-700',
+        words: [
+          { en: 'badminton', zh: '羽毛球', icon: '🏸' },
+          { en: 'table tennis', zh: '乒乓球', icon: '🏓' },
+          { en: 'cycling', zh: '踏單車', icon: '🚴' },
+          { en: 'ice-skating', zh: '溜冰', icon: '⛸️' },
+          { en: 'jogging', zh: '緩步跑', icon: '🏃' },
+          { en: 'swimming', zh: '游泳', icon: '🏊' },
+          { en: 'roller-skating', zh: '滾軸溜冰', icon: '🛼' },
+          { en: 'board game', zh: '桌上遊戲', icon: '🎲' },
+          { en: 'card game', zh: '紙牌遊戲', icon: '🃏' },
+          { en: 'chess', zh: '國際象棋', icon: '♟️' },
+          { en: 'surf the Net', zh: '上網', icon: '💻' },
+          { en: 'play the violin', zh: '拉小提琴', icon: '🎻' },
+          { en: 'play the guitar', zh: '彈結他', icon: '🎸' },
+          { en: 'collect stamps', zh: '集郵', icon: '📮' },
+          { en: 'sticker book', zh: '貼紙簿', icon: '📒' },
+          { en: 'magazine', zh: '雜誌', icon: '📰' },
+          { en: 'comic', zh: '漫畫', icon: '💬' },
+          { en: 'make models', zh: '砌模型', icon: '🛩️' },
+          { en: 'origami', zh: '摺紙', icon: '🦢' },
+          { en: 'photography', zh: '攝影', icon: '📷' },
+          { en: 'cartoon', zh: '卡通片', icon: '📺' },
+          { en: 'game show', zh: '遊戲節目', icon: '🎤' },
+          { en: 'drama', zh: '電視劇 / 話劇', icon: '🎭' },
+          { en: 'documentary', zh: '紀錄片', icon: '🎬' }
+        ]
+      },
+      {
+        id: 'p4-u2-changes',
+        title: '4A • Then and Now (Old & New HK)',
+        zh: '香港今昔與生活變遷',
+        icon: '🚋',
+        type: 'emoji',
+        gradient: 'from-amber-500 to-orange-600',
+        lightBg: 'bg-amber-50',
+        border: 'border-amber-200',
+        badge: 'bg-amber-100 text-amber-800',
+        words: [
+          { en: 'MTR', zh: '港鐵', icon: '🚇' },
+          { en: 'railway', zh: '鐵路', icon: '🚆' },
+          { en: 'Star Ferry', zh: '天星小輪', icon: '⛴️' },
+          { en: 'tram', zh: '電車', icon: '🚋' },
+          { en: 'lift', zh: '升降機 / 電梯', icon: '🛗' },
+          { en: 'stairs', zh: '樓梯', icon: '🪜' },
+          { en: 'skyscraper', zh: '摩天大廈', icon: '🏙️' },
+          { en: 'flat', zh: '單位 / 公寓', icon: '🏢' },
+          { en: 'air-conditioning', zh: '冷氣 / 空調', icon: '❄️' },
+          { en: 'electric fan', zh: '電風扇', icon: '🌀' },
+          { en: 'market', zh: '街市', icon: '🧺' },
+          { en: 'supermarket', zh: '超級市場', icon: '🛒' },
+          { en: 'smartphone', zh: '智能電話', icon: '📱' },
+          { en: 'telephone', zh: '固網電話', icon: '☎️' },
+          { en: 'radio', zh: '收音機', icon: '📻' },
+          { en: 'television', zh: '電視機', icon: '📺' },
+          { en: 'computer', zh: '電腦', icon: '🖥️' },
+          { en: 'harbour', zh: '海港', icon: '⚓' },
+          { en: 'comfortable', zh: '舒適的', icon: '🛋️' },
+          { en: 'convenient', zh: '方便的', icon: '⚡' },
+          { en: 'crowded', zh: '擠迫的', icon: '👥' },
+          { en: 'modern', zh: '現代化的', icon: '✨' },
+          { en: 'traditional', zh: '傳統的', icon: '🏮' },
+          { en: 'peaceful', zh: '寧靜的', icon: '🕊️' }
+        ]
+      },
+      {
+        id: 'p4-u3-dining',
+        title: '4A/4B • Eating Out & Healthy Diet',
+        zh: '外出用膳與健康飲食',
+        icon: '🥗',
+        type: 'emoji',
+        gradient: 'from-emerald-500 to-teal-600',
+        lightBg: 'bg-emerald-50',
+        border: 'border-emerald-200',
+        badge: 'bg-emerald-100 text-emerald-700',
+        words: [
+          { en: 'spaghetti', zh: '意大利粉', icon: '🍝' },
+          { en: 'macaroni', zh: '通心粉', icon: '🥣' },
+          { en: 'pork chop', zh: '豬扒', icon: '🥩' },
+          { en: 'steak', zh: '牛扒', icon: '🥩' },
+          { en: 'prawn', zh: '大蝦', icon: '🦐' },
+          { en: 'congee', zh: '粥', icon: '🍚' },
+          { en: 'curry', zh: '咖喱', icon: '🍛' },
+          { en: 'sushi', zh: '壽司', icon: '🍣' },
+          { en: 'salad', zh: '沙律', icon: '🥗' },
+          { en: 'broccoli', zh: '西蘭花', icon: '🥦' },
+          { en: 'lettuce', zh: '生菜', icon: '🥬' },
+          { en: 'mushroom', zh: '蘑菇', icon: '🍄' },
+          { en: 'lychee', zh: '荔枝', icon: '🍒' },
+          { en: 'longan', zh: '龍眼', icon: '🟤' },
+          { en: 'grain', zh: '穀物', icon: '🌾' },
+          { en: 'dairy', zh: '奶類製品', icon: '🥛' },
+          { en: 'protein', zh: '蛋白質', icon: '🥚' },
+          { en: 'sugary', zh: '高糖的', icon: '🍬' },
+          { en: 'salty', zh: '鹹的', icon: '🧂' },
+          { en: 'oily', zh: '油膩的', icon: '🍟' },
+          { en: 'spicy', zh: '辣的', icon: '🌶️' },
+          { en: 'balanced diet', zh: '均衡飲食', icon: '⚖️' },
+          { en: 'nutritious', zh: '有營養的', icon: '💚' },
+          { en: 'menu', zh: '餐牌 / 菜單', icon: '📋' }
+        ]
+      },
+      {
+        id: 'p4-u4-directions',
+        title: '4B • Finding Your Way',
+        zh: '問路與社區設施',
+        icon: '🗺️',
+        type: 'emoji',
+        gradient: 'from-sky-500 to-blue-600',
+        lightBg: 'bg-sky-50',
+        border: 'border-sky-200',
+        badge: 'bg-sky-100 text-sky-700',
+        words: [
+          { en: 'bookshop', zh: '書店', icon: '📚' },
+          { en: 'bakery', zh: '麵包店', icon: '🥐' },
+          { en: 'clinic', zh: '診所', icon: '🏥' },
+          { en: 'post office', zh: '郵政局', icon: '📮' },
+          { en: 'fire station', zh: '消防局', icon: '🚒' },
+          { en: 'police station', zh: '警署', icon: '🚓' },
+          { en: 'shopping mall', zh: '商場', icon: '🏬' },
+          { en: 'cinema', zh: '戲院', icon: '🎬' },
+          { en: 'bank', zh: '銀行', icon: '🏦' },
+          { en: 'pharmacy', zh: '藥房', icon: '💊' },
+          { en: 'restaurant', zh: '餐廳', icon: '🍽️' },
+          { en: 'hotel', zh: '酒店', icon: '🏨' },
+          { en: 'zebra crossing', zh: '斑馬線', icon: '🦓' },
+          { en: 'footbridge', zh: '行人天橋', icon: '🌉' },
+          { en: 'traffic light', zh: '交通燈', icon: '🚦' },
+          { en: 'crossroads', zh: '十字路口', icon: '🛣️' },
+          { en: 'pavement', zh: '行人路', icon: '🚶' },
+          { en: 'corner', zh: '街角 / 轉角', icon: '📐' },
+          { en: 'turn left', zh: '向左轉', icon: '⬅️' },
+          { en: 'turn right', zh: '向右轉', icon: '➡️' },
+          { en: 'go straight', zh: '一直向前走', icon: '⬆️' },
+          { en: 'opposite', zh: '在對面', icon: '↔️' },
+          { en: 'map', zh: '地圖', icon: '🗺️' },
+          { en: 'signpost', zh: '路牌', icon: '🪧' }
+        ]
+      },
+      {
+        id: 'p4-u5-nature-hk',
+        title: '4B • Hong Kong Nature & Wetlands',
+        zh: '香港大自然與濕地公園',
+        icon: '🦩',
+        type: 'emoji',
+        gradient: 'from-green-500 to-emerald-600',
+        lightBg: 'bg-green-50',
+        border: 'border-green-200',
+        badge: 'bg-green-100 text-green-700',
+        words: [
+          { en: 'wetland', zh: '濕地', icon: '🏞️' },
+          { en: 'boardwalk', zh: '木板步道', icon: '🛤️' },
+          { en: 'visitor centre', zh: '訪客中心', icon: '🏛️' },
+          { en: 'mangrove', zh: '紅樹林', icon: '🌳' },
+          { en: 'spoonbill', zh: '黑臉琵鷺', icon: '🦢' },
+          { en: 'crocodile', zh: '鱷魚', icon: '🐊' },
+          { en: 'butterfly', zh: '蝴蝶', icon: '🦋' },
+          { en: 'dragonfly', zh: '蜻蜓', icon: '🪰' },
+          { en: 'frog', zh: '青蛙', icon: '🐸' },
+          { en: 'crab', zh: '招潮蟹', icon: '🦀' },
+          { en: 'mudskipper', zh: '彈塗魚', icon: '🐟' },
+          { en: 'migrate', zh: '遷徙', icon: '🕊️' },
+          { en: 'flock', zh: '一群（鳥）', icon: '🐦' },
+          { en: 'habitat', zh: '棲息地', icon: '🌿' },
+          { en: 'crop', zh: '農作物', icon: '🌾' },
+          { en: 'pond', zh: '池塘', icon: '💧' },
+          { en: 'hiking trail', zh: '遠足徑', icon: '🥾' },
+          { en: 'binoculars', zh: '雙筒望遠鏡', icon: '🔭' },
+          { en: 'country park', zh: '郊野公園', icon: '⛰️' },
+          { en: 'reservoir', zh: '水塘', icon: '🌊' },
+          { en: 'waterfall', zh: '瀑布', icon: '💦' },
+          { en: 'island', zh: '島嶼', icon: '🏝️' },
+          { en: 'cliff', zh: '懸崖', icon: '🪨' },
+          { en: 'wildlife', zh: '野生動植物', icon: '🦎' }
+        ]
+      },
+      {
+        id: 'p4-u6-funfair',
+        title: '4B • School Fun Fair & Events',
+        zh: '校園同樂日與精彩活動',
+        icon: '🎪',
+        type: 'emoji',
+        gradient: 'from-pink-500 to-rose-500',
+        lightBg: 'bg-pink-50',
+        border: 'border-pink-200',
+        badge: 'bg-pink-100 text-pink-700',
+        words: [
+          { en: 'fun fair', zh: '嘉年華 / 同樂日', icon: '🎡' },
+          { en: 'game booth', zh: '遊戲攤位', icon: '🎯' },
+          { en: 'magic show', zh: '魔術表演', icon: '🎩' },
+          { en: 'sack race', zh: '麻包袋賽跑', icon: '🏃' },
+          { en: 'face painting', zh: '面部彩繪', icon: '🎨' },
+          { en: 'lucky draw', zh: '幸運大抽獎', icon: '🎟️' },
+          { en: 'raffle ticket', zh: '抽獎券', icon: '🎫' },
+          { en: 'charity', zh: '慈善', icon: '❤️' },
+          { en: 'stall', zh: '攤檔', icon: '🎪' },
+          { en: 'puppet show', zh: '木偶劇', icon: '🧸' },
+          { en: 'balloon', zh: '氣球', icon: '🎈' },
+          { en: 'popcorn', zh: '爆谷 / 爆米花', icon: '🍿' },
+          { en: 'cotton candy', zh: '棉花糖', icon: '🍭' },
+          { en: 'prize', zh: '獎品', icon: '🎁' },
+          { en: 'medal', zh: '獎牌', icon: '🏅' },
+          { en: 'trophy', zh: '獎盃', icon: '🏆' },
+          { en: 'competition', zh: '比賽', icon: '🥇' },
+          { en: 'cheer', zh: '歡呼打氣', icon: '📣' },
+          { en: 'stage', zh: '舞台', icon: '🎤' },
+          { en: 'audience', zh: '觀眾', icon: '👏' },
+          { en: 'volunteer', zh: '義工', icon: '🙋' },
+          { en: 'performance', zh: '表演', icon: '🎭' },
+          { en: 'invitation', zh: '邀請卡', icon: '💌' },
+          { en: 'souvenir', zh: '紀念品', icon: '🛍️' }
+        ]
+      }
+    ];
+
+    /* P.4 Additional Longman Elect 2nd Ed. (4A–4B) Units (+168 words → 312 total) */
+    P4_THEMES.push(
+      {
+        id: 'p4-u7-shopping',
+        title: '4A • Shopping & Prices',
+        zh: '購物、商店與價錢',
+        icon: '🛍️',
+        type: 'emoji',
+        gradient: 'from-rose-500 to-pink-500',
+        lightBg: 'bg-rose-50',
+        border: 'border-rose-200',
+        badge: 'bg-rose-100 text-rose-700',
+        words: parseWords(`
+          department store | 百貨公司 | 🏬
+          boutique | 時裝店 | 👗
+          sports shop | 運動用品店 | 👟
+          stationery shop | 文具店 | ✏️
+          jewellery shop | 珠寶店 | 💍
+          gift shop | 禮品店 | 🎁
+          florist | 花店 | 💐
+          pet shop | 寵物店 | 🐶
+          discount | 折扣 | 🏷️
+          bargain | 便宜貨 | 💰
+          original price | 原價 | 💵
+          half price | 半價 | 🔖
+          cash | 現金 | 💴
+          credit card | 信用卡 | 💳
+          receipt | 收據 | 🧾
+          fitting room | 試身室 | 🪞
+          size | 尺碼 | 📏
+          medium | 中碼 | 👕
+          large | 大碼 | 🧥
+          small | 小碼 | 🩳
+          try on | 試穿 | 👟
+          queue | 排隊 | 🚶
+          counter | 櫃檯 | 🏪
+          shop assistant | 售貨員 | 🙋
+        `)
+      },
+      {
+        id: 'p4-u8-supermarket',
+        title: '4A • Food Quantities & Packaging',
+        zh: '食物份量與包裝',
+        icon: '🥫',
+        type: 'emoji',
+        gradient: 'from-amber-500 to-orange-500',
+        lightBg: 'bg-amber-50',
+        border: 'border-amber-200',
+        badge: 'bg-amber-100 text-amber-800',
+        words: parseWords(`
+          a packet of | 一包 | 🍟
+          a carton of | 一盒（紙盒） | 🥛
+          a tin of | 一罐（鐵罐） | 🥫
+          a can of | 一罐（汽水） | 🥤
+          a bottle of | 一樽 | 🧴
+          a jar of | 一瓶（玻璃瓶） | 🫙
+          a loaf of | 一條（麵包） | 🍞
+          a slice of | 一片 | 🍕
+          a bar of | 一條（朱古力） | 🍫
+          a bunch of | 一串 / 一束 | 🍇
+          a bowl of | 一碗 | 🍜
+          a cup of | 一杯（熱飲） | ☕
+          a glass of | 一玻璃杯 | 🥛
+          a plate of | 一碟 | 🍽️
+          a box of | 一盒 | 🧁
+          a bag of | 一袋 | 🛍️
+          a scoop of | 一球（雪糕） | 🍨
+          a piece of | 一塊 | 🍰
+          potato chips | 薯片 | 🥔
+          jam | 果醬 | 🍓
+          honey | 蜂蜜 | 🍯
+          peanut butter | 花生醬 | 🥜
+          soy milk | 豆漿 | 🥛
+          cornflakes | 粟米片 | 🥣
+        `)
+      },
+      {
+        id: 'p4-u9-camp',
+        title: '4A • School Camp & Outdoor Fun',
+        zh: '學校宿營與戶外活動',
+        icon: '⛺',
+        type: 'emoji',
+        gradient: 'from-emerald-500 to-green-600',
+        lightBg: 'bg-emerald-50',
+        border: 'border-emerald-200',
+        badge: 'bg-emerald-100 text-emerald-700',
+        words: parseWords(`
+          campsite | 營地 | ⛺
+          tent | 帳篷 | 🏕️
+          sleeping bag | 睡袋 | 🛌
+          torch | 電筒 | 🔦
+          compass | 指南針 | 🧭
+          campfire | 營火 | 🔥
+          barbecue | 燒烤 | 🍖
+          marshmallow | 棉花糖 | 🍡
+          archery | 射箭 | 🏹
+          rock climbing | 攀石 | 🧗
+          canoeing | 獨木舟 | 🛶
+          rope course | 繩網陣 | 🪢
+          treasure hunt | 尋寶遊戲 | 🗺️
+          stargazing | 觀星 | 🌌
+          insect repellent | 驅蚊劑 | 🦟
+          first-aid kit | 急救箱 | 🩹
+          water bottle | 水壺 | 💧
+          rucksack | 登山背囊 | 🎒
+          whistle | 求生哨子 | 📣
+          trail | 山徑 | 🥾
+          cabin | 小木屋 | 🏡
+          bunk bed | 雙層床 | 🛏️
+          campfire song | 營火歌 | 🎸
+          team spirit | 團隊精神 | 🤝
+        `)
+      },
+      {
+        id: 'p4-u10-rules',
+        title: '4B • Public Signs & Rules',
+        zh: '公共標誌與規則',
+        icon: '🚫',
+        type: 'emoji',
+        gradient: 'from-red-500 to-rose-600',
+        lightBg: 'bg-red-50',
+        border: 'border-red-200',
+        badge: 'bg-red-100 text-red-700',
+        words: parseWords(`
+          keep quiet | 保持安靜 | 🤫
+          no eating | 不准飲食 | 🚫
+          no smoking | 不准吸煙 | 🚭
+          no littering | 不准亂拋垃圾 | 🚮
+          no photography | 不准拍照 | 📵
+          no swimming | 不准游泳 | 🏊
+          keep off the grass | 請勿踐踏草地 | 🌿
+          do not touch | 請勿觸摸 | ✋
+          mind the gap | 小心空隙 | 🚇
+          fasten seatbelt | 扣上安全帶 | 🚗
+          exit | 出口 | 🚪
+          emergency exit | 緊急出口 | 🆘
+          entrance | 入口 | 🚶
+          escalator | 扶手電梯 | 🪜
+          lift | 升降機 | 🛗
+          wet floor | 小心地滑 | ⚠️
+          danger | 危險 | ☢️
+          be careful | 小心 | ⚡
+          wait in line | 排隊等候 | 🧍
+          priority seat | 關愛座 | 💺
+          return books | 歸還圖書 | 📚
+          switch off | 關掉手機 | 📴
+          obey | 遵守 | ✅
+          fine | 罰款 | 💸
+        `)
+      },
+      {
+        id: 'p4-u11-world-food',
+        title: '4B • International Food',
+        zh: '環球美食與餐廳',
+        icon: '🍕',
+        type: 'emoji',
+        gradient: 'from-orange-500 to-red-500',
+        lightBg: 'bg-orange-50',
+        border: 'border-orange-200',
+        badge: 'bg-orange-100 text-orange-700',
+        words: parseWords(`
+          Japanese food | 日本菜 | 🍣
+          Italian food | 意大利菜 | 🍕
+          Thai food | 泰國菜 | 🍛
+          Korean food | 韓國菜 | 🍲
+          Chinese food | 中菜 | 🥟
+          Western food | 西餐 | 🥩
+          ramen | 拉麵 | 🍜
+          tempura | 天婦羅 | 🍤
+          udon | 烏冬 | 🍲
+          lasagne | 千層麵 | 🍝
+          risotto | 意大利飯 | 🍚
+          taco | 墨西哥夾餅 | 🌮
+          kebab | 烤肉串 | 🍢
+          croissant | 牛角包 | 🥐
+          baguette | 法式長麵包 | 🥖
+          dumpling | 餃子 | 🥟
+          spring roll | 春卷 | 🌯
+          chopsticks | 筷子 | 🥢
+          fork | 餐叉 | 🍴
+          knife | 餐刀 | 🔪
+          napkin | 餐巾 | 🧻
+          appetizer | 前菜 | 🥗
+          main course | 主菜 | 🍽️
+          dessert | 甜品 | 🍰
+        `)
+      },
+      {
+        id: 'p4-u12-chores',
+        title: '4B • Housework & Helping at Home',
+        zh: '家務與分擔責任',
+        icon: '🧹',
+        type: 'emoji',
+        gradient: 'from-teal-500 to-cyan-500',
+        lightBg: 'bg-teal-50',
+        border: 'border-teal-200',
+        badge: 'bg-teal-100 text-teal-700',
+        words: parseWords(`
+          sweep the floor | 掃地 | 🧹
+          mop the floor | 拖地 | 🪣
+          vacuum | 吸塵 | 🌀
+          dust the shelves | 抹塵 | 🪶
+          wash the dishes | 洗碗 | 🍽️
+          dry the dishes | 抹乾碗碟 | 🧻
+          set the table | 擺放餐具 | 🍴
+          clear the table | 收拾餐桌 | 🥣
+          make the bed | 整理床鋪 | 🛏️
+          fold the clothes | 摺衫 | 👕
+          hang up clothes | 晾衫 | 🧺
+          iron the clothes | 熨衫 | ♨️
+          water the plants | 淋花 | 🪴
+          feed the pet | 餵寵物 | 🐶
+          walk the dog | 放狗 | 🦮
+          take out rubbish | 倒垃圾 | 🗑️
+          cook dinner | 煮晚餐 | 🍳
+          tidy up | 收拾整齊 | 📦
+          wipe the window | 抹窗 | 🪟
+          laundry | 洗衣服 | 🧺
+          broom | 掃把 | 🧹
+          sponge | 海綿 | 🧽
+          apron | 圍裙 | 👩‍🍳
+          helpful | 樂於助人的 | 🌟
+        `)
+      },
+      {
+        id: 'p4-u13-sightseeing',
+        title: '4B • Sightseeing in Hong Kong',
+        zh: '香港名勝與觀光',
+        icon: '🎡',
+        type: 'emoji',
+        gradient: 'from-indigo-500 to-violet-600',
+        lightBg: 'bg-indigo-50',
+        border: 'border-indigo-200',
+        badge: 'bg-indigo-100 text-indigo-700',
+        words: parseWords(`
+          Victoria Peak | 太平山頂 | ⛰️
+          Victoria Harbour | 維多利亞港 | 🌃
+          Big Buddha | 天壇大佛 | 🪷
+          Lantau Island | 大嶼山 | 🏝️
+          Ocean Park | 海洋公園 | 🐬
+          Disneyland | 迪士尼樂園 | 🏰
+          Space Museum | 太空館 | 🪐
+          History Museum | 歷史博物館 | 🏛️
+          clock tower | 鐘樓 | 🕰️
+          Ferris wheel | 摩天輪 | 🎡
+          night market | 夜市 | 🏮
+          Temple Street | 廟街 | 🛍️
+          Golden Bauhinia | 金紫荊 | 🌺
+          cable car | 昂坪纜車 | 🚠
+          Avenue of Stars | 星光大道 | ⭐
+          skyline | 天際線 | 🏙️
+          tourist | 遊客 | 📸
+          guidebook | 旅遊指南 | 📘
+          sightseeing | 觀光 | 🚌
+          view | 風景 | 🌅
+          famous | 著名的 | 🌟
+          exciting | 令人興奮的 | 🎢
+          amazing | 令人驚嘆的 | 🤩
+          postcards | 明信片 | 📮
+        `)
+      }
+    );
+
+    /* =========================================================================
+       1E. P.5 VOCABULARY DATA — PRIMARY LONGMAN ELECT (2ND EDITION, 5A–5B)
+       6 Curriculum Units × 24 Words = 144 Words
+       ========================================================================= */
+    const P5_THEMES = [
+      {
+        id: 'p5-u1-manners',
+        title: '5A • Good Manners & Behaviour',
+        zh: '禮貌與良好品德',
+        icon: '🤝',
+        type: 'emoji',
+        gradient: 'from-rose-500 to-pink-600',
+        lightBg: 'bg-rose-50',
+        border: 'border-rose-200',
+        badge: 'bg-rose-100 text-rose-700',
+        words: [
+          { en: 'polite', zh: '有禮貌的', icon: '🙇' },
+          { en: 'patient', zh: '有耐性的', icon: '⏳' },
+          { en: 'respectful', zh: '懂得尊重的', icon: '🙏' },
+          { en: 'helpful', zh: '樂於助人的', icon: '🤝' },
+          { en: 'honest', zh: '誠實的', icon: '💎' },
+          { en: 'generous', zh: '慷慨的', icon: '🎁' },
+          { en: 'considerate', zh: '體貼的', icon: '💖' },
+          { en: 'punctual', zh: '守時的', icon: '⌚' },
+          { en: 'offer a seat', zh: '讓座', icon: '💺' },
+          { en: 'queue up', zh: '排隊', icon: '🚶' },
+          { en: 'speak softly', zh: '輕聲說話', icon: '🤫' },
+          { en: 'knock gently', zh: '輕輕敲門', icon: '🚪' },
+          { en: 'apologize', zh: '道歉', icon: '🙇' },
+          { en: 'forgive', zh: '原諒', icon: '🤗' },
+          { en: 'compliment', zh: '讚美', icon: '👍' },
+          { en: 'litter', zh: '亂拋垃圾', icon: '🚮' },
+          { en: 'push', zh: '推撞', icon: '✋' },
+          { en: 'shout', zh: '大聲呼喊', icon: '📢' },
+          { en: 'interrupt', zh: '打斷別人說話', icon: '💬' },
+          { en: 'rude', zh: '無禮的', icon: '😠' },
+          { en: 'selfish', zh: '自私的', icon: '🙅' },
+          { en: 'impolite', zh: '不禮貌的', icon: '😒' },
+          { en: 'responsible', zh: '負責任的', icon: '✅' },
+          { en: 'obey rules', zh: '遵守規則', icon: '📜' }
+        ]
+      },
+      {
+        id: 'p5-u2-friendship',
+        title: '5A • Getting Along with Friends',
+        zh: '友誼與朋輩相處',
+        icon: '👯',
+        type: 'emoji',
+        gradient: 'from-amber-500 to-yellow-500',
+        lightBg: 'bg-amber-50',
+        border: 'border-amber-200',
+        badge: 'bg-amber-100 text-amber-800',
+        words: [
+          { en: 'classmate', zh: '同學', icon: '🧑‍🎓' },
+          { en: 'best friend', zh: '最好的朋友', icon: '👯' },
+          { en: 'share', zh: '分享', icon: '🍰' },
+          { en: 'care for', zh: '關心 / 照顧', icon: '💝' },
+          { en: 'encourage', zh: '鼓勵', icon: '📣' },
+          { en: 'trust', zh: '信任', icon: '🤝' },
+          { en: 'support', zh: '支持', icon: '🙌' },
+          { en: 'listen', zh: '傾聽', icon: '👂' },
+          { en: 'cooperate', zh: '合作', icon: '🧩' },
+          { en: 'teamwork', zh: '團隊合作', icon: '⚽' },
+          { en: 'argue', zh: '爭論', icon: '🗯️' },
+          { en: 'quarrel', zh: '吵架', icon: '💢' },
+          { en: 'tease', zh: '取笑 / 戲弄', icon: '😜' },
+          { en: 'bully', zh: '欺凌', icon: '🚫' },
+          { en: 'laugh at', zh: '嘲笑', icon: '😆' },
+          { en: 'fight', zh: '打架', icon: '🥊' },
+          { en: 'lonely', zh: '孤單的', icon: '😔' },
+          { en: 'jealous', zh: '妒忌的', icon: '😒' },
+          { en: 'upset', zh: '難過的', icon: '😢' },
+          { en: 'cheerful', zh: '開朗的', icon: '😄' },
+          { en: 'friendly', zh: '友善的', icon: '😊' },
+          { en: 'loyal', zh: '忠誠的', icon: '🐶' },
+          { en: 'trustworthy', zh: '值得信賴的', icon: '🛡️' },
+          { en: 'recess', zh: '小息', icon: '🔔' }
+        ]
+      },
+      {
+        id: 'p5-u3-describing',
+        title: '5A • Describing People & Clothes',
+        zh: '人物外貌與衣著配飾',
+        icon: '🧥',
+        type: 'emoji',
+        gradient: 'from-sky-500 to-indigo-500',
+        lightBg: 'bg-sky-50',
+        border: 'border-sky-200',
+        badge: 'bg-sky-100 text-sky-700',
+        words: [
+          { en: 'curly hair', zh: '捲髮', icon: '👩‍🦱' },
+          { en: 'straight hair', zh: '直髮', icon: '👩' },
+          { en: 'ponytail', zh: '馬尾辮', icon: '👧' },
+          { en: 'beard', zh: '絡腮鬍', icon: '🧔' },
+          { en: 'moustache', zh: '小鬍子', icon: '👨' },
+          { en: 'glasses', zh: '眼鏡', icon: '👓' },
+          { en: 'sunglasses', zh: '太陽眼鏡', icon: '🕶️' },
+          { en: 'suit', zh: '西裝', icon: '🤵' },
+          { en: 'tie', zh: '領帶', icon: '👔' },
+          { en: 'blouse', zh: '女裝恤衫', icon: '👚' },
+          { en: 'vest', zh: '背心', icon: '🦺' },
+          { en: 'cardigan', zh: '開胸毛衣', icon: '🧥' },
+          { en: 'jeans', zh: '牛仔褲', icon: '👖' },
+          { en: 'backpack', zh: '背囊', icon: '🎒' },
+          { en: 'handbag', zh: '手袋', icon: '👜' },
+          { en: 'scarf', zh: '頸巾', icon: '🧣' },
+          { en: 'necklace', zh: '頸鏈', icon: '📿' },
+          { en: 'ring', zh: '戒指', icon: '💍' },
+          { en: 'watch', zh: '手錶', icon: '⌚' },
+          { en: 'umbrella', zh: '雨傘', icon: '☂️' },
+          { en: 'handsome', zh: '英俊的', icon: '😎' },
+          { en: 'elegant', zh: '優雅的', icon: '👗' },
+          { en: 'sporty', zh: '愛好運動的', icon: '👟' },
+          { en: 'neat', zh: '整潔的', icon: '✨' }
+        ]
+      },
+      {
+        id: 'p5-u4-police-mystery',
+        title: '5A/5B • Crime, Safety & Mysteries',
+        zh: '警探故事與安全意識',
+        icon: '🕵️',
+        type: 'emoji',
+        gradient: 'from-slate-600 to-indigo-700',
+        lightBg: 'bg-slate-50',
+        border: 'border-slate-300',
+        badge: 'bg-slate-200 text-slate-700',
+        words: [
+          { en: 'detective', zh: '偵探', icon: '🕵️' },
+          { en: 'police officer', zh: '警員', icon: '👮' },
+          { en: 'witness', zh: '目擊者', icon: '👁️' },
+          { en: 'thief', zh: '小偷', icon: '🥷' },
+          { en: 'robber', zh: '劫匪', icon: '🚨' },
+          { en: 'suspect', zh: '嫌疑犯', icon: '❓' },
+          { en: 'clue', zh: '線索', icon: '🧩' },
+          { en: 'fingerprint', zh: '指紋', icon: '🫆' },
+          { en: 'footprint', zh: '腳印', icon: '👣' },
+          { en: 'magnifying glass', zh: '放大鏡', icon: '🔍' },
+          { en: 'wallet', zh: '銀包 / 錢包', icon: '👛' },
+          { en: 'jewellery', zh: '珠寶首飾', icon: '💎' },
+          { en: 'alarm', zh: '警鐘 / 警報器', icon: '🚨' },
+          { en: 'arrest', zh: '拘捕', icon: '🚓' },
+          { en: 'investigate', zh: '調查', icon: '🔎' },
+          { en: 'chase', zh: '追捕', icon: '🏃' },
+          { en: 'escape', zh: '逃走', icon: '💨' },
+          { en: 'accident', zh: '意外事故', icon: '⚠️' },
+          { en: 'first aid', zh: '急救', icon: '🩹' },
+          { en: 'ambulance', zh: '救護車', icon: '🚑' },
+          { en: 'emergency', zh: '緊急情況', icon: '🆘' },
+          { en: 'rescue', zh: '救援', icon: '🛟' },
+          { en: 'safe', zh: '安全的', icon: '🛡️' },
+          { en: 'dangerous', zh: '危險的', icon: '⚡' }
+        ]
+      },
+      {
+        id: 'p5-u5-health',
+        title: '5B • Seeing the Doctor & Health',
+        zh: '看醫生與身體健康',
+        icon: '🩺',
+        type: 'emoji',
+        gradient: 'from-teal-500 to-cyan-600',
+        lightBg: 'bg-teal-50',
+        border: 'border-teal-200',
+        badge: 'bg-teal-100 text-teal-700',
+        words: [
+          { en: 'fever', zh: '發燒', icon: '🤒' },
+          { en: 'cough', zh: '咳嗽', icon: '😷' },
+          { en: 'sore throat', zh: '喉嚨痛', icon: '🧣' },
+          { en: 'runny nose', zh: '流鼻水', icon: '🤧' },
+          { en: 'headache', zh: '頭痛', icon: '🤕' },
+          { en: 'stomachache', zh: '肚痛 / 胃痛', icon: '😣' },
+          { en: 'toothache', zh: '牙痛', icon: '🦷' },
+          { en: 'dizzy', zh: '頭暈的', icon: '😵' },
+          { en: 'sneeze', zh: '打噴嚏', icon: '🤧' },
+          { en: 'flu', zh: '流行性感冒', icon: '🦠' },
+          { en: 'bruise', zh: '瘀傷', icon: '🩹' },
+          { en: 'sprain', zh: '扭傷', icon: '🦵' },
+          { en: 'stethoscope', zh: '聽診器', icon: '🩺' },
+          { en: 'thermometer', zh: '探熱針', icon: '🌡️' },
+          { en: 'medicine', zh: '藥物', icon: '💊' },
+          { en: 'cough syrup', zh: '咳藥水', icon: '🧴' },
+          { en: 'plaster', zh: '膠布', icon: '🩹' },
+          { en: 'injection', zh: '打針 / 注射', icon: '💉' },
+          { en: 'doctor', zh: '醫生', icon: '👨‍⚕️' },
+          { en: 'nurse', zh: '護士', icon: '👩‍⚕️' },
+          { en: 'patient', zh: '病人', icon: '🛌' },
+          { en: 'hospital', zh: '醫院', icon: '🏥' },
+          { en: 'rest', zh: '休息', icon: '😴' },
+          { en: 'recover', zh: '康復', icon: '💪' }
+        ]
+      },
+      {
+        id: 'p5-u6-stories-films',
+        title: '5B • Books, Films & Reviews',
+        zh: '圖書、電影與影評',
+        icon: '🎬',
+        type: 'emoji',
+        gradient: 'from-purple-500 to-fuchsia-600',
+        lightBg: 'bg-purple-50',
+        border: 'border-purple-200',
+        badge: 'bg-purple-100 text-purple-700',
+        words: [
+          { en: 'adventure', zh: '冒險故事', icon: '🗺️' },
+          { en: 'comedy', zh: '喜劇', icon: '😂' },
+          { en: 'fantasy', zh: '奇幻故事', icon: '🧙' },
+          { en: 'science fiction', zh: '科幻故事', icon: '🚀' },
+          { en: 'mystery', zh: '懸疑故事', icon: '🔍' },
+          { en: 'animation', zh: '動畫片', icon: '🎞️' },
+          { en: 'fairy tale', zh: '童話故事', icon: '🧚' },
+          { en: 'fable', zh: '寓言故事', icon: '🦊' },
+          { en: 'author', zh: '作者', icon: '✍️' },
+          { en: 'illustrator', zh: '插畫師', icon: '🎨' },
+          { en: 'director', zh: '導演', icon: '🎬' },
+          { en: 'actor', zh: '演員', icon: '🎭' },
+          { en: 'character', zh: '角色', icon: '🧑' },
+          { en: 'hero', zh: '英雄 / 主角', icon: '🦸' },
+          { en: 'villain', zh: '反派角色', icon: '🦹' },
+          { en: 'plot', zh: '情節', icon: '📖' },
+          { en: 'chapter', zh: '章節', icon: '📑' },
+          { en: 'review', zh: '評論 / 書評', icon: '⭐' },
+          { en: 'exciting', zh: '刺激的', icon: '🤩' },
+          { en: 'hilarious', zh: '爆笑的', icon: '🤣' },
+          { en: 'touching', zh: '感人的', icon: '🥹' },
+          { en: 'frightening', zh: '可怕的', icon: '😱' },
+          { en: 'thrilling', zh: '扣人心弦的', icon: '🎢' },
+          { en: 'favourite', zh: '最喜愛的', icon: '❤️' }
+        ]
+      }
+    ];
+
+    /* P.5 Additional Longman Elect 2nd Ed. (5A–5B) Units (+168 words → 312 total) */
+    P5_THEMES.push(
+      {
+        id: 'p5-u7-travel',
+        title: '5A • Travelling & Packing',
+        zh: '旅遊規劃與收拾行李',
+        icon: '🧳',
+        type: 'emoji',
+        gradient: 'from-sky-500 to-blue-600',
+        lightBg: 'bg-sky-50',
+        border: 'border-sky-200',
+        badge: 'bg-sky-100 text-sky-700',
+        words: parseWords(`
+          suitcase | 行李箱 | 🧳
+          passport | 護照 | 🛂
+          boarding pass | 登機證 | 🎫
+          flight | 航班 | ✈️
+          departure | 出發 / 離境 | 🛫
+          arrival | 抵達 | 🛬
+          baggage claim | 行李認領處 | 🛄
+          customs | 海關 | 🛃
+          check-in | 辦理登機手續 | 🛎️
+          gate | 登機閘口 | 🚪
+          itinerary | 行程表 | 📋
+          accommodation | 住宿 | 🏨
+          reservation | 預訂 | 📅
+          currency | 貨幣 | 💱
+          exchange rate | 匯率 | 💵
+          souvenir | 手信 / 紀念品 | 🎁
+          camera | 相機 | 📷
+          adaptor | 轉換插頭 | 🔌
+          toiletries | 洗漱用品 | 🧴
+          pack | 收拾行李 | 🎒
+          abroad | 外國 / 海外 | 🌍
+          local | 當地的 | 📍
+          destination | 目的地 | 🗺️
+          delay | 延誤 | ⏱️
+        `)
+      },
+      {
+        id: 'p5-u8-be-safe',
+        title: '5A • Home & Road Safety',
+        zh: '家居與道路安全',
+        icon: '⛑️',
+        type: 'emoji',
+        gradient: 'from-amber-500 to-red-500',
+        lightBg: 'bg-amber-50',
+        border: 'border-amber-200',
+        badge: 'bg-amber-100 text-amber-800',
+        words: parseWords(`
+          socket | 電源插座 | 🔌
+          electric shock | 觸電 | ⚡
+          matches | 火柴 | 🧨
+          lighter | 打火機 | 🔥
+          smoke detector | 煙霧感應器 | 🚨
+          fire extinguisher | 滅火筒 | 🧯
+          scald | 燙傷 | ♨️
+          burn | 燒傷 | 🔥
+          slip | 滑倒 | ⚠️
+          trip | 絆倒 | 🦶
+          choke | 鯁喉 | 😷
+          poisonous | 有毒的 | ☠️
+          sharp | 鋒利的 | 🔪
+          helmet | 頭盔 | ⛑️
+          knee pad | 護膝 | 🛼
+          pedestrian | 行人 | 🚶
+          cyclist | 踏單車者 | 🚴
+          subway | 行人隧道 | 🚇
+          railing | 欄杆 | 🚧
+          seatbelt | 安全帶 | 🚗
+          jaywalk | 亂過馬路 | 🚫
+          cautious | 謹慎的 | 👀
+          careless | 粗心的 | 🤦
+          prevent | 預防 | 🛡️
+        `)
+      },
+      {
+        id: 'p5-u9-inventions',
+        title: '5A • Amazing Inventions & Science',
+        zh: '偉大發明與科技',
+        icon: '💡',
+        type: 'emoji',
+        gradient: 'from-indigo-500 to-purple-600',
+        lightBg: 'bg-indigo-50',
+        border: 'border-indigo-200',
+        badge: 'bg-indigo-100 text-indigo-700',
+        words: parseWords(`
+          inventor | 發明家 | 🧑‍🔬
+          invention | 發明 | 💡
+          light bulb | 電燈泡 | 💡
+          compass | 指南針 | 🧭
+          printing press | 印刷機 | 📰
+          papermaking | 造紙術 | 📜
+          steam engine | 蒸汽機 | 🚂
+          aeroplane | 飛機 | ✈️
+          telephone | 電話 | ☎️
+          internet | 互聯網 | 🌐
+          smartphone | 智能手機 | 📱
+          robot | 機械人 | 🤖
+          satellite | 人造衛星 | 🛰️
+          battery | 電池 | 🔋
+          microscope | 顯微鏡 | 🔬
+          telescope | 望遠鏡 | 🔭
+          experiment | 實驗 | 🧪
+          discover | 發現 | 🔍
+          design | 設計 | 📐
+          machine | 機器 | ⚙️
+          electricity | 電力 | ⚡
+          gadget | 小裝置 | 📟
+          useful | 有用的 | 👍
+          brilliant | 傑出的 | ✨
+        `)
+      },
+      {
+        id: 'p5-u10-space',
+        title: '5B • Exploring Outer Space',
+        zh: '探索宇宙與太空',
+        icon: '🪐',
+        type: 'emoji',
+        gradient: 'from-slate-700 to-indigo-700',
+        lightBg: 'bg-slate-50',
+        border: 'border-slate-300',
+        badge: 'bg-slate-200 text-slate-700',
+        words: parseWords(`
+          universe | 宇宙 | 🌌
+          galaxy | 星系 | 🌠
+          solar system | 太陽系 | ☀️
+          planet | 行星 | 🪐
+          Mercury | 水星 | ⚫
+          Venus | 金星 | 🟡
+          Earth | 地球 | 🌍
+          Mars | 火星 | 🔴
+          Jupiter | 木星 | 🟠
+          Saturn | 土星 | 🪐
+          comet | 彗星 | ☄️
+          meteor | 流星 | 🌠
+          asteroid | 小行星 | 🪨
+          moon | 月球 | 🌙
+          crater | 隕石坑 | 🕳️
+          orbit | 軌道 | 🔄
+          gravity | 重力 | ⬇️
+          spaceship | 太空船 | 🚀
+          space station | 太空站 | 🛰️
+          spacesuit | 太空衣 | 🧑‍🚀
+          launch | 發射 | 🚀
+          explore | 探索 | 🔭
+          oxygen | 氧氣 | 💨
+          alien | 外星人 | 👽
+        `)
+      },
+      {
+        id: 'p5-u11-animals-wild',
+        title: '5B • Amazing Wild Animals',
+        zh: '奇妙野生動物',
+        icon: '🦁',
+        type: 'emoji',
+        gradient: 'from-emerald-500 to-teal-600',
+        lightBg: 'bg-emerald-50',
+        border: 'border-emerald-200',
+        badge: 'bg-emerald-100 text-emerald-700',
+        words: parseWords(`
+          cheetah | 獵豹 | 🐆
+          leopard | 花豹 | 🐆
+          rhino | 犀牛 | 🦏
+          hippo | 河馬 | 🦛
+          camel | 駱駝 | 🐪
+          wolf | 狼 | 🐺
+          fox | 狐狸 | 🦊
+          polar bear | 北極熊 | 🐻‍❄️
+          penguin | 企鵝 | 🐧
+          eagle | 鷹 | 🦅
+          owl | 貓頭鷹 | 🦉
+          peacock | 孔雀 | 🦚
+          flamingo | 紅鶴 | 🦩
+          bat | 蝙蝠 | 🦇
+          chameleon | 變色龍 | 🦎
+          gorilla | 大猩猩 | 🦍
+          mammal | 哺乳類動物 | 🐘
+          reptile | 爬行類動物 | 🐊
+          amphibian | 兩棲動物 | 🐸
+          predator | 捕獵者 | 🦁
+          prey | 獵物 | 🦌
+          camouflage | 保護色 / 偽裝 | 🍃
+          hibernate | 冬眠 | 🐻
+          fierce | 兇猛的 | 🐯
+        `)
+      },
+      {
+        id: 'p5-u12-money',
+        title: '5B • Smart Spending & Saving',
+        zh: '理財、儲蓄與消費',
+        icon: '💰',
+        type: 'emoji',
+        gradient: 'from-yellow-500 to-amber-600',
+        lightBg: 'bg-yellow-50',
+        border: 'border-yellow-200',
+        badge: 'bg-yellow-100 text-yellow-800',
+        words: parseWords(`
+          budget | 預算 | 📊
+          savings | 儲蓄 | 🏦
+          allowance | 零用錢 | 💵
+          bank account | 銀行戶口 | 💳
+          deposit | 存款 | 📥
+          withdraw | 提款 | 📤
+          afford | 負擔得起 | 👍
+          waste | 浪費 | 🗑️
+          value | 價值 | 💎
+          quality | 質素 | ⭐
+          brand | 品牌 | 🏷️
+          advertisement | 廣告 | 📺
+          compare | 比較 | ⚖️
+          need | 需要 | ✅
+          want | 想要 | 💭
+          borrow | 借入 | 🤝
+          lend | 借出 | 🤲
+          owe | 欠款 | 📝
+          earn | 賺取 | 💰
+          salary | 薪金 | 💼
+          profit | 利潤 | 📈
+          thrifty | 節儉的 | 🐷
+          wise | 明智的 | 🧠
+          donate | 捐款 | ❤️
+        `)
+      },
+      {
+        id: 'p5-u13-feelings-adv',
+        title: '5B • Expressing Opinions & Feelings',
+        zh: '表達意見與深層感受',
+        icon: '💭',
+        type: 'emoji',
+        gradient: 'from-pink-500 to-rose-600',
+        lightBg: 'bg-pink-50',
+        border: 'border-pink-200',
+        badge: 'bg-pink-100 text-pink-700',
+        words: parseWords(`
+          embarrassed | 尷尬的 | 😳
+          ashamed | 羞愧的 | 😓
+          guilty | 內疚的 | 😔
+          anxious | 焦慮的 | 😰
+          frustrated | 沮喪的 | 😤
+          furious | 暴怒的 | 🤬
+          delighted | 高興的 | 😄
+          thrilled | 非常興奮的 | 🤩
+          relieved | 鬆一口氣的 | 😮‍💨
+          curious | 好奇的 | 🤔
+          amazed | 驚奇的 | 😲
+          terrified | 極度恐懼的 | 😱
+          exhausted | 筋疲力盡的 | 😫
+          satisfied | 滿意的 | 😌
+          agree | 同意 | 👍
+          disagree | 不同意 | 👎
+          suggest | 建議 | 💡
+          persuade | 說服 | 🗣️
+          explain | 解釋 | 📖
+          complain | 投訴 / 抱怨 | 🗯️
+          praise | 讚揚 | 👏
+          opinion | 意見 | 💬
+          reason | 原因 | ❓
+          decision | 決定 | ✅
+        `)
+      }
+    );
+
+    /* =========================================================================
+       1F. P.6 VOCABULARY DATA — PRIMARY LONGMAN ELECT (2ND EDITION, 6A–6B)
+       6 Curriculum Units × 24 Words = 144 Words
+       ========================================================================= */
+    const P6_THEMES = [
+      {
+        id: 'p6-u1-jobs',
+        title: '6A • Dream Jobs & Careers',
+        zh: '夢想職業與人生志向',
+        icon: '👩‍🚀',
+        type: 'emoji',
+        gradient: 'from-indigo-500 to-blue-600',
+        lightBg: 'bg-indigo-50',
+        border: 'border-indigo-200',
+        badge: 'bg-indigo-100 text-indigo-700',
+        words: [
+          { en: 'architect', zh: '建築師', icon: '📐' },
+          { en: 'engineer', zh: '工程師', icon: '👷' },
+          { en: 'vet', zh: '獸醫', icon: '🐾' },
+          { en: 'pilot', zh: '機師', icon: '🧑‍✈️' },
+          { en: 'astronaut', zh: '太空人', icon: '👩‍🚀' },
+          { en: 'lawyer', zh: '律師', icon: '⚖️' },
+          { en: 'journalist', zh: '記者', icon: '🎙️' },
+          { en: 'chef', zh: '廚師', icon: '👨‍🍳' },
+          { en: 'fashion designer', zh: '時裝設計師', icon: '👗' },
+          { en: 'scientist', zh: '科學家', icon: '👩‍🔬' },
+          { en: 'programmer', zh: '程式設計師', icon: '💻' },
+          { en: 'firefighter', zh: '消防員', icon: '🧑‍🚒' },
+          { en: 'musician', zh: '音樂家', icon: '🎼' },
+          { en: 'pianist', zh: '鋼琴家', icon: '🎹' },
+          { en: 'artist', zh: '藝術家', icon: '🎨' },
+          { en: 'photographer', zh: '攝影師', icon: '📸' },
+          { en: 'tour guide', zh: '導遊', icon: '🚩' },
+          { en: 'athlete', zh: '運動員', icon: '🏅' },
+          { en: 'creative', zh: '有創意的', icon: '💡' },
+          { en: 'confident', zh: '有自信的', icon: '😎' },
+          { en: 'outgoing', zh: '外向的', icon: '🗣️' },
+          { en: 'hardworking', zh: '勤奮的', icon: '📚' },
+          { en: 'ambitious', zh: '有抱負的', icon: '🚀' },
+          { en: 'skillful', zh: '熟練的', icon: '🛠️' }
+        ]
+      },
+      {
+        id: 'p6-u2-charity',
+        title: '6A • Helping Others & Charity',
+        zh: '慈善工作與關愛社群',
+        icon: '❤️',
+        type: 'emoji',
+        gradient: 'from-rose-500 to-red-600',
+        lightBg: 'bg-rose-50',
+        border: 'border-rose-200',
+        badge: 'bg-rose-100 text-rose-700',
+        words: [
+          { en: 'charity', zh: '慈善機構', icon: '❤️' },
+          { en: 'donate', zh: '捐贈', icon: '🤲' },
+          { en: 'fundraise', zh: '籌款', icon: '💰' },
+          { en: 'volunteer', zh: '義工 / 自願服務', icon: '🙋' },
+          { en: 'sponsor', zh: '贊助', icon: '🤝' },
+          { en: 'shelter', zh: '庇護所', icon: '🏠' },
+          { en: 'refugee', zh: '難民', icon: '⛺' },
+          { en: 'poverty', zh: '貧窮', icon: '📉' },
+          { en: 'famine', zh: '饑荒', icon: '🥣' },
+          { en: 'drought', zh: '旱災', icon: '🏜️' },
+          { en: 'flood', zh: '水災', icon: '🌊' },
+          { en: 'earthquake', zh: '地震', icon: '🌋' },
+          { en: 'clean water', zh: '潔淨食水', icon: '💧' },
+          { en: 'food bank', zh: '食物銀行', icon: '📦' },
+          { en: 'flag day', zh: '賣旗日', icon: '🚩' },
+          { en: 'walkathon', zh: '步行籌款', icon: '🚶' },
+          { en: 'second-hand', zh: '二手的', icon: '♻️' },
+          { en: 'generous', zh: '慷慨的', icon: '🎁' },
+          { en: 'sympathetic', zh: '有同情心的', icon: '🥺' },
+          { en: 'grateful', zh: '感恩的', icon: '🙏' },
+          { en: 'community', zh: '社區', icon: '🏘️' },
+          { en: 'elderly', zh: '長者', icon: '👴' },
+          { en: 'equality', zh: '平等', icon: '⚖️' },
+          { en: 'hope', zh: '希望', icon: '🌟' }
+        ]
+      },
+      {
+        id: 'p6-u3-festivals',
+        title: '6B • Festivals Around the World',
+        zh: '世界各地的節日',
+        icon: '🏮',
+        type: 'emoji',
+        gradient: 'from-red-500 to-amber-500',
+        lightBg: 'bg-red-50',
+        border: 'border-red-200',
+        badge: 'bg-red-100 text-red-700',
+        words: [
+          { en: 'Lunar New Year', zh: '農曆新年', icon: '🧧' },
+          { en: 'Mid-Autumn Festival', zh: '中秋節', icon: '🥮' },
+          { en: 'Dragon Boat Festival', zh: '端午節', icon: '🚣' },
+          { en: 'Christmas', zh: '聖誕節', icon: '🎄' },
+          { en: 'Easter', zh: '復活節', icon: '🥚' },
+          { en: 'Halloween', zh: '萬聖節', icon: '🎃' },
+          { en: 'Thanksgiving', zh: '感恩節', icon: '🦃' },
+          { en: 'Diwali', zh: '排燈節', icon: '🪔' },
+          { en: 'Carnival', zh: '嘉年華會', icon: '🎭' },
+          { en: 'mooncake', zh: '月餅', icon: '🥮' },
+          { en: 'red packet', zh: '利是 / 紅包', icon: '🧧' },
+          { en: 'dragon dance', zh: '舞龍', icon: '🐉' },
+          { en: 'fireworks', zh: '煙花', icon: '🎆' },
+          { en: 'parade', zh: '巡遊', icon: '🎊' },
+          { en: 'costume', zh: '節日服飾', icon: '👘' },
+          { en: 'feast', zh: '盛宴', icon: '🍽️' },
+          { en: 'lantern', zh: '燈籠', icon: '🏮' },
+          { en: 'blessing', zh: '祝福', icon: '🙏' },
+          { en: 'celebrate', zh: '慶祝', icon: '🎉' },
+          { en: 'reunion', zh: '團聚', icon: '👨‍👩‍👧‍👦' },
+          { en: 'heritage', zh: '文化遺產', icon: '🏛️' },
+          { en: 'tradition', zh: '傳統習俗', icon: '📜' },
+          { en: 'ceremony', zh: '儀式 / 典禮', icon: '🔔' },
+          { en: 'atmosphere', zh: '氣氛', icon: '✨' }
+        ]
+      },
+      {
+        id: 'p6-u4-earth',
+        title: '6B • Saving Our Earth',
+        zh: '保護地球與可持續發展',
+        icon: '🌍',
+        type: 'emoji',
+        gradient: 'from-emerald-500 to-green-600',
+        lightBg: 'bg-emerald-50',
+        border: 'border-emerald-200',
+        badge: 'bg-emerald-100 text-emerald-700',
+        words: [
+          { en: 'global warming', zh: '全球暖化', icon: '🌡️' },
+          { en: 'climate change', zh: '氣候變化', icon: '🌍' },
+          { en: 'landfill', zh: '堆填區', icon: '🗑️' },
+          { en: 'pollution', zh: '污染', icon: '🏭' },
+          { en: 'deforestation', zh: '濫伐林木', icon: '🪓' },
+          { en: 'endangered', zh: '瀕臨絕種的', icon: '🐼' },
+          { en: 'extinct', zh: '滅絕的', icon: '🦕' },
+          { en: 'solar panel', zh: '太陽能板', icon: '☀️' },
+          { en: 'wind turbine', zh: '風力發電機', icon: '🌬️' },
+          { en: 'renewable', zh: '可再生的', icon: '🔄' },
+          { en: 'recycle', zh: '循環再造', icon: '♻️' },
+          { en: 'compost', zh: '堆肥', icon: '🪴' },
+          { en: 'eco-friendly', zh: '環保的', icon: '🌿' },
+          { en: 'biodegradable', zh: '可生物降解的', icon: '🍃' },
+          { en: 'carbon footprint', zh: '碳足跡', icon: '👣' },
+          { en: 'conserve', zh: '保育 / 節約', icon: '🛡️' },
+          { en: 'coral reef', zh: '珊瑚礁', icon: '🪸' },
+          { en: 'glacier', zh: '冰川', icon: '🧊' },
+          { en: 'rainforest', zh: '熱帶雨林', icon: '🌴' },
+          { en: 'sustainable', zh: '可持續的', icon: '💚' },
+          { en: 'energy-saving', zh: '節能的', icon: '💡' },
+          { en: 'plastic waste', zh: '塑膠廢料', icon: '🧴' },
+          { en: 'public transport', zh: '公共交通', icon: '🚌' },
+          { en: 'protect', zh: '保護', icon: '🌏' }
+        ]
+      },
+      {
+        id: 'p6-u5-nature-power',
+        title: '6B • The Power of Nature',
+        zh: '大自然的力量與奇觀',
+        icon: '🌋',
+        type: 'emoji',
+        gradient: 'from-cyan-500 to-blue-600',
+        lightBg: 'bg-cyan-50',
+        border: 'border-cyan-200',
+        badge: 'bg-cyan-100 text-cyan-700',
+        words: [
+          { en: 'typhoon', zh: '颱風', icon: '🌀' },
+          { en: 'hurricane', zh: '颶風', icon: '🌪️' },
+          { en: 'tornado', zh: '龍捲風', icon: '🌪️' },
+          { en: 'tsunami', zh: '海嘯', icon: '🌊' },
+          { en: 'volcano', zh: '火山', icon: '🌋' },
+          { en: 'eruption', zh: '火山爆發', icon: '💥' },
+          { en: 'lava', zh: '熔岩', icon: '🔥' },
+          { en: 'landslide', zh: '山泥傾瀉', icon: '⛰️' },
+          { en: 'lightning', zh: '閃電', icon: '⚡' },
+          { en: 'thunder', zh: '雷聲', icon: '⛈️' },
+          { en: 'blizzard', zh: '暴風雪', icon: '❄️' },
+          { en: 'heatwave', zh: '熱浪', icon: '🥵' },
+          { en: 'aurora', zh: '極光', icon: '🌌' },
+          { en: 'waterfall', zh: '瀑布', icon: '💦' },
+          { en: 'canyon', zh: '峽谷', icon: '🏜️' },
+          { en: 'desert', zh: '沙漠', icon: '🐪' },
+          { en: 'warning signal', zh: '警告訊號', icon: '⚠️' },
+          { en: 'evacuate', zh: '疏散', icon: '🏃' },
+          { en: 'survive', zh: '倖存', icon: '🛟' },
+          { en: 'forecast', zh: '天氣預報', icon: '📡' },
+          { en: 'temperature', zh: '溫度', icon: '🌡️' },
+          { en: 'humidity', zh: '濕度', icon: '💧' },
+          { en: 'powerful', zh: '強大的', icon: '💪' },
+          { en: 'breathtaking', zh: '令人驚嘆的', icon: '✨' }
+        ]
+      },
+      {
+        id: 'p6-u6-graduation',
+        title: '6B • Memories & Secondary School',
+        zh: '畢業回憶與升中展望',
+        icon: '🎓',
+        type: 'emoji',
+        gradient: 'from-slate-600 to-indigo-600',
+        lightBg: 'bg-indigo-50',
+        border: 'border-indigo-200',
+        badge: 'bg-indigo-100 text-indigo-700',
+        words: [
+          { en: 'graduation', zh: '畢業典禮', icon: '🎓' },
+          { en: 'certificate', zh: '證書', icon: '📜' },
+          { en: 'yearbook', zh: '畢業紀念冊', icon: '📘' },
+          { en: 'autograph', zh: '親筆簽名', icon: '✍️' },
+          { en: 'farewell', zh: '告別 / 歡送', icon: '👋' },
+          { en: 'speech', zh: '演講', icon: '🎤' },
+          { en: 'memory', zh: '回憶', icon: '💭' },
+          { en: 'milestone', zh: '里程碑', icon: '🚩' },
+          { en: 'achievement', zh: '成就', icon: '🏆' },
+          { en: 'scholarship', zh: '獎學金', icon: '🏅' },
+          { en: 'secondary school', zh: '中學', icon: '🏫' },
+          { en: 'campus', zh: '校園', icon: '🌳' },
+          { en: 'laboratory', zh: '實驗室', icon: '🧪' },
+          { en: 'timetable', zh: '時間表', icon: '📅' },
+          { en: 'uniform', zh: '校服', icon: '👔' },
+          { en: 'prefect', zh: '風紀生', icon: '🎖️' },
+          { en: 'monitor', zh: '班長', icon: '📋' },
+          { en: 'club', zh: '學會 / 社團', icon: '🎭' },
+          { en: 'leadership', zh: '領導才能', icon: '🧭' },
+          { en: 'independent', zh: '獨立的', icon: '🦅' },
+          { en: 'determined', zh: '有決心的', icon: '💪' },
+          { en: 'grateful', zh: '心存感激的', icon: '🙏' },
+          { en: 'proud', zh: '引以為傲的', icon: '😌' },
+          { en: 'unforgettable', zh: '畢生難忘的', icon: '✨' }
+        ]
+      }
+    ];
+
+    /* P.6 Additional Longman Elect 2nd Ed. (6A–6B) Units (+168 words → 312 total) */
+    P6_THEMES.push(
+      {
+        id: 'p6-u7-media',
+        title: '6A • News, Media & Communication',
+        zh: '新聞、媒體與通訊',
+        icon: '📰',
+        type: 'emoji',
+        gradient: 'from-blue-600 to-indigo-600',
+        lightBg: 'bg-blue-50',
+        border: 'border-blue-200',
+        badge: 'bg-blue-100 text-blue-700',
+        words: parseWords(`
+          newspaper | 報紙 | 📰
+          headline | 頭條新聞 | 🗞️
+          article | 文章 / 報道 | 📄
+          reporter | 記者 | 🎙️
+          interview | 訪問 | 🎤
+          broadcast | 廣播 | 📡
+          channel | 頻道 | 📺
+          podcast | 播客 | 🎧
+          social media | 社交媒體 | 📱
+          blog | 網誌 | 💻
+          comment | 留言 / 評論 | 💬
+          subscribe | 訂閱 | 🔔
+          viral | 爆紅的 | 🔥
+          fake news | 假新聞 | 🚫
+          fact-check | 事實查核 | ✅
+          privacy | 私隱 | 🔐
+          cyberbullying | 網絡欺凌 | 🛡️
+          digital | 數碼的 | 💾
+          reliable | 可靠的 | 🤝
+          informative | 資訊豐富的 | 📚
+          publish | 出版 / 發布 | 📤
+          editor | 編輯 | ✍️
+          source | 消息來源 | 🔍
+          audience | 受眾 / 觀眾 | 👥
+        `)
+      },
+      {
+        id: 'p6-u8-sports-olympics',
+        title: '6A • Sportsmanship & Olympics',
+        zh: '體育精神與奧運項目',
+        icon: '🏅',
+        type: 'emoji',
+        gradient: 'from-amber-500 to-orange-600',
+        lightBg: 'bg-amber-50',
+        border: 'border-amber-200',
+        badge: 'bg-amber-100 text-amber-800',
+        words: parseWords(`
+          Olympics | 奧林匹克運動會 | 🏅
+          fencing | 劍擊 | 🤺
+          gymnastics | 體操 | 🤸
+          diving | 跳水 | 🏊
+          athletics | 田徑 | 🏃
+          marathon | 馬拉松 | 🏁
+          hurdles | 跨欄 | 🏃
+          relay race | 接力賽 | 🏃
+          high jump | 跳高 | ⬆️
+          long jump | 跳遠 | ➡️
+          rowing | 賽艇 | 🚣
+          sailing | 帆船運動 | ⛵
+          martial arts | 武術 | 🥋
+          champion | 冠軍 | 🏆
+          gold medal | 金牌 | 🥇
+          stadium | 體育場 | 🏟️
+          referee | 裁判 | 📣
+          coach | 教練 | 📋
+          spectator | 觀眾 | 👏
+          record | 紀錄 | ⏱️
+          training | 訓練 | 💪
+          stamina | 耐力 | 🔋
+          sportsmanship | 體育精神 | 🤝
+          persevere | 堅持不懈 | 🌟
+        `)
+      },
+      {
+        id: 'p6-u9-history',
+        title: '6A • Ancient History & Civilizations',
+        zh: '古代歷史與文明',
+        icon: '🏺',
+        type: 'emoji',
+        gradient: 'from-yellow-600 to-amber-700',
+        lightBg: 'bg-amber-50',
+        border: 'border-amber-200',
+        badge: 'bg-amber-100 text-amber-800',
+        words: parseWords(`
+          civilization | 文明 | 🏛️
+          dynasty | 朝代 | 👑
+          emperor | 皇帝 | 👑
+          pharaoh | 法老王 | 🇪🇬
+          pyramid | 金字塔 | 🔺
+          mummy | 木乃伊 | 🧻
+          Great Wall | 萬里長城 | 🧱
+          Terracotta Army | 兵馬俑 | 🗿
+          Silk Road | 絲綢之路 | 🐪
+          archaeologist | 考古學家 | 🔍
+          fossil | 化石 | 🦴
+          artefact | 文物 | 🏺
+          ruins | 遺跡 | 🏛️
+          monument | 紀念碑 | 🗽
+          statue | 雕像 | 🗿
+          scroll | 卷軸 | 📜
+          hieroglyphs | 象形文字 | ✍️
+          bronze | 青銅 | 🥉
+          pottery | 陶器 | 🏺
+          warrior | 戰士 | 🛡️
+          century | 世紀 | 📅
+          ancient | 古代的 | ⏳
+          historical | 歷史的 | 📖
+          preserve | 保存 | 🛡️
+        `)
+      },
+      {
+        id: 'p6-u10-arts',
+        title: '6B • Performing Arts & Literature',
+        zh: '表演藝術與文學',
+        icon: '🎭',
+        type: 'emoji',
+        gradient: 'from-purple-500 to-fuchsia-600',
+        lightBg: 'bg-purple-50',
+        border: 'border-purple-200',
+        badge: 'bg-purple-100 text-purple-700',
+        words: parseWords(`
+          theatre | 劇院 | 🎭
+          musical | 音樂劇 | 🎶
+          ballet | 芭蕾舞 | 🩰
+          Cantonese opera | 粵劇 | 🏮
+          symphony | 交響樂 | 🎻
+          conductor | 指揮家 | 🎼
+          rehearsal | 排練 | 🎬
+          script | 劇本 | 📜
+          dialogue | 對白 | 💬
+          scenery | 佈景 | 🖼️
+          spotlight | 聚光燈 | 💡
+          curtain call | 謝幕 | 👏
+          applause | 掌聲 | 👏
+          novel | 小說 | 📖
+          biography | 傳記 | 📘
+          poetry | 詩歌 | ✍️
+          rhyme | 押韻 | 🎵
+          metaphor | 隱喻 | ✨
+          mythology | 神話 | 🐉
+          legend | 傳說 | 🏰
+          masterpiece | 傑作 | 🖼️
+          gallery | 畫廊 | 🏛️
+          exhibit | 展品 | 🏺
+          inspire | 啟發 | 💡
+        `)
+      },
+      {
+        id: 'p6-u11-tech-future',
+        title: '6B • Future Technology & AI',
+        zh: '未來科技與人工智能',
+        icon: '🤖',
+        type: 'emoji',
+        gradient: 'from-cyan-500 to-indigo-600',
+        lightBg: 'bg-cyan-50',
+        border: 'border-cyan-200',
+        badge: 'bg-cyan-100 text-cyan-700',
+        words: parseWords(`
+          artificial intelligence | 人工智能 | 🤖
+          coding | 編程 | 💻
+          algorithm | 演算法 | 🧮
+          robotics | 機械人技術 | 🦾
+          drone | 無人機 | 🚁
+          virtual reality | 虛擬實境 | 🥽
+          3D printing | 立體打印 | 🖨️
+          smart home | 智能家居 | 🏠
+          driverless car | 無人駕駛汽車 | 🚗
+          microchip | 微晶片 | 💾
+          database | 資料庫 | 🗄️
+          software | 軟件 | 📱
+          hardware | 硬件 | 🖥️
+          cybersecurity | 網絡安全 | 🛡️
+          biotechnology | 生物科技 | 🧬
+          innovation | 創新 | 💡
+          futuristic | 未來感的 | 🚀
+          automated | 自動化的 | ⚙️
+          efficient | 高效率的 | ⚡
+          wireless | 無線的 | 📡
+          hologram | 全息影像 | ✨
+          nanotechnology | 納米科技 | 🔬
+          breakthrough | 突破 | 🏆
+          transform | 改變 / 轉型 | 🔄
+        `)
+      },
+      {
+        id: 'p6-u12-health-mind',
+        title: '6B • Wellbeing & Managing Stress',
+        zh: '身心健康與情緒管理',
+        icon: '🧘',
+        type: 'emoji',
+        gradient: 'from-teal-500 to-emerald-600',
+        lightBg: 'bg-teal-50',
+        border: 'border-teal-200',
+        badge: 'bg-teal-100 text-teal-700',
+        words: parseWords(`
+          wellbeing | 身心健康 | 💚
+          stress | 壓力 | 😣
+          pressure | 逼迫 / 壓力 | ⚖️
+          relax | 放鬆 | 😌
+          breathe deeply | 深呼吸 | 🌬️
+          meditate | 冥想 / 靜觀 | 🧘
+          mindfulness | 正念 | 🌿
+          optimistic | 樂觀的 | ☀️
+          pessimistic | 悲觀的 | 🌧️
+          resilient | 有抗逆力的 | 💪
+          self-esteem | 自尊心 | 🌟
+          balance | 平衡 | ⚖️
+          nutrition | 營養 | 🥗
+          hydration | 補充水分 | 💧
+          posture | 姿勢 | 🧍
+          screen time | 屏幕時間 | 📱
+          addiction | 上癮 | 🚫
+          counselor | 輔導員 | 🤝
+          empathy | 同理心 | ❤️
+          gratitude | 感恩 | 🙏
+          journal | 日誌 | 📔
+          hobby | 興趣 | 🎨
+          refresh | 提神 / 恢復活力 | ✨
+          peaceful | 平靜的 | 🕊️
+        `)
+      },
+      {
+        id: 'p6-u13-connectives',
+        title: '6B • Academic Verbs & Expressions',
+        zh: '升中必備進階動詞與詞組',
+        icon: '📚',
+        type: 'emoji',
+        gradient: 'from-violet-500 to-purple-600',
+        lightBg: 'bg-violet-50',
+        border: 'border-violet-200',
+        badge: 'bg-violet-100 text-violet-700',
+        words: parseWords(`
+          analyse | 分析 | 🔍
+          compare | 比較 | ⚖️
+          contrast | 對比 | ↔️
+          conclude | 總結 | 📝
+          summarize | 概括 | 📋
+          evaluate | 評估 | ⭐
+          demonstrate | 示範 / 證明 | 👩‍🏫
+          illustrate | 說明 / 圖解 | 🎨
+          investigate | 調查研究 | 🔬
+          participate | 參與 | 🙋
+          contribute | 貢獻 | 🤝
+          communicate | 溝通 | 💬
+          collaborate | 協作 | 🧩
+          organize | 組織 / 籌辦 | 📅
+          recommend | 推薦 | 👍
+          appreciate | 欣賞 / 感激 | 🙏
+          accomplish | 完成 / 達成 | 🏆
+          overcome | 克服 | 💪
+          therefore | 因此 | ➡️
+          however | 然而 | 🔄
+          moreover | 此外 | ➕
+          although | 雖然 | 🔀
+          meanwhile | 與此同時 | ⏱️
+          eventually | 最終 | 🏁
+        `)
+      }
+    );
+
+    /* Lookup map connecting each unlocked level to its themes */
+    const LEVEL_THEMES = {
+      P1: P1_THEMES,
+      P2: P2_THEMES,
+      P3: P3_THEMES,
+      P4: P4_THEMES,
+      P5: P5_THEMES,
+      P6: P6_THEMES
+    };
+
+    /* Levels metadata for Homepage */
+    const LEVELS = [
+      { id: 'P1', name: 'P.1', zh: '小一', unlocked: true, icon: '🌱', color: 'from-emerald-400 to-teal-500', border: 'border-emerald-200 hover:border-emerald-400', badgeBg: 'bg-emerald-100 text-emerald-700', blob: 'bg-emerald-100/70', zhColor: 'text-emerald-600', btn: 'from-emerald-500 to-teal-500', desc: 'Beginner Foundations (16 Themes)' },
+      { id: 'P2', name: 'P.2', zh: '小二', unlocked: true, icon: '🌻', color: 'from-amber-400 to-orange-500', border: 'border-amber-200 hover:border-amber-400', badgeBg: 'bg-amber-100 text-amber-800', blob: 'bg-amber-100/70', zhColor: 'text-amber-600', btn: 'from-amber-500 to-orange-500', desc: 'Space Town HK • 13 Units' },
+      { id: 'P3', name: 'P.3', zh: '小三', unlocked: true, icon: '🦋', color: 'from-sky-400 to-indigo-500', border: 'border-sky-200 hover:border-sky-400', badgeBg: 'bg-sky-100 text-sky-700', blob: 'bg-sky-100/70', zhColor: 'text-sky-600', btn: 'from-sky-500 to-indigo-500', desc: 'Space Town HK • 13 Units' },
+      { id: 'P4', name: 'P.4', zh: '小四', unlocked: true, icon: '🚀', color: 'from-violet-400 to-purple-500', border: 'border-violet-200 hover:border-violet-400', badgeBg: 'bg-violet-100 text-violet-700', blob: 'bg-violet-100/70', zhColor: 'text-violet-600', btn: 'from-violet-500 to-purple-500', desc: 'Longman Elect 2nd Ed. • 4A–4B' },
+      { id: 'P5', name: 'P.5', zh: '小五', unlocked: true, icon: '🌍', color: 'from-rose-400 to-pink-500', border: 'border-rose-200 hover:border-rose-400', badgeBg: 'bg-rose-100 text-rose-700', blob: 'bg-rose-100/70', zhColor: 'text-rose-600', btn: 'from-rose-500 to-pink-500', desc: 'Longman Elect 2nd Ed. • 5A–5B' },
+      { id: 'P6', name: 'P.6', zh: '小六', unlocked: true, icon: '🎓', color: 'from-indigo-500 to-slate-700', border: 'border-indigo-200 hover:border-indigo-400', badgeBg: 'bg-indigo-100 text-indigo-700', blob: 'bg-indigo-100/70', zhColor: 'text-indigo-600', btn: 'from-indigo-500 to-slate-700', desc: 'Longman Elect 2nd Ed. • 6A–6B' }
+    ];
+
+    /* =========================================================================
+       2. APPLICATION STATE & STORAGE
+       ========================================================================= */
+    const STORAGE_KEY = 'pve_mastered_v1';
+    const SPEED_STORAGE_KEY = 'pve_speed_v2';
+
+    const PLAYBACK_SPEEDS = [0.65, 0.8, 1.0, 1.25];
+
+    function loadSavedSpeed() {
+      try {
+        const val = parseFloat(localStorage.getItem(SPEED_STORAGE_KEY));
+        return PLAYBACK_SPEEDS.includes(val) ? val : 1.0;
+      } catch (e) {
+        return 1.0;
+      }
+    }
+
+    let state = {
+      view: 'home',            // 'home' | 'themes' | 'flashcards'
+      selectedLevelId: 'P1',   // 'P1' | 'P2' | 'P3' | 'P4' | 'P5' | 'P6'
+      selectedThemeId: null,
+      themeSearch: '',
+      studyMode: 'grid',       // 'grid' | 'focus'
+      focusIndex: 0,
+      currentWords: [],
+      flippedSet: new Set(),
+      speechRate: loadSavedSpeed(),
+      mastered: loadMastered() // { "themeId::word": true }
+    };
+
+    function getCurrentLevelThemes() {
+      return LEVEL_THEMES[state.selectedLevelId] || P1_THEMES;
+    }
+
+    function getThemeById(themeId) {
+      for (const themes of Object.values(LEVEL_THEMES)) {
+        const found = themes.find(t => t.id === themeId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function loadMastered() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveMastered() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.mastered));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+      updateTotalStarsUI();
+    }
+
+    function updateTotalStarsUI() {
+      const count = Object.keys(state.mastered).length;
+      const el = document.getElementById('totalStarsCount');
+      if (el) el.textContent = count;
+
+      const sLabel = document.getElementById('headerSpeedLabel');
+      if (sLabel) sLabel.textContent = `${state.speechRate}x`;
+    }
+
+    function getThemeMasteredCount(theme) {
+      return theme.words.filter(w => state.mastered[`${theme.id}::${w.en}`]).length;
+    }
+
+    /* =========================================================================
+       3. WEB SPEECH API (STRICT BRITISH ENGLISH FEMALE VOICE + 4 SPEEDS)
+       ========================================================================= */
+    let availableVoices = [];
+    let selectedFemaleVoiceIndex = 0;
+
+    // Known female voice names & Android Google TTS UK female codes (gba, gbc, gbg, fis)
+    const FEMALE_VOICE_REGEX = /Google UK English Female|Serena|Kate|Martha|Stephanie|Sonia|Libby|Hazel|Susan|Maisie|Amy|Emma|Bella|Charlotte|Fiona|Moira|Karen|Catherine|Natasha|Tessa|Samantha|Victoria|Zira|Aria|Jenny|Shelley|Flo|Sandy|\bFemale\b|\bWoman\b|(?:^|[-_\s])(gba|gbc|gbg|fis)(?:$|[-_\s])/i;
+
+    // Known male & novelty voice names + Android Google TTS UK male codes (gbb, gbd, rjs)
+    const MALE_OR_NOVELTY_REGEX = /Google UK English Male|Daniel|George|Ryan|Arthur|Oliver|Malcolm|Alfie|Thomas|Jamie|Gordon|David|Mark|James|Alex|Fred|Bruce|Eddy|Reed|Rocko|Grandpa|Albert|Bells|Boing|Bubbles|Cellos|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|\bMale\b|\bMan\b|(?:^|[-_\s])(gbb|gbd|rjs)(?:$|[-_\s])/i;
+
+    function normalizeLang(lang) {
+      return (lang || '').toLowerCase().replace('_', '-');
+    }
+
+    /**
+     * Returns an ordered list of female voices, strongly prioritising en-GB female voices,
+     * followed by Commonwealth English (en-AU, en-IE, en-NZ, en-ZA) female voices,
+     * and finally any English female voice so a male voice is never selected by accident.
+     */
+    function getFemaleVoiceCandidates() {
+      if (!availableVoices.length && 'speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+
+      const ukVoices = availableVoices.filter(v => normalizeLang(v.lang).startsWith('en-gb'));
+      const commonwealthVoices = availableVoices.filter(v => {
+        const l = normalizeLang(v.lang);
+        return l.startsWith('en-au') || l.startsWith('en-ie') || l.startsWith('en-nz') || l.startsWith('en-za');
+      });
+      const allEnVoices = availableVoices.filter(v => normalizeLang(v.lang).startsWith('en'));
+
+      // 1. Explicit en-GB female voices (prefer Natural / Google / Apple Serena & Kate)
+      const explicitUkFemale = ukVoices
+        .filter(v => FEMALE_VOICE_REGEX.test(v.name) && !MALE_OR_NOVELTY_REGEX.test(v.name))
+        .sort((a, b) => {
+          const score = (name) => {
+            if (/Google UK English Female|Sonia|Serena|Libby/i.test(name)) return 3;
+            if (/Natural|Online|Kate|Martha|Hazel|gba|gbc|gbg/i.test(name)) return 2;
+            return 1;
+          };
+          return score(b.name) - score(a.name);
+        });
+
+      if (explicitUkFemale.length > 0) return explicitUkFemale;
+
+      // 2. Any en-GB voice that is not male or novelty (only if name doesn't match male list)
+      const otherUkNonMale = ukVoices.filter(v => !MALE_OR_NOVELTY_REGEX.test(v.name) && !/^English \(United Kingdom\)$/i.test(v.name));
+      if (otherUkNonMale.length > 0) return otherUkNonMale;
+
+      // 3. Fallback to Commonwealth English female voices (closest accent to UK female)
+      const commonwealthFemale = commonwealthVoices.filter(
+        v => FEMALE_VOICE_REGEX.test(v.name) && !MALE_OR_NOVELTY_REGEX.test(v.name)
+      );
+      if (commonwealthFemale.length > 0) return commonwealthFemale;
+
+      // 4. Fallback to any English female voice so it always sounds female
+      const anyEnFemale = allEnVoices.filter(
+        v => FEMALE_VOICE_REGEX.test(v.name) && !MALE_OR_NOVELTY_REGEX.test(v.name)
+      );
+      if (anyEnFemale.length > 0) return anyEnFemale;
+
+      return [];
+    }
+
+    function pickFemaleUKVoice() {
+      const candidates = getFemaleVoiceCandidates();
+      if (candidates.length > 0) {
+        return candidates[selectedFemaleVoiceIndex % candidates.length];
+      }
+      return null;
+    }
+
+    function getShortVoiceName(voice) {
+      if (!voice) return 'Auto';
+      return voice.name
+        .replace(/Microsoft |Google |Apple |Online \(Natural\)| - English.*$/gi, '')
+        .replace(/\(.*?\)/g, '')
+        .trim() || voice.name;
+    }
+
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      if (state && state.view === 'flashcards') {
+        const labelEl = document.getElementById('activeVoiceName');
+        if (labelEl) {
+          const v = pickFemaleUKVoice();
+          labelEl.textContent = v ? getShortVoiceName(v) : 'UK Female';
+        }
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function cycleFemaleVoice() {
+      const candidates = getFemaleVoiceCandidates();
+      if (candidates.length > 1) {
+        selectedFemaleVoiceIndex = (selectedFemaleVoiceIndex + 1) % candidates.length;
+      }
+      const chosen = pickFemaleUKVoice();
+      const labelEl = document.getElementById('activeVoiceName');
+      if (labelEl && chosen) labelEl.textContent = getShortVoiceName(chosen);
+
+      const sampleWord = (state.view === 'flashcards' && state.currentWords[state.focusIndex])
+        ? state.currentWords[state.focusIndex].en
+        : 'Hello, welcome to Primary Vocab Explorer';
+      speakWord(sampleWord);
+      showToast(chosen ? `👩 Voice: ${getShortVoiceName(chosen)}` : '👩 UK Female Voice');
+    }
+
+    function speakWord(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech is not supported in this browser.');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const ukFemaleVoice = pickFemaleUKVoice();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        if (ukFemaleVoice) {
+          utterance.voice = ukFemaleVoice;
+          utterance.lang = ukFemaleVoice.lang || 'en-GB';
+          utterance.pitch = 1.05;
+        } else {
+          // Last-resort pitch adjustment if the device has zero female voices installed
+          utterance.lang = 'en-GB';
+          utterance.pitch = 1.32;
+        }
+        utterance.rate = Math.min(2.0, Math.max(0.5, state.speechRate));
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        console.error('Speech error:', e);
+      }
+    }
+
+    function setSpeechSpeed(rate) {
+      state.speechRate = rate;
+      try { localStorage.setItem(SPEED_STORAGE_KEY, String(rate)); } catch (e) {}
+      updateTotalStarsUI();
+      render();
+      const sampleWord = (state.view === 'flashcards' && state.currentWords[state.focusIndex])
+        ? state.currentWords[state.focusIndex].en
+        : 'Hello';
+      speakWord(sampleWord);
+      showToast(`🔊 Speed set to ${rate}x`);
+    }
+
+    /* =========================================================================
+       4. TOAST NOTIFICATION
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const textEl = document.getElementById('toastText');
+      if (!container || !textEl) return;
+      textEl.textContent = message;
+      container.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.classList.add('hidden');
+      }, 2400);
+    }
+
+    /* =========================================================================
+       5. AUTHENTIC PICTURE-BOOK VISUAL ENGINE
+       ========================================================================= */
+
+    /**
+     * Converts an emoji string into a Twemoji SVG URL for crisp, high-res
+     * vector artwork instead of tiny flat system text emojis.
+     */
+    function emojiToTwemojiUrl(emoji) {
+      const codePoints = [];
+      for (const char of emoji) {
+        const cp = char.codePointAt(0);
+        // Strip variation selector FE0F unless ZWJ sequence requires it
+        if (cp !== 0xfe0f) {
+          codePoints.push(cp.toString(16));
+        }
+      }
+      return `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codePoints.join('-')}.svg`;
+    }
+
+    /**
+     * Scenic picture-book backdrop SVG tailored to each theme
+     */
+    function getThemeBackdropSVG(themeId) {
+      switch (themeId) {
+        case 'school-supplies':
+        case 'p3-u17-diary':
+        case 'p5-u1-manners':
+        case 'p6-u6-graduation':
+          // Warm classroom wooden desk & notebook grid
+          return `
+            <svg viewBox="0 0 160 120" class="absolute inset-0 w-full h-full">
+              <defs>
+                <linearGradient id="bg-school" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FEF3C7"/>
+                  <stop offset="68%" stop-color="#FDE68A"/>
+                  <stop offset="68%" stop-color="#D97706"/>
+                  <stop offset="100%" stop-color="#B45309"/>
+                </linearGradient>
+              </defs>
+              <rect width="160" height="120" fill="url(#bg-school)"/>
+              <line x1="0" y1="82" x2="160" y2="82" stroke="#92400E" stroke-width="2" opacity="0.4"/>
+              <ellipse cx="80" cy="96" rx="44" ry="9" fill="#78350F" opacity="0.22"/>
+            </svg>`;
+        case 'insects-nature':
+        case 'things-in-park':
+        case 'p3-u16-greenearth':
+        case 'p4-u5-nature-hk':
+        case 'p6-u4-earth':
+          // Sunny sky, soft clouds & rolling green meadow
+          return `
+            <svg viewBox="0 0 160 120" class="absolute inset-0 w-full h-full">
+              <defs>
+                <linearGradient id="bg-park" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#BAE6FD"/>
+                  <stop offset="65%" stop-color="#E0F2FE"/>
+                  <stop offset="100%" stop-color="#BBF7D0"/>
+                </linearGradient>
+              </defs>
+              <rect width="160" height="120" fill="url(#bg-park)"/>
+              <circle cx="132" cy="22" r="11" fill="#FDE047" opacity="0.85"/>
+              <path d="M18 32 Q26 22 38 26 Q48 20 56 30 Q62 36 52 38 H20 Q12 38 18 32Z" fill="#FFFFFF" opacity="0.8"/>
+              <path d="M0 84 Q45 70 90 82 T160 78 V120 H0 Z" fill="#4ADE80"/>
+              <path d="M0 95 Q60 85 160 96 V120 H0 Z" fill="#22C55E" opacity="0.65"/>
+              <ellipse cx="80" cy="98" rx="40" ry="8" fill="#14532D" opacity="0.18"/>
+            </svg>`;
+        case 'food-drinks':
+        case 'fruit':
+        case 'p2-u11-souperman':
+        case 'p4-u3-dining':
+          // Cozy kitchen tablecloth & porcelain plate
+          return `
+            <svg viewBox="0 0 160 120" class="absolute inset-0 w-full h-full">
+              <defs>
+                <linearGradient id="bg-food" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFF1F2"/>
+                  <stop offset="100%" stop-color="#FFE4E6"/>
+                </linearGradient>
+              </defs>
+              <rect width="160" height="120" fill="url(#bg-food)"/>
+              <ellipse cx="80" cy="84" rx="56" ry="22" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="2.5"/>
+              <ellipse cx="80" cy="84" rx="42" ry="15" fill="#FFF5F5" stroke="#FECDD3" stroke-width="1.5"/>
+              <ellipse cx="80" cy="86" rx="32" ry="9" fill="#9F1239" opacity="0.1"/>
+            </svg>`;
+        case 'clothes':
+        case 'p2-u9-canada':
+        case 'p5-u3-describing':
+          // Crisp sky & cool winter/boutique backdrop
+          return `
+            <svg viewBox="0 0 160 120" class="absolute inset-0 w-full h-full">
+              <defs>
+                <linearGradient id="bg-clothes" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#E0F2FE"/>
+                  <stop offset="70%" stop-color="#F0F9FF"/>
+                  <stop offset="100%" stop-color="#BAE6FD"/>
+                </linearGradient>
+              </defs>
+              <rect width="160" height="120" fill="url(#bg-clothes)"/>
+              <line x1="16" y1="18" x2="144" y2="18" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="34" cy="34" r="3" fill="#FFFFFF" opacity="0.8"/>
+              <circle cx="128" cy="30" r="2.5" fill="#FFFFFF" opacity="0.8"/>
+              <ellipse cx="80" cy="98" rx="40" ry="7" fill="#0369A1" opacity="0.14"/>
+            </svg>`;
+        case 'p2-u8-beach':
+        case 'p2-u10-turtles':
+        case 'p3-u15-bunfestival':
+        case 'p4-u2-changes':
+        case 'p6-u5-nature-power':
+          // Sunny coastal sea & sandy beach horizon
+          return `
+            <svg viewBox="0 0 160 120" class="absolute inset-0 w-full h-full">
+              <defs>
+                <linearGradient id="bg-ocean" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#BAE6FD"/>
+                  <stop offset="55%" stop-color="#38BDF8"/>
+                  <stop offset="80%" stop-color="#0EA5E9"/>
+                  <stop offset="80%" stop-color="#FDE68A"/>
+                  <stop offset="100%" stop-color="#FCD34D"/>
+                </linearGradient>
+              </defs>
+              <rect width="160" height="120" fill="url(#bg-ocean)"/>
+              <circle cx="132" cy="20" r="10" fill="#FEF08A" opacity="0.9"/>
+              <path d="M0 78 Q25 72 50 78 T100 78 T160 78 V96 H0 Z" fill="#0284C7" opacity="0.28"/>
+              <ellipse cx="80" cy="100" rx="40" ry="7" fill="#92400E" opacity="0.18"/>
+            </svg>`;
+        case 'p2-u7-museum':
+        case 'p3-u13-mouse':
+        case 'p3-u14-coolkids':
+        case 'p3-u18-florence':
+        case 'p4-u4-directions':
+        case 'p5-u4-police-mystery':
+        case 'p5-u6-stories-films':
+        case 'p6-u1-jobs':
+          // Starry discovery / fantasy glow backdrop
+          return `
+            <svg viewBox="0 0 160 120" class="absolute inset-0 w-full h-full">
+              <defs>
+                <radialGradient id="bg-magic" cx="50%" cy="45%" r="65%">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="65%" stop-color="#EEF2FF"/>
+                  <stop offset="100%" stop-color="#E0E7FF"/>
+                </radialGradient>
+              </defs>
+              <rect width="160" height="120" fill="url(#bg-magic)"/>
+              <circle cx="26" cy="22" r="3" fill="#A5B4FC" opacity="0.7"/>
+              <circle cx="136" cy="28" r="2.5" fill="#818CF8" opacity="0.7"/>
+              <circle cx="122" cy="86" r="2" fill="#C4B5FD" opacity="0.7"/>
+              <ellipse cx="80" cy="98" rx="40" ry="7" fill="#312E81" opacity="0.14"/>
+            </svg>`;
+        case 'animals-pets':
+        case 'toys':
+        case 'p2-u12-hamster':
+        case 'p4-u1-hobbies':
+        case 'p4-u6-funfair':
+        case 'p5-u2-friendship':
+        case 'p6-u2-charity':
+        case 'p6-u3-festivals':
+          // Warm sunny playroom / meadow mat
+          return `
+            <svg viewBox="0 0 160 120" class="absolute inset-0 w-full h-full">
+              <defs>
+                <linearGradient id="bg-play" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FEFCE8"/>
+                  <stop offset="100%" stop-color="#FFEDD5"/>
+                </linearGradient>
+              </defs>
+              <rect width="160" height="120" fill="url(#bg-play)"/>
+              <circle cx="80" cy="58" r="44" fill="#FFFFFF" opacity="0.7"/>
+              <ellipse cx="80" cy="98" rx="42" ry="8" fill="#9A3412" opacity="0.14"/>
+            </svg>`;
+        default:
+          // Soft storybook radial spotlight backdrop
+          return `
+            <svg viewBox="0 0 160 120" class="absolute inset-0 w-full h-full">
+              <defs>
+                <radialGradient id="bg-story" cx="50%" cy="45%" r="60%">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="100%" stop-color="#F1F5F9"/>
+                </radialGradient>
+              </defs>
+              <rect width="160" height="120" fill="url(#bg-story)"/>
+              <ellipse cx="80" cy="98" rx="38" ry="7" fill="#334155" opacity="0.12"/>
+            </svg>`;
+      }
+    }
+
+    /**
+     * 1. AUTHENTIC MONTESSORI NUMBERS VISUAL
+     * Shows tens-rods & ones-beads grouped cleanly with a large stylized numeral badge
+     */
+    function renderNumberVisual(word) {
+      const val = word.val;
+      const tens = Math.floor(val / 10);
+      const ones = val % 10;
+
+      let blocksSvg = '';
+      if (val === 0) {
+        blocksSvg = `<text x="80" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#94A3B8">Empty Bowl (0)</text>`;
+      } else {
+        // Render tens rods on the left and ones beads on the right
+        let xCursor = 16;
+        for (let t = 0; t < tens; t++) {
+          blocksSvg += `<rect x="${xCursor}" y="22" width="10" height="72" rx="4" fill="#3B82F6" stroke="#1D4ED8" stroke-width="1.5"/>`;
+          for (let b = 0; b < 9; b++) {
+            blocksSvg += `<line x1="${xCursor + 1}" y1="${29 + b * 7.2}" x2="${xCursor + 9}" y2="${29 + b * 7.2}" stroke="#93C5FD" stroke-width="1"/>`;
+          }
+          xCursor += 14;
+        }
+        // Render ones beads in neat 2-column grid
+        const onesStartX = Math.max(xCursor + 6, tens === 0 ? 52 : xCursor + 4);
+        for (let o = 0; o < ones; o++) {
+          const col = o % 3;
+          const row = Math.floor(o / 3);
+          const cx = onesStartX + col * 15;
+          const cy = 36 + row * 16;
+          blocksSvg += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="#F59E0B" stroke="#B45309" stroke-width="1.5"/><circle cx="${cx - 1.5}" cy="${cy - 1.5}" r="1.5" fill="#FEF3C7"/>`;
+        }
+      }
+
+      return `
+        <div class="relative w-36 h-28 sm:w-44 sm:h-32 rounded-2xl bg-gradient-to-br from-blue-50 via-white to-indigo-50 border-2 border-blue-200 overflow-hidden shadow-inner flex items-center justify-center">
+          <svg viewBox="0 0 160 110" class="w-full h-full">
+            <!-- Soft wooden tray -->
+            <rect x="6" y="8" width="148" height="94" rx="14" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2"/>
+            ${blocksSvg}
+            <!-- Stylized Numeral Badge -->
+            <g transform="translate(106, 56)">
+              <rect x="0" y="0" width="44" height="40" rx="12" fill="#4F46E5" stroke="#FFFFFF" stroke-width="2.5"/>
+              <text x="22" y="27" text-anchor="middle" font-size="${val >= 10 ? 20 : 24}" font-weight="800" fill="#FFFFFF">${val}</text>
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    /**
+     * 2. AUTHENTIC ARTIST PAINT PALETTE & BRUSH STROKE VISUAL FOR COLOURS
+     */
+    function renderColourVisual(word) {
+      if (word.hex === 'rainbow') {
+        return `
+          <div class="relative w-36 h-28 sm:w-44 sm:h-32 rounded-2xl bg-gradient-to-b from-sky-100 to-sky-50 border-2 border-pink-200 overflow-hidden shadow-inner">
+            <svg viewBox="0 0 160 110" class="w-full h-full">
+              <path d="M22 92 A58 58 0 0 1 138 92" fill="none" stroke="#EF4444" stroke-width="8" stroke-linecap="round"/>
+              <path d="M30 92 A50 50 0 0 1 130 92" fill="none" stroke="#F97316" stroke-width="8" stroke-linecap="round"/>
+              <path d="M38 92 A42 42 0 0 1 122 92" fill="none" stroke="#FACC15" stroke-width="8" stroke-linecap="round"/>
+              <path d="M46 92 A34 34 0 0 1 114 92" fill="none" stroke="#22C55E" stroke-width="8" stroke-linecap="round"/>
+              <path d="M54 92 A26 26 0 0 1 106 92" fill="none" stroke="#3B82F6" stroke-width="8" stroke-linecap="round"/>
+              <path d="M62 92 A18 18 0 0 1 98 92" fill="none" stroke="#A855F7" stroke-width="8" stroke-linecap="round"/>
+              <!-- Fluffy clouds -->
+              <g fill="#FFFFFF">
+                <circle cx="26" cy="92" r="12"/><circle cx="38" cy="95" r="10"/><circle cx="16" cy="96" r="9"/>
+                <circle cx="134" cy="92" r="12"/><circle cx="122" cy="95" r="10"/><circle cx="144" cy="96" r="9"/>
+              </g>
+            </svg>
+          </div>
+        `;
+      }
+
+      const strokeCol = word.light ? '#94A3B8' : 'rgba(255,255,255,0.85)';
+      return `
+        <div class="relative w-36 h-28 sm:w-44 sm:h-32 rounded-2xl bg-gradient-to-br from-amber-50 to-white border-2 border-pink-200 overflow-hidden shadow-inner">
+          <svg viewBox="0 0 160 110" class="w-full h-full">
+            <!-- Wooden Artist Palette -->
+            <path d="M22 62 C18 32, 54 14, 96 18 C132 22, 148 44, 142 70 C138 90, 112 98, 92 92 C80 88, 84 74, 72 74 C56 74, 26 90, 22 62 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/>
+            <circle cx="44" cy="64" r="7" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+            <!-- Glossy 3D Paint Dab -->
+            <path d="M66 56 C62 34, 94 24, 114 38 C130 50, 124 78, 98 80 C76 82, 68 70, 66 56 Z" fill="${word.hex}" stroke="${strokeCol}" stroke-width="2.5"/>
+            <!-- Paint Highlight -->
+            <ellipse cx="86" cy="44" rx="10" ry="5" transform="rotate(-20 86 44)" fill="#FFFFFF" opacity="0.45"/>
+            <!-- Paint Brush -->
+            <g transform="translate(106, 12) rotate(28)">
+              <rect x="0" y="14" width="7" height="44" rx="3" fill="#92400E"/>
+              <rect x="-0.5" y="10" width="8" height="8" rx="1" fill="#CBD5E1"/>
+              <path d="M-1 10 C-2 2, 3 -4, 3.5 -4 C4 -4, 9 2, 8 10 Z" fill="${word.hex}" stroke="${strokeCol}" stroke-width="1"/>
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    /**
+     * 3. AUTHENTIC ILLUSTRATED CAT & CARDBOARD BOX SCENES FOR PREPOSITIONS OF PLACE
+     */
+    function renderPrepositionSVG(key) {
+      // Reusable 3D-shaded cardboard box
+      const drawBox = (x = 56, y = 52, w = 48, h = 38) => `
+        <g>
+          <polygon points="${x},${y} ${x+10},${y-10} ${x+w+10},${y-10} ${x+w},${y}" fill="#FCD34D" stroke="#B45309" stroke-width="2"/>
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+          <polygon points="${x+w},${y} ${x+w+10},${y-10} ${x+w+10},${y+h-10} ${x+w},${y+h}" fill="#D97706" stroke="#B45309" stroke-width="2"/>
+          <line x1="${x+w/2}" y1="${y}" x2="${x+w/2}" y2="${y+12}" stroke="#B45309" stroke-width="1.5" opacity="0.6"/>
+        </g>`;
+
+      // Reusable cute orange tabby cat
+      const drawCat = (cx, cy, scale = 1) => `
+        <g transform="translate(${cx}, ${cy}) scale(${scale})">
+          <!-- Tail -->
+          <path d="M12 10 Q24 8 22 -4" fill="none" stroke="#EA580C" stroke-width="4" stroke-linecap="round"/>
+          <!-- Body -->
+          <ellipse cx="0" cy="10" rx="13" ry="11" fill="#FB923C" stroke="#C2410C" stroke-width="2"/>
+          <!-- Ears -->
+          <polygon points="-10,-6 -13,-18 -2,-11" fill="#FB923C" stroke="#C2410C" stroke-width="2"/>
+          <polygon points="10,-6 13,-18 2,-11" fill="#FB923C" stroke="#C2410C" stroke-width="2"/>
+          <!-- Head -->
+          <circle cx="0" cy="-4" r="11" fill="#FDBA74" stroke="#C2410C" stroke-width="2"/>
+          <!-- Eyes & Nose -->
+          <circle cx="-4" cy="-5" r="1.8" fill="#1E293B"/>
+          <circle cx="4" cy="-5" r="1.8" fill="#1E293B"/>
+          <polygon points="-2,-1 2,-1 0,1.5" fill="#F43F5E"/>
+          <!-- Whiskers -->
+          <line x1="-8" y1="-2" x2="-15" y2="-3" stroke="#9A3412" stroke-width="1"/>
+          <line x1="8" y1="-2" x2="15" y2="-3" stroke="#9A3412" stroke-width="1"/>
+        </g>`;
+
+      const arrow = (d) => `<path d="${d}" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+
+      let scene = '';
+      switch (key) {
+        case 'in':
+        case 'inside':
+          scene = `
+            <rect x="52" y="48" width="56" height="44" rx="4" fill="#FDE68A" stroke="#B45309" stroke-width="2"/>
+            ${drawCat(80, 56, 0.9)}
+            <rect x="52" y="64" width="56" height="28" rx="3" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+          `;
+          break;
+        case 'on':
+          scene = `${drawBox(54, 56, 50, 36)}${drawCat(80, 36, 0.9)}`;
+          break;
+        case 'under':
+          scene = `
+            <!-- Table -->
+            <rect x="34" y="34" width="92" height="10" rx="3" fill="#D97706" stroke="#92400E" stroke-width="2"/>
+            <rect x="42" y="44" width="8" height="48" fill="#B45309"/>
+            <rect x="110" y="44" width="8" height="48" fill="#B45309"/>
+            ${drawCat(80, 74, 0.9)}
+          `;
+          break;
+        case 'next_to':
+          scene = `${drawBox(32, 54, 46, 38)}${drawCat(112, 72, 0.9)}`;
+          break;
+        case 'behind':
+          scene = `${drawCat(96, 48, 0.9)}${drawBox(46, 56, 50, 36)}`;
+          break;
+        case 'in_front_of':
+          scene = `${drawBox(56, 44, 50, 36)}${drawCat(72, 76, 0.92)}`;
+          break;
+        case 'between':
+          scene = `${drawBox(16, 56, 36, 36)}${drawBox(104, 56, 36, 36)}${drawCat(80, 72, 0.85)}`;
+          break;
+        case 'above':
+          scene = `${drawBox(54, 62, 48, 30)}${drawCat(80, 26, 0.8)}${arrow('M80 42 V54')}`;
+          break;
+        case 'below':
+          scene = `${drawBox(54, 18, 48, 28)}${drawCat(80, 78, 0.8)}${arrow('M80 50 V62')}`;
+          break;
+        case 'near':
+          scene = `${drawBox(38, 54, 44, 36)}${drawCat(110, 72, 0.88)}`;
+          break;
+        case 'far':
+          scene = `${drawBox(14, 58, 34, 30)}${arrow('M58 72 H104')}${drawCat(132, 74, 0.72)}`;
+          break;
+        case 'outside':
+          scene = `${drawBox(30, 50, 46, 40)}${drawCat(118, 74, 0.88)}`;
+          break;
+        case 'into':
+          scene = `${drawBox(54, 58, 50, 34)}${arrow('M80 26 V50')}${drawCat(80, 26, 0.75)}`;
+          break;
+        case 'out_of':
+          scene = `${drawBox(54, 58, 50, 34)}${arrow('M80 54 V28')}${drawCat(80, 24, 0.75)}`;
+          break;
+        case 'over':
+          scene = `${drawBox(56, 62, 46, 30)}${arrow('M24 76 Q80 4 136 76')}${drawCat(80, 26, 0.75)}`;
+          break;
+        case 'through':
+          scene = `
+            <rect x="60" y="34" width="40" height="58" rx="6" fill="#FDE68A" stroke="#B45309" stroke-width="2.5"/>
+            ${arrow('M20 66 H140')}
+            ${drawCat(80, 62, 0.82)}
+          `;
+          break;
+        case 'across':
+          scene = `
+            <rect x="0" y="54" width="160" height="32" fill="#94A3B8"/>
+            <line x1="0" y1="70" x2="160" y2="70" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10 8"/>
+            ${arrow('M80 98 V26')}
+            ${drawCat(80, 56, 0.8)}
+          `;
+          break;
+        case 'around':
+          scene = `
+            <ellipse cx="80" cy="64" rx="58" ry="30" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="6 4"/>
+            ${drawBox(58, 50, 42, 30)}
+            ${drawCat(26, 60, 0.72)}
+          `;
+          break;
+        case 'opposite':
+          scene = `
+            ${drawBox(18, 54, 38, 36)}
+            <line x1="78" y1="36" x2="78" y2="96" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 4"/>
+            ${drawCat(122, 72, 0.88)}
+          `;
+          break;
+        case 'left':
+          scene = `${drawBox(76, 54, 46, 36)}${drawCat(42, 72, 0.88)}`;
+          break;
+        case 'right':
+          scene = `${drawBox(32, 54, 46, 36)}${drawCat(114, 72, 0.88)}`;
+          break;
+        default:
+          scene = `${drawBox(54, 56, 50, 36)}${drawCat(80, 36, 0.9)}`;
+      }
+
+      return `
+        <div class="relative w-36 h-28 sm:w-44 sm:h-32 rounded-2xl bg-gradient-to-b from-indigo-50 via-sky-50 to-emerald-50 border-2 border-indigo-200 overflow-hidden shadow-inner">
+          <svg viewBox="0 0 160 110" class="w-full h-full">
+            <!-- Ground horizon -->
+            <rect x="0" y="84" width="160" height="26" fill="#DCFCE7"/>
+            ${scene}
+          </svg>
+        </div>
+      `;
+    }
+
+    /**
+     * 4. HYBRID AUTHENTIC PICTURE-BOOK ARTWORK FOR ALL OTHER THEMES
+     * Combines themed scenic SVG backdrops + crisp high-res vector artwork + contrast accents
+     */
+    function renderWordVisual(theme, word) {
+      if (theme.type === 'number') return renderNumberVisual(word);
+      if (theme.type === 'colour') return renderColourVisual(word);
+      if (theme.type === 'preposition') return renderPrepositionSVG(word.key);
+
+      const svgUrl = emojiToTwemojiUrl(word.icon);
+      const backdrop = getThemeBackdropSVG(theme.id);
+
+      // Optional visual contrast cue for Descriptive Adjectives
+      let accentHtml = '';
+      if (word.contrast === 'fast') {
+        accentHtml = `<div class="absolute left-2 top-1/2 -translate-y-1/2 text-sky-400 font-black text-lg select-none">»</div>`;
+      } else if (word.contrast === 'hot') {
+        accentHtml = `<div class="absolute inset-0 bg-gradient-to-t from-orange-400/20 to-transparent pointer-events-none"></div>`;
+      } else if (word.contrast === 'cold') {
+        accentHtml = `<div class="absolute inset-0 bg-gradient-to-t from-cyan-400/20 to-transparent pointer-events-none"></div>`;
+      }
+
+      const scaleClass = word.contrast === 'big'
+        ? 'w-20 h-20 sm:w-24 sm:h-24'
+        : word.contrast === 'small'
+          ? 'w-11 h-11 sm:w-12 sm:h-12'
+          : 'w-16 h-16 sm:w-20 sm:h-20';
+
+      return `
+        <div class="relative w-36 h-28 sm:w-44 sm:h-32 rounded-2xl border-2 ${theme.border} overflow-hidden shadow-inner flex items-center justify-center">
+          ${backdrop}
+          ${accentHtml}
+          <img
+            src="${svgUrl}"
+            alt="${word.en}"
+            loading="lazy"
+            class="relative z-10 ${scaleClass} object-contain drop-shadow-[0_6px_6px_rgba(0,0,0,0.22)] select-none transition-transform duration-300"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div style="display:none;" class="relative z-10 w-16 h-16 rounded-2xl bg-white/85 items-center justify-center text-4xl shadow-sm">
+            ${word.icon}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       6. NAVIGATION & ACTIONS
+       ========================================================================= */
+    function navigateHome() {
+      state.view = 'home';
+      state.selectedThemeId = null;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openLevel(levelId) {
+      if (!LEVEL_THEMES[levelId]) {
+        showToast(`🔒 ${levelId} content is coming soon! (即將推出，敬請期待！)`);
+        return;
+      }
+      state.selectedLevelId = levelId;
+      state.view = 'themes';
+      state.themeSearch = '';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openTheme(themeId) {
+      const theme = getThemeById(themeId);
+      if (!theme) return;
+      state.view = 'flashcards';
+      state.selectedThemeId = themeId;
+      state.studyMode = 'grid';
+      state.focusIndex = 0;
+      state.currentWords = [...theme.words];
+      state.flippedSet = new Set();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleCardTap(index, wordEn) {
+      // 1. Always speak the word immediately
+      speakWord(wordEn);
+
+      // 2. Toggle flip state
+      if (state.flippedSet.has(index)) {
+        state.flippedSet.delete(index);
+      } else {
+        state.flippedSet.add(index);
+      }
+
+      const cardEl = document.getElementById(`card-${index}`);
+      if (cardEl) {
+        cardEl.classList.toggle('flipped', state.flippedSet.has(index));
+      }
+    }
+
+    function toggleMastered(event, themeId, wordEn) {
+      event.stopPropagation();
+      const key = `${themeId}::${wordEn}`;
+      if (state.mastered[key]) {
+        delete state.mastered[key];
+      } else {
+        state.mastered[key] = true;
+      }
+      saveMastered();
+      render();
+    }
+
+    function replayAudio(event, wordEn) {
+      event.stopPropagation();
+      speakWord(wordEn);
+    }
+
+    function shuffleCards() {
+      for (let i = state.currentWords.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.currentWords[i], state.currentWords[j]] = [state.currentWords[j], state.currentWords[i]];
+      }
+      state.flippedSet.clear();
+      state.focusIndex = 0;
+      render();
+      showToast('🔀 Flashcards shuffled! (已隨機排序)');
+    }
+
+    function flipAllCards() {
+      if (state.flippedSet.size === state.currentWords.length) {
+        state.flippedSet.clear();
+      } else {
+        state.currentWords.forEach((_, idx) => state.flippedSet.add(idx));
+      }
+      render();
+    }
+
+    function setStudyMode(mode) {
+      state.studyMode = mode;
+      state.flippedSet.clear();
+      render();
+    }
+
+    function stepFocus(delta) {
+      const len = state.currentWords.length;
+      state.focusIndex = (state.focusIndex + delta + len) % len;
+      state.flippedSet.delete(state.focusIndex);
+      render();
+    }
+
+    /* Keyboard navigation for Focus Mode */
+    document.addEventListener('keydown', (e) => {
+      if (state.view !== 'flashcards' || state.studyMode !== 'focus') return;
+      if (e.key === 'ArrowRight') stepFocus(1);
+      if (e.key === 'ArrowLeft') stepFocus(-1);
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        const w = state.currentWords[state.focusIndex];
+        if (w) handleCardTap(state.focusIndex, w.en);
+      }
+    });
+
+    /* =========================================================================
+       7. VIEW RENDERERS
+       ========================================================================= */
+    function renderHomeView() {
+      const levelCards = LEVELS.map(lvl => {
+        if (lvl.unlocked) {
+          const levelThemes = LEVEL_THEMES[lvl.id] || [];
+          const totalWords = levelThemes.reduce((sum, t) => sum + t.words.length, 0);
+          const unitLabel = lvl.id === 'P1'
+            ? `${levelThemes.length} Themes • ${totalWords}w`
+            : `${levelThemes.length} Units • ${totalWords}w`;
+
+          return `
+            <div
+              onclick="openLevel('${lvl.id}')"
+              class="cursor-pointer group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white p-2.5 sm:p-4 lg:p-5 shadow-md hover:shadow-xl border-2 ${lvl.border} transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between h-full min-h-0"
+            >
+              <div class="absolute -right-6 -top-6 w-20 h-20 sm:w-28 sm:h-28 rounded-full ${lvl.blob} group-hover:scale-125 transition-transform pointer-events-none"></div>
+
+              <!-- Top Row: Icon + Level Name side-by-side so everything fits without clipping -->
+              <div class="relative flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                  <div class="w-9 h-9 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-xl sm:rounded-2xl bg-gradient-to-br ${lvl.color} flex items-center justify-center text-xl sm:text-3xl shadow-md animate-float shrink-0">
+                    ${lvl.icon}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-baseline gap-1 sm:gap-2">
+                      <h3 class="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-800 leading-none">${lvl.name}</h3>
+                      <span class="font-zh text-xs sm:text-base lg:text-lg font-bold ${lvl.zhColor}">${lvl.zh}</span>
+                    </div>
+                    <p class="text-slate-500 text-[10px] sm:text-xs lg:text-sm font-semibold mt-0.5 truncate">
+                      ${lvl.desc}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Middle Info Pill: Always visible -->
+              <div class="relative my-1 sm:my-2 flex flex-wrap items-center justify-between gap-1">
+                <div class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg sm:rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-[10px] sm:text-xs">
+                  <span>📚</span>
+                  <span>${unitLabel}</span>
+                </div>
+                <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full ${lvl.badgeBg} font-bold text-[10px] sm:text-xs">
+                  Unlocked ✨
+                </span>
+              </div>
+
+              <!-- Bottom Action Button: Always visible -->
+              <button class="relative w-full py-1.5 sm:py-2 lg:py-2.5 rounded-xl sm:rounded-2xl bg-gradient-to-r ${lvl.btn} text-white font-bold text-xs sm:text-sm lg:text-base shadow-sm group-hover:shadow-md transition-all flex items-center justify-center gap-1.5 shrink-0">
+                <span>Start</span>
+                <span class="font-zh text-[11px] sm:text-xs lg:text-sm">開始學習</span>
+                <span>→</span>
+              </button>
+            </div>
+          `;
+        } else {
+          return `
+            <div
+              onclick="openLevel('${lvl.id}')"
+              class="cursor-pointer group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white/75 p-2.5 sm:p-4 lg:p-5 shadow-sm hover:shadow-md border-2 border-slate-200/80 transition-all duration-200 flex flex-col justify-between h-full min-h-0 opacity-85 hover:opacity-100"
+            >
+              <div class="flex items-center gap-2 sm:gap-3">
+                <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br ${lvl.color} flex items-center justify-center text-xl sm:text-3xl shadow-sm grayscale-[35%] shrink-0">
+                  ${lvl.icon}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-baseline gap-1.5">
+                    <h3 class="text-lg sm:text-2xl font-bold text-slate-600 leading-none">${lvl.name}</h3>
+                    <span class="font-zh text-xs sm:text-base font-bold text-slate-400">${lvl.zh}</span>
+                  </div>
+                  <p class="text-slate-400 text-[10px] sm:text-xs font-semibold mt-0.5 truncate">${lvl.desc}</p>
+                </div>
+              </div>
+
+              <div class="mt-2 w-full py-1.5 sm:py-2 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs text-center">
+                🔒 Coming Soon • 即將推出
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+
+      return `
+        <div class="flex flex-col flex-1 min-h-0 h-full">
+          <!-- Compact Hero Banner -->
+          <section class="text-center max-w-3xl mx-auto mb-2 sm:mb-3 shrink-0">
+            <h2 class="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-800 tracking-tight leading-tight">
+              Choose Your Primary Level
+            </h2>
+            <p class="home-hero-sub text-slate-600 text-xs sm:text-sm font-zh mt-0.5">
+              選擇你的年級，點擊詞卡即聽英式發音及查看繁體中文意思！
+            </p>
+          </section>
+
+          <!-- 6 Primary Levels Auto-Fitting Grid (2x3 on mobile, 3x2 on tablet/desktop) -->
+          <section class="flex-1 min-h-0 grid grid-cols-2 grid-rows-3 md:grid-cols-3 md:grid-rows-2 gap-2 sm:gap-3.5 lg:gap-4">
+            ${levelCards}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderThemesView() {
+      const levelObj = LEVELS.find(l => l.id === state.selectedLevelId) || LEVELS[0];
+      const levelThemes = getCurrentLevelThemes();
+      const q = state.themeSearch.trim().toLowerCase();
+      const filtered = levelThemes.filter(t =>
+        t.title.toLowerCase().includes(q) || t.zh.includes(q)
+      );
+
+      const themeCards = filtered.map((theme, idx) => {
+        const masteredCount = getThemeMasteredCount(theme);
+        const pct = Math.round((masteredCount / theme.words.length) * 100);
+        const headingText = state.selectedLevelId === 'P1'
+          ? `${idx + 1}. ${theme.title}`
+          : theme.title;
+        return `
+          <div
+            onclick="openTheme('${theme.id}')"
+            class="topic-card-compact cursor-pointer group rounded-2xl bg-white p-2.5 sm:p-3 lg:p-3.5 shadow-sm hover:shadow-lg border-2 ${theme.border} hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between min-h-0 lg:max-h-[195px]"
+          >
+            <div class="min-h-0">
+              <div class="flex items-center justify-between gap-1.5 mb-1.5">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br ${theme.gradient} flex items-center justify-center text-lg sm:text-2xl shadow-sm group-hover:scale-110 transition-transform shrink-0">
+                  ${theme.icon}
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold ${theme.badge} shrink-0">
+                  ${theme.words.length}w
+                </span>
+              </div>
+              <h3 class="text-xs sm:text-sm lg:text-base font-bold text-slate-800 leading-tight line-clamp-2">
+                ${headingText}
+              </h3>
+              <p class="font-zh text-[11px] sm:text-xs font-bold text-slate-500 mt-0.5 truncate">
+                ${theme.zh}
+              </p>
+            </div>
+
+            <div class="mt-2 pt-1.5 border-t border-slate-100 shrink-0">
+              <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-slate-400 mb-1">
+                <span>⭐ ${masteredCount}/${theme.words.length}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r ${theme.gradient} transition-all" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const spaceTownBadge = (state.selectedLevelId === 'P2' || state.selectedLevelId === 'P3')
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] sm:text-xs font-bold">🚀 Space Town HK</span>`
+        : (state.selectedLevelId === 'P4' || state.selectedLevelId === 'P5' || state.selectedLevelId === 'P6')
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[10px] sm:text-xs font-bold">📘 Longman Elect 2nd Ed.</span>`
+          : '';
+
+      const lgRowsClass = filtered.length > 12 ? 'lg:grid-rows-4' : 'lg:auto-rows-min';
+
+      return `
+        <div class="flex flex-col flex-1 min-h-0 lg:h-full">
+          <!-- Compact Top Bar -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-3 shrink-0">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+              <button
+                onclick="navigateHome()"
+                class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white hover:bg-amber-50 border-2 border-amber-200 text-slate-700 font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1 shrink-0"
+              >
+                <span>←</span>
+                <span>Levels</span>
+              </button>
+              <div class="min-w-0">
+                <h2 class="text-lg sm:text-2xl font-bold text-slate-800 flex flex-wrap items-center gap-1.5 leading-tight">
+                  <span>${levelObj.icon} ${levelObj.name} ${state.selectedLevelId === 'P1' ? 'Themes' : 'Units'}</span>
+                  <span class="font-zh text-sm sm:text-lg ${levelObj.zhColor}">${levelObj.zh}主題</span>
+                  ${spaceTownBadge}
+                </h2>
+              </div>
+            </div>
+
+            <!-- Theme Search Bar -->
+            <div class="relative w-full sm:w-64 shrink-0">
+              <input
+                type="text"
+                value="${state.themeSearch}"
+                oninput="state.themeSearch = this.value; render();"
+                placeholder="Search / 搜尋主題..."
+                class="w-full pl-9 pr-3 py-1.5 sm:py-2 rounded-xl bg-white border-2 border-slate-200 focus:border-amber-400 focus:outline-none text-xs sm:text-sm font-semibold shadow-sm"
+              />
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs sm:text-sm">🔍</span>
+            </div>
+          </div>
+
+          <!-- Adaptive Topic Matrix: 2x4 (8+ visible) on small screens, 3 cols on tablets, all topics fitted on 1 screen on large screens -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 ${lgRowsClass} lg:flex-1 lg:min-h-0 gap-2 sm:gap-2.5 lg:gap-3">
+            ${themeCards || `<div class="col-span-full text-center py-12 text-slate-500 font-bold">No themes found. Try another keyword!</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFlashcardsView() {
+      const theme = getThemeById(state.selectedThemeId);
+      if (!theme) return renderThemesView();
+
+      const masteredCount = getThemeMasteredCount(theme);
+
+      let contentHtml = '';
+      if (state.studyMode === 'grid') {
+        contentHtml = `
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            ${state.currentWords.map((w, i) => renderSingleFlashcard(theme, w, i, false)).join('')}
+          </div>
+        `;
+      } else {
+        const w = state.currentWords[state.focusIndex];
+        const progressPct = Math.round(((state.focusIndex + 1) / state.currentWords.length) * 100);
+        contentHtml = `
+          <div class="max-w-xl mx-auto">
+            <!-- Progress Bar -->
+            <div class="mb-5">
+              <div class="flex justify-between text-sm font-bold text-slate-600 mb-1.5">
+                <span>Card ${state.focusIndex + 1} of ${state.currentWords.length}</span>
+                <span>${progressPct}%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-white border border-slate-200 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r ${theme.gradient} transition-all duration-300" style="width: ${progressPct}%"></div>
+              </div>
+            </div>
+
+            ${renderSingleFlashcard(theme, w, state.focusIndex, true)}
+
+            <!-- Prev / Next Controls -->
+            <div class="flex items-center justify-center gap-4 mt-6">
+              <button
+                onclick="stepFocus(-1)"
+                class="px-6 py-3 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-200 font-bold text-slate-700 shadow-sm active:scale-95 transition-all"
+              >
+                ← Prev
+              </button>
+              <button
+                onclick="speakWord('${w.en.replace(/'/g, "\\'")}')"
+                class="px-6 py-3 rounded-2xl bg-gradient-to-r ${theme.gradient} text-white font-bold shadow-md active:scale-95 transition-all"
+              >
+                🔊 Speak
+              </button>
+              <button
+                onclick="stepFocus(1)"
+                class="px-6 py-3 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-200 font-bold text-slate-700 shadow-sm active:scale-95 transition-all"
+              >
+                Next →
+              </button>
+            </div>
+            <p class="text-center text-xs font-semibold text-slate-400 mt-4">
+              Tip: Use Left / Right arrow keys to switch cards, Space to flip!
+            </p>
+          </div>
+        `;
+      }
+
+      return `
+        <!-- Theme Header & Controls -->
+        <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border-2 ${theme.border} shadow-sm mb-6 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <button
+                onclick="openLevel('${state.selectedLevelId}')"
+                class="px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors"
+              >
+                ← ${state.selectedLevelId} ${state.selectedLevelId === 'P1' ? 'Themes' : 'Units'}
+              </button>
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${theme.gradient} flex items-center justify-center text-2xl shadow-sm">
+                ${theme.icon}
+              </div>
+              <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800 leading-tight">
+                  ${theme.title}
+                </h2>
+                <p class="font-zh text-sm font-bold text-slate-500">
+                  ${theme.zh} • ${theme.words.length} 張詞卡 • ⭐ ${masteredCount} 已掌握
+                </p>
+              </div>
+            </div>
+
+            <!-- Study Mode & Deck Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                <button
+                  onclick="setStudyMode('grid')"
+                  class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ${state.studyMode === 'grid' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500'}"
+                >
+                  ⊞ Grid
+                </button>
+                <button
+                  onclick="setStudyMode('focus')"
+                  class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ${state.studyMode === 'focus' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500'}"
+                >
+                  ▣ Focus
+                </button>
+              </div>
+
+              <button
+                onclick="shuffleCards()"
+                class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition-colors"
+              >
+                🔀 Shuffle
+              </button>
+
+              <button
+                onclick="flipAllCards()"
+                class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-xs sm:text-sm transition-colors"
+              >
+                🔄 Flip All
+              </button>
+            </div>
+          </div>
+
+          <!-- Audio Controls Bar: 4 Speeds + UK Female Voice Badge -->
+          <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- 4 Playback Speeds -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wide flex items-center gap-1">
+                <span>⏱️</span> Speed <span class="font-zh">語速</span>:
+              </span>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+                ${PLAYBACK_SPEEDS.map(rate => `
+                  <button
+                    onclick="setSpeechSpeed(${rate})"
+                    class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all ${state.speechRate === rate ? 'bg-sky-500 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70'}"
+                  >
+                    ${rate}x
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- British English Female Voice Indicator (tap to test / switch among detected female voices) -->
+            <button
+              onclick="cycleFemaleVoice()"
+              title="Tap to test or switch female voice"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs sm:text-sm font-bold self-start sm:self-auto transition-colors active:scale-95"
+            >
+              <span>🇬🇧</span>
+              <span>👩 UK Female</span>
+              <span class="text-indigo-300">•</span>
+              <span id="activeVoiceName" class="max-w-[110px] truncate">${pickFemaleUKVoice() ? getShortVoiceName(pickFemaleUKVoice()) : '英式女聲'}</span>
+              <span>🔊</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Flashcards Area -->
+        ${contentHtml}
+      `;
+    }
+
+    /**
+     * Renders an individual 3D-flippable flashcard (used in both Grid and Focus modes)
+     */
+    function renderSingleFlashcard(theme, word, index, isFocus) {
+      const isFlipped = state.flippedSet.has(index);
+      const isMastered = !!state.mastered[`${theme.id}::${word.en}`];
+      const safeEn = word.en.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const cardHeight = isFocus ? 'h-80 sm:h-96' : 'h-64 sm:h-72';
+      const titleSize = isFocus
+        ? 'text-3xl sm:text-4xl'
+        : (word.en.length > 14 ? 'text-base sm:text-lg' : 'text-lg sm:text-2xl');
+      const zhSize = isFocus
+        ? 'text-3xl sm:text-5xl'
+        : (word.zh.length > 6 ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl');
+
+      return `
+        <div
+          id="card-${index}"
+          onclick="handleCardTap(${index}, '${safeEn}')"
+          class="flashcard-container perspective-1000 cursor-pointer select-none ${cardHeight} ${isFlipped ? 'flipped' : ''}"
+        >
+          <div class="flashcard-inner">
+            <!-- FRONT FACE: Picture + English Word -->
+            <div class="flashcard-face flashcard-front bg-white border-2 ${theme.border} shadow-md hover:shadow-xl transition-shadow p-3 sm:p-4 flex flex-col items-center justify-between">
+              <div class="w-full flex items-center justify-between">
+                <span class="text-[11px] sm:text-xs font-bold text-slate-400">#${index + 1}</span>
+                <button
+                  onclick="toggleMastered(event, '${theme.id}', '${safeEn}')"
+                  title="Mark as mastered"
+                  class="w-8 h-8 rounded-full flex items-center justify-center text-lg transition-transform active:scale-90 ${isMastered ? 'bg-amber-100 text-amber-500' : 'bg-slate-100 text-slate-300 hover:text-amber-400'}"
+                >
+                  ${isMastered ? '⭐' : '☆'}
+                </button>
+              </div>
+
+              <div class="flex items-center justify-center my-1">
+                ${renderWordVisual(theme, word)}
+              </div>
+
+              <div class="text-center w-full">
+                <h3 class="${titleSize} font-bold text-slate-800 leading-tight break-words">
+                  ${word.en}
+                </h3>
+                <p class="text-[11px] sm:text-xs font-semibold text-slate-400 mt-1 flex items-center justify-center gap-1">
+                  <span>🔊</span>
+                  <span>Tap to listen &amp; flip</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- BACK FACE: Traditional Chinese Meaning + Replay Audio -->
+            <div class="flashcard-face flashcard-back bg-gradient-to-br ${theme.gradient} text-white shadow-lg p-3.5 sm:p-5 flex flex-col items-center justify-between border-2 border-white/40">
+              <div class="w-full flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-black/20 text-white text-xs sm:text-sm font-bold truncate max-w-[75%]">
+                  ${word.en}
+                </span>
+                <button
+                  onclick="toggleMastered(event, '${theme.id}', '${safeEn}')"
+                  title="Mark as mastered"
+                  class="w-8 h-8 rounded-full flex items-center justify-center text-lg bg-white/25 hover:bg-white/35 transition-transform active:scale-90 shrink-0"
+                >
+                  ${isMastered ? '⭐' : '☆'}
+                </button>
+              </div>
+
+              <div class="text-center px-3 py-2.5 rounded-2xl bg-black/15 backdrop-blur-xs w-full my-1">
+                <p class="text-[10px] sm:text-xs uppercase tracking-wider text-white/90 font-bold mb-1">
+                  中文意思
+                </p>
+                <div class="font-zh ${zhSize} font-black text-white leading-snug drop-shadow-sm break-words">
+                  ${word.zh}
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center gap-1 w-full">
+                <button
+                  onclick="replayAudio(event, '${safeEn}')"
+                  class="px-4 py-1.5 rounded-full bg-white text-slate-800 font-bold text-xs sm:text-sm shadow-sm hover:scale-105 active:scale-95 transition-transform flex items-center gap-1.5"
+                >
+                  <span>🔊</span>
+                  <span>Replay</span>
+                </button>
+                <span class="text-[10px] sm:text-[11px] text-white/85 font-semibold">Tap card to flip back</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('appRoot');
+      if (!root) return;
+
+      document.body.classList.toggle('view-home-lock', state.view === 'home');
+      document.body.classList.toggle('view-themes-fit', state.view === 'themes');
+
+      if (state.view === 'home') {
+        root.className = 'w-full max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-4 flex-1 min-h-0 flex flex-col overflow-hidden';
+        root.innerHTML = renderHomeView();
+      } else if (state.view === 'themes') {
+        root.className = 'w-full max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5 pb-6 lg:pb-3.5 flex-1 min-h-0 flex flex-col lg:overflow-hidden';
+        root.innerHTML = renderThemesView();
+      } else if (state.view === 'flashcards') {
+        root.className = 'w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-20 flex-1 flex flex-col';
+        root.innerHTML = renderFlashcardsView();
+      }
+      updateTotalStarsUI();
+    }
+
+    // Initialize app on load
+    window.onload = function () {
+      render();
+    };
+  </script>
+</body>
+</html>
