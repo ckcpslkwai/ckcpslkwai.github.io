@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>互動遊戲與學習樂園 | ckcpslkwai.github.io</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 10%, #1e1b4b 0%, #0f172a 48%, #020617 100%);
+      min-height: 100vh;
+      color: #f8fafc;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .game-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.25s ease,
+                  border-color 0.25s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-slate-950/75 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- 網站名稱與返回主頁 -->
+      <a href="./" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-xl shadow-lg group-hover:scale-105 transition-transform">
+          🎮
+        </div>
+        <div>
+          <div id="navTitle" class="font-display text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+            遊戲與學習樂園
+          </div>
+          <div class="text-[11px] sm:text-xs font-semibold text-indigo-300 leading-tight">
+            ckcpslkwai.github.io
+          </div>
+        </div>
+      </a>
+
+      <!-- 右側按鈕：返回主頁 + 中英切換 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a
+          href="./"
+          id="btnHome"
+          class="px-3 sm:px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold text-slate-100 transition flex items-center gap-1.5"
+        >
+          <span>🏠</span>
+          <span id="btnHomeText">返回主頁</span>
+        </a>
+
+        <button
+          id="btnLangToggle"
+          type="button"
+          onclick="toggleLanguage()"
+          class="px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-200 font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 cursor-pointer"
+          aria-label="Switch Language"
+        >
+          <span>🌐</span>
+          <span id="btnLangText">EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容 -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <!-- Hero 橫幅 -->
+    <section class="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs sm:text-sm font-bold mb-4">
+        <span>✨</span>
+        <span id="heroBadge">課堂互動 · 即時多人連線 · 跨裝置免安裝</span>
+      </div>
+      <h1 id="heroTitle" class="font-display text-3xl sm:text-5xl font-bold tracking-tight bg-gradient-to-r from-amber-200 via-white to-cyan-200 bg-clip-text text-transparent leading-tight mb-3">
+        互動遊戲與學習天地
+      </h1>
+      <p id="heroDesc" class="text-sm sm:text-base text-slate-300 leading-relaxed">
+        精選 5 款適合小學至多人課堂及好友同樂的網頁遊戲與詞彙學習工具，點擊即可在手機、平板或電腦上立即開始！
+      </p>
+    </section>
+
+    <!-- 分類篩選列 -->
+    <section class="flex flex-wrap items-center justify-center gap-2 mb-8" id="filterBar">
+      <!-- 由 JS 動態渲染 -->
+    </section>
+
+    <!-- 遊戲卡片網格 -->
+    <section id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+      <!-- 由 JS 動態渲染 -->
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-white/10 bg-slate-950/50 py-5 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <p id="footerCopy">© ckcpslkwai.github.io — 互動教學與多人小遊戲平台</p>
+      <a href="./" id="footerHomeLink" class="text-indigo-300 hover:text-amber-300 font-semibold transition">
+        ← 返回 ckcpslkwai.github.io 主頁
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    const UI_TEXT = {
+      zh: {
+        pageTitle: '互動遊戲與學習樂園 | ckcpslkwai.github.io',
+        navTitle: '遊戲與學習樂園',
+        btnHome: '返回主頁',
+        btnLang: 'EN',
+        heroBadge: '課堂互動 · 即時多人連線 · 跨裝置免安裝',
+        heroTitle: '互動遊戲與學習天地',
+        heroDesc: '精選 5 款適合小學學習、課堂互動及好友同樂的網頁遊戲，點擊即可於手機、平板或電腦即時開始！',
+        playNow: '立即開始',
+        openNewTab: '在新分頁開啟',
+        footerCopy: '© ckcpslkwai.github.io — 互動教學與多人小遊戲平台',
+        footerHomeLink: '← 返回 ckcpslkwai.github.io 主頁',
+        filters: {
+          all: '🌟 全部遊戲 (5)',
+          learning: '📚 英語學習',
+          typing: '⌨️ 打字競技',
+          party: '🏆 多人派對'
+        }
+      },
+      en: {
+        pageTitle: 'Interactive Games & Learning Hub | ckcpslkwai.github.io',
+        navTitle: 'Games & Learning Hub',
+        btnHome: 'Home',
+        btnLang: '中文',
+        heroBadge: 'Classroom Ready · Real-time Multiplayer · Play on Any Device',
+        heroTitle: 'Interactive Games & Learning Hub',
+        heroDesc: 'Explore 5 engaging web-based learning tools and real-time multiplayer games for students, classrooms, and friends—no installation needed!',
+        playNow: 'Play Now',
+        openNewTab: 'Open in new tab',
+        footerCopy: '© ckcpslkwai.github.io — Interactive Learning & Multiplayer Games',
+        footerHomeLink: '← Back to ckcpslkwai.github.io',
+        filters: {
+          all: '🌟 All Games (5)',
+          learning: '📚 English Learning',
+          typing: '⌨️ Typing Battles',
+          party: '🏆 Multiplayer Party'
+        }
+      }
+    };
+
+    const GAMES = [
+      {
+        id: 'flashcards',
+        file: 'flashcards.html',
+        category: 'learning',
+        icon: '🎒',
+        gradient: 'from-amber-400 via-orange-500 to-rose-500',
+        borderHover: 'hover:border-amber-400/50',
+        badgeColor: 'bg-amber-400/20 text-amber-200 border-amber-400/30',
+        title: {
+          zh: '小學英語詞彙樂園',
+          en: 'Primary Vocab Explorer'
+        },
+        subtitle: {
+          zh: 'P.1 – P.6 互動英語生字卡',
+          en: 'P.1 – P.6 Interactive Flashcards'
+        },
+        desc: {
+          zh: '涵蓋香港小一至小六（含 Space Town 及 Longman Elect）主題詞彙。支援 3D 翻卡、繪本插圖、英式女聲四段語速朗讀（0.65x–1.25x）、格狀／專注學習模式與進度星標紀錄。',
+          en: 'Covers Hong Kong P.1–P.6 curriculum themes (including Space Town & Longman Elect). Features 3D flip cards, picture-book visuals, UK female pronunciation with 4 speeds (0.65x–1.25x), Grid/Focus modes, and mastery tracking.'
+        },
+        tags: {
+          zh: ['P.1–P.6', '英式發音', '單人自學'],
+          en: ['P.1–P.6', 'UK Audio', 'Self-Study']
+        }
+      },
+      {
+        id: 'en-wordshooter',
+        file: 'EN_wordshooter.html',
+        category: 'typing',
+        icon: '🏹',
+        gradient: 'from-sky-400 via-indigo-500 to-purple-600',
+        borderHover: 'hover:border-sky-400/50',
+        badgeColor: 'bg-sky-400/20 text-sky-200 border-sky-400/30',
+        title: {
+          zh: '后羿英文射字',
+          en: 'Houyi Word Archer'
+        },
+        subtitle: {
+          zh: '星空多人英文打字競技場',
+          en: 'Multiplayer Starry Sky Typing Arena'
+        },
+        desc: {
+          zh: '在閃爍星空中競速輸入浮現的小學英文生字（提供 P1–P2、P3–P4、P5–P6 及混合分級），最快打完即可射出金箭得分！支援最多 30 人連線、電腦機器人及房主觀察者模式。',
+          en: 'Race to type glowing primary-school English words floating across the starry sky (P1–P2, P3–P4, P5–P6, or Mixed) to fire golden arrows and reach the target score first! Supports up to 30 players, bots, and Host Spectator Mode.'
+        },
+        tags: {
+          zh: ['最多 30 人', '英文打字', '支援機器人'],
+          en: ['Up to 30 Players', 'EN Typing', 'Bots Included']
+        }
+      },
+      {
+        id: 'zh-wordshooter',
+        file: 'wordshooterv1.html',
+        category: 'typing',
+        icon: '☄️',
+        gradient: 'from-amber-400 via-red-500 to-rose-600',
+        borderHover: 'hover:border-rose-400/50',
+        badgeColor: 'bg-rose-400/20 text-rose-200 border-rose-400/30',
+        title: {
+          zh: '后羿射字（中文版）',
+          en: 'Hou Yi Shoots Words (Chinese)'
+        },
+        subtitle: {
+          zh: '星空多人繁體中文打字射日',
+          en: 'Starry Sky Traditional Chinese Typing'
+        },
+        desc: {
+          zh: '完整支援倉頡、速成、注音與拼音輸入法，設小學常用字、日常進階字與神話古風字庫。最多 30 人即時連線對決，並配備房主觀察者模式、暫停控場與玩家管理功能。',
+          en: 'Full Traditional Chinese IME support (Cangjie, Quick, Zhuyin, Pinyin) with tiered word banks from primary common to celestial myth characters. Up to 30 players live, with Host Spectator, pause, and moderation controls.'
+        },
+        tags: {
+          zh: ['最多 30 人', '中文打字', '雙語介面'],
+          en: ['Up to 30 Players', 'ZH Typing', 'Bilingual UI']
+        }
+      },
+      {
+        id: 'quiz',
+        file: 'quizv10.html',
+        category: 'party',
+        icon: '⚡',
+        gradient: 'from-fuchsia-500 via-purple-600 to-indigo-600',
+        borderHover: 'hover:border-fuchsia-400/50',
+        badgeColor: 'bg-fuchsia-400/20 text-fuchsia-200 border-fuchsia-400/30',
+        title: {
+          zh: '知識大亂鬥',
+          en: 'Quiz Battle'
+        },
+        subtitle: {
+          zh: '15 題多人即時問答競技場',
+          en: '15-Question Real-time Trivia Arena'
+        },
+        desc: {
+          zh: '支援 2 至 30 人同場搶答！涵蓋中英數科地、香港知識、中華與日本文化、動漫電玩等 13 大領域及小三／中三／成人三級難度，採 100–90 分極速計分與頒獎台結算。',
+          en: 'Compete live with 2–30 players across 13 categories (Literature, Math, Science, Hong Kong, Culture, Anime, Games & more) and 3 difficulty tiers (P.3 / S.3 / Adult), featuring 100–90 speed scoring and a live podium.'
+        },
+        tags: {
+          zh: ['2–30 人', '13 大主題', '三級難度'],
+          en: ['2–30 Players', '13 Topics', '3 Tiers']
+        }
+      },
+      {
+        id: 'pong360',
+        file: 'pong360v6.html',
+        category: 'party',
+        icon: '🏓',
+        gradient: 'from-cyan-400 via-teal-500 to-emerald-500',
+        borderHover: 'hover:border-cyan-400/50',
+        badgeColor: 'bg-cyan-400/20 text-cyan-200 border-cyan-400/30',
+        title: {
+          zh: '360° 霓虹 Pong 大亂鬥',
+          en: '360° Neon Pong Battle'
+        },
+        subtitle: {
+          zh: '即時多人多圈彈球競技場',
+          en: 'Real-time Multi-Ring Arcade Arena'
+        },
+        desc: {
+          zh: '四邊全為出界區的 5 分制環形彈球對決！支援 2 至 15 人，6 人以上自動分內外兩圈、11 人分三圈並每回合輪替；每 10 擊加速，內圈隨機出現加速⚡、慢速❄️與弧度🌀特效。',
+          en: 'A first-to-5 circular neon Pong showdown for 2–15 players! 6+ players split into 2–3 auto-rotating one-way rings, speeding up every 10 hits with random ⚡Turbo, ❄️Slow, and 🌀Curve power-ups.'
+        },
+        tags: {
+          zh: ['2–15 人', '1–3 圈輪替', '觸控 / 鍵盤'],
+          en: ['2–15 Players', '1–3 Rings', 'Touch / Keys']
+        }
+      }
+    ];
+
+    let currentLang = loadLang();
+    let currentFilter = 'all';
+
+    function loadLang() {
+      try {
+        const saved = localStorage.getItem('ckcps_games_lang');
+        if (saved === 'en' || saved === 'zh') return saved;
+      } catch (e) {}
+      return 'zh';
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      try {
+        localStorage.setItem('ckcps_games_lang', currentLang);
+      } catch (e) {}
+      render();
+    }
+
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      render();
+    }
+
+    function render() {
+      const t = UI_TEXT[currentLang];
+
+      document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-Hant';
+      document.title = t.pageTitle;
+
+      document.getElementById('navTitle').textContent = t.navTitle;
+      document.getElementById('btnHomeText').textContent = t.btnHome;
+      document.getElementById('btnLangText').textContent = t.btnLang;
+      document.getElementById('heroBadge').textContent = t.heroBadge;
+      document.getElementById('heroTitle').textContent = t.heroTitle;
+      document.getElementById('heroDesc').textContent = t.heroDesc;
+      document.getElementById('footerCopy').textContent = t.footerCopy;
+      document.getElementById('footerHomeLink').textContent = t.footerHomeLink;
+
+      // 渲染分類篩選按鈕
+      const filterBar = document.getElementById('filterBar');
+      filterBar.innerHTML = Object.entries(t.filters).map(([key, label]) => {
+        const active = currentFilter === key;
+        return `
+          <button
+            type="button"
+            onclick="setFilter('${key}')"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer border ${
+              active
+                ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 border-amber-300 shadow-lg'
+                : 'bg-white/8 hover:bg-white/15 text-slate-200 border-white/15'
+            }"
+          >
+            ${label}
+          </button>
+        `;
+      }).join('');
+
+      // 篩選並渲染遊戲卡片
+      const visibleGames = currentFilter === 'all'
+        ? GAMES
+        : GAMES.filter(g => g.category === currentFilter);
+
+      const grid = document.getElementById('gamesGrid');
+      grid.innerHTML = visibleGames.map(game => {
+        const tagsHtml = game.tags[currentLang].map(tag => `
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${game.badgeColor}">
+            ${tag}
+          </span>
+        `).join('');
+
+        return `
+          <article class="game-card glass-card rounded-3xl overflow-hidden flex flex-col justify-between ${game.borderHover}">
+            <div>
+              <!-- 頂部主題色帶與圖示 -->
+              <div class="relative p-5 pb-4 bg-gradient-to-br ${game.gradient}">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="w-14 h-14 rounded-2xl bg-slate-950/30 backdrop-blur-sm border border-white/25 flex items-center justify-center text-3xl shadow-md animate-float">
+                    ${game.icon}
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-950/35 text-white/95 font-mono text-[11px] font-bold border border-white/20">
+                    ${game.file}
+                  </span>
+                </div>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-3.5 drop-shadow-sm leading-snug">
+                  ${game.title[currentLang]}
+                </h2>
+                <p class="text-xs sm:text-sm font-bold text-white/90 mt-0.5">
+                  ${game.subtitle[currentLang]}
+                </p>
+              </div>
+
+              <!-- 標籤與簡介 -->
+              <div class="p-5">
+                <div class="flex flex-wrap gap-1.5 mb-3">
+                  ${tagsHtml}
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  ${game.desc[currentLang]}
+                </p>
+              </div>
+            </div>
+
+            <!-- 底部操作按鈕 -->
+            <div class="px-5 pb-5 pt-1 flex items-center gap-2">
+              <a
+                href="${game.file}"
+                class="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r ${game.gradient} text-white font-extrabold text-sm text-center shadow-md hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-1.5"
+              >
+                <span>${t.playNow}</span>
+                <span>→</span>
+              </a>
+              <a
+                href="${game.file}"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="${t.openNewTab}"
+                class="w-10 h-10 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-slate-200 hover:text-white transition shrink-0"
+              >
+                ↗
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
