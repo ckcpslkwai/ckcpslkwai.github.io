@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verb Tense Catcher | Kid-Friendly Motion Arcade</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka (playful kids font), Nunito, JetBrains Mono & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@700;800&family=Noto+Sans+TC:wght@500;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 45%, #fef08a 100%);
+      color: #1e293b;
+      overflow: hidden;
+    }
+
+    .font-kid {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .mirror-x {
+      transform: scaleX(-1);
+    }
+
+    /* Tactile chunky arcade button */
+    .btn-arcade {
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.25);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-arcade:hover {
+      filter: brightness(1.05);
+    }
+    .btn-arcade:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.25);
+    }
+
+    /* Playful custom range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #e2e8f0;
+      height: 8px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f97316;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(249, 115, 22, 0.45);
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .timer-urgent {
+      animation: pulseUrgent 0.55s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="h-[100dvh] w-screen overflow-hidden flex flex-col justify-between p-2 sm:p-3 select-none">
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER HUD                                                        -->
+  <!-- ===================================================================== -->
+  <header class="w-full max-w-7xl mx-auto shrink-0 bg-white/95 border-4 border-sky-200 rounded-3xl px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg flex flex-wrap items-center justify-between gap-2">
+    <!-- Left: Title & Camera Status -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div id="camStatusDot" class="w-3.5 h-3.5 rounded-full bg-slate-400 border-2 border-white shadow shrink-0"></div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="font-kid text-base sm:text-lg font-bold text-sky-600 truncate">
+            ☀️ Verb Tense Catcher
+          </h1>
+          <span id="hudPlayerBadge" class="hidden text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full truncate max-w-[110px]">
+          </span>
+        </div>
+        <p id="camStatusText" class="text-[11px] font-bold text-slate-500 truncate">
+          Ready — Choose Camera or Keyboard Mode
+        </p>
+      </div>
+    </div>
+
+    <!-- Center: Score & 60s Timer -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-1 flex items-center gap-1.5">
+        <span class="text-xs font-extrabold text-amber-700">⭐ SCORE</span>
+        <span id="hudScore" class="font-mono-num text-base sm:text-lg font-extrabold text-orange-600">0</span>
+      </div>
+      <div id="hudTimerBox" class="bg-sky-50 border-2 border-sky-300 rounded-2xl px-3 py-1 flex items-center gap-1.5">
+        <span class="text-xs font-extrabold text-sky-700">⏱️ TIME</span>
+        <span id="hudTimer" class="font-mono-num text-base sm:text-lg font-extrabold text-sky-700">60</span>
+      </div>
+    </div>
+
+    <!-- Right: Action Buttons -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="btnRetakeFace" type="button"
+        class="hidden btn-arcade px-2.5 py-1.5 rounded-xl bg-amber-400 text-amber-950 text-xs font-extrabold whitespace-nowrap">
+        📸 重拍頭像
+      </button>
+      <button id="btnSoundToggle" type="button"
+        class="btn-arcade px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-200 text-xs font-extrabold whitespace-nowrap">
+        🔊 SFX
+      </button>
+      <button id="btnOpenLeaderboard" type="button"
+        class="btn-arcade px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 border-2 border-amber-300 text-xs font-extrabold whitespace-nowrap">
+        🏆 Top 10
+      </button>
+      <button id="btnQuitToMenu" type="button"
+        class="hidden btn-arcade px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 border-2 border-rose-200 text-xs font-extrabold whitespace-nowrap">
+        ✕ Menu
+      </button>
+    </div>
+  </header>
+
+  <!-- System Toast Banner (Replaces alert) -->
+  <div id="systemToast" class="hidden w-full max-w-7xl mx-auto shrink-0 mt-1.5 px-4 py-1.5 rounded-2xl border-2 text-xs font-extrabold flex items-center justify-between gap-2 shadow">
+    <span id="systemToastText"></span>
+    <button id="btnCloseSystemToast" type="button" class="px-2 py-0.5 rounded-lg bg-black/10 hover:bg-black/20 text-[11px]">✕</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN TWO-COLUMN WORKSPACE: LEFT PLAYFIELD + FOOTER | RIGHT SIDEBAR    -->
+  <!-- ===================================================================== -->
+  <main class="relative w-full max-w-7xl mx-auto flex-1 min-h-0 mt-2 flex flex-col md:flex-row gap-2.5 sm:gap-3">
+
+    <!-- LEFT COLUMN: NARROWED PLAYFIELD + MATCHING-WIDTH CONTROLS BAR -->
+    <div class="flex-1 min-w-0 min-h-0 flex flex-col gap-2">
+      <div id="playfieldContainer" class="relative flex-1 min-w-0 min-h-0 bg-gradient-to-b from-sky-400 via-sky-200 to-amber-100 rounded-3xl border-4 border-white overflow-hidden shadow-xl touch-none select-none cursor-pointer">
+        <!-- Game Canvas -->
+        <canvas id="gameCanvas" class="w-full h-full block touch-none"></canvas>
+
+        <!-- Left / Right Screen Touch Zone Visual Hints -->
+        <div id="touchHintLeft" class="pointer-events-none absolute left-3 bottom-4 z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/45 border-2 border-white/70 text-sky-800/75 flex items-center justify-center font-kid text-xl font-bold shadow-sm transition-all duration-100">
+          ◀
+        </div>
+        <div id="touchHintRight" class="pointer-events-none absolute right-3 bottom-4 z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/45 border-2 border-white/70 text-sky-800/75 flex items-center justify-center font-kid text-xl font-bold shadow-sm transition-all duration-100">
+          ▶
+        </div>
+
+        <!-- Brief In-Game Feedback Pill (Correct / Wrong Tense / Misspelled) -->
+        <div id="feedbackToast" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-4 left-1/2 -translate-x-1/2 z-20 px-5 py-2 rounded-full font-kid font-bold text-sm sm:text-lg shadow-lg border-2 whitespace-nowrap">
+        </div>
+      </div>
+
+      <!-- BOTTOM CONTROLS BAR (Same width as playfield, does not extend under right sidebar) -->
+      <footer class="w-full shrink-0 bg-white/95 border-4 border-sky-200 rounded-3xl px-3 sm:px-4 py-2 shadow-lg flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
+        <!-- Hand Trigger Height -->
+        <div class="flex items-center gap-1.5 flex-1 min-w-[130px]">
+          <label for="sliderHandTrigger" class="text-[11px] sm:text-xs font-extrabold text-slate-600 whitespace-nowrap">✋ Hand</label>
+          <input id="sliderHandTrigger" type="range" min="-0.06" max="0.14" step="0.01" value="0.05" class="w-full" />
+          <span id="valHandTrigger" class="text-[11px] font-extrabold text-orange-600 w-10 text-right shrink-0">Easy</span>
+        </div>
+
+        <!-- Paddle Speed -->
+        <div class="flex items-center gap-1.5 flex-1 min-w-[130px]">
+          <label for="sliderPaddleSpeed" class="text-[11px] sm:text-xs font-extrabold text-slate-600 whitespace-nowrap">⚡ Speed</label>
+          <input id="sliderPaddleSpeed" type="range" min="320" max="760" step="20" value="520" class="w-full" />
+          <span id="valPaddleSpeed" class="text-[11px] font-extrabold text-sky-600 w-11 text-right shrink-0">Normal</span>
+        </div>
+
+        <!-- Word Fall Speed -->
+        <div class="flex items-center gap-1.5 flex-1 min-w-[130px]">
+          <label for="sliderFallSpeed" class="text-[11px] sm:text-xs font-extrabold text-slate-600 whitespace-nowrap">⬇️ Fall</label>
+          <input id="sliderFallSpeed" type="range" min="0.5" max="1.8" step="0.1" value="1.0" class="w-full" />
+          <span id="valFallSpeed" class="text-[11px] font-extrabold text-emerald-600 w-11 text-right shrink-0">Normal</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- RIGHT SIDEBAR (NON-PLAYABLE): COMPACT CAMERA ON TOP + LARGE BASE VERB & TENSE BELOW -->
+    <aside class="w-full md:w-64 lg:w-72 xl:w-80 shrink-0 flex flex-row md:flex-col gap-2.5 items-stretch">
+      <!-- Dedicated Compact Camera Preview Panel -->
+      <div id="camPreviewBox" class="relative w-28 sm:w-36 md:w-48 lg:w-52 md:mx-auto aspect-[4/3] bg-slate-900 border-4 border-white rounded-3xl overflow-hidden shadow-xl shrink-0">
+        <video id="webcamVideo" class="w-full h-full object-cover mirror-x" autoplay playsinline muted></video>
+        <canvas id="camOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+        <!-- Standby Placeholder when Camera is Off / Keyboard Mode -->
+        <div id="camStandbyOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-800/90 text-slate-200 p-2 text-center">
+          <div class="text-xl sm:text-2xl mb-0.5">📷</div>
+          <div class="text-[11px] font-kid font-bold text-sky-300">Camera</div>
+          <div class="text-[10px] text-slate-400 font-semibold">鏡頭畫面區</div>
+        </div>
+
+        <div class="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between pointer-events-none">
+          <span id="camDirIndicator" class="bg-white/95 text-slate-800 text-[10px] font-extrabold px-1.5 py-0.5 rounded-lg shadow">
+            STOP
+          </span>
+          <span class="bg-sky-500/90 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-md">
+            POSE
+          </span>
+        </div>
+      </div>
+
+      <!-- Target Prompt Card (BASE VERB & TENSE) Directly Below Camera -->
+      <div class="flex-1 bg-white/95 border-4 border-amber-300 rounded-3xl p-3 sm:p-4 shadow-xl flex flex-col justify-center items-center gap-3 md:gap-4 text-center">
+        <!-- Base Verb + Larger Chinese Translation -->
+        <div class="w-full flex flex-col items-center">
+          <span class="text-[10px] sm:text-xs uppercase tracking-wider text-slate-500 font-extrabold mb-1">
+            Base Verb
+          </span>
+          <span id="promptBaseVerb" class="font-kid text-2xl sm:text-3xl font-bold tracking-wide text-sky-700 bg-sky-100 border-2 border-sky-300 px-3 py-1 rounded-2xl w-full">
+            READY
+          </span>
+          <span id="promptBaseZh" class="text-xl sm:text-2xl md:text-3xl font-black text-orange-600 mt-1.5 leading-snug">
+            準備開始
+          </span>
+        </div>
+
+        <div class="w-4/5 h-0.5 bg-amber-100 rounded-full hidden md:block"></div>
+
+        <!-- Larger Target Tense Badge + Larger Chinese Translation -->
+        <div class="w-full flex flex-col items-center">
+          <span class="text-[10px] sm:text-xs uppercase tracking-wider text-slate-500 font-extrabold mb-1">
+            Tense
+          </span>
+          <span id="promptTenseBadge" class="font-kid text-lg sm:text-xl md:text-2xl font-bold px-3 py-1.5 rounded-2xl bg-sky-100 text-sky-700 border-2 border-sky-300 w-full leading-tight">
+            Present Tense
+          </span>
+          <span id="promptTenseZh" class="text-xl sm:text-2xl md:text-3xl font-black text-slate-700 mt-1.5 leading-snug">
+            現在式
+          </span>
+        </div>
+
+        <!-- Sentence Cue -->
+        <div class="hidden sm:flex items-center justify-center gap-1.5 bg-amber-50 border-2 border-amber-200 px-3 py-1.5 rounded-2xl w-full mt-auto">
+          <span class="text-sm sm:text-base font-extrabold text-slate-700">He / She</span>
+          <span class="inline-block w-20 sm:w-24 border-b-2 border-dashed border-orange-400 text-center text-orange-500 font-mono-num text-sm font-bold">
+            ______
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================================================================= -->
+    <!-- START SCREEN MODAL                                                -->
+    <!-- ================================================================= -->
+    <div id="startModal" class="absolute inset-0 bg-sky-900/45 backdrop-blur-sm z-30 flex items-center justify-center p-3 sm:p-5 overflow-y-auto rounded-3xl">
+      <div class="w-full max-w-xl my-auto bg-white border-4 border-amber-300 rounded-3xl p-5 sm:p-6 shadow-2xl text-center">
+        <div class="inline-block bg-amber-100 border-2 border-amber-300 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+          🎈 100 Primary Verbs • 60-Second Challenge
+        </div>
+        <h2 class="font-kid text-2xl sm:text-4xl font-bold text-sky-600 mb-1">
+          Verb Tense Catcher!
+        </h2>
+        <p class="text-xs sm:text-sm font-bold text-slate-500 mb-4">
+          Raise your hands to move the stickman & catch the right verb tense!
+        </p>
+
+        <!-- How to Play Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4 text-left">
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+            <div class="text-sm font-kid font-bold text-sky-700 mb-1">🙌 Move Stickman</div>
+            <p class="text-xs text-slate-600 leading-relaxed font-semibold">
+              Raise <b>Left / Right Hand</b>, press <b>← →</b> keys, or <b>tap &amp; hold Left / Right side</b> of the screen!
+            </p>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+            <div class="text-sm font-kid font-bold text-emerald-700 mb-1">🌟 Catch Right</div>
+            <p class="text-xs text-slate-600 leading-relaxed font-semibold">
+              Match the verb & tense on the right for <b>+10 pts</b> and a brand-new verb!
+            </p>
+          </div>
+          <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3">
+            <div class="text-sm font-kid font-bold text-rose-700 mb-1">🚫 Watch Spelling</div>
+            <p class="text-xs text-slate-600 leading-relaxed font-semibold">
+              Avoid wrong tenses & misspelled words (<b>-5 pts</b>)!
+            </p>
+          </div>
+        </div>
+
+        <!-- Player Name Input -->
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-3 text-left">
+          <label for="playerNameInput" class="block text-xs font-extrabold text-amber-800 mb-1">
+            👤 Your Name / 玩家名字
+          </label>
+          <input id="playerNameInput" type="text" maxlength="16" autocomplete="off"
+            placeholder="Enter your name (e.g. Alex)"
+            class="w-full px-3.5 py-2 rounded-xl bg-white border-2 border-amber-300 focus:border-sky-400 focus:outline-none text-sm font-bold text-slate-800 placeholder-slate-400" />
+          <p id="nameErrorText" class="hidden text-xs font-extrabold text-rose-600 mt-1">
+            ⚠️ Please enter your name before starting!
+          </p>
+        </div>
+
+        <!-- Tense Selector (Choose which tenses to include in this round) -->
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 mb-4 text-left">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold text-sky-800">
+              🎯 Select Tenses / 選擇遊玩時式
+            </span>
+            <button id="btnToggleAllTenses" type="button"
+              class="text-[11px] font-extrabold text-sky-700 hover:text-sky-900 bg-white border border-sky-300 px-2 py-0.5 rounded-lg">
+              ✓ All / 全選
+            </button>
+          </div>
+          <div id="tenseSelectorGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+          <p id="tenseErrorText" class="hidden text-xs font-extrabold text-rose-600 mt-1.5">
+            ⚠️ Please select at least 1 tense! / 請至少選擇一種時式！
+          </p>
+        </div>
+
+        <!-- Start Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+          <button id="btnStartCamera" type="button"
+            class="btn-arcade w-full sm:flex-1 py-3 px-5 rounded-2xl bg-gradient-to-r from-orange-400 to-amber-400 text-white font-kid font-bold text-base sm:text-lg">
+            📷 Start with Camera
+          </button>
+          <button id="btnStartKeyboard" type="button"
+            class="btn-arcade w-full sm:w-auto py-3 px-5 rounded-2xl bg-sky-500 text-white font-kid font-bold text-sm sm:text-base">
+            ⌨️ Keyboard Mode
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- STANDALONE LEADERBOARD MODAL (From Header)                        -->
+    <!-- ================================================================= -->
+    <div id="leaderboardModal" class="hidden absolute inset-0 bg-sky-900/45 backdrop-blur-sm z-40 flex items-center justify-center p-3 sm:p-5 overflow-y-auto rounded-3xl">
+      <div class="w-full max-w-lg my-auto bg-white border-4 border-amber-300 rounded-3xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-kid text-2xl font-bold text-amber-600">🏆 Top 10 Leaderboard</h3>
+          <button id="btnCloseLeaderboard" type="button" class="btn-arcade px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">
+            ✕ Close
+          </button>
+        </div>
+        <div id="standaloneLeaderboardList" class="max-h-72 overflow-y-auto space-y-1.5 pr-1 mb-4"></div>
+        <div class="flex items-center justify-between">
+          <button id="btnClearBoardStandalone" type="button"
+            class="text-xs font-extrabold text-rose-500 hover:text-rose-700 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200">
+            🗑️ Clear Scores
+          </button>
+          <span class="text-[11px] font-bold text-slate-400">Saved in this browser</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- GAME OVER & LEADERBOARD MODAL                                     -->
+    <!-- ================================================================= -->
+    <div id="gameOverModal" class="hidden absolute inset-0 bg-sky-900/45 backdrop-blur-sm z-30 flex items-center justify-center p-3 sm:p-5 overflow-y-auto rounded-3xl">
+      <div class="w-full max-w-xl my-auto bg-white border-4 border-sky-300 rounded-3xl p-4 sm:p-6 shadow-2xl text-center">
+        <div class="text-4xl mb-1">🎉</div>
+        <h2 class="font-kid text-2xl sm:text-3xl font-bold text-sky-600 mb-0.5">Time's Up!</h2>
+        <p id="gameOverSubtitle" class="text-xs sm:text-sm font-bold text-slate-500 mb-3">Awesome job!</p>
+
+        <!-- Summary Stats -->
+        <div class="grid grid-cols-3 gap-2 bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 mb-4">
+          <div>
+            <div class="text-[10px] uppercase font-extrabold text-slate-500">Final Score</div>
+            <div id="finalScoreText" class="font-mono-num text-xl sm:text-2xl font-extrabold text-orange-600">0</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase font-extrabold text-slate-500">Correct</div>
+            <div id="finalCorrectText" class="font-mono-num text-xl sm:text-2xl font-extrabold text-emerald-600">0</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase font-extrabold text-slate-500">Accuracy</div>
+            <div id="finalAccuracyText" class="font-mono-num text-xl sm:text-2xl font-extrabold text-sky-600">0%</div>
+          </div>
+        </div>
+
+        <!-- Top 10 Leaderboard -->
+        <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-3 mb-4 text-left">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-kid text-sm sm:text-base font-bold text-amber-700">🏆 Top 10 Leaderboard</span>
+            <button id="btnClearBoardGameOver" type="button"
+              class="text-[11px] font-extrabold text-rose-500 hover:text-rose-700 px-2 py-0.5 rounded-lg bg-white border border-rose-200">
+              🗑️ Clear
+            </button>
+          </div>
+          <div id="gameOverLeaderboardList" class="max-h-40 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
+
+        <!-- Replay Actions -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button id="btnPlayAgain" type="button"
+            class="btn-arcade flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-kid font-bold text-base sm:text-lg">
+            ↺ Play Again!
+          </button>
+          <button id="btnChangePlayer" type="button"
+            class="btn-arcade sm:w-44 py-3 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-200 font-kid font-bold text-sm">
+            👤 Change Player
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- GAME, AUDIO, LEADERBOARD & MEDIAPIPE POSE SCRIPT                      -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    // =========================================================================
+    // 1. 100 PRIMARY-SCHOOL VERBS BANK (71 Irregular + 29 Regular, No Repeats)
+    // =========================================================================
+    const TENSES = [
+      {
+        key: 'present',
+        label: 'Present Tense',
+        zh: '現在式',
+        badgeClass: 'bg-sky-100 text-sky-700 border-sky-300'
+      },
+      {
+        key: 'past',
+        label: 'Past Tense',
+        zh: '過去式',
+        badgeClass: 'bg-amber-100 text-amber-800 border-amber-300'
+      },
+      {
+        key: 'continuous',
+        label: 'Present Continuous',
+        zh: '現在進行式',
+        badgeClass: 'bg-emerald-100 text-emerald-700 border-emerald-300'
+      },
+      {
+        key: 'pastContinuous',
+        label: 'Past Continuous',
+        zh: '過去進行式',
+        badgeClass: 'bg-cyan-100 text-cyan-800 border-cyan-300'
+      },
+      {
+        key: 'perfect',
+        label: 'Present Perfect',
+        zh: '現在完成式',
+        badgeClass: 'bg-purple-100 text-purple-700 border-purple-300'
+      },
+      {
+        key: 'pastPerfect',
+        label: 'Past Perfect',
+        zh: '過去完成式',
+        badgeClass: 'bg-pink-100 text-pink-800 border-pink-300'
+      }
+    ];
+
+    // 100 unique verbs tailored for primary school students (71 irregular, 29 regular)
+    const VERB_BANK = [
+      // --- 71 IRREGULAR VERBS ---
+      { base: 'BE', zh: '是', present: 'is', past: 'was', continuous: 'is being', perfect: 'has been', misspellings: ['wuz', 'is beeing', 'has ben', 'beed', 'has beed'] },
+      { base: 'BEGIN', zh: '開始', present: 'begins', past: 'began', continuous: 'is beginning', perfect: 'has begun', misspellings: ['begined', 'is begining', 'has began', 'begunned', 'beginns'] },
+      { base: 'BITE', zh: '咬', present: 'bites', past: 'bit', continuous: 'is biting', perfect: 'has bitten', misspellings: ['bited', 'is biteing', 'has bit', 'bittened', 'bittes'] },
+      { base: 'BLOW', zh: '吹', present: 'blows', past: 'blew', continuous: 'is blowing', perfect: 'has blown', misspellings: ['blowed', 'bloo', 'is blowwing', 'has blew', 'blowen'] },
+      { base: 'BREAK', zh: '打破', present: 'breaks', past: 'broke', continuous: 'is breaking', perfect: 'has broken', misspellings: ['breaked', 'broked', 'is brakeing', 'has broke', 'brokken'] },
+      { base: 'BRING', zh: '帶來', present: 'brings', past: 'brought', continuous: 'is bringing', perfect: 'has brought', misspellings: ['bringed', 'brang', 'broght', 'is bringging', 'has brung'] },
+      { base: 'BUILD', zh: '建造', present: 'builds', past: 'built', continuous: 'is building', perfect: 'has built', misspellings: ['builded', 'bilt', 'is bilding', 'has builded', 'builts'] },
+      { base: 'BUY', zh: '買', present: 'buys', past: 'bought', continuous: 'is buying', perfect: 'has bought', misspellings: ['buyed', 'boght', 'baught', 'is buing', 'has buyed'] },
+      { base: 'CATCH', zh: '接住', present: 'catches', past: 'caught', continuous: 'is catching', perfect: 'has caught', misspellings: ['catched', 'cought', 'caugh', 'is cetching', 'has catched'] },
+      { base: 'CHOOSE', zh: '選擇', present: 'chooses', past: 'chose', continuous: 'is choosing', perfect: 'has chosen', misspellings: ['choosed', 'chosed', 'is chooseing', 'has chose', 'choosen'] },
+      { base: 'COME', zh: '來', present: 'comes', past: 'came', continuous: 'is coming', perfect: 'has come', misspellings: ['comed', 'camed', 'is comeing', 'has came', 'comming'] },
+      { base: 'COST', zh: '花費', present: 'costs', past: 'cost', continuous: 'is costing', perfect: 'has cost', misspellings: ['costed', 'is costting', 'has costed', 'cosst', 'costes'] },
+      { base: 'CUT', zh: '切／剪', present: 'cuts', past: 'cut', continuous: 'is cutting', perfect: 'has cut', misspellings: ['cutted', 'is cuting', 'has cutted', 'cutts', 'coted'] },
+      { base: 'DIG', zh: '挖', present: 'digs', past: 'dug', continuous: 'is digging', perfect: 'has dug', misspellings: ['digged', 'is diging', 'has digged', 'dugged', 'diggs'] },
+      { base: 'DO', zh: '做', present: 'does', past: 'did', continuous: 'is doing', perfect: 'has done', misspellings: ['dos', 'doed', 'is dooing', 'has did', 'doned'] },
+      { base: 'DRAW', zh: '畫畫', present: 'draws', past: 'drew', continuous: 'is drawing', perfect: 'has drawn', misspellings: ['drawed', 'droo', 'is drawwing', 'has drew', 'drawen'] },
+      { base: 'DRINK', zh: '喝', present: 'drinks', past: 'drank', continuous: 'is drinking', perfect: 'has drunk', misspellings: ['drinked', 'drunked', 'is dirnking', 'has drank', 'dranken'] },
+      { base: 'DRIVE', zh: '駕駛', present: 'drives', past: 'drove', continuous: 'is driving', perfect: 'has driven', misspellings: ['drived', 'is driveing', 'has drove', 'droven', 'drivven'] },
+      { base: 'EAT', zh: '吃', present: 'eats', past: 'ate', continuous: 'is eating', perfect: 'has eaten', misspellings: ['eated', 'ated', 'is eatting', 'has ate', 'eatten'] },
+      { base: 'FALL', zh: '跌倒', present: 'falls', past: 'fell', continuous: 'is falling', perfect: 'has fallen', misspellings: ['falled', 'felled', 'is faling', 'has fell', 'falllen'] },
+      { base: 'FEED', zh: '餵食', present: 'feeds', past: 'fed', continuous: 'is feeding', perfect: 'has fed', misspellings: ['feeded', 'fedded', 'is feding', 'has feeded', 'feedes'] },
+      { base: 'FEEL', zh: '感覺', present: 'feels', past: 'felt', continuous: 'is feeling', perfect: 'has felt', misspellings: ['feeled', 'felted', 'is feling', 'has feeled', 'feells'] },
+      { base: 'FIGHT', zh: '打架', present: 'fights', past: 'fought', continuous: 'is fighting', perfect: 'has fought', misspellings: ['fighted', 'foght', 'faught', 'is fiting', 'has fighted'] },
+      { base: 'FIND', zh: '找到', present: 'finds', past: 'found', continuous: 'is finding', perfect: 'has found', misspellings: ['finded', 'founded', 'is findding', 'has finded', 'fownd'] },
+      { base: 'FLY', zh: '飛', present: 'flies', past: 'flew', continuous: 'is flying', perfect: 'has flown', misspellings: ['flys', 'flied', 'is fliing', 'has flew', 'flowen'] },
+      { base: 'FORGET', zh: '忘記', present: 'forgets', past: 'forgot', continuous: 'is forgetting', perfect: 'has forgotten', misspellings: ['forgetted', 'is forgeting', 'has forgot', 'forgoten', 'forgetts'] },
+      { base: 'FREEZE', zh: '結冰', present: 'freezes', past: 'froze', continuous: 'is freezing', perfect: 'has frozen', misspellings: ['freezed', 'is freezeing', 'has froze', 'frozed', 'frozzen'] },
+      { base: 'GET', zh: '得到', present: 'gets', past: 'got', continuous: 'is getting', perfect: 'has got', misspellings: ['getted', 'is geting', 'has getted', 'gotted', 'getts'] },
+      { base: 'GIVE', zh: '給', present: 'gives', past: 'gave', continuous: 'is giving', perfect: 'has given', misspellings: ['gived', 'is giveing', 'has gave', 'gaved', 'givven'] },
+      { base: 'GO', zh: '去', present: 'goes', past: 'went', continuous: 'is going', perfect: 'has gone', misspellings: ['gos', 'goed', 'wented', 'is goeing', 'has went'] },
+      { base: 'GROW', zh: '成長', present: 'grows', past: 'grew', continuous: 'is growing', perfect: 'has grown', misspellings: ['growed', 'groo', 'is growwing', 'has grew', 'growen'] },
+      { base: 'HAVE', zh: '擁有', present: 'has', past: 'had', continuous: 'is having', perfect: 'has had', misspellings: ['haves', 'haved', 'is haveing', 'has haved', 'hadded'] },
+      { base: 'HEAR', zh: '聽見', present: 'hears', past: 'heard', continuous: 'is hearing', perfect: 'has heard', misspellings: ['heared', 'herd', 'is hearring', 'has heared', 'heards'] },
+      { base: 'HIDE', zh: '躲藏', present: 'hides', past: 'hid', continuous: 'is hiding', perfect: 'has hidden', misspellings: ['hided', 'is hideing', 'has hid', 'hiden', 'hidded'] },
+      { base: 'HIT', zh: '打／擊', present: 'hits', past: 'hit', continuous: 'is hitting', perfect: 'has hit', misspellings: ['hitted', 'is hiting', 'has hitted', 'hitts', 'hited'] },
+      { base: 'HOLD', zh: '握住', present: 'holds', past: 'held', continuous: 'is holding', perfect: 'has held', misspellings: ['holded', 'helded', 'is holdding', 'has holded', 'holdes'] },
+      { base: 'HURT', zh: '受傷', present: 'hurts', past: 'hurt', continuous: 'is hurting', perfect: 'has hurt', misspellings: ['hurted', 'is hurtting', 'has hurted', 'hert', 'hurtes'] },
+      { base: 'KEEP', zh: '保持', present: 'keeps', past: 'kept', continuous: 'is keeping', perfect: 'has kept', misspellings: ['keeped', 'kepted', 'is keping', 'has keeped', 'keppt'] },
+      { base: 'KNOW', zh: '知道', present: 'knows', past: 'knew', continuous: 'is knowing', perfect: 'has known', misspellings: ['knowed', 'new', 'is knowwing', 'has knew', 'knowen'] },
+      { base: 'LEAVE', zh: '離開', present: 'leaves', past: 'left', continuous: 'is leaving', perfect: 'has left', misspellings: ['leaved', 'lefted', 'is leaveing', 'has leaved', 'leavs'] },
+      { base: 'LEND', zh: '借出', present: 'lends', past: 'lent', continuous: 'is lending', perfect: 'has lent', misspellings: ['lended', 'lented', 'is lendding', 'has lended', 'lendes'] },
+      { base: 'LOSE', zh: '遺失', present: 'loses', past: 'lost', continuous: 'is losing', perfect: 'has lost', misspellings: ['losed', 'loosed', 'is loseing', 'has losed', 'losted'] },
+      { base: 'MAKE', zh: '製作', present: 'makes', past: 'made', continuous: 'is making', perfect: 'has made', misspellings: ['maked', 'maded', 'is makeing', 'has maked', 'makkes'] },
+      { base: 'MEET', zh: '遇見', present: 'meets', past: 'met', continuous: 'is meeting', perfect: 'has met', misspellings: ['meeted', 'metted', 'is meting', 'has meeted', 'meettes'] },
+      { base: 'PAY', zh: '付款', present: 'pays', past: 'paid', continuous: 'is paying', perfect: 'has paid', misspellings: ['payed', 'paied', 'is paiing', 'has payed', 'paids'] },
+      { base: 'PUT', zh: '放', present: 'puts', past: 'put', continuous: 'is putting', perfect: 'has put', misspellings: ['putted', 'is puting', 'has putted', 'putts', 'puted'] },
+      { base: 'READ', zh: '閱讀', present: 'reads', past: 'read', continuous: 'is reading', perfect: 'has read', misspellings: ['readed', 'red', 'is readding', 'has readed', 'reedes'] },
+      { base: 'RIDE', zh: '騎乘', present: 'rides', past: 'rode', continuous: 'is riding', perfect: 'has ridden', misspellings: ['rided', 'is rideing', 'has rode', 'riden', 'roded'] },
+      { base: 'RING', zh: '響鈴', present: 'rings', past: 'rang', continuous: 'is ringing', perfect: 'has rung', misspellings: ['ringed', 'runged', 'is ringging', 'has rang', 'ranged'] },
+      { base: 'RUN', zh: '跑步', present: 'runs', past: 'ran', continuous: 'is running', perfect: 'has run', misspellings: ['runned', 'is runing', 'has ran', 'ranned', 'runns'] },
+      { base: 'SAY', zh: '說', present: 'says', past: 'said', continuous: 'is saying', perfect: 'has said', misspellings: ['sayed', 'sed', 'saied', 'is saiing', 'has sayed'] },
+      { base: 'SEE', zh: '看見', present: 'sees', past: 'saw', continuous: 'is seeing', perfect: 'has seen', misspellings: ['seed', 'sawed', 'is seing', 'has saw', 'seened'] },
+      { base: 'SELL', zh: '賣', present: 'sells', past: 'sold', continuous: 'is selling', perfect: 'has sold', misspellings: ['selled', 'solded', 'is seling', 'has selled', 'seles'] },
+      { base: 'SEND', zh: '寄送', present: 'sends', past: 'sent', continuous: 'is sending', perfect: 'has sent', misspellings: ['sended', 'sented', 'is sendding', 'has sended', 'sendes'] },
+      { base: 'SHAKE', zh: '搖晃', present: 'shakes', past: 'shook', continuous: 'is shaking', perfect: 'has shaken', misspellings: ['shaked', 'shooked', 'is shakeing', 'has shook', 'shakken'] },
+      { base: 'SING', zh: '唱歌', present: 'sings', past: 'sang', continuous: 'is singing', perfect: 'has sung', misspellings: ['singed', 'sunged', 'is singging', 'has sang', 'sanged'] },
+      { base: 'SIT', zh: '坐下', present: 'sits', past: 'sat', continuous: 'is sitting', perfect: 'has sat', misspellings: ['sitted', 'satted', 'is siting', 'has sitted', 'sitts'] },
+      { base: 'SLEEP', zh: '睡覺', present: 'sleeps', past: 'slept', continuous: 'is sleeping', perfect: 'has slept', misspellings: ['sleeped', 'slepted', 'is sleping', 'has sleeped', 'sleppt'] },
+      { base: 'SPEAK', zh: '說話', present: 'speaks', past: 'spoke', continuous: 'is speaking', perfect: 'has spoken', misspellings: ['speaked', 'spoked', 'is speeking', 'has spoke', 'spokken'] },
+      { base: 'SPEND', zh: '花費', present: 'spends', past: 'spent', continuous: 'is spending', perfect: 'has spent', misspellings: ['spended', 'spented', 'is spendding', 'has spended', 'spendes'] },
+      { base: 'STAND', zh: '站立', present: 'stands', past: 'stood', continuous: 'is standing', perfect: 'has stood', misspellings: ['standed', 'stooded', 'is standding', 'has standed', 'stud'] },
+      { base: 'SWIM', zh: '游泳', present: 'swims', past: 'swam', continuous: 'is swimming', perfect: 'has swum', misspellings: ['swimmed', 'is swiming', 'has swam', 'swammed', 'swimms'] },
+      { base: 'TAKE', zh: '拿取', present: 'takes', past: 'took', continuous: 'is taking', perfect: 'has taken', misspellings: ['taked', 'tooked', 'is takeing', 'has took', 'takken'] },
+      { base: 'TEACH', zh: '教導', present: 'teaches', past: 'taught', continuous: 'is teaching', perfect: 'has taught', misspellings: ['teached', 'tought', 'taugh', 'is teching', 'has teached'] },
+      { base: 'TELL', zh: '告訴', present: 'tells', past: 'told', continuous: 'is telling', perfect: 'has told', misspellings: ['telled', 'tolded', 'is teling', 'has telled', 'teles'] },
+      { base: 'THINK', zh: '思考', present: 'thinks', past: 'thought', continuous: 'is thinking', perfect: 'has thought', misspellings: ['thinked', 'thoght', 'thaught', 'is thinkking', 'has thinked'] },
+      { base: 'THROW', zh: '丟／擲', present: 'throws', past: 'threw', continuous: 'is throwing', perfect: 'has thrown', misspellings: ['throwed', 'throo', 'is throwwing', 'has threw', 'throwen'] },
+      { base: 'WAKE', zh: '醒來', present: 'wakes', past: 'woke', continuous: 'is waking', perfect: 'has woken', misspellings: ['waked', 'woked', 'is wakeing', 'has woke', 'wokken'] },
+      { base: 'WEAR', zh: '穿著', present: 'wears', past: 'wore', continuous: 'is wearing', perfect: 'has worn', misspellings: ['weared', 'wored', 'is wearring', 'has wore', 'woren'] },
+      { base: 'WIN', zh: '贏得', present: 'wins', past: 'won', continuous: 'is winning', perfect: 'has won', misspellings: ['winned', 'woned', 'is wining', 'has winned', 'winns'] },
+      { base: 'WRITE', zh: '寫字', present: 'writes', past: 'wrote', continuous: 'is writing', perfect: 'has written', misspellings: ['writed', 'is writeing', 'has wrote', 'writen', 'wroted'] },
+
+      // --- 29 REGULAR VERBS (Total = 71 Irregular + 29 Regular = 100 Unique Verbs) ---
+      { base: 'ASK', zh: '詢問', present: 'asks', past: 'asked', continuous: 'is asking', perfect: 'has asked', misspellings: ['askt', 'askked', 'is askking', 'has ask', 'askes'] },
+      { base: 'BAKE', zh: '烘烤', present: 'bakes', past: 'baked', continuous: 'is baking', perfect: 'has baked', misspellings: ['bakd', 'bakked', 'is bakeing', 'has bake', 'bakkes'] },
+      { base: 'BRUSH', zh: '刷', present: 'brushes', past: 'brushed', continuous: 'is brushing', perfect: 'has brushed', misspellings: ['brushs', 'brusht', 'is brushhing', 'has brush', 'brusshed'] },
+      { base: 'CALL', zh: '打電話', present: 'calls', past: 'called', continuous: 'is calling', perfect: 'has called', misspellings: ['cald', 'calld', 'is caling', 'has call', 'calss'] },
+      { base: 'CARRY', zh: '搬運', present: 'carries', past: 'carried', continuous: 'is carrying', perfect: 'has carried', misspellings: ['carrys', 'carryed', 'is carring', 'has carryed', 'caried'] },
+      { base: 'CLEAN', zh: '清潔', present: 'cleans', past: 'cleaned', continuous: 'is cleaning', perfect: 'has cleaned', misspellings: ['cleand', 'cleanned', 'is cleanning', 'has clean', 'clened'] },
+      { base: 'CLIMB', zh: '攀爬', present: 'climbs', past: 'climbed', continuous: 'is climbing', perfect: 'has climbed', misspellings: ['climd', 'climed', 'is climing', 'has climb', 'climmb'] },
+      { base: 'CLOSE', zh: '關閉', present: 'closes', past: 'closed', continuous: 'is closing', perfect: 'has closed', misspellings: ['closd', 'clossed', 'is closeing', 'has close', 'clozed'] },
+      { base: 'COOK', zh: '煮飯', present: 'cooks', past: 'cooked', continuous: 'is cooking', perfect: 'has cooked', misspellings: ['cookt', 'cookked', 'is cookking', 'has cook', 'coked'] },
+      { base: 'CRY', zh: '哭泣', present: 'cries', past: 'cried', continuous: 'is crying', perfect: 'has cried', misspellings: ['crys', 'cryed', 'is criing', 'has cryed', 'cryies'] },
+      { base: 'DANCE', zh: '跳舞', present: 'dances', past: 'danced', continuous: 'is dancing', perfect: 'has danced', misspellings: ['dancd', 'dansed', 'is danceing', 'has dance', 'dancced'] },
+      { base: 'HELP', zh: '幫忙', present: 'helps', past: 'helped', continuous: 'is helping', perfect: 'has helped', misspellings: ['helpt', 'helpped', 'is helpping', 'has help', 'helpes'] },
+      { base: 'HOP', zh: '單腳跳', present: 'hops', past: 'hopped', continuous: 'is hopping', perfect: 'has hopped', misspellings: ['hoped', 'is hoping', 'has hoped', 'hopps', 'hopt'] },
+      { base: 'HUG', zh: '擁抱', present: 'hugs', past: 'hugged', continuous: 'is hugging', perfect: 'has hugged', misspellings: ['huged', 'is huging', 'has huged', 'huggs', 'hugd'] },
+      { base: 'JUMP', zh: '跳躍', present: 'jumps', past: 'jumped', continuous: 'is jumping', perfect: 'has jumped', misspellings: ['jumpt', 'jumpped', 'is jumpping', 'has jump', 'jumpes'] },
+      { base: 'KICK', zh: '踢', present: 'kicks', past: 'kicked', continuous: 'is kicking', perfect: 'has kicked', misspellings: ['kickt', 'kikked', 'is kikking', 'has kick', 'kikes'] },
+      { base: 'LAUGH', zh: '大笑', present: 'laughs', past: 'laughed', continuous: 'is laughing', perfect: 'has laughed', misspellings: ['laught', 'laffed', 'is laffing', 'has laugh', 'laughes'] },
+      { base: 'LISTEN', zh: '聆聽', present: 'listens', past: 'listened', continuous: 'is listening', perfect: 'has listened', misspellings: ['listend', 'listenned', 'is lissening', 'has listen', 'lisened'] },
+      { base: 'LOOK', zh: '看', present: 'looks', past: 'looked', continuous: 'is looking', perfect: 'has looked', misspellings: ['lookt', 'lookked', 'is lookking', 'has look', 'loked'] },
+      { base: 'OPEN', zh: '打開', present: 'opens', past: 'opened', continuous: 'is opening', perfect: 'has opened', misspellings: ['opend', 'openned', 'is openning', 'has open', 'opned'] },
+      { base: 'PAINT', zh: '塗鴉／畫', present: 'paints', past: 'painted', continuous: 'is painting', perfect: 'has painted', misspellings: ['paintd', 'paintted', 'is paintting', 'has paint', 'panted'] },
+      { base: 'PLAY', zh: '玩耍', present: 'plays', past: 'played', continuous: 'is playing', perfect: 'has played', misspellings: ['plaies', 'plaid', 'playd', 'is plaiing', 'has playd'] },
+      { base: 'PUSH', zh: '推', present: 'pushes', past: 'pushed', continuous: 'is pushing', perfect: 'has pushed', misspellings: ['pushs', 'pusht', 'is pushhing', 'has push', 'pusshed'] },
+      { base: 'SMILE', zh: '微笑', present: 'smiles', past: 'smiled', continuous: 'is smiling', perfect: 'has smiled', misspellings: ['smild', 'smilled', 'is smileing', 'has smile', 'smilles'] },
+      { base: 'STOP', zh: '停止', present: 'stops', past: 'stopped', continuous: 'is stopping', perfect: 'has stopped', misspellings: ['stoped', 'stopt', 'is stoping', 'has stoped', 'stopps'] },
+      { base: 'STUDY', zh: '學習', present: 'studies', past: 'studied', continuous: 'is studying', perfect: 'has studied', misspellings: ['studys', 'studyed', 'is studing', 'has studyed', 'studdied'] },
+      { base: 'TALK', zh: '交談', present: 'talks', past: 'talked', continuous: 'is talking', perfect: 'has talked', misspellings: ['talkt', 'talkked', 'is takking', 'has talk', 'toked'] },
+      { base: 'WALK', zh: '走路', present: 'walks', past: 'walked', continuous: 'is walking', perfect: 'has walked', misspellings: ['walkt', 'walkked', 'is wakking', 'has walk', 'woked'] },
+      { base: 'WASH', zh: '清洗', present: 'washes', past: 'washed', continuous: 'is washing', perfect: 'has washed', misspellings: ['washs', 'washt', 'is washhing', 'has wash', 'wasshed'] }
+    ];
+
+    // Derive Past Continuous (was + V-ing) & Past Perfect (had + P.P.) for all 100 verbs
+    VERB_BANK.forEach((v) => {
+      v.pastContinuous = v.continuous.replace(/^is /, 'was ');
+      v.pastPerfect = v.perfect.replace(/^has /, 'had ');
+    });
+
+    // =========================================================================
+    // 2. DOM REFERENCES
+    // =========================================================================
+    const playfieldContainer = document.getElementById('playfieldContainer');
+    const gameCanvas = document.getElementById('gameCanvas');
+    const ctx = gameCanvas.getContext('2d');
+    const touchHintLeft = document.getElementById('touchHintLeft');
+    const touchHintRight = document.getElementById('touchHintRight');
+    const camStatusText = document.getElementById('camStatusText');
+    const hudPlayerBadge = document.getElementById('hudPlayerBadge');
+    const hudScore = document.getElementById('hudScore');
+    const hudTimer = document.getElementById('hudTimer');
+    const hudTimerBox = document.getElementById('hudTimerBox');
+
+    const btnRetakeFace = document.getElementById('btnRetakeFace');
+    const btnSoundToggle = document.getElementById('btnSoundToggle');
+    const btnOpenLeaderboard = document.getElementById('btnOpenLeaderboard');
+    const btnQuitToMenu = document.getElementById('btnQuitToMenu');
+
+    const systemToast = document.getElementById('systemToast');
+    const systemToastText = document.getElementById('systemToastText');
+    const btnCloseSystemToast = document.getElementById('btnCloseSystemToast');
+    const feedbackToast = document.getElementById('feedbackToast');
+
+    const webcamVideo = document.getElementById('webcamVideo');
+    const camOverlay = document.getElementById('camOverlay');
+    const camCtx = camOverlay.getContext('2d');
+    const camDirIndicator = document.getElementById('camDirIndicator');
+    const camStandbyOverlay = document.getElementById('camStandbyOverlay');
+
+    const promptBaseVerb = document.getElementById('promptBaseVerb');
+    const promptBaseZh = document.getElementById('promptBaseZh');
+    const promptTenseBadge = document.getElementById('promptTenseBadge');
+    const promptTenseZh = document.getElementById('promptTenseZh');
+
+    const startModal = document.getElementById('startModal');
+    const playerNameInput = document.getElementById('playerNameInput');
+    const nameErrorText = document.getElementById('nameErrorText');
+    const tenseSelectorGrid = document.getElementById('tenseSelectorGrid');
+    const btnToggleAllTenses = document.getElementById('btnToggleAllTenses');
+    const tenseErrorText = document.getElementById('tenseErrorText');
+    const btnStartCamera = document.getElementById('btnStartCamera');
+    const btnStartKeyboard = document.getElementById('btnStartKeyboard');
+
+    const leaderboardModal = document.getElementById('leaderboardModal');
+    const btnCloseLeaderboard = document.getElementById('btnCloseLeaderboard');
+    const standaloneLeaderboardList = document.getElementById('standaloneLeaderboardList');
+    const btnClearBoardStandalone = document.getElementById('btnClearBoardStandalone');
+
+    const gameOverModal = document.getElementById('gameOverModal');
+    const gameOverSubtitle = document.getElementById('gameOverSubtitle');
+    const finalScoreText = document.getElementById('finalScoreText');
+    const finalCorrectText = document.getElementById('finalCorrectText');
+    const finalAccuracyText = document.getElementById('finalAccuracyText');
+    const gameOverLeaderboardList = document.getElementById('gameOverLeaderboardList');
+    const btnClearBoardGameOver = document.getElementById('btnClearBoardGameOver');
+    const btnPlayAgain = document.getElementById('btnPlayAgain');
+    const btnChangePlayer = document.getElementById('btnChangePlayer');
+
+    const sliderHandTrigger = document.getElementById('sliderHandTrigger');
+    const valHandTrigger = document.getElementById('valHandTrigger');
+    const sliderPaddleSpeed = document.getElementById('sliderPaddleSpeed');
+    const valPaddleSpeed = document.getElementById('valPaddleSpeed');
+    const sliderFallSpeed = document.getElementById('sliderFallSpeed');
+    const valFallSpeed = document.getElementById('valFallSpeed');
+
+    let sysToastTimer = null;
+// ... existing code ... -->
+      moveDir: 0, // -1 left, 0 stop, +1 right
+      handOffset: 0.05,
+
+      // Stickman face snapshot state
+// ... existing code ... -->
+        const lTrigY = lSh.y + this.handOffset;
+        const rTrigY = rSh.y + this.handOffset;
+
+        const leftUp = (lWr && (lWr.visibility ?? 1) > 0.3 && lWr.y < lTrigY);
+        const rightUp = (rWr && (rWr.visibility ?? 1) > 0.3 && rWr.y < rTrigY);
+
+        if (rightUp && !leftUp) {
+// ... existing code ... -->
+        seg(lSh, rSh, '#e2e8f0');
+        seg(lSh, lEl, leftUp ? '#38bdf8' : '#94a3b8');
+        seg(lEl, lWr, leftUp ? '#38bdf8' : '#94a3b8');
+        seg(rSh, rEl, rightUp ? '#34d399' : '#94a3b8');
+        seg(rEl, rWr, rightUp ? '#34d399' : '#94a3b8');
+
+        const dot = (pt, color, r = 5) => {
+          if (!pt) return;
+          camCtx.beginPath();
+          camCtx.arc(mx(pt), my(pt), r, 0, Math.PI * 2);
+          camCtx.fillStyle = color;
+          camCtx.fill();
+        };
+        dot(lWr, leftUp ? '#38bdf8' : '#cbd5e1', leftUp ? 6 : 4);
+        dot(rWr, rightUp ? '#34d399' : '#cbd5e1', rightUp ? 6 : 4);
+        camCtx.restore();
+      }
+    };
+// ... existing code ... -->
+      // Falling word pills, particles, floating score popups, clouds
+      words: [],
+      fallSpeedMult: 1.0,
+      particles: [],
+      popups: [],
+// ... existing code ... -->
+        for (let i = this.words.length - 1; i >= 0; i--) {
+          const w = this.words[i];
+          w.y += w.vy * this.fallSpeedMult * dt;
+
+          const wLeft = w.x - w.w / 2;
+// ... existing code ... -->
+    // Bottom Sliders (Hand Trigger, Move Speed, Word Fall Speed)
+    sliderHandTrigger.addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      PoseEngine.handOffset = v;
+      valHandTrigger.textContent = v >= 0.04 ? 'Easy' : v >= 0 ? 'Mid' : 'High';
+    });
+
+    sliderPaddleSpeed.addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      Game.paddle.speed = v;
+      valPaddleSpeed.textContent = v >= 620 ? 'Fast' : v >= 460 ? 'Normal' : 'Slow';
+    });
+
+    sliderFallSpeed.addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      Game.fallSpeedMult = v;
+      valFallSpeed.textContent = v >= 1.35 ? 'Fast' : v >= 0.85 ? 'Normal' : 'Slow';
+    });
+
+    // Responsive canvas sizing
+// ... existing code ... -->
