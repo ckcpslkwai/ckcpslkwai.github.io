@@ -5099,12 +5099,6 @@ document.getElementById('gradeSelect').addEventListener('change', (e) => {
             renderApp();
           }
         });
-            window.addEventListener('resize', updateGridLayoutSmart);
-        renderApp();
-        loadFromGoogleSheets(false); // 啟動時自動從 Google Sheets 拉取最新資料
-      });
-          }
-        });
 
         document.getElementById('classSelect').addEventListener('change', (e) => {
           const cid = e.target.value;
