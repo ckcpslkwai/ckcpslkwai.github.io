@@ -2829,13 +2829,19 @@
         return cls.students.reduce((sum, s) => sum + (Number(s.earnedTotal) || 0), 0);
       }
 
-      function loadState() {
+function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (parsed && parsed.classes && Object.keys(parsed.classes).length > 0) {
             state = Object.assign(state, parsed);
+            // 防止舊快取將 gasUrl 覆蓋成空白
+            if (!state.settings || !state.settings.gasUrl) {
+              state.settings = Object.assign({}, state.settings, {
+                gasUrl: 'https://script.google.com/macros/s/AKfycbyJ5eiOL7GGB8q1KZrHlqzwgpfN6iIU8zww-Btw0MjlD3L9-8qPAlndL4q8IQxLzd6Pbg/exec'
+              });
+            }
             if (!state.classes[state.activeClassId]) {
               state.activeClassId = sortClassIds(Object.keys(state.classes))[0];
             }
@@ -5283,6 +5289,7 @@ document.getElementById('gradeSelect').addEventListener('change', (e) => {
 
         window.addEventListener('resize', updateGridLayoutSmart);
         renderApp();
+        loadFromGoogleSheets(false);
       });
     })();
   </script>
