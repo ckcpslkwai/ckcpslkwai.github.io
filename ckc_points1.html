@@ -2749,7 +2749,7 @@
         classes: buildDefaultClasses(),
         behaviors: buildDefaultBehaviors(),
         logs: [],
-        settings: { avatarUnlockCost: 20, gasUrl: '' }
+        settings: { avatarUnlockCost: 20, gasUrl: 'https://script.google.com/macros/s/AKfycbyJ5eiOL7GGB8q1KZrHlqzwgpfN6iIU8zww-Btw0MjlD3L9-8qPAlndL4q8IQxLzd6Pbg/exec' }
       };
 
       let multiSelectMode = false;
@@ -2849,11 +2849,87 @@
       }
 
       function saveState() {
+let isCloudLoaded = false;
+      let cloudSyncTimer = null;
+
+      function saveState(skipCloud) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
           console.warn('Storage save skipped:', err);
         }
+        if (!skipCloud && isCloudLoaded && state.settings.gasUrl) {
+          scheduleCloudSync();
+        }
+      }
+
+      function scheduleCloudSync() {
+        updateSyncPill(true);
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(() => {
+          pushAllToGoogleSheets();
+        }, 600);
+      }
+
+      function pushAllToGoogleSheets() {
+        const url = state.settings.gasUrl;
+        if (!url) return;
+        updateSyncPill(true);
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'syncAll',
+            classes: state.classes,
+            behaviors: state.behaviors,
+            logs: state.logs
+          })
+        })
+          .then(res => res.json())
+          .then(res => {
+            if (res && res.status === 'ok') {
+              updateSyncPill(false);
+            }
+          })
+          .catch(err => {
+            console.error('寫入 Google Sheets 失敗:', err);
+            updateSyncPill(false);
+          });
+      }
+
+      async function loadFromGoogleSheets(showToast) {
+        const url = state.settings.gasUrl;
+        if (!url) { isCloudLoaded = true; return; }
+        updateSyncPill(true);
+        try {
+          const res = await fetch(url + '?t=' + Date.now());
+          const data = await res.json();
+          if (data && data.status === 'ok' && data.classes && Object.keys(data.classes).length > 0) {
+            state.classes = data.classes;
+            if (!state.classes[state.activeClassId]) {
+              state.activeClassId = sortClassIds(Object.keys(state.classes))[0];
+            }
+            if (Array.isArray(data.behaviors) && data.behaviors.length > 0) {
+              state.behaviors = data.behaviors;
+            }
+            if (Array.isArray(data.logs)) {
+              state.logs = data.logs;
+            }
+            saveState(true); // 只存本機，不觸發回寫
+            renderApp();
+            if (showToast) showInfoToast(state.lang === 'zh' ? '☁️ 已從 Google Sheets 更新最新資料' : '☁️ Synced from Google Sheets');
+          } else if (data && data.status === 'empty') {
+            // 試算表為空時，將網頁目前資料初始化寫入 Sheets
+            isCloudLoaded = true;
+            pushAllToGoogleSheets();
+          }
+        } catch (err) {
+          console.error('從 Google Sheets 讀取失敗:', err);
+        } finally {
+          isCloudLoaded = true;
+          updateSyncPill(false);
+        }
+      }
       }
 
       function openModal(id) {
@@ -5021,6 +5097,10 @@ window.handleGoogleCredentialResponse = function (response) {
             document.getElementById('multiSelectToggleBtn').classList.remove('btn-active-amber');
             saveState();
             renderApp();
+            window.addEventListener('resize', updateGridLayoutSmart);
+        renderApp();
+        loadFromGoogleSheets(false); // 啟動時自動從 Google Sheets 拉取最新資料
+      });
           }
         });
 
