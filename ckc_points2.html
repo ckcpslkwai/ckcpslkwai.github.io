@@ -2848,7 +2848,7 @@
         }
       }
 
-      function saveState() {
+
 let isCloudLoaded = false;
       let cloudSyncTimer = null;
 
@@ -2930,7 +2930,7 @@ let isCloudLoaded = false;
           updateSyncPill(false);
         }
       }
-      }
+      
 
       function openModal(id) {
         const el = document.getElementById(id);
@@ -5085,7 +5085,7 @@ window.handleGoogleCredentialResponse = function (response) {
           renderRpgShop();
         });
 
-        document.getElementById('gradeSelect').addEventListener('change', (e) => {
+document.getElementById('gradeSelect').addEventListener('change', (e) => {
           const gradeKey = e.target.value;
           const map = getGradeClassMap();
           const classesInGrade = map[gradeKey] || [];
@@ -5097,6 +5097,8 @@ window.handleGoogleCredentialResponse = function (response) {
             document.getElementById('multiSelectToggleBtn').classList.remove('btn-active-amber');
             saveState();
             renderApp();
+          }
+        });
             window.addEventListener('resize', updateGridLayoutSmart);
         renderApp();
         loadFromGoogleSheets(false); // 啟動時自動從 Google Sheets 拉取最新資料
