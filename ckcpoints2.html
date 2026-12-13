@@ -5289,7 +5289,27 @@ document.getElementById('gradeSelect').addEventListener('change', (e) => {
 
         window.addEventListener('resize', updateGridLayoutSmart);
         renderApp();
+        window.addEventListener('resize', updateGridLayoutSmart);
+        renderApp();
         loadFromGoogleSheets(false);
+
+        // 1. 每 15 秒自動從 Google Sheets 拉取最新積分
+        setInterval(() => {
+          // 若分頁在背景、尚未完成首次載入、或剛按了加減分正等待上傳，則跳過今次拉取
+          if (document.hidden || !isCloudLoaded || cloudSyncTimer) return;
+          // 若正在開啟輸入視窗（例如編輯學生、小組、兌換），亦暫停刷新以免打斷輸入
+          const hasOpenModal = document.querySelector('.modal-overlay.open');
+          if (hasOpenModal) return;
+
+          loadFromGoogleSheets(false);
+        }, 15000); // 15000 毫秒 = 15 秒（可按需要改為 10000）
+
+        // 2. 當用戶從其他 App 或分頁切回此網頁時，立即更新一次
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && isCloudLoaded && !cloudSyncTimer) {
+            loadFromGoogleSheets(false);
+          }
+        });
       });
     })();
   </script>
