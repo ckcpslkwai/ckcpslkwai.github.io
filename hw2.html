@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>本日家課表</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts 思源黑體 (Noto Sans TC) 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50/70 text-slate-800 antialiased p-2 sm:p-3">
+
+  <!-- 主要精簡容器（適合 iframe 嵌入與 Pop-up 視窗） -->
+  <main class="w-full max-w-2xl mx-auto">
+    
+    <!-- 頂部精簡標題與日期選擇列 -->
+    <header class="bg-white rounded-2xl shadow-sm border border-slate-200/80 px-3.5 py-2.5 sm:px-4 sm:py-3 mb-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        
+        <!-- 左側：主標題與當日中文日期顯示 -->
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- 書本圖示 SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900">本日家課表</h1>
+            <span id="formattedDateDisplay" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+              載入中...
+            </span>
+          </div>
+        </div>
+
+        <!-- 右側：日期選擇器與「今天」重置按鈕 -->
+        <div class="flex items-center gap-1.5">
+          <input
+            type="date"
+            id="datePicker"
+            aria-label="選擇家課表日期"
+            class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition cursor-pointer"
+          />
+          <button
+            type="button"
+            id="todayBtn"
+            class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+          >
+            今天
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- 6x5 精簡班別網格區域 -->
+    <section aria-label="小一至小六班別列表" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-2.5 sm:p-3.5">
+      <!-- 動態生成的 6 列 x 5 欄容器 -->
+      <div id="classGridContainer" class="space-y-1.5 sm:space-y-2">
+        <!-- 由 JavaScript 渲染小一至小六共 6 列，每列 5 格 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 預覽環境或路徑無法直接解析時的提示訊息框 -->
+  <div id="toastNotice" role="status" aria-live="polite" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] bg-slate-900/95 text-white px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 text-xs transition-all">
+        <h2 class="text-base sm:text-lg font-bold text-slate-700 flex items-center gap-2">
+          <span class="w-2 h-5 rounded-full bg-indigo-500 inline-block"></span>
+          <span>請選擇班別（小一至小六）</span>
+        </h2>
+        <span class="text-xs font-medium text-slate-400">共 25 班 · 6×5 排列</span>
+      </div>
+
+      <!-- 動態生成的 6 列 x 5 欄容器 -->
+      <div id="classGridContainer" class="space-y-3 sm:space-y-3.5">
+        <!-- 由 JavaScript 渲染小一至小六共 6 列，每列 5 格 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾路徑預覽提示列（方便管理員與使用者確認檔案路徑格式） -->
+  <footer class="w-full max-w-4xl mx-auto px-4 sm:px-6 pb-6">
+    <div class="bg-white/80 rounded-2xl border border-slate-200/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>目前路徑格式：<code id="pathPreviewText" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono font-semibold">./261215/班別.jpg</code></span>
+      </div>
+      <div class="text-slate-400 text-xs">
+        提示：點擊班別後將自動開啟對應日期資料夾內之家課表圖檔
+      </div>
+    </div>
+  </footer>
+
+  <!-- 預覽環境或路徑無法直接解析時的提示訊息框 -->
+  <div id="toastNotice" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[90%] bg-slate-900/95 text-white px-5 py-3.5 rounded-2xl shadow-xl border border-slate-700 text-sm transition-all">
+    <div class="flex items-start gap-3">
+      <span class="text-amber-400 text-lg leading-none">ℹ️</span>
+      <div class="flex-1">
+        <p class="font-bold text-white" id="toastTitle">即將開啟家課表</p>
+        <p class="text-slate-300 text-xs mt-1 leading-relaxed" id="toastMessage"></p>
+      </div>
+      <button type="button" id="closeToastBtn" class="text-slate-400 hover:text-white text-xs font-bold px-2 py-1 rounded-lg bg-slate-800 cursor-pointer">關閉</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 本校小一至小六班別設定（嚴格維持 6 列 x 5 欄結構，null 代表該格留白）
+     * 第1列 (小一): 1A, 1F, 1G, 1H, (空)
+     * 第2列 (小二): 2A, 2F, 2G, 2H, (空)
+     * 第3列 (小三): 3A, 3F, 3G, (空), (空)
+     * 第4列 (小四): 4A, 4B, 4F, 4G, (空)
+     * 第5列 (小五): 5A, 5B, 5F, 5G, (空)
+     * 第6列 (小六): 6A, 6B, 6C, 6F, 6G
+     */
+    const GRADE_ROWS = [
+      {
+        gradeName: '小一',
+        badgeClass: 'bg-rose-100 text-rose-700 border-rose-200',
+        btnClass: 'bg-rose-50/70 hover:bg-rose-500 text-rose-900 hover:text-white border-rose-200 hover:border-rose-500 shadow-rose-100/60',
+        classes: ['1A', '1F', '1G', '1H', null],
+      },
+      {
+        gradeName: '小二',
+        badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+        btnClass: 'bg-amber-50/70 hover:bg-amber-500 text-amber-900 hover:text-white border-amber-200 hover:border-amber-500 shadow-amber-100/60',
+        classes: ['2A', '2F', '2G', '2H', null],
+      },
+      {
+        gradeName: '小三',
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        btnClass: 'bg-emerald-50/70 hover:bg-emerald-600 text-emerald-900 hover:text-white border-emerald-200 hover:border-emerald-600 shadow-emerald-100/60',
+        classes: ['3A', '3F', '3G', null, null],
+      },
+      {
+        gradeName: '小四',
+        badgeClass: 'bg-sky-100 text-sky-800 border-sky-200',
+        btnClass: 'bg-sky-50/70 hover:bg-sky-600 text-sky-900 hover:text-white border-sky-200 hover:border-sky-600 shadow-sky-100/60',
+        classes: ['4A', '4B', '4F', '4G', null],
+      },
+      {
+        gradeName: '小五',
+        badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        btnClass: 'bg-indigo-50/70 hover:bg-indigo-600 text-indigo-900 hover:text-white border-indigo-200 hover:border-indigo-600 shadow-indigo-100/60',
+        classes: ['5A', '5B', '5F', '5G', null],
+      },
+      {
+        gradeName: '小六',
+        badgeClass: 'bg-purple-100 text-purple-800 border-purple-200',
+        btnClass: 'bg-purple-50/70 hover:bg-purple-600 text-purple-900 hover:text-white border-purple-200 hover:border-purple-600 shadow-purple-100/60',
+        classes: ['6A', '6B', '6C', '6F', '6G'],
+      },
+    ];
+
+    // DOM 元素參照
+    const datePicker = document.getElementById('datePicker');
+    const todayBtn = document.getElementById('todayBtn');
+    const formattedDateDisplay = document.getElementById('formattedDateDisplay');
+    const classGridContainer = document.getElementById('classGridContainer');
+    const toastNotice = document.getElementById('toastNotice');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastMessage = document.getElementById('toastMessage');
+    const closeToastBtn = document.getElementById('closeToastBtn');
+
+    let toastTimer = null;
+
+    /**
+     * 顯示底部提示訊息框（取代 alert，並用於預覽環境提示）
+     */
+    function showNotice(title, message) {
+      toastTitle.textContent = title;
+      toastMessage.textContent = message;
+      toastNotice.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastNotice.classList.add('hidden');
+      }, 4500);
+    }
+
+    closeToastBtn.addEventListener('click', () => {
+      toastNotice.classList.add('hidden');
+    });
+
+    // 目前選取的 YYMMDD 字串（例如 "261215"）
+    let currentFolderDate = '';
+
+    /**
+     * 取得本地當天日期的 YYYY-MM-DD 字串（避免 UTC 時區偏差）
+     * @returns {string} 例如 "2026-12-15"
+     */
+    function getTodayISOString() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    /**
+     * 將 YYYY-MM-DD 格式轉換為中文顯示與 YYMMDD 資料夾名稱
+     * @param {string} isoDateStr - 例如 "2026-12-15"
+     */
+    function updateSelectedDate(isoDateStr) {
+      if (!isoDateStr) return;
+
+      const parts = isoDateStr.split('-');
+      if (parts.length !== 3) return;
+
+      const [fullYear, month, day] = parts;
+      const shortYear = fullYear.slice(-2); // 取年份後兩碼，如 2026 -> 26
+
+      // 更新全域資料夾名稱 (YYMMDD)
+      currentFolderDate = `${shortYear}${month}${day}`;
+
+      // 計算星期幾（中文顯示更貼心）
+      const dateObj = new Date(Number(fullYear), Number(month) - 1, Number(day));
+      const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+      const weekDayText = weekDays[dateObj.getDay()];
+
+      // 更新標題旁日期顯示
+      formattedDateDisplay.textContent = `${fullYear}年${Number(month)}月${Number(day)}日（星期${weekDayText}）`;
+
+      // 更新標題旁日期顯示（精簡星期格式）
+      formattedDateDisplay.textContent = `${fullYear}年${Number(month)}月${Number(day)}日 (週${weekDayText})`;
+    }
+
+    /**
+     * 處理點擊班別按鈕的跳轉邏輯
+     * 路徑規則：./{YYMMDD}/{班別}.jpg
+     * @param {string} className - 班別名稱，例如 "1A"
+     */
+    function navigateToHomework(className) {
+      if (!currentFolderDate) {
+        updateSelectedDate(datePicker.value || getTodayISOString());
+      }
+      const relativePath = `./${currentFolderDate}/${className}.jpg`;
+
+      // 若目前在 blob: 或 about: 等沙盒預覽環境，瀏覽器無法解析相對路徑，改以提示框顯示目標路徑
+      if (window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.protocol === 'data:') {
+        showNotice(
+          `目標檔案路徑：${relativePath}`,
+          `目前處於線上預覽環境（無實體資料夾）。下載並放置於網站伺服器後，點擊「${className}」即會自動跳轉至 ${relativePath}。`
+        );
+        return;
+      }
+
+      try {
+        const resolvedUrl = new URL(relativePath, window.location.href).href;
+        window.location.href = resolvedUrl;
+      } catch (err) {
+        showNotice(
+          `無法自動跳轉至 ${relativePath}`,
+          '請確認網頁是透過網站伺服器（http/https）或本機檔案系統開啟。'
+        );
+      }
+    }
+
+    /**
+     * 渲染小一至小六 6x5 精簡班別網格
+     */
+    function renderClassGrid() {
+      classGridContainer.innerHTML = '';
+
+      GRADE_ROWS.forEach((row) => {
+        // 每一列的外層容器：精簡間距與年級標籤寬度
+        const rowWrapper = document.createElement('div');
+        rowWrapper.className = 'flex items-center gap-1.5 sm:gap-2';
+
+        // 年級標籤（小一 ~ 小六）
+        const gradeLabel = document.createElement('div');
+        gradeLabel.className = `inline-flex items-center justify-center w-11 sm:w-14 py-1.5 sm:py-2 px-1 rounded-xl border text-xs sm:text-sm font-black shrink-0 ${row.badgeClass}`;
+        gradeLabel.textContent = row.gradeName;
+        rowWrapper.appendChild(gradeLabel);
+
+        // 5 欄網格（固定 grid-cols-5 確保 6x5 整齊對齊）
+        const cellsGrid = document.createElement('div');
+        cellsGrid.className = 'grid grid-cols-5 gap-1.5 sm:gap-2 flex-grow';
+
+        row.classes.forEach((className) => {
+          if (className) {
+            // 有班別的精簡按鈕格
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = className;
+            btn.setAttribute('aria-label', `開啟 ${className} 班家課表`);
+            btn.className = `w-full py-1.5 sm:py-2 px-1 rounded-xl border text-sm sm:text-base font-extrabold tracking-wide transition-all duration-150 active:scale-95 cursor-pointer select-none ${row.btnClass}`;
+
+            // 點擊跳轉至 ./{YYMMDD}/{班別}.jpg
+            btn.addEventListener('click', () => {
+              navigateToHomework(className);
+            });
+
+            cellsGrid.appendChild(btn);
+          } else {
+            // 留白占位格（維持 6x5 視覺整齊度）
+            const placeholder = document.createElement('div');
+            placeholder.setAttribute('aria-hidden', 'true');
+            placeholder.className = 'w-full py-1.5 sm:py-2 rounded-xl border border-dashed border-slate-200/70 bg-slate-50/40 select-none';
+            cellsGrid.appendChild(placeholder);
+          }
+        });
+
+        rowWrapper.appendChild(cellsGrid);
+        classGridContainer.appendChild(rowWrapper);
+      });
+    }
+
+    // 綁定日期選擇器變更事件
+    datePicker.addEventListener('change', (event) => {
+      if (event.target.value) {
+        updateSelectedDate(event.target.value);
+      }
+    });
+
+    // 綁定「今天」快速重置按鈕
+    todayBtn.addEventListener('click', () => {
+      const todayStr = getTodayISOString();
+      datePicker.value = todayStr;
+      updateSelectedDate(todayStr);
+    });
+
+    // 頁面初始化：預設載入當天日期並繪製 6x5 網格
+    window.addEventListener('DOMContentLoaded', () => {
+      const todayStr = getTodayISOString();
+      datePicker.value = todayStr;
+      updateSelectedDate(todayStr);
+      renderClassGrid();
+    });
+  </script>
+</body>
+</html>
