@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>本日家課表</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 heic2any 套件，讓 Chrome / Edge / Android 等瀏覽器皆可自動將 .heic 轉為 JPEG 顯示 -->
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+  <!-- 載入 Google Fonts 思源黑體 (Noto Sans TC) 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50/70 text-slate-800 antialiased p-2 sm:p-3">
+
+  <!-- 主要精簡容器（適合 iframe 嵌入與 Pop-up 視窗） -->
+  <main class="w-full max-w-2xl mx-auto">
+    
+    <!-- 頂部精簡標題與日期選擇列 -->
+    <header class="bg-white rounded-2xl shadow-sm border border-slate-200/80 px-3.5 py-2.5 sm:px-4 sm:py-3 mb-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        
+        <!-- 左側：主標題與當日中文日期顯示 -->
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- 書本圖示 SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900">本日家課表</h1>
+            <span id="formattedDateDisplay" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+              載入中...
+            </span>
+          </div>
+        </div>
+
+        <!-- 右側：日期選擇器與「今天」重置按鈕 -->
+        <div class="flex items-center gap-1.5">
+          <input
+            type="date"
+            id="datePicker"
+            aria-label="選擇家課表日期"
+            class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition cursor-pointer"
+          />
+          <button
+            type="button"
+            id="todayBtn"
+            class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+          >
+            今天
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- 特別通告（中英對照，精簡排版） -->
+    <div role="note" class="bg-amber-50/90 border border-amber-200/90 rounded-2xl px-3.5 py-2.5 mb-2.5 text-amber-950 shadow-sm">
+      <p class="text-xs sm:text-sm font-medium leading-snug">
+        由於E-class平台正暫停服務，為方便家長查看學生是日家課，本校現於校網特設是日家課表，以應付是次突發事件。
+      </p>
+      <p class="text-[11px] sm:text-xs text-amber-900/90 leading-snug mt-1">
+        Due to the temporary service suspension of the eClass platform, the school has posted today's homework list on the school website for parents' convenience in response to this unexpected incident.
+      </p>
+    </div>
+
+    <!-- 6x5 精簡班別網格區域 -->
+    <section aria-label="小一至小六班別列表" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-2.5 sm:p-3.5">
+      <!-- 動態生成的 6 列 x 5 欄容器 -->
+      <div id="classGridContainer" class="space-y-1.5 sm:space-y-2">
+        <!-- 由 JavaScript 渲染小一至小六共 6 列，每列 5 格 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 全視窗自適應圖片檢視器（確保 JPG 自動縮放以符合視窗或 iframe 大小） -->
+  <div id="imageModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 z-50 hidden bg-slate-900/90 backdrop-blur-sm flex flex-col">
+    <!-- 頂部工具列 -->
+    <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-900/85 border-b border-slate-700/80 text-white shrink-0">
+      <span id="modalTitle" class="font-bold text-sm sm:text-base truncate">家課表</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a id="openOriginalLink" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs sm:text-sm font-semibold transition">
+          新分頁開啟
+        </a>
+        <button type="button" id="closeModalBtn" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 active:scale-95 text-xs sm:text-sm font-bold transition cursor-pointer">
+          ✕ 返回
+        </button>
+      </div>
+    </div>
+
+    <!-- 圖片顯示區：利用 max-w-full max-h-full object-contain 自動縮放符合視窗且維持原比例 -->
+    <div id="modalBackdrop" class="flex-1 min-h-0 w-full flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+      <div id="modalLoading" class="hidden text-slate-300 text-sm font-medium">
+        載入家課表中...
+      </div>
+      <img
+        id="homeworkImage"
+        src=""
+        alt="家課表圖片"
+        class="hidden max-w-full max-h-full w-auto h-auto object-contain rounded-lg shadow-2xl bg-white"
+      />
+      <div id="modalError" class="hidden max-w-sm w-full bg-slate-800 border border-slate-700 rounded-2xl p-5 text-center text-slate-200 shadow-xl">
+        <p id="modalErrorZh" class="text-sm sm:text-base font-bold text-amber-400 leading-relaxed">本日家課尚未上傳，請稍後再查閱。</p>
+        <p id="modalErrorEn" class="text-xs sm:text-sm text-slate-300 leading-relaxed mt-1.5">Today's homework has not been uploaded yet. Please check it later.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 預覽環境或路徑無法直接解析時的提示訊息框 -->
+  <div id="toastNotice" role="status" aria-live="polite" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] bg-slate-900/95 text-white px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 text-xs transition-all">
+    <div class="flex items-start gap-2.5">
+      <span class="text-amber-400 text-base leading-none">ℹ️</span>
+      <div class="flex-1">
+        <p class="font-bold text-white" id="toastTitle">即將開啟家課表</p>
+        <p class="text-slate-300 text-xs mt-0.5 leading-relaxed" id="toastMessage"></p>
+      </div>
+      <button type="button" id="closeToastBtn" class="text-slate-400 hover:text-white text-xs font-bold px-2 py-1 rounded-lg bg-slate-800 cursor-pointer">關閉</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 本校小一至小六班別設定（嚴格維持 6 列 x 5 欄結構，null 代表該格留白）
+     * 第1列 (小一): 1A, 1F, 1G, 1H, (空)
+     * 第2列 (小二): 2A, 2F, 2G, 2H, (空)
+     * 第3列 (小三): 3A, 3F, 3G, (空), (空)
+     * 第4列 (小四): 4A, 4B, 4F, 4G, (空)
+     * 第5列 (小五): 5A, 5B, 5F, 5G, (空)
+     * 第6列 (小六): 6A, 6B, 6C, 6F, 6G
+     */
+    const GRADE_ROWS = [
+      {
+        gradeName: '小一',
+        badgeClass: 'bg-rose-100 text-rose-700 border-rose-200',
+        btnClass: 'bg-rose-50/70 hover:bg-rose-500 text-rose-900 hover:text-white border-rose-200 hover:border-rose-500 shadow-rose-100/60',
+        classes: ['1A', '1F', '1G', '1H', null],
+      },
+      {
+        gradeName: '小二',
+        badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+        btnClass: 'bg-amber-50/70 hover:bg-amber-500 text-amber-900 hover:text-white border-amber-200 hover:border-amber-500 shadow-amber-100/60',
+        classes: ['2A', '2F', '2G', '2H', null],
+      },
+      {
+        gradeName: '小三',
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        btnClass: 'bg-emerald-50/70 hover:bg-emerald-600 text-emerald-900 hover:text-white border-emerald-200 hover:border-emerald-600 shadow-emerald-100/60',
+        classes: ['3A', '3F', '3G', null, null],
+      },
+      {
+        gradeName: '小四',
+        badgeClass: 'bg-sky-100 text-sky-800 border-sky-200',
+        btnClass: 'bg-sky-50/70 hover:bg-sky-600 text-sky-900 hover:text-white border-sky-200 hover:border-sky-600 shadow-sky-100/60',
+        classes: ['4A', '4B', '4F', '4G', null],
+      },
+      {
+        gradeName: '小五',
+        badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        btnClass: 'bg-indigo-50/70 hover:bg-indigo-600 text-indigo-900 hover:text-white border-indigo-200 hover:border-indigo-600 shadow-indigo-100/60',
+        classes: ['5A', '5B', '5F', '5G', null],
+      },
+      {
+        gradeName: '小六',
+        badgeClass: 'bg-purple-100 text-purple-800 border-purple-200',
+        btnClass: 'bg-purple-50/70 hover:bg-purple-600 text-purple-900 hover:text-white border-purple-200 hover:border-purple-600 shadow-purple-100/60',
+        classes: ['6A', '6B', '6C', '6F', '6G'],
+      },
+    ];
+
+    // DOM 元素參照
+    const datePicker = document.getElementById('datePicker');
+    const todayBtn = document.getElementById('todayBtn');
+    const formattedDateDisplay = document.getElementById('formattedDateDisplay');
+    const classGridContainer = document.getElementById('classGridContainer');
+    const toastNotice = document.getElementById('toastNotice');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastMessage = document.getElementById('toastMessage');
+    const closeToastBtn = document.getElementById('closeToastBtn');
+    const imageModal = document.getElementById('imageModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const openOriginalLink = document.getElementById('openOriginalLink');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalLoading = document.getElementById('modalLoading');
+    const homeworkImage = document.getElementById('homeworkImage');
+    const modalError = document.getElementById('modalError');
+    const modalErrorZh = document.getElementById('modalErrorZh');
+    const modalErrorEn = document.getElementById('modalErrorEn');
+
+    let toastTimer = null;
+    let currentFolderDate = '';
+    let currentObjectUrl = null;
+    let activeLoadId = 0;
+
+    /**
+     * 釋放先前由 heic2any 產生的暫存圖片網址，避免記憶體佔用
+     */
+    function revokeCurrentObjectUrl() {
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+      }
+    }
+
+    /**
+     * 顯示「尚未上傳」中英對照提示訊息
+     */
+    function showModalError() {
+      modalLoading.classList.add('hidden');
+      homeworkImage.classList.add('hidden');
+      openOriginalLink.classList.add('hidden');
+      modalErrorZh.textContent = '本日家課尚未上傳，請稍後再查閱。';
+      modalErrorEn.textContent = "Today's homework has not been uploaded yet. Please check it later.";
+      modalError.classList.remove('hidden');
+    }
+
+    /**
+     * 嘗試載入指定圖片網址到檢視器中
+     * @param {string} srcUrl - 圖片網址或 Blob URL
+     * @param {number} loadId - 本次載入序號，避免快速切換班別時互相覆蓋
+     * @returns {Promise<boolean>} 是否載入成功
+     */
+    function tryLoadImageElement(srcUrl, loadId) {
+      return new Promise((resolve) => {
+        homeworkImage.onload = () => {
+          if (loadId !== activeLoadId) return resolve(false);
+          modalLoading.classList.add('hidden');
+          modalError.classList.add('hidden');
+          homeworkImage.classList.remove('hidden');
+          resolve(true);
+        };
+        homeworkImage.onerror = () => {
+          if (loadId !== activeLoadId) return resolve(false);
+          resolve(false);
+        };
+        homeworkImage.src = srcUrl;
+      });
+    }
+
+    /**
+     * 取得本地當天的 YYYY-MM-DD 日期字串
+     * @returns {string} 例如 "2026-12-15"
+     */
+    function getTodayISOString() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    /**
+     * 更新頂部中文日期顯示與 YYMMDD 資料夾路徑變數
+     * @param {string} isoDateStr - YYYY-MM-DD 格式日期字串
+     */
+    function updateSelectedDate(isoDateStr) {
+      if (!isoDateStr) return;
+      const parts = isoDateStr.split('-');
+      if (parts.length !== 3) return;
+
+      const [yyyy, mm, dd] = parts;
+      const yy = yyyy.slice(-2);
+      currentFolderDate = `${yy}${mm}${dd}`;
+
+      const dateObj = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+      const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+      const weekDay = weekDays[dateObj.getDay()];
+      formattedDateDisplay.textContent = `${yyyy}年${Number(mm)}月${Number(dd)}日 (星期${weekDay})`;
+    }
+
+    if (closeToastBtn) {
+      closeToastBtn.addEventListener('click', () => {
+        toastNotice.classList.add('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+      });
+    }
+
+    /**
+     * 關閉自適應圖片檢視視窗
+     */
+    function closeImageModal() {
+      activeLoadId += 1;
+      imageModal.classList.add('hidden');
+      imageModal.classList.remove('flex');
+      homeworkImage.onload = null;
+      homeworkImage.onerror = null;
+      homeworkImage.removeAttribute('src');
+      homeworkImage.classList.add('hidden');
+      modalError.classList.add('hidden');
+      modalLoading.classList.add('hidden');
+      revokeCurrentObjectUrl();
+    }
+
+    closeModalBtn.addEventListener('click', closeImageModal);
+    modalBackdrop.addEventListener('click', (event) => {
+      if (event.target === modalBackdrop) {
+        closeImageModal();
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !imageModal.classList.contains('hidden')) {
+        closeImageModal();
+      }
+    });
+
+    /**
+     * 處理點擊班別按鈕：開啟自適應視窗顯示 ./{YYMMDD}/{班別}.heic（若無則自動嘗試 .jpg）
+     * 並透過 heic2any 在瀏覽器端自動轉換 HEIC，確保所有手機與電腦皆可檢視
+     * @param {string} className - 班別名稱，例如 "1A"
+     */
+    async function navigateToHomework(className) {
+      if (!currentFolderDate) {
+        updateSelectedDate(datePicker.value || getTodayISOString());
+      }
+
+      const loadId = ++activeLoadId;
+      revokeCurrentObjectUrl();
+
+      const heicRelativePath = `./${currentFolderDate}/${className}.heic`;
+      const jpgRelativePath = `./${currentFolderDate}/${className}.jpg`;
+
+      // 設定檢視視窗標題並重置顯示狀態，開啟彈出視窗
+      modalTitle.textContent = `${className} 班家課表 · ${formattedDateDisplay.textContent}`;
+      homeworkImage.onload = null;
+      homeworkImage.onerror = null;
+      homeworkImage.removeAttribute('src');
+      homeworkImage.classList.add('hidden');
+      modalError.classList.add('hidden');
+      openOriginalLink.classList.add('hidden');
+      modalLoading.textContent = '載入家課表中...';
+      modalLoading.classList.remove('hidden');
+      imageModal.classList.remove('hidden');
+      imageModal.classList.add('flex');
+
+      // 若目前在 blob: 或 about: 等線上預覽沙盒環境，顯示尚未上傳提示
+      if (window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.protocol === 'data:') {
+        showModalError();
+        return;
+      }
+
+      try {
+        const heicUrl = new URL(heicRelativePath, window.location.href).href;
+        const jpgUrl = new URL(jpgRelativePath, window.location.href).href;
+
+        // 1. 優先嘗試讀取 .heic 檔案並轉換為 JPEG 顯示
+        try {
+          const response = await fetch(heicUrl, { cache: 'no-cache' });
+          if (loadId !== activeLoadId) return;
+
+          if (response.ok) {
+            const heicBlob = await response.blob();
+            if (loadId !== activeLoadId) return;
+
+            if (typeof window.heic2any === 'function') {
+              modalLoading.textContent = '正在轉換 HEIC 圖片，請稍候...';
+              try {
+                const converted = await window.heic2any({
+                  blob: heicBlob,
+                  toType: 'image/jpeg',
+                  quality: 0.85,
+                });
+                if (loadId !== activeLoadId) return;
+
+                const jpegBlob = Array.isArray(converted) ? converted[0] : converted;
+                currentObjectUrl = URL.createObjectURL(jpegBlob);
+                openOriginalLink.href = currentObjectUrl;
+                openOriginalLink.classList.remove('hidden');
+
+                const loaded = await tryLoadImageElement(currentObjectUrl, loadId);
+                if (loaded || loadId !== activeLoadId) return;
+              } catch (convertErr) {
+                // 若檔案本身其實是 JPEG 或轉檔失敗，改為直接嘗試顯示原檔（Safari 等裝置可原生開啟）
+                openOriginalLink.href = heicUrl;
+                openOriginalLink.classList.remove('hidden');
+                const loadedDirect = await tryLoadImageElement(heicUrl, loadId);
+                if (loadedDirect || loadId !== activeLoadId) return;
+              }
+            } else {
+              openOriginalLink.href = heicUrl;
+              openOriginalLink.classList.remove('hidden');
+              const loadedDirect = await tryLoadImageElement(heicUrl, loadId);
+              if (loadedDirect || loadId !== activeLoadId) return;
+            }
+          }
+        } catch (fetchErr) {
+          // 忽略 fetch 失敗，繼續嘗試 .jpg 後備路徑
+        }
+
+        if (loadId !== activeLoadId) return;
+
+        // 2. 若找不到 .heic，自動改嘗試載入同班別的 .jpg（方便同時相容兩種格式）
+        modalLoading.textContent = '載入家課表中...';
+        openOriginalLink.href = jpgUrl;
+        openOriginalLink.classList.remove('hidden');
+        const jpgLoaded = await tryLoadImageElement(jpgUrl, loadId);
+        if (!jpgLoaded && loadId === activeLoadId) {
+          showModalError();
+        }
+      } catch (err) {
+        if (loadId === activeLoadId) {
+          showModalError();
+        }
+      }
+    }
+
+    /**
+     * 渲染小一至小六 6x5 精簡班別網格
+     */
+    function renderClassGrid() {
+      classGridContainer.innerHTML = '';
+
+      GRADE_ROWS.forEach((row) => {
+        // 每一列的外層容器：精簡間距與年級標籤寬度
+        const rowWrapper = document.createElement('div');
+        rowWrapper.className = 'flex items-center gap-1.5 sm:gap-2';
+
+        // 年級標籤（小一 ~ 小六）
+        const gradeLabel = document.createElement('div');
+        gradeLabel.className = `inline-flex items-center justify-center w-11 sm:w-14 py-1.5 sm:py-2 px-1 rounded-xl border text-xs sm:text-sm font-black shrink-0 ${row.badgeClass}`;
+        gradeLabel.textContent = row.gradeName;
+        rowWrapper.appendChild(gradeLabel);
+
+        // 5 欄網格（固定 grid-cols-5 確保 6x5 整齊對齊）
+        const cellsGrid = document.createElement('div');
+        cellsGrid.className = 'grid grid-cols-5 gap-1.5 sm:gap-2 flex-grow';
+
+        row.classes.forEach((className) => {
+          if (className) {
+            // 有班別的精簡按鈕格
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = className;
+            btn.setAttribute('aria-label', `開啟 ${className} 班家課表`);
+            btn.className = `w-full py-1.5 sm:py-2 px-1 rounded-xl border text-sm sm:text-base font-extrabold tracking-wide transition-all duration-150 active:scale-95 cursor-pointer select-none ${row.btnClass}`;
+
+            // 點擊跳轉至 ./{YYMMDD}/{班別}.jpg
+            btn.addEventListener('click', () => {
+              navigateToHomework(className);
+            });
+
+            cellsGrid.appendChild(btn);
+          } else {
+            // 留白占位格（維持 6x5 視覺整齊度）
+            const placeholder = document.createElement('div');
+            placeholder.setAttribute('aria-hidden', 'true');
+            placeholder.className = 'w-full py-1.5 sm:py-2 rounded-xl border border-dashed border-slate-200/70 bg-slate-50/40 select-none';
+            cellsGrid.appendChild(placeholder);
+          }
+        });
+
+        rowWrapper.appendChild(cellsGrid);
+        classGridContainer.appendChild(rowWrapper);
+      });
+    }
+
+    // 綁定日期選擇器變更事件
+    datePicker.addEventListener('change', (event) => {
+      if (event.target.value) {
+        updateSelectedDate(event.target.value);
+      }
+    });
+
+    // 綁定「今天」快速重置按鈕
+    todayBtn.addEventListener('click', () => {
+      const todayStr = getTodayISOString();
+      datePicker.value = todayStr;
+      updateSelectedDate(todayStr);
+    });
+
+    // 頁面初始化：預設載入當天日期並繪製 6x5 網格
+    function initPage() {
+      const todayStr = getTodayISOString();
+      datePicker.value = todayStr;
+      updateSelectedDate(todayStr);
+      renderClassGrid();
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initPage);
+    } else {
+      initPage();
+    }
+  </script>
+</body>
+</html>
