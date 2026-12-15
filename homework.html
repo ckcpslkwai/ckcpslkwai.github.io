@@ -87,7 +87,7 @@
 
   </main>
 
-  <!-- 全視窗自適應圖片檢視器（確保 JPG 自動縮放以符合視窗或 iframe 大小） -->
+  <!-- 全視窗自適應圖片檢視器（確保 heic 自動縮放以符合視窗或 iframe 大小） -->
   <div id="imageModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 z-50 hidden bg-slate-900/90 backdrop-blur-sm flex flex-col">
     <!-- 頂部工具列 -->
     <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-900/85 border-b border-slate-700/80 text-white shrink-0">
@@ -269,14 +269,14 @@
     });
 
     /**
-     * 處理點擊班別按鈕：開啟自適應視窗顯示 ./{YYMMDD}/{班別}.jpg
+     * 處理點擊班別按鈕：開啟自適應視窗顯示 ./{YYMMDD}/{班別}.heic
      * @param {string} className - 班別名稱，例如 "1A"
      */
     function navigateToHomework(className) {
       if (!currentFolderDate) {
         updateSelectedDate(datePicker.value || getTodayISOString());
       }
-      const relativePath = `./${currentFolderDate}/${className}.jpg`;
+      const relativePath = `./${currentFolderDate}/${className}.heic`;
 
       // 設定檢視視窗標題並重置顯示狀態，開啟彈出視窗
       modalTitle.textContent = `${className} 班家課表 · ${formattedDateDisplay.textContent}`;
@@ -360,7 +360,7 @@
             btn.setAttribute('aria-label', `開啟 ${className} 班家課表`);
             btn.className = `w-full py-1.5 sm:py-2 px-1 rounded-xl border text-sm sm:text-base font-extrabold tracking-wide transition-all duration-150 active:scale-95 cursor-pointer select-none ${row.btnClass}`;
 
-            // 點擊跳轉至 ./{YYMMDD}/{班別}.jpg
+            // 點擊跳轉至 ./{YYMMDD}/{班別}.heic
             btn.addEventListener('click', () => {
               navigateToHomework(className);
             });
