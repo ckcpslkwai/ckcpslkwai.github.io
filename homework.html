@@ -247,7 +247,10 @@
      */
     function closeImageModal() {
       imageModal.classList.add('hidden');
-      homeworkImage.src = '';
+      imageModal.classList.remove('flex');
+      homeworkImage.onload = null;
+      homeworkImage.onerror = null;
+      homeworkImage.removeAttribute('src');
       homeworkImage.classList.add('hidden');
       modalError.classList.add('hidden');
       modalLoading.classList.add('hidden');
@@ -275,9 +278,17 @@
       }
       const relativePath = `./${currentFolderDate}/${className}.jpg`;
 
-      // 設定檢視視窗標題並重置顯示狀態
+      // 設定檢視視窗標題並重置顯示狀態，開啟彈出視窗
       modalTitle.textContent = `${className} 班家課表 · ${formattedDateDisplay.textContent}`;
+      homeworkImage.onload = null;
+      homeworkImage.onerror = null;
+      homeworkImage.removeAttribute('src');
       homeworkImage.classList.add('hidden');
+      modalError.classList.add('hidden');
+      modalLoading.classList.remove('hidden');
+      imageModal.classList.remove('hidden');
+      imageModal.classList.add('flex');
+
       // 若目前在 blob: 或 about: 等線上預覽沙盒環境，顯示尚未上傳提示
       if (window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.protocol === 'data:') {
         modalLoading.classList.add('hidden');
@@ -295,11 +306,13 @@
 
         homeworkImage.onload = () => {
           modalLoading.classList.add('hidden');
+          modalError.classList.add('hidden');
           homeworkImage.classList.remove('hidden');
         };
 
         homeworkImage.onerror = () => {
           modalLoading.classList.add('hidden');
+          homeworkImage.classList.add('hidden');
           openOriginalLink.classList.add('hidden');
           modalErrorZh.textContent = '本日家課尚未上傳，請稍後再查閱。';
           modalErrorEn.textContent = "Today's homework has not been uploaded yet. Please check it later.";
@@ -309,6 +322,7 @@
         homeworkImage.src = resolvedUrl;
       } catch (err) {
         modalLoading.classList.add('hidden');
+        homeworkImage.classList.add('hidden');
         openOriginalLink.classList.add('hidden');
         modalErrorZh.textContent = '本日家課尚未上傳，請稍後再查閱。';
         modalErrorEn.textContent = "Today's homework has not been uploaded yet. Please check it later.";
@@ -381,12 +395,18 @@
     });
 
     // 頁面初始化：預設載入當天日期並繪製 6x5 網格
-    window.addEventListener('DOMContentLoaded', () => {
+    function initPage() {
       const todayStr = getTodayISOString();
       datePicker.value = todayStr;
       updateSelectedDate(todayStr);
       renderClassGrid();
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initPage);
+    } else {
+      initPage();
+    }
   </script>
 </body>
 </html>
