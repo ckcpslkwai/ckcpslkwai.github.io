@@ -2613,9 +2613,6 @@
     <button type="button" id="togglePasscodeLoginBtn" class="btn-passcode-toggle" data-action="toggle-passcode-login">
       <span>🔑</span><span data-i18n="passcodeLoginBtn">密碼登入</span>
     </button>
-    <button type="button" id="directEnterBtn" class="btn-passcode-toggle" data-action="direct-enter">
-      <span>🏫</span><span data-i18n="directEnterBtn">直接進入課堂</span>
-    </button>
   </div>
 
   <form id="passcodeLoginForm" class="passcode-panel hidden">
@@ -3502,49 +3499,23 @@
       'use strict';
 
       const STORAGE_KEY = 'ckc_points_state_v6';
-      const DIRECT_SESSION_KEY = 'ckc_points_direct_session_v1';
       const LAST_CLASS_KEY = 'ckc_points_last_class_v1';
+      let showLoginManual = false;
 
-      function createDirectTeacherUser() {
-        return { email: 'classroom@ckcps.edu.hk', role: 'teacher', directMode: true };
+      function saveLastClassId(cid) {
+        if (!cid) return;
+        try { localStorage.setItem(LAST_CLASS_KEY, String(cid)); } catch (err) {}
       }
 
-      function getSavedLastClassId() {
-        try {
-          const val = localStorage.getItem(LAST_CLASS_KEY);
-          return val ? String(val).trim() : '';
-        } catch (err) {
-          return '';
-        }
+      function loadLastClassId() {
+        try { return localStorage.getItem(LAST_CLASS_KEY) || ''; } catch (err) { return ''; }
       }
 
-      function saveLastClassId(classId) {
-        if (!classId) return;
-        try {
-          localStorage.setItem(LAST_CLASS_KEY, String(classId).trim());
-        } catch (err) {}
-      }
-
-      function saveDirectSession(userOverride) {
-        try {
-          const u = userOverride !== undefined ? userOverride : state.currentUser;
-          const payload = {
-            currentUser: u || null,
-            lang: state.lang || 'zh',
-            themeId: (state.settings && state.settings.themeId) || 'default',
-            glassAlpha: (state.settings && state.settings.glassAlpha) || 55,
-            ttsEnabled: !(state.settings && state.settings.ttsEnabled === false)
-          };
-          localStorage.setItem(DIRECT_SESSION_KEY, JSON.stringify(payload));
-        } catch (err) {}
-      }
-
-      function loadDirectSession() {
-        try {
-          const raw = localStorage.getItem(DIRECT_SESSION_KEY);
-          return raw ? JSON.parse(raw) : null;
-        } catch (err) {
-          return null;
+      function ensureDirectTeacherSession() {
+        const u = state.currentUser;
+        const isFullTeacher = !!(u && u.role === 'teacher' && !u.basicMode && u.email && String(u.email).toLowerCase().endsWith('@ckcps.edu.hk'));
+        if (!isFullTeacher) {
+          state.currentUser = { email: 'teacher@ckcps.edu.hk', role: 'teacher' };
         }
       }
 
@@ -3700,7 +3671,6 @@
           passcodeLoginBtn: '密碼登入',
           passcodePromptLabel: '請輸入班別密碼（基本模式）',
           passcodeSubmitBtn: '進入',
-          directEnterBtn: '直接進入課堂',
           invalidPasscodeErr: '密碼錯誤或找不到對應班別，請重新輸入。',
           quickDemoTitle: '一鍵示範登入',
           demoTeacherBtn: '示範教師登入',
@@ -3880,7 +3850,6 @@
           passcodeLoginBtn: 'Passcode',
           passcodePromptLabel: 'Enter Class Passcode (Basic Mode)',
           passcodeSubmitBtn: 'Enter',
-          directEnterBtn: 'Direct Classroom',
           invalidPasscodeErr: 'Invalid passcode or class not found. Please try again.',
           quickDemoTitle: 'One-Click Demo Login',
           demoTeacherBtn: 'Demo Teacher',
@@ -4018,7 +3987,7 @@
       // -------------------- STATE --------------------
       let state = {
         lang: 'zh',
-        currentUser: createDirectTeacherUser(),
+        currentUser: null,
         activeClassId: '5B',
         classes: buildDefaultClasses(),
         behaviors: buildDefaultBehaviors(),
@@ -4159,27 +4128,22 @@
       }
 
       function loadState() {
-        const savedLastClass = getSavedLastClassId();
-        const savedSession = loadDirectSession();
-
+        const savedLastClass = loadLastClassId();
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-              const preservedUser = state.currentUser;
-              if (parsed.classes && Object.keys(parsed.classes).length > 0) {
-                state = Object.assign(state, parsed);
-              } else {
-                if (parsed.activeClassId) state.activeClassId = parsed.activeClassId;
-                if (parsed.lang) state.lang = parsed.lang;
-                if (parsed.settings) state.settings = Object.assign({}, state.settings, parsed.settings);
-              }
-              state.currentUser = preservedUser;
+            if (parsed && parsed.classes && Object.keys(parsed.classes).length > 0) {
+              state = Object.assign(state, parsed);
               if (!state.settings || !state.settings.gasUrl) {
                 state.settings = Object.assign({}, state.settings, {
                   gasUrl: 'https://script.google.com/macros/s/AKfycbyJ5eiOL7GGB8q1KZrHlqzwgpfN6iIU8zww-Btw0MjlD3L9-8qPAlndL4q8IQxLzd6Pbg/exec'
                 });
+              }
+              if (savedLastClass && state.classes[savedLastClass]) {
+                state.activeClassId = savedLastClass;
+              } else if (!state.classes[state.activeClassId]) {
+                state.activeClassId = sortClassIds(Object.keys(state.classes))[0];
               }
               if (!Array.isArray(state.behaviors) || !state.behaviors.length) {
                 state.behaviors = buildDefaultBehaviors();
@@ -4189,29 +4153,10 @@
         } catch (err) {
           console.warn('Resetting state due to storage error:', err);
         }
-
-        if (savedSession && typeof savedSession === 'object') {
-          if (savedSession.lang) state.lang = savedSession.lang;
-          if (savedSession.themeId) state.settings.themeId = savedSession.themeId;
-          if (savedSession.glassAlpha != null) state.settings.glassAlpha = savedSession.glassAlpha;
-          if (typeof savedSession.ttsEnabled === 'boolean') state.settings.ttsEnabled = savedSession.ttsEnabled;
-          if (savedSession.currentUser && savedSession.currentUser.email) {
-            state.currentUser = savedSession.currentUser;
-          }
-        }
-
-        // Direct mode: always auto-enter classroom teacher view without password or button click
-        if (!state.currentUser) {
-          state.currentUser = createDirectTeacherUser();
-        }
-
-        // Always prefer the dedicated lightweight last-viewed class ID
-        if (savedLastClass) {
+        if (savedLastClass && Object.keys(state.classes).length === 0) {
           state.activeClassId = savedLastClass;
         }
-        if (Object.keys(state.classes).length > 0 && !state.classes[state.activeClassId]) {
-          state.activeClassId = sortClassIds(Object.keys(state.classes))[0];
-        }
+        ensureDirectTeacherSession();
       }
 
 
@@ -4219,10 +4164,7 @@ let isCloudLoaded = false;
       let cloudSyncTimer = null;
 
       function saveState(skipCloud) {
-        if (state.activeClassId) {
-          saveLastClassId(state.activeClassId);
-        }
-        saveDirectSession();
+        if (state.activeClassId) saveLastClassId(state.activeClassId);
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
@@ -4288,11 +4230,11 @@ let isCloudLoaded = false;
           const data = await res.json();
           if (data && data.status === 'ok' && data.classes && Object.keys(data.classes).length > 0) {
             state.classes = data.classes;
-            const preferredClass = getSavedLastClassId() || state.activeClassId;
+            const savedLastClass = loadLastClassId();
             if (isBasicMode(state.currentUser) && state.currentUser.lockedClassId && state.classes[state.currentUser.lockedClassId]) {
               state.activeClassId = state.currentUser.lockedClassId;
-            } else if (preferredClass && state.classes[preferredClass]) {
-              state.activeClassId = preferredClass;
+            } else if (savedLastClass && state.classes[savedLastClass]) {
+              state.activeClassId = savedLastClass;
             } else if (!state.classes[state.activeClassId]) {
               state.activeClassId = sortClassIds(Object.keys(state.classes))[0];
             }
@@ -5542,7 +5484,10 @@ let isCloudLoaded = false;
       // -------------------- MAIN RENDER --------------------
       function renderApp() {
         applyLanguage();
-        if (!state.currentUser) {
+        if (!state.currentUser && !showLoginManual) {
+          ensureDirectTeacherSession();
+        }
+        if (!state.currentUser && showLoginManual) {
           document.body.classList.remove('basic-mode');
           document.getElementById('loginView').classList.remove('hidden');
           document.getElementById('appView').classList.add('hidden');
@@ -5578,7 +5523,7 @@ let isCloudLoaded = false;
             centerTitle.textContent = t('schoolOverviewMenu');
           } else {
             const cls = getActiveClass();
-            centerTitle.textContent = cls ? cls.name : '';
+            centerTitle.textContent = cls ? cls.name : (state.activeClassId || 'CKC Points');
           }
         }
 
@@ -5905,10 +5850,7 @@ let isCloudLoaded = false;
         if (!cls) {
           grid.style.setProperty('--cols', 1);
           grid.style.setProperty('--rows', 1);
-          grid.innerHTML = `<div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; height:100%; background:rgba(255,255,255,var(--glass-hover-alpha)); backdrop-filter:blur(var(--glass-blur)); border-radius:16px; border:1px solid rgba(255,255,255,0.65); color:#334155; font-weight:800; font-size:15px;">
-            <div style="font-size:32px;">☁️</div>
-            <div>${state.lang === 'zh' ? '正在載入全班學生資料...' : 'Loading classroom roster...'}</div>
-          </div>`;
+          grid.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:15px;font-weight:800;color:#334155;background:rgba(255,255,255,0.68);backdrop-filter:blur(8px);border-radius:16px;border:1px solid rgba(255,255,255,0.7);">${state.lang === 'zh' ? '☁️ 正在載入班別名單...' : '☁️ Loading class roster...'}</div>`;
           return;
         }
         const basic = isBasicMode();
@@ -7200,6 +7142,7 @@ window.handleGoogleCredentialResponse = function (response) {
         err.classList.add('hidden');
 
         if (clean.endsWith('@ckcps.edu.hk') && clean.length > 13) {
+          showLoginManual = false;
           state.currentUser = { email: clean, role: 'teacher' };
           saveState(true);
           renderApp();
@@ -7213,8 +7156,9 @@ window.handleGoogleCredentialResponse = function (response) {
             if (s) { foundCid = cid; foundStu = s; break; }
           }
           if (!foundStu) foundStu = state.classes[foundCid].students[0];
+          showLoginManual = false;
           state.currentUser = { email: clean, role: 'student', classId: foundCid, studentId: foundStu.id };
-          saveState();
+          saveState(true);
           renderApp();
           return;
         }
@@ -7260,7 +7204,9 @@ window.handleGoogleCredentialResponse = function (response) {
           return;
         }
 
+        showLoginManual = false;
         state.activeClassId = matchedCid;
+        saveLastClassId(matchedCid);
         state.currentUser = {
           email: `passcode-${matchedCid}`,
           role: 'teacher',
@@ -7318,16 +7264,6 @@ window.handleGoogleCredentialResponse = function (response) {
 
         if (btn.closest('#topDropdownMenu')) {
           closeTopDropdown();
-        }
-
-        if (action === 'direct-enter') {
-          state.currentUser = createDirectTeacherUser();
-          activeView = 'classroom';
-          const savedLast = getSavedLastClassId();
-          if (savedLast && state.classes[savedLast]) state.activeClassId = savedLast;
-          saveState(true);
-          renderApp();
-          return;
         }
 
         if (action === 'toggle-passcode-login') {
@@ -7470,6 +7406,7 @@ window.handleGoogleCredentialResponse = function (response) {
         } else if (action === 'jump-to-class') {
           if (isBasicMode() && id !== state.currentUser.lockedClassId) return;
           state.activeClassId = id;
+          saveLastClassId(id);
           activeView = 'classroom';
           saveState(true);
           renderApp();
@@ -7610,6 +7547,7 @@ window.handleGoogleCredentialResponse = function (response) {
         } else if (action === 'demo-login') {
           attemptLogin(btn.getAttribute('data-email'));
         } else if (action === 'logout') {
+          showLoginManual = true;
           state.currentUser = null;
           activeView = 'classroom';
           multiSelectMode = false;
@@ -7656,7 +7594,6 @@ window.handleGoogleCredentialResponse = function (response) {
           }
         } else if (action === 'award-whole-class') {
           const cls = getActiveClass();
-          if (!cls) return;
           openAwardModal({
             type: 'class',
             studentIds: cls.students.map(s => s.id),
@@ -7744,7 +7681,6 @@ window.handleGoogleCredentialResponse = function (response) {
           saveState();
           renderManageItemsLists();
         } else if (action === 'open-groups') {
-          if (!getActiveClass()) return;
           resetGroupForm();
           renderGroupManagerContent();
           openModal('groupManagerModal');
@@ -7777,7 +7713,6 @@ window.handleGoogleCredentialResponse = function (response) {
           renderGroupManagerContent();
           renderGroupBar();
         } else if (action === 'open-add-student') {
-          if (!getActiveClass()) return;
           openEditStudentModal(null);
         } else if (action === 'pick-edit-house') {
           return;
@@ -8207,6 +8142,7 @@ const ovGradeSel = document.getElementById('overviewGradeSelect');
           const classesInGrade = map[gradeKey] || [];
           if (classesInGrade.length) {
             state.activeClassId = classesInGrade[0];
+            saveLastClassId(state.activeClassId);
             multiSelectMode = false;
             selectedStudentIds.clear();
             document.getElementById('multiSelectBar').classList.add('hidden');
@@ -8221,6 +8157,7 @@ const ovGradeSel = document.getElementById('overviewGradeSelect');
           const cid = e.target.value;
           if (state.classes[cid]) {
             state.activeClassId = cid;
+            saveLastClassId(cid);
             multiSelectMode = false;
             selectedStudentIds.clear();
             document.getElementById('multiSelectBar').classList.add('hidden');
