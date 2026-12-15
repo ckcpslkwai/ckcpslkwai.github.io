@@ -77,6 +77,39 @@
 
   </main>
 
+  <!-- 全視窗自適應圖片檢視器（確保 JPG 自動縮放以符合視窗或 iframe 大小） -->
+  <div id="imageModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 z-50 hidden bg-slate-900/90 backdrop-blur-sm flex flex-col">
+    <!-- 頂部工具列 -->
+    <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-900/85 border-b border-slate-700/80 text-white shrink-0">
+      <span id="modalTitle" class="font-bold text-sm sm:text-base truncate">家課表</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a id="openOriginalLink" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs sm:text-sm font-semibold transition">
+          新分頁開啟
+        </a>
+        <button type="button" id="closeModalBtn" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 active:scale-95 text-xs sm:text-sm font-bold transition cursor-pointer">
+          ✕ 返回
+        </button>
+      </div>
+    </div>
+
+    <!-- 圖片顯示區：利用 max-w-full max-h-full object-contain 自動縮放符合視窗且維持原比例 -->
+    <div id="modalBackdrop" class="flex-1 min-h-0 w-full flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+      <div id="modalLoading" class="hidden text-slate-300 text-sm font-medium">
+        載入家課表中...
+      </div>
+      <img
+        id="homeworkImage"
+        src=""
+        alt="家課表圖片"
+        class="hidden max-w-full max-h-full w-auto h-auto object-contain rounded-lg shadow-2xl bg-white"
+      />
+      <div id="modalError" class="hidden max-w-sm w-full bg-slate-800 border border-slate-700 rounded-2xl p-4 text-center text-slate-200 shadow-xl">
+        <p class="text-sm sm:text-base font-bold text-amber-400 mb-1">未能載入家課表圖檔</p>
+        <p id="modalErrorText" class="text-xs sm:text-sm text-slate-300 leading-relaxed break-all"></p>
+      </div>
+    </div>
+  </div>
+
   <!-- 預覽環境或路徑無法直接解析時的提示訊息框 -->
   <div id="toastNotice" role="status" aria-live="polite" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] bg-slate-900/95 text-white px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 text-xs transition-all">
     <div class="flex items-start gap-2.5">
@@ -147,69 +180,82 @@
     const toastTitle = document.getElementById('toastTitle');
     const toastMessage = document.getElementById('toastMessage');
     const closeToastBtn = document.getElementById('closeToastBtn');
+    const imageModal = document.getElementById('imageModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const openOriginalLink = document.getElementById('openOriginalLink');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalLoading = document.getElementById('modalLoading');
+    const homeworkImage = document.getElementById('homeworkImage');
+    const modalError = document.getElementById('modalError');
+    const modalErrorText = document.getElementById('modalErrorText');
 
     let toastTimer = null;
-
-    /**
-     * 顯示底部提示訊息框（取代 alert，並用於預覽環境提示）
-     */
-    function showNotice(title, message) {
-      toastTitle.textContent = title;
-      toastMessage.textContent = message;
-      toastNotice.classList.remove('hidden');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastNotice.classList.add('hidden');
-      }, 4500);
-    }
-
-    closeToastBtn.addEventListener('click', () => {
-      toastNotice.classList.add('hidden');
-    });
-
-    // 目前選取的 YYMMDD 字串（例如 "261215"）
     let currentFolderDate = '';
 
     /**
-     * 取得本地當天日期的 YYYY-MM-DD 字串（避免 UTC 時區偏差）
+     * 取得本地當天的 YYYY-MM-DD 日期字串
      * @returns {string} 例如 "2026-12-15"
      */
     function getTodayISOString() {
       const now = new Date();
-      const year = now.getFullYear();
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const day = String(now.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
     }
 
     /**
-     * 將 YYYY-MM-DD 格式轉換為中文顯示與 YYMMDD 資料夾名稱
-     * @param {string} isoDateStr - 例如 "2026-12-15"
+     * 更新頂部中文日期顯示與 YYMMDD 資料夾路徑變數
+     * @param {string} isoDateStr - YYYY-MM-DD 格式日期字串
      */
     function updateSelectedDate(isoDateStr) {
       if (!isoDateStr) return;
-
       const parts = isoDateStr.split('-');
       if (parts.length !== 3) return;
 
-      const [fullYear, month, day] = parts;
-      const shortYear = fullYear.slice(-2); // 取年份後兩碼，如 2026 -> 26
+      const [yyyy, mm, dd] = parts;
+      const yy = yyyy.slice(-2);
+      currentFolderDate = `${yy}${mm}${dd}`;
 
-      // 更新全域資料夾名稱 (YYMMDD)
-      currentFolderDate = `${shortYear}${month}${day}`;
-
-      // 計算星期幾（中文顯示更貼心）
-      const dateObj = new Date(Number(fullYear), Number(month) - 1, Number(day));
+      const dateObj = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
       const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-      const weekDayText = weekDays[dateObj.getDay()];
+      const weekDay = weekDays[dateObj.getDay()];
+      formattedDateDisplay.textContent = `${yyyy}年${Number(mm)}月${Number(dd)}日 (星期${weekDay})`;
+    }
 
-      // 更新標題旁日期顯示（精簡星期格式）
-      formattedDateDisplay.textContent = `${fullYear}年${Number(month)}月${Number(day)}日 (週${weekDayText})`;
+    if (closeToastBtn) {
+      closeToastBtn.addEventListener('click', () => {
+        toastNotice.classList.add('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+      });
     }
 
     /**
-     * 處理點擊班別按鈕的跳轉邏輯
-     * 路徑規則：./{YYMMDD}/{班別}.jpg
+     * 關閉自適應圖片檢視視窗
+     */
+    function closeImageModal() {
+      imageModal.classList.add('hidden');
+      homeworkImage.src = '';
+      homeworkImage.classList.add('hidden');
+      modalError.classList.add('hidden');
+      modalLoading.classList.add('hidden');
+    }
+
+    closeModalBtn.addEventListener('click', closeImageModal);
+    modalBackdrop.addEventListener('click', (event) => {
+      if (event.target === modalBackdrop) {
+        closeImageModal();
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !imageModal.classList.contains('hidden')) {
+        closeImageModal();
+      }
+    });
+
+    /**
+     * 處理點擊班別按鈕：開啟自適應視窗顯示 ./{YYMMDD}/{班別}.jpg
      * @param {string} className - 班別名稱，例如 "1A"
      */
     function navigateToHomework(className) {
@@ -218,23 +264,44 @@
       }
       const relativePath = `./${currentFolderDate}/${className}.jpg`;
 
-      // 若目前在 blob: 或 about: 等沙盒預覽環境，瀏覽器無法解析相對路徑，改以提示框顯示目標路徑
+      // 設定檢視視窗標題並重置顯示狀態
+      modalTitle.textContent = `${className} 班家課表 · ${formattedDateDisplay.textContent}`;
+      homeworkImage.classList.add('hidden');
+      modalError.classList.add('hidden');
+      modalLoading.classList.remove('hidden');
+      imageModal.classList.remove('hidden');
+
+      // 若目前在 blob: 或 about: 等線上預覽沙盒環境，顯示路徑提示
       if (window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.protocol === 'data:') {
-        showNotice(
-          `目標檔案路徑：${relativePath}`,
-          `目前處於線上預覽環境（無實體資料夾）。下載並放置於網站伺服器後，點擊「${className}」即會自動跳轉至 ${relativePath}。`
-        );
+        modalLoading.classList.add('hidden');
+        openOriginalLink.classList.add('hidden');
+        modalErrorText.textContent = `目標路徑：${relativePath}（目前為線上預覽環境，部署至網站伺服器並放入圖片後即可直接自適應顯示）`;
+        modalError.classList.remove('hidden');
         return;
       }
 
       try {
         const resolvedUrl = new URL(relativePath, window.location.href).href;
-        window.location.href = resolvedUrl;
+        openOriginalLink.href = resolvedUrl;
+        openOriginalLink.classList.remove('hidden');
+
+        homeworkImage.onload = () => {
+          modalLoading.classList.add('hidden');
+          homeworkImage.classList.remove('hidden');
+        };
+
+        homeworkImage.onerror = () => {
+          modalLoading.classList.add('hidden');
+          modalErrorText.textContent = `找不到檔案：${relativePath}（可能尚未上載或當日為假期）`;
+          modalError.classList.remove('hidden');
+        };
+
+        homeworkImage.src = resolvedUrl;
       } catch (err) {
-        showNotice(
-          `無法自動跳轉至 ${relativePath}`,
-          '請確認網頁是透過網站伺服器（http/https）或本機檔案系統開啟。'
-        );
+        modalLoading.classList.add('hidden');
+        openOriginalLink.classList.add('hidden');
+        modalErrorText.textContent = `無法解析路徑：${relativePath}`;
+        modalError.classList.remove('hidden');
       }
     }
 
