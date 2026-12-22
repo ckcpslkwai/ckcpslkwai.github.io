@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-display-player="true">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自動輪播播放器</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      color: #eee;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, "Microsoft JhengHei", sans-serif;
+    }
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+    }
+    .media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    iframe.media {
+      border: 0;
+      background: #fff;
+    }
+    .media.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 2;
+    }
+    #overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: #111;
+      z-index: 15;
+    }
+    #overlay.show { display: flex; }
+    #msg {
+      max-width: 640px;
+      line-height: 1.65;
+      font-size: 15px;
+      white-space: pre-line;
+    }
+    .overlay-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    #toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(180, 40, 40, 0.92);
+      color: #fff;
+      font-size: 13px;
+      max-width: 90vw;
+      display: none;
+      white-space: pre-line;
+      text-align: center;
+    }
+    #toast.info {
+      background: rgba(25, 95, 165, 0.92);
+    }
+    #toast.show { display: block; }
+    #hud {
+      position: fixed;
+      left: 12px;
+      bottom: 12px;
+      z-index: 25;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 7px 11px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      max-width: calc(100vw - 260px);
+    }
+    body:hover #hud,
+    #hud:hover,
+    #hud.show { opacity: 1; }
+    #status {
+      max-width: 38vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    button {
+      background: #2b2b2b;
+      color: #fff;
+      border: 1px solid #666;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button:hover { background: #444; }
+    #btnRescanBig, #btnPickBig {
+      padding: 10px 18px;
+      font-size: 14px;
+    }
+    #btnRescanBig {
+      background: #1d4ed8;
+      border-color: #3b82f6;
+    }
+    #btnRescanBig:hover {
+      background: #2563eb;
+    }
+    /* 右下角長期固定顯示的兩個秒數輸入框 */
+    #settings {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 12px;
+      backdrop-filter: blur(4px);
+    }
+    .setting-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .setting-item label {
+      color: #ddd;
+      user-select: none;
+    }
+    .setting-item input[type="number"] {
+      width: 52px;
+      padding: 2px 4px;
+      border: 1px solid #777;
+      border-radius: 4px;
+      background: rgba(30, 30, 30, 0.95);
+      color: #fff;
+      font-size: 12px;
+      text-align: right;
+      outline: none;
+    }
+    .setting-item input[type="number"]:focus {
+      border-color: #4ea1ff;
+    }
+    .unit {
+      color: #bbb;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <img id="imgA" class="media" alt="" />
+    <img id="imgB" class="media" alt="" />
+    <video id="vidA" class="media" playsinline preload="auto"></video>
+    <video id="vidB" class="media" playsinline preload="auto"></video>
+    <iframe
+      id="webFrame"
+      class="media"
+      title="Web Display"
+      allow="autoplay; fullscreen"
+      referrerpolicy="no-referrer-when-downgrade"
+    ></iframe>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <div id="overlay" class="show">
+    <div id="msg">正在自動掃描此檔案所在的資料夾 ...</div>
+    <div class="overlay-actions">
+      <button id="btnRescanBig" type="button">重新自動掃描目前資料夾</button>
+      <button id="btnPickBig" type="button">手動選擇目前資料夾（file:// 備援）</button>
+    </div>
+  </div>
+
+  <div id="hud" class="show">
+    <span id="status">待機中</span>
+    <button id="btnPrev" type="button">上一則</button>
+    <button id="btnNext" type="button">下一則</button>
+    <button id="btnRescanHud" type="button">重新掃描</button>
+    <button id="btnPickHud" type="button">選擇資料夾</button>
+  </div>
+
+  <div id="settings" aria-label="展示秒數設定">
+    <div class="setting-item">
+      <label for="imgSeconds">圖片</label>
+      <input id="imgSeconds" type="number" min="1" step="1" value="10" inputmode="numeric" title="每張圖片展示秒數" />
+      <span class="unit">秒</span>
+    </div>
+    <div class="setting-item">
+      <label for="urlSeconds">網頁</label>
+      <input id="urlSeconds" type="number" min="1" step="1" value="60" inputmode="numeric" title="每個網頁 (.url / .link / .txt / .html) 展示秒數" />
+      <span class="unit">秒</span>
+    </div>
+  </div>
+
+  <script>
+    // 自動讀取本 HTML 檔案所在的同一資料夾
+    const TARGET_DIR = "./";
+    const STORAGE_KEY_IMG = "display_img_seconds";
+    const STORAGE_KEY_URL = "display_url_seconds";
+
+    const DEFAULT_IMAGE_SECONDS = 10;
+    const DEFAULT_URL_SECONDS = 60; // 預設 1 分鐘
+
+    const IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".avif"]);
+    const VIDEO_EXTS = new Set([".mp4", ".webm", ".ogg", ".mov", ".m4v"]);
+    const URL_FILE_EXTS = new Set([".url", ".link", ".txt"]);
+    const HTML_FILE_EXTS = new Set([".html", ".htm"]);
+
+    const imgEls = [document.getElementById("imgA"), document.getElementById("imgB")];
+    const vidEls = [document.getElementById("vidA"), document.getElementById("vidB")];
+    const webFrame = document.getElementById("webFrame");
+    const overlayEl = document.getElementById("overlay");
+    const msgEl = document.getElementById("msg");
+    const statusEl = document.getElementById("status");
+    const hudEl = document.getElementById("hud");
+    const toastEl = document.getElementById("toast");
+    const imgSecInput = document.getElementById("imgSeconds");
+    const urlSecInput = document.getElementById("urlSeconds");
+
+    let imageDurationSec = loadStoredSeconds(STORAGE_KEY_IMG, DEFAULT_IMAGE_SECONDS);
+    let urlDurationSec = loadStoredSeconds(STORAGE_KEY_URL, DEFAULT_URL_SECONDS);
+
+    imgSecInput.value = imageDurationSec;
+    urlSecInput.value = urlDurationSec;
+
+    let playlist = [];
+    let index = 0;
+    let imgSlot = 0;
+    let vidSlot = 0;
+    let timerId = null;
+    let toastTimer = null;
+    let token = 0;
+    let objectUrls = [];
+    let consecutiveErrors = 0;
+
+    let currentSlideType = null;
+    let currentSlideStartMs = null;
+
+    function safeDecode(str) {
+      try {
+        return decodeURIComponent(str);
+      } catch {
+        return str;
+      }
+    }
+
+    // 取得本播放頁自己的檔名，避免在掃描同資料夾時把自身嵌入 iframe 造成無限遞迴
+    const SELF_FILE_NAME = safeDecode(location.pathname.split("/").pop() || "").toLowerCase();
+    function isSelfFile(name) {
+      const lower = name.toLowerCase();
+      if (SELF_FILE_NAME && lower === SELF_FILE_NAME) return true;
+      if (!SELF_FILE_NAME && (lower === "index.html" || lower === "index.htm")) return true;
+      return false;
+    }
+
+    function loadStoredSeconds(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        const val = Number(raw);
+        if (Number.isFinite(val) && val >= 1) return Math.round(val);
+      } catch {}
+      return fallback;
+    }
+
+    function saveStoredSeconds(key, value) {
+      try {
+        localStorage.setItem(key, String(value));
+      } catch {}
+    }
+
+    function showToast(text, isInfo = false, durationMs = 5000) {
+      clearTimeout(toastTimer);
+      toastEl.textContent = text;
+      toastEl.classList.toggle("info", isInfo);
+      toastEl.classList.add("show");
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), durationMs);
+    }
+
+    const extOf = n => (n.lastIndexOf(".") >= 0 ? n.slice(n.lastIndexOf(".")).toLowerCase() : "");
+    function typeOf(name) {
+      if (!name || isSelfFile(name)) return null;
+      const ext = extOf(name);
+      if (IMAGE_EXTS.has(ext)) return "image";
+      if (VIDEO_EXTS.has(ext)) return "video";
+      if (URL_FILE_EXTS.has(ext)) return "url";
+      if (HTML_FILE_EXTS.has(ext)) return "html";
+      return null;
+    }
+
+    function isWebType(type) {
+      return type === "url" || type === "html";
+    }
+
+    function typeLabel(type) {
+      if (type === "video") return "影片";
+      if (type === "url" || type === "html") return "網頁";
+      return "圖片";
+    }
+
+    function clearTimer() {
+      if (timerId !== null) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+    }
+
+    function cleanupUrls() {
+      objectUrls.forEach(u => URL.revokeObjectURL(u));
+      objectUrls = [];
+    }
+
+    function stopVideos(except = null) {
+      vidEls.forEach(v => {
+        if (v !== except) {
+          v.onended = null;
+          v.onerror = null;
+          v.pause();
+          if (v.hasAttribute("src")) {
+            v.removeAttribute("src");
+            v.load();
+          }
+        }
+      });
+    }
+
+    function clearWebFrame() {
+      if (webFrame.getAttribute("src") && webFrame.getAttribute("src") !== "about:blank") {
+        webFrame.src = "about:blank";
+      }
+      webFrame.classList.remove("active");
+    }
+
+    function showOnly(targetEl) {
+      [...imgEls, ...vidEls, webFrame].forEach(el => {
+        el.classList.toggle("active", el === targetEl);
+      });
+    }
+
+    function showError(text) {
+      clearTimer();
+      currentSlideType = null;
+      currentSlideStartMs = null;
+      stopVideos();
+      clearWebFrame();
+      msgEl.textContent = text;
+      overlayEl.classList.add("show");
+      hudEl.classList.add("show");
+      statusEl.textContent = "未載入清單";
+    }
+
+    function setPlaylist(items, newObjectUrls = []) {
+      clearTimer();
+      stopVideos();
+      clearWebFrame();
+      cleanupUrls();
+      objectUrls = newObjectUrls;
+      playlist = items;
+      index = 0;
+      consecutiveErrors = 0;
+
+      if (!items.length) {
+        showError("目前資料夾中找不到支援的檔案（已自動排除本播放頁自身）。\n支援：圖片、影片、.url / .link / .txt（網址檔）、其他 .html 網頁檔。");
+        return;
+      }
+
+      const imgCount = items.filter(i => i.type === "image").length;
+      const vidCount = items.filter(i => i.type === "video").length;
+      const webCount = items.filter(i => isWebType(i.type)).length;
+      showToast(`已載入 ${items.length} 個檔案（圖片 ${imgCount}、影片 ${vidCount}、網頁 ${webCount}）`, true, 4000);
+
+      overlayEl.classList.remove("show");
+      hudEl.classList.remove("show");
+      playCurrent();
+    }
+
+    function scheduleTimerForCurrent(myToken, type, resetStart = true) {
+      clearTimer();
+      if (type !== "image" && !isWebType(type)) return;
+
+      const durationMs = (type === "image" ? imageDurationSec : urlDurationSec) * 1000;
+      if (resetStart || currentSlideStartMs === null) {
+        currentSlideStartMs = Date.now();
+      }
+      const elapsed = Date.now() - currentSlideStartMs;
+      const remaining = durationMs - elapsed;
+
+      if (remaining <= 0) {
+        if (myToken === token) next();
+        return;
+      }
+      timerId = setTimeout(() => {
+        if (myToken === token) next();
+      }, remaining);
+    }
+
+    function handleLoadFailure(myToken, itemName, reason = "") {
+      if (myToken !== token) return;
+      consecutiveErrors++;
+      showToast(`跳過「${itemName}」：${reason || "無法載入"}`, false, 5000);
+      if (consecutiveErrors >= playlist.length) {
+        const extra = reason ? `（${reason}）` : "";
+        showError(`所有檔案皆無法載入或顯示（最後失敗：${itemName}${extra}）。\n請確認圖片/影片格式（如 MP4 H.264）或網址檔內容是否有效。`);
+        return;
+      }
+      next();
+    }
+
+    function decodeTextBuffer(buffer) {
+      const bytes = new Uint8Array(buffer);
+      if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+        return new TextDecoder("utf-16le").decode(bytes);
+      }
+      if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+        return new TextDecoder("utf-16be").decode(bytes);
+      }
+      let nullCount = 0;
+      const sampleLen = Math.min(bytes.length, 64);
+      for (let i = 1; i < sampleLen; i += 2) {
+        if (bytes[i] === 0) nullCount++;
+      }
+      if (sampleLen >= 8 && nullCount > sampleLen / 4) {
+        return new TextDecoder("utf-16le").decode(bytes);
+      }
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
+    function parseUrlFileContent(text) {
+      const cleaned = text.replace(/^\uFEFF/, "").replace(/\0/g, "");
+      let rawUrl = "";
+
+      const match = cleaned.match(/^\s*URL\s*=\s*(.+?)\s*$/im);
+      if (match && match[1]) {
+        rawUrl = match[1].trim();
+      } else {
+        const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const found = lines.find(l => /^(https?:\/\/|file:\/\/\/|www\.)/i.test(l));
+        if (found) rawUrl = found;
+      }
+
+      if (!rawUrl) {
+        return { url: null, error: "檔案內找不到 URL=... 或有效網址" };
+      }
+      rawUrl = rawUrl.replace(/^["']|["']$/g, "");
+
+      if (/^file:\/\//i.test(rawUrl)) {
+        return { url: null, error: "網址為本機 file:// 路徑（瀏覽器禁止嵌入），請直接將 .html 檔放入同資料夾或改用 http:// 網址" };
+      }
+      if (/^www\./i.test(rawUrl)) {
+        rawUrl = "https://" + rawUrl;
+      }
+
+      try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          return { url: parsed.href, error: null };
+        }
+        return { url: null, error: `不支援的協定：${parsed.protocol}` };
+      } catch {
+        return { url: null, error: `網址格式無效：${rawUrl}` };
+      }
+    }
+
+    async function resolveTargetUrl(item) {
+      let buffer;
+      if (item.file) {
+        buffer = await item.file.arrayBuffer();
+      } else {
+        const res = await fetch(item.src, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        buffer = await res.arrayBuffer();
+      }
+      const text = decodeTextBuffer(buffer);
+      return parseUrlFileContent(text);
+    }
+
+    async function playCurrent() {
+      const myToken = ++token;
+      clearTimer();
+      currentSlideType = null;
+      currentSlideStartMs = null;
+
+      const item = playlist[index];
+      statusEl.textContent = `[${index + 1}/${playlist.length}] ${typeLabel(item.type)}：${item.name}`;
+
+      if (item.type === "image") {
+        stopVideos();
+        clearWebFrame();
+
+        const el = imgEls[imgSlot++ % 2];
+        const onImageReady = () => {
+          if (myToken !== token) return;
+          consecutiveErrors = 0;
+          currentSlideType = "image";
+          showOnly(el);
+          scheduleTimerForCurrent(myToken, "image", true);
+        };
+
+        el.onload = onImageReady;
+        el.onerror = () => handleLoadFailure(myToken, item.name, "圖片載入失敗");
+
+        if (el.getAttribute("src") === item.src && el.complete && el.naturalWidth > 0) {
+          onImageReady();
+        } else {
+          el.src = item.src;
+        }
+      } else if (item.type === "url" || item.type === "html") {
+        stopVideos();
+
+        let targetUrl = null;
+        if (item.type === "html") {
+          targetUrl = item.src;
+        } else {
+          try {
+            const parsed = await resolveTargetUrl(item);
+            if (myToken !== token) return;
+            if (!parsed.url) {
+              handleLoadFailure(myToken, item.name, parsed.error);
+              return;
+            }
+            targetUrl = parsed.url;
+          } catch (err) {
+            handleLoadFailure(myToken, item.name, `檔案讀取失敗 (${err.message || "fetch error"})`);
+            return;
+          }
+        }
+
+        if (myToken !== token) return;
+        consecutiveErrors = 0;
+        currentSlideType = "url";
+        statusEl.textContent = item.type === "html"
+          ? `[${index + 1}/${playlist.length}] 網頁：${item.name}`
+          : `[${index + 1}/${playlist.length}] 網頁：${item.name} (${targetUrl})`;
+
+        webFrame.src = "about:blank";
+        setTimeout(() => {
+          if (myToken !== token) return;
+          webFrame.src = targetUrl;
+          showOnly(webFrame);
+          scheduleTimerForCurrent(myToken, "url", true);
+        }, 25);
+      } else {
+        // 影片：不限秒數，播放結束自動切換下一則
+        clearWebFrame();
+
+        const vid = vidEls[vidSlot++ % 2];
+        stopVideos(vid);
+
+        vid.onended = null;
+        vid.onerror = null;
+        vid.loop = false;
+        vid.src = item.src;
+        vid.currentTime = 0;
+
+        vid.onended = () => {
+          if (myToken === token) next();
+        };
+        vid.onerror = () => handleLoadFailure(myToken, item.name, "影片無法播放或編碼不支援");
+
+        try {
+          await vid.play();
+        } catch {
+          vid.muted = true;
+          try {
+            await vid.play();
+          } catch {
+            handleLoadFailure(myToken, item.name, "瀏覽器阻擋自動播放");
+            return;
+          }
+        }
+
+        if (myToken !== token) return;
+        consecutiveErrors = 0;
+        currentSlideType = "video";
+        currentSlideStartMs = null;
+        showOnly(vid);
+      }
+    }
+
+    const next = () => {
+      if (!playlist.length) return;
+      index = (index + 1) % playlist.length;
+      playCurrent();
+    };
+
+    const prev = () => {
+      if (!playlist.length) return;
+      index = (index - 1 + playlist.length) % playlist.length;
+      playCurrent();
+    };
+
+    function bindDurationInput(inputEl, type, storageKey, getVal, setVal) {
+      let debounceTimer = null;
+
+      function applyValue(normalizeInput = false) {
+        const parsed = parseFloat(inputEl.value);
+        if (!Number.isFinite(parsed) || parsed < 1) {
+          if (normalizeInput) inputEl.value = getVal();
+          return;
+        }
+        const seconds = Math.max(1, Math.round(parsed));
+        setVal(seconds);
+        saveStoredSeconds(storageKey, seconds);
+        if (normalizeInput) inputEl.value = seconds;
+
+        if (currentSlideType === type && !overlayEl.classList.contains("show")) {
+          scheduleTimerForCurrent(token, type, false);
+        }
+      }
+
+      inputEl.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => applyValue(false), 500);
+      });
+      inputEl.addEventListener("change", () => {
+        clearTimeout(debounceTimer);
+        applyValue(true);
+      });
+      inputEl.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          clearTimeout(debounceTimer);
+          applyValue(true);
+          inputEl.blur();
+        }
+      });
+    }
+
+    bindDurationInput(imgSecInput, "image", STORAGE_KEY_IMG, () => imageDurationSec, v => { imageDurationSec = v; });
+    bindDurationInput(urlSecInput, "url", STORAGE_KEY_URL, () => urlDurationSec, v => { urlDurationSec = v; });
+
+    // 自動掃描檔案所在的同一資料夾（透過伺服器目錄列表）
+    async function tryDirListing() {
+      const res = await fetch(TARGET_DIR, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const html = await res.text();
+
+      // 若本檔案被命名為 index.html，請求 ./ 會回傳自己而非目錄列表
+      if (html.includes('data-display-player="true"')) {
+        throw new Error("INDEX_COLLISION");
+      }
+
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const currentDirPath = location.pathname.slice(0, location.pathname.lastIndexOf("/") + 1);
+      const seen = new Set();
+      const names = [];
+
+      for (const a of doc.querySelectorAll("a[href]")) {
+        const rawHref = a.getAttribute("href") || "";
+        if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("?")) continue;
+
+        let resolved;
+        try {
+          resolved = new URL(rawHref, location.href);
+        } catch {
+          continue;
+        }
+
+        if (resolved.origin !== location.origin) continue;
+        if (!resolved.pathname.startsWith(currentDirPath)) continue;
+
+        const rel = resolved.pathname.slice(currentDirPath.length);
+        // 只讀取同一層檔案，排除子資料夾與目錄連結
+        if (!rel || rel.endsWith("/") || rel.includes("/")) continue;
+
+        const name = safeDecode(rel);
+        if (!seen.has(name)) {
+          seen.add(name);
+          names.push(name);
+        }
+      }
+
+      names.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      return names
+        .map(name => ({ type: typeOf(name), name, src: TARGET_DIR + encodeURIComponent(name) }))
+        .filter(x => x.type);
+    }
+
+    // 備援：同資料夾若有 playlist.json 亦可直接讀取
+    async function tryPlaylistJson() {
+      const res = await fetch(TARGET_DIR + "playlist.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("no playlist.json");
+      const data = await res.json();
+      const arr = Array.isArray(data) ? data : (data.items || []);
+      return arr.map(e => {
+        const name = typeof e === "string" ? e : (e.file || e.name || "");
+        const type = typeOf(name);
+        return type ? { type, name, src: TARGET_DIR + encodeURIComponent(name) } : null;
+      }).filter(Boolean);
+    }
+
+    // 僅在 file:// 或伺服器未開放目錄列表時的備援選取
+    function pickFolder() {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.webkitdirectory = true;
+      input.multiple = true;
+      input.onchange = () => {
+        const allFiles = [...(input.files || [])];
+        const newUrls = [];
+        const list = allFiles
+          .filter(f => {
+            const rel = f.webkitRelativePath || f.name;
+            return rel.split("/").length <= 2;
+          })
+          .map(f => ({ file: f, name: f.name, type: typeOf(f.name) }))
+          .filter(x => x.type)
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+          .map(x => {
+            if (x.type === "url") {
+              return { type: "url", name: x.name, file: x.file };
+            }
+            const blob = x.type === "html" ? new Blob([x.file], { type: "text/html;charset=utf-8" }) : x.file;
+            const url = URL.createObjectURL(blob);
+            newUrls.push(url);
+            return { type: x.type, name: x.name, src: url };
+          });
+        setPlaylist(list, newUrls);
+      };
+      input.click();
+    }
+
+    async function autoScanCurrentFolder() {
+      if (location.protocol === "file:") {
+        showError(
+          "目前是以本機檔案（file://）直接開啟，瀏覽器安全機制禁止自動讀取本機資料夾清單。\n\n" +
+          "【要全自動免選資料夾】請在這個資料夾啟動本機伺服器（例如執行 python -m http.server 8080），再用瀏覽器開啟 http://localhost:8080/display-player.html。\n" +
+          "【或臨時使用】按下方「手動選擇目前資料夾」。"
+        );
+        return;
+      }
+
+      statusEl.textContent = "正在掃描目前資料夾...";
+      let indexCollision = false;
+
+      try {
+        const items = await tryDirListing();
+        if (items.length) return setPlaylist(items);
+      } catch (err) {
+        if (err && err.message === "INDEX_COLLISION") {
+          indexCollision = true;
+        }
+      }
+
+      try {
+        const items = await tryPlaylistJson();
+        if (items.length) return setPlaylist(items);
+      } catch {}
+
+      if (indexCollision) {
+        showError(
+          "無法自動取得目錄列表：此檔案目前被命名為 index.html，導致伺服器回傳網頁本身而非檔案清單。\n" +
+          "請將本檔案保留為 display-player.html（不要改名為 index.html），或在同資料夾放入 playlist.json。"
+        );
+      } else {
+        showError(
+          "目前資料夾中找不到可播放檔案，或伺服器未開啟目錄列表（Directory Listing）。\n" +
+          "請確認資料夾內已放入圖片／影片／.url 檔，或按下方按鈕手動選擇資料夾。"
+        );
+      }
+    }
+
+    document.getElementById("btnNext").onclick = next;
+    document.getElementById("btnPrev").onclick = prev;
+    document.getElementById("btnRescanBig").onclick = autoScanCurrentFolder;
+    document.getElementById("btnRescanHud").onclick = autoScanCurrentFolder;
+    document.getElementById("btnPickBig").onclick = pickFolder;
+    document.getElementById("btnPickHud").onclick = pickFolder;
+
+    autoScanCurrentFolder();
+  </script>
+</body>
+</html>
