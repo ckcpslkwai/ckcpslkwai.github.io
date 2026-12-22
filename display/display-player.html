@@ -54,7 +54,7 @@
     }
     #overlay.show { display: flex; }
     #msg {
-      max-width: 640px;
+      max-width: 660px;
       line-height: 1.65;
       font-size: 15px;
       white-space: pre-line;
@@ -201,7 +201,7 @@
     <div id="msg">正在自動掃描此檔案所在的資料夾 ...</div>
     <div class="overlay-actions">
       <button id="btnRescanBig" type="button">重新自動掃描目前資料夾</button>
-      <button id="btnPickBig" type="button">手動選擇目前資料夾（file:// 備援）</button>
+      <button id="btnPickBig" type="button">手動選擇目前資料夾（備援）</button>
     </div>
   </div>
 
@@ -227,7 +227,18 @@
   </div>
 
   <script>
-    // 自動讀取本 HTML 檔案所在的同一資料夾
+    // =========================================================================
+    // GitHub 選填設定：
+    // 若放在標準 GitHub Pages（https://帳號.github.io/專案/...），以下留空即可全自動偵測。
+    // 若使用「自訂網域」或特殊分支／路徑，請手動填入對應值。
+    // =========================================================================
+    const GITHUB_CONFIG = {
+      owner: "",   // 例如 "your-username"
+      repo: "",    // 例如 "your-repo"
+      branch: "",  // 留空代表使用預設分支；若使用 gh-pages 可填 "gh-pages"
+      dirPath: ""  // 留空代表自動對應目前網址資料夾；若檔案在 docs/display 則填 "docs/display"
+    };
+
     const TARGET_DIR = "./";
     const STORAGE_KEY_IMG = "display_img_seconds";
     const STORAGE_KEY_URL = "display_url_seconds";
@@ -278,8 +289,10 @@
       }
     }
 
-    // 取得本播放頁自己的檔名，避免在掃描同資料夾時把自身嵌入 iframe 造成無限遞迴
-    const SELF_FILE_NAME = safeDecode(location.pathname.split("/").pop() || "").toLowerCase();
+    // 判斷本播放頁檔名，避免在掃描同資料夾時將自己嵌入 iframe 造成無限遞迴
+    const RAW_LAST_SEGMENT = safeDecode(location.pathname.split("/").pop() || "");
+    const SELF_FILE_NAME = /\.(html?|xhtml)$/i.test(RAW_LAST_SEGMENT) ? RAW_LAST_SEGMENT.toLowerCase() : "";
+
     function isSelfFile(name) {
       const lower = name.toLowerCase();
       if (SELF_FILE_NAME && lower === SELF_FILE_NAME) return true;
@@ -382,7 +395,7 @@
       statusEl.textContent = "未載入清單";
     }
 
-    function setPlaylist(items, newObjectUrls = []) {
+    function setPlaylist(items, newObjectUrls = [], sourceLabel = "") {
       clearTimer();
       stopVideos();
       clearWebFrame();
@@ -400,7 +413,8 @@
       const imgCount = items.filter(i => i.type === "image").length;
       const vidCount = items.filter(i => i.type === "video").length;
       const webCount = items.filter(i => isWebType(i.type)).length;
-      showToast(`已載入 ${items.length} 個檔案（圖片 ${imgCount}、影片 ${vidCount}、網頁 ${webCount}）`, true, 4000);
+      const prefix = sourceLabel ? `[${sourceLabel}] ` : "";
+      showToast(`${prefix}已載入 ${items.length} 個檔案（圖片 ${imgCount}、影片 ${vidCount}、網頁 ${webCount}）`, true, 4000);
 
       overlayEl.classList.remove("show");
       hudEl.classList.remove("show");
@@ -661,13 +675,143 @@
     bindDurationInput(imgSecInput, "image", STORAGE_KEY_IMG, () => imageDurationSec, v => { imageDurationSec = v; });
     bindDurationInput(urlSecInput, "url", STORAGE_KEY_URL, () => urlDurationSec, v => { urlDurationSec = v; });
 
-    // 自動掃描檔案所在的同一資料夾（透過伺服器目錄列表）
+    // =========================================================================
+    // 方案一：透過 GitHub Contents API 自動偵測同資料夾檔案（適用 Public Repo）
+    // =========================================================================
+    function buildGitHubCandidates() {
+      const host = location.hostname.toLowerCase();
+      const rawSegments = location.pathname.split("/").filter(Boolean).map(safeDecode);
+      // 移除結尾的 HTML 檔名，只保留資料夾路徑片段
+      if (rawSegments.length && !location.pathname.endsWith("/") && /\.(html?|xhtml)$/i.test(rawSegments[rawSegments.length - 1])) {
+        rawSegments.pop();
+      }
+
+      // 若使用者已於 GITHUB_CONFIG 手動指定 owner 與 repo，優先使用
+      if (GITHUB_CONFIG.owner && GITHUB_CONFIG.repo) {
+        const dirPath = GITHUB_CONFIG.dirPath
+          ? GITHUB_CONFIG.dirPath.replace(/^\/+|\/+$/g, "")
+          : rawSegments.join("/");
+        return [{
+          owner: GITHUB_CONFIG.owner.trim(),
+          repo: GITHUB_CONFIG.repo.trim(),
+          dirPath,
+          branch: GITHUB_CONFIG.branch.trim()
+        }];
+      }
+
+      if (!host.endsWith(".github.io")) return [];
+
+      const owner = host.slice(0, -".github.io".length);
+      if (!owner) return [];
+
+      const candidates = [];
+      const seenKey = new Set();
+      const pushCandidate = (repo, dirPath, branch = "") => {
+        const cleanDir = dirPath.replace(/^\/+|\/+$/g, "");
+        const key = `${repo}|${cleanDir}|${branch}`;
+        if (!seenKey.has(key)) {
+          seenKey.add(key);
+          candidates.push({ owner, repo, dirPath: cleanDir, branch });
+        }
+      };
+
+      if (rawSegments.length >= 1) {
+        const projectRepo = rawSegments[0];
+        const subDir = rawSegments.slice(1).join("/");
+        // 1) 標準 Project Page（預設分支根目錄）
+        pushCandidate(projectRepo, subDir, GITHUB_CONFIG.branch.trim());
+        // 2) Project Page（從 /docs 資料夾部署）
+        if (!subDir.startsWith("docs/") && subDir !== "docs") {
+          pushCandidate(projectRepo, subDir ? `docs/${subDir}` : "docs", GITHUB_CONFIG.branch.trim());
+        }
+        // 3) Project Page（從 gh-pages 分支部署）
+        if (!GITHUB_CONFIG.branch.trim()) {
+          pushCandidate(projectRepo, subDir, "gh-pages");
+        }
+        // 4) User / Org Page 的子資料夾（https://owner.github.io/sub/...）
+        const userRepo = `${owner}.github.io`;
+        const fullDir = rawSegments.join("/");
+        pushCandidate(userRepo, fullDir, GITHUB_CONFIG.branch.trim());
+        if (!fullDir.startsWith("docs/") && fullDir !== "docs") {
+          pushCandidate(userRepo, `docs/${fullDir}`, GITHUB_CONFIG.branch.trim());
+        }
+      } else {
+        // 根目錄 User / Org Page（https://owner.github.io/）
+        const userRepo = `${owner}.github.io`;
+        pushCandidate(userRepo, "", GITHUB_CONFIG.branch.trim());
+        pushCandidate(userRepo, "docs", GITHUB_CONFIG.branch.trim());
+        if (!GITHUB_CONFIG.branch.trim()) {
+          pushCandidate(userRepo, "", "gh-pages");
+        }
+      }
+
+      return candidates;
+    }
+
+    async function tryGitHubApi() {
+      const candidates = buildGitHubCandidates();
+      if (!candidates.length) return { items: [], rateLimited: false, attempted: false };
+
+      let rateLimited = false;
+      let lastError = null;
+
+      for (const cand of candidates) {
+        const encodedDir = cand.dirPath
+          ? cand.dirPath.split("/").filter(Boolean).map(encodeURIComponent).join("/")
+          : "";
+        const refQuery = cand.branch ? `?ref=${encodeURIComponent(cand.branch)}` : "";
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cand.owner)}/${encodeURIComponent(cand.repo)}/contents${encodedDir ? "/" + encodedDir : ""}${refQuery}`;
+
+        try {
+          const res = await fetch(apiUrl, {
+            headers: { Accept: "application/vnd.github+json" }
+          });
+
+          if (res.status === 403 && res.headers.get("X-RateLimit-Remaining") === "0") {
+            rateLimited = true;
+            break;
+          }
+          if (!res.ok) {
+            lastError = `HTTP ${res.status}`;
+            continue;
+          }
+
+          const data = await res.json();
+          if (!Array.isArray(data)) continue;
+
+          const fileNames = data
+            .filter(entry => entry && entry.type === "file" && entry.name)
+            .map(entry => entry.name)
+            .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+          const items = fileNames
+            .map(name => ({ type: typeOf(name), name, src: TARGET_DIR + encodeURIComponent(name) }))
+            .filter(x => x.type);
+
+          // 若成功找到可播檔案，直接採用
+          if (items.length > 0) {
+            return { items, rateLimited: false, attempted: true, matched: cand };
+          }
+
+          // 若該目錄確定包含本播放頁本身，代表找對位置但確實沒有其他媒體檔，不需再試其他分支
+          const hasSelf = fileNames.some(isSelfFile);
+          if (hasSelf) {
+            return { items: [], rateLimited: false, attempted: true, matched: cand, foundEmptyFolder: true };
+          }
+        } catch (err) {
+          lastError = err.message || "network error";
+        }
+      }
+
+      return { items: [], rateLimited, attempted: true, lastError };
+    }
+
+    // 自動掃描檔案所在的同一資料夾（適用本機伺服器如 python -m http.server）
     async function tryDirListing() {
       const res = await fetch(TARGET_DIR, { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const html = await res.text();
 
-      // 若本檔案被命名為 index.html，請求 ./ 會回傳自己而非目錄列表
       if (html.includes('data-display-player="true"')) {
         throw new Error("INDEX_COLLISION");
       }
@@ -692,7 +836,6 @@
         if (!resolved.pathname.startsWith(currentDirPath)) continue;
 
         const rel = resolved.pathname.slice(currentDirPath.length);
-        // 只讀取同一層檔案，排除子資料夾與目錄連結
         if (!rel || rel.endsWith("/") || rel.includes("/")) continue;
 
         const name = safeDecode(rel);
@@ -721,7 +864,7 @@
       }).filter(Boolean);
     }
 
-    // 僅在 file:// 或伺服器未開放目錄列表時的備援選取
+    // 備援：手動選擇資料夾（file:// 環境）
     function pickFolder() {
       const input = document.createElement("input");
       input.type = "file";
@@ -747,7 +890,7 @@
             newUrls.push(url);
             return { type: x.type, name: x.name, src: url };
           });
-        setPlaylist(list, newUrls);
+        setPlaylist(list, newUrls, "本機選擇");
       };
       input.click();
     }
@@ -755,34 +898,64 @@
     async function autoScanCurrentFolder() {
       if (location.protocol === "file:") {
         showError(
-          "目前是以本機檔案（file://）直接開啟，瀏覽器安全機制禁止自動讀取本機資料夾清單。\n\n" +
-          "【要全自動免選資料夾】請在這個資料夾啟動本機伺服器（例如執行 python -m http.server 8080），再用瀏覽器開啟 http://localhost:8080/display-player.html。\n" +
-          "【或臨時使用】按下方「手動選擇目前資料夾」。"
+          "目前是以本機檔案（file://）開啟，瀏覽器安全機制禁止自動讀取資料夾清單。\n\n" +
+          "• 放到 GitHub Pages（Public Repo）後，本頁會自動透過 GitHub API 偵測同資料夾檔案。\n" +
+          "• 在本機測試請啟動本機伺服器（python -m http.server 8080），或按下方「手動選擇目前資料夾」。"
         );
         return;
       }
 
       statusEl.textContent = "正在掃描目前資料夾...";
+      const isGitHubEnv = location.hostname.toLowerCase().endsWith(".github.io") || !!(GITHUB_CONFIG.owner && GITHUB_CONFIG.repo);
+
+      let ghResult = { items: [], rateLimited: false, attempted: false };
       let indexCollision = false;
 
-      try {
-        const items = await tryDirListing();
-        if (items.length) return setPlaylist(items);
-      } catch (err) {
-        if (err && err.message === "INDEX_COLLISION") {
-          indexCollision = true;
+      if (isGitHubEnv) {
+        ghResult = await tryGitHubApi();
+        if (ghResult.items.length) {
+          return setPlaylist(ghResult.items, [], "GitHub API");
         }
+        try {
+          const items = await tryPlaylistJson();
+          if (items.length) return setPlaylist(items, [], "playlist.json");
+        } catch {}
+      } else {
+        try {
+          const items = await tryDirListing();
+          if (items.length) return setPlaylist(items, [], "目錄列表");
+        } catch (err) {
+          if (err && err.message === "INDEX_COLLISION") {
+            indexCollision = true;
+          }
+        }
+        try {
+          const items = await tryPlaylistJson();
+          if (items.length) return setPlaylist(items, [], "playlist.json");
+        } catch {}
       }
 
-      try {
-        const items = await tryPlaylistJson();
-        if (items.length) return setPlaylist(items);
-      } catch {}
-
-      if (indexCollision) {
+      if (ghResult.rateLimited) {
         showError(
-          "無法自動取得目錄列表：此檔案目前被命名為 index.html，導致伺服器回傳網頁本身而非檔案清單。\n" +
-          "請將本檔案保留為 display-player.html（不要改名為 index.html），或在同資料夾放入 playlist.json。"
+          "GitHub API 已達未驗證每小時 60 次查詢上限。\n" +
+          "請稍後再點「重新自動掃描」，或在同資料夾放一份 playlist.json 作為備援。"
+        );
+      } else if (ghResult.foundEmptyFolder) {
+        showError(
+          "已連線至 GitHub 同資料夾，但資料夾內目前沒有可播放的媒體或網址檔（已自動排除本播放頁）。\n" +
+          "支援格式：圖片、影片、.url / .link / .txt（網址檔）、其他 .html 網頁檔。"
+        );
+      } else if (isGitHubEnv) {
+        showError(
+          "無法透過 GitHub API 取得同資料夾檔案清單。\n" +
+          "請確認：\n" +
+          "1. 此 GitHub Repository 必須設為 Public（公開）。\n" +
+          "2. 若使用自訂網域或非預設部署路徑，請在 HTML 程式碼開頭的 GITHUB_CONFIG 填入 owner / repo / branch / dirPath。"
+        );
+      } else if (indexCollision) {
+        showError(
+          "在本機伺服器下無法自動取得目錄列表：此檔案目前命名為 index.html，導致伺服器回傳網頁本身而非檔案清單。\n" +
+          "請在本機伺服器改名（如 display-player-v2.html），或在同資料夾放入 playlist.json。"
         );
       } else {
         showError(
