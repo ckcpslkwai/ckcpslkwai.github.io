@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USB 視訊擷取播放器</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      color: #f0f0f0;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, "Microsoft JhengHei", sans-serif;
+      user-select: none;
+    }
+    body.hide-cursor {
+      cursor: none;
+    }
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #video {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      object-fit: contain;
+    }
+
+    /* 僅在連線失敗、未授權或找不到裝置時顯示的提示畫面 */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at center, #181c28 0%, #090b10 100%);
+    }
+    #overlay.hidden {
+      display: none;
+    }
+    #overlay h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    #overlay p {
+      max-width: 560px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #b8c0d0;
+      white-space: pre-line;
+    }
+    .primary-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+    .primary-btn:hover { background: #1d4ed8; }
+    .primary-btn:active { transform: scale(0.98); }
+
+    /* 訊息 Toast */
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      padding: 9px 16px;
+      border-radius: 8px;
+      background: rgba(20, 20, 24, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 13px;
+      max-width: 90vw;
+      display: none;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+    #toast.error {
+      background: rgba(165, 32, 32, 0.94);
+      border-color: rgba(255, 160, 160, 0.35);
+    }
+    #toast.show { display: block; }
+
+    /* 右上角感應區（滑鼠移到此區域才會展開選項） */
+    #topRightHotspot {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 110px;
+      height: 75px;
+      z-index: 25;
+      background: transparent;
+    }
+
+    /* 右上角懸浮選項面板 */
+    #controls {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 30;
+      width: 310px;
+      max-width: calc(100vw - 24px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(14, 16, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px) scale(0.98);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #controls.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .panel-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    label.ctrl-label {
+      width: 34px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: #a8b2c4;
+      white-space: nowrap;
+    }
+    select, button.ctrl-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+    select {
+      flex: 1;
+      min-width: 0;
+      text-overflow: ellipsis;
+    }
+    select option {
+      background: #141720;
+      color: #fff;
+    }
+    button.ctrl-btn:hover, select:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    button.ctrl-btn.danger {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+    button.ctrl-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.24);
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+    #stats {
+      font-size: 11px;
+      color: #93c5fd;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.16);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <video id="video" autoplay playsinline></video>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <div id="overlay" class="hidden">
+    <h1>USB 視訊擷取播放器</h1>
+    <p id="overlayMsg">正在自動偵測 ShadowCast / USB 視訊裝置...</p>
+    <button id="btnStart" class="primary-btn" type="button">重新偵測並連接</button>
+  </div>
+
+  <!-- 右上角感應區 -->
+  <div id="topRightHotspot" aria-hidden="true"></div>
+
+  <!-- 右上角選項面板 -->
+  <div id="controls">
+    <div class="panel-header">
+      <span class="panel-title">擷取設定</span>
+      <span id="stats">連線中...</span>
+    </div>
+
+    <div class="row">
+      <label class="ctrl-label" for="videoSelect">視訊</label>
+      <select id="videoSelect" title="選擇 USB 視訊來源"></select>
+    </div>
+
+    <div class="row">
+      <label class="ctrl-label" for="audioSelect">音訊</label>
+      <select id="audioSelect" title="選擇 USB 音訊來源"></select>
+    </div>
+
+    <div class="row">
+      <label class="ctrl-label" for="presetSelect">畫質</label>
+      <select id="presetSelect" title="選擇解析度與幀率">
+        <option value="auto">自動（裝置預設）</option>
+        <option value="1920x1080@60" selected>1080p 60fps</option>
+        <option value="1920x1080@30">1080p 30fps</option>
+        <option value="1280x720@60">720p 60fps</option>
+        <option value="3840x2160@30">4K 30fps</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <button id="btnMute" class="ctrl-btn" type="button" title="靜音 / 取消靜音">🔊</button>
+      <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="1" title="音量" />
+    </div>
+
+    <div class="btn-grid">
+      <button id="btnFit" class="ctrl-btn" type="button" title="切換畫面比例模式">比例：原比例</button>
+      <button id="btnSnap" class="ctrl-btn" type="button" title="擷取目前畫面為 PNG">截圖</button>
+      <button id="btnFullscreen" class="ctrl-btn" type="button" title="切換全螢幕 (雙擊畫面)">全螢幕</button>
+      <button id="btnReconnect" class="ctrl-btn" type="button" title="重新自動偵測 USB 裝置">自動重連</button>
+    </div>
+
+    <button id="btnStop" class="ctrl-btn danger" type="button" title="停止訊號">停止連線</button>
+  </div>
+
+  <script>
+    const videoEl = document.getElementById("video");
+    const overlayEl = document.getElementById("overlay");
+    const overlayMsgEl = document.getElementById("overlayMsg");
+    const controlsEl = document.getElementById("controls");
+    const hotspotEl = document.getElementById("topRightHotspot");
+    const toastEl = document.getElementById("toast");
+    const statsEl = document.getElementById("stats");
+
+    const videoSelect = document.getElementById("videoSelect");
+    const audioSelect = document.getElementById("audioSelect");
+    const presetSelect = document.getElementById("presetSelect");
+    const volumeSlider = document.getElementById("volumeSlider");
+
+    const btnStart = document.getElementById("btnStart");
+    const btnMute = document.getElementById("btnMute");
+    const btnFit = document.getElementById("btnFit");
+    const btnSnap = document.getElementById("btnSnap");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+    const btnReconnect = document.getElementById("btnReconnect");
+    const btnStop = document.getElementById("btnStop");
+
+    const STORAGE_KEYS = {
+      preset: "usb_capture_preset",
+      volume: "usb_capture_volume",
+      fit: "usb_capture_fit"
+    };
+
+    const FIT_MODES = [
+      { value: "contain", label: "比例：原比例" },
+      { value: "cover", label: "比例：填滿裁切" },
+      { value: "fill", label: "比例：強制拉伸" }
+    ];
+
+    // 優先配對 ShadowCast 與常見 USB 擷取卡關鍵字
+    const SHADOWCAST_REGEX = /shadowcast|genki/i;
+    const USB_VIDEO_REGEX = /capture|hdmi|usb video|cam link|uvc|ms2109|ms2130|elgato|avermedia|macrosilicon|usb3/i;
+    const USB_AUDIO_REGEX = /shadowcast|genki|capture|hdmi|digital audio|usb audio|usb/i;
+    const BUILTIN_CAM_REGEX = /facetime|integrated|built-in|internal|ir camera|virtual|obs/i;
+
+    let currentStream = null;
+    let hideMenuTimer = null;
+    let hideCursorTimer = null;
+    let toastTimer = null;
+    let statsTimer = null;
+    let fitIndex = 0;
+    let isSwitching = false;
+    let isHoveringHotspot = false;
+    let isHoveringControls = false;
+    let waitingUnmuteGesture = false;
+
+    function getStore(key, fallback = "") {
+      try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+    }
+    function setStore(key, val) {
+      try { localStorage.setItem(key, String(val)); } catch {}
+    }
+
+    function showToast(msg, isError = false, ms = 3500) {
+      clearTimeout(toastTimer);
+      toastEl.textContent = msg;
+      toastEl.classList.toggle("error", isError);
+      toastEl.classList.add("show");
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), ms);
+    }
+
+    function applyFitMode(idx) {
+      fitIndex = idx % FIT_MODES.length;
+      const mode = FIT_MODES[fitIndex];
+      videoEl.style.objectFit = mode.value;
+      btnFit.textContent = mode.label;
+      setStore(STORAGE_KEYS.fit, fitIndex);
+    }
+
+    function updateVolumeUI() {
+      const vol = videoEl.muted ? 0 : videoEl.volume;
+      btnMute.textContent = vol === 0 ? "🔇" : vol < 0.5 ? "🔉" : "🔊";
+    }
+
+    function stopStream() {
+      clearInterval(statsTimer);
+      statsTimer = null;
+      if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+        currentStream = null;
+      }
+      videoEl.srcObject = null;
+      statsEl.textContent = "未連線";
+    }
+
+    function buildVideoConstraints(deviceId, presetVal) {
+      const constraints = {};
+      if (deviceId) {
+        constraints.deviceId = { exact: deviceId };
+      }
+      if (presetVal && presetVal !== "auto") {
+        const [resPart, fpsPart] = presetVal.split("@");
+        const [w, h] = resPart.split("x").map(Number);
+        const fps = Number(fpsPart);
+        if (w && h) {
+          constraints.width = { ideal: w };
+          constraints.height = { ideal: h };
+        }
+        if (fps) {
+          constraints.frameRate = { ideal: fps };
+        }
+      }
+      return constraints;
+    }
+
+    function buildAudioConstraints(deviceId) {
+      if (!deviceId || deviceId === "none") return false;
+      // 關閉語音通話處理，保留遊戲 / 影片原始立體聲
+      return {
+        deviceId: { exact: deviceId },
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false,
+        channelCount: { ideal: 2 },
+        sampleRate: { ideal: 48000 }
+      };
+    }
+
+    function pickBestVideoDevice(videos) {
+      if (!videos.length) return null;
+      return (
+        videos.find(d => SHADOWCAST_REGEX.test(d.label)) ||
+        videos.find(d => USB_VIDEO_REGEX.test(d.label)) ||
+        videos.find(d => d.label && !BUILTIN_CAM_REGEX.test(d.label)) ||
+        videos[0]
+      );
+    }
+
+    function pickBestAudioDevice(audios, selectedVideo) {
+      if (!audios.length) return "none";
+      // 1. 優先選擇與視訊裝置相同硬體 groupId 的音訊（ShadowCast 等 USB 擷取卡通常同組）
+      if (selectedVideo?.groupId && selectedVideo.groupId !== "default") {
+        const sameGroup = audios.find(d => d.groupId === selectedVideo.groupId);
+        if (sameGroup) return sameGroup.deviceId;
+      }
+      // 2. 其次比對 ShadowCast / USB 擷取音訊名稱
+      const match =
+        audios.find(d => SHADOWCAST_REGEX.test(d.label)) ||
+        audios.find(d => USB_AUDIO_REGEX.test(d.label));
+      return match ? match.deviceId : "none";
+    }
+
+    async function refreshDevices(preferredVideoId = null, preferredAudioId = null, autoMatch = false) {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videos = devices.filter(d => d.kind === "videoinput");
+      const audios = devices.filter(d => d.kind === "audioinput");
+
+      videoSelect.innerHTML = "";
+      videos.forEach((dev, i) => {
+        const opt = document.createElement("option");
+        opt.value = dev.deviceId;
+        opt.textContent = dev.label || `USB 視訊裝置 ${i + 1}`;
+        videoSelect.appendChild(opt);
+      });
+      if (!videos.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "找不到視訊裝置";
+        videoSelect.appendChild(opt);
+      }
+
+      audioSelect.innerHTML = "";
+      const noneOpt = document.createElement("option");
+      noneOpt.value = "none";
+      noneOpt.textContent = "停用音訊（靜音）";
+      audioSelect.appendChild(noneOpt);
+
+      audios.forEach((dev, i) => {
+        const opt = document.createElement("option");
+        opt.value = dev.deviceId;
+        opt.textContent = dev.label || `USB 音訊裝置 ${i + 1}`;
+        audioSelect.appendChild(opt);
+      });
+
+      let chosenVideo = null;
+      if (!autoMatch && preferredVideoId && videos.some(d => d.deviceId === preferredVideoId)) {
+        videoSelect.value = preferredVideoId;
+        chosenVideo = videos.find(d => d.deviceId === preferredVideoId);
+      } else {
+        chosenVideo = pickBestVideoDevice(videos);
+        if (chosenVideo) videoSelect.value = chosenVideo.deviceId;
+      }
+
+      if (!autoMatch && (preferredAudioId === "none" || audios.some(d => d.deviceId === preferredAudioId))) {
+        audioSelect.value = preferredAudioId;
+      } else {
+        audioSelect.value = pickBestAudioDevice(audios, chosenVideo);
+      }
+
+      return { videos, audios, chosenVideo };
+    }
+
+    function updateStats() {
+      if (!currentStream) return;
+      const vTrack = currentStream.getVideoTracks()[0];
+      if (!vTrack) return;
+      const s = vTrack.getSettings();
+      const w = videoEl.videoWidth || s.width || 0;
+      const h = videoEl.videoHeight || s.height || 0;
+      const fps = s.frameRate ? Math.round(s.frameRate) : null;
+      const hasAudio = currentStream.getAudioTracks().length > 0;
+      if (w && h) {
+        statsEl.textContent = `${w}×${h}${fps ? ` @ ${fps}fps` : ""}${hasAudio ? "" : " (無音訊)"}`;
+      }
+    }
+
+    function unlockAudioOnFirstInteraction() {
+      if (waitingUnmuteGesture) return;
+      waitingUnmuteGesture = true;
+      const unlock = (e) => {
+        if (e.target === btnMute) return;
+        waitingUnmuteGesture = false;
+        document.removeEventListener("pointerdown", unlock, true);
+        document.removeEventListener("keydown", unlock, true);
+        const savedVol = Number(getStore(STORAGE_KEYS.volume, "1"));
+        if (savedVol > 0) {
+          videoEl.muted = false;
+          videoEl.volume = savedVol;
+          updateVolumeUI();
+          showToast("已開啟聲音", false, 1800);
+        }
+      };
+      document.addEventListener("pointerdown", unlock, true);
+      document.addEventListener("keydown", unlock, true);
+    }
+
+    async function ensureDeviceLabels() {
+      const initial = await navigator.mediaDevices.enumerateDevices();
+      const hasLabels = initial.some(d => d.kind === "videoinput" && d.label);
+      if (hasLabels) return;
+
+      // 尚未授權時先請求一次權限以便讀取裝置名稱，隨即釋放再精準連接 ShadowCast
+      let tempStream;
+      try {
+        tempStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      } catch {
+        tempStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      }
+      tempStream.getTracks().forEach(t => t.stop());
+    }
+
+    async function startCapture(useSelected = true) {
+      if (isSwitching) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        overlayEl.classList.remove("hidden");
+        overlayMsgEl.textContent =
+          "此環境無法使用瀏覽器視訊 API（navigator.mediaDevices 不可用）。\n" +
+          "Chrome / Edge 規定必須在 https:// 或 http://localhost 下才能存取 USB 視訊裝置。\n" +
+          "請在本機執行 python -m http.server 8080，再開 http://localhost:8080/usb-capture.html。";
+        return;
+      }
+
+      isSwitching = true;
+      stopStream();
+
+      try {
+        // 若非手動切換下拉選單，先確保已取得裝置名稱並自動挑選 ShadowCast / USB 擷取卡
+        if (!useSelected) {
+          await ensureDeviceLabels();
+          const { videos } = await refreshDevices(null, null, true);
+          if (!videos.length) {
+            const err = new Error("No video input");
+            err.name = "NotFoundError";
+            throw err;
+          }
+        }
+
+        const vId = videoSelect.value || null;
+        const aId = audioSelect.value || "none";
+        const preset = presetSelect.value;
+
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: buildVideoConstraints(vId, preset),
+            audio: buildAudioConstraints(aId)
+          });
+        } catch (firstErr) {
+          // 若指定畫質或音訊失敗，自動退回預設畫質（無音訊）避免黑畫面
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: buildVideoConstraints(vId, "auto"),
+              audio: false
+            });
+            showToast("音訊或指定畫質開啟失敗，已改用裝置預設畫質連線", true, 4000);
+          } catch {
+            throw firstErr;
+          }
+        }
+
+        currentStream = stream;
+        videoEl.srcObject = stream;
+
+        const vTrack = stream.getVideoTracks()[0];
+        if (vTrack) {
+          vTrack.addEventListener("ended", () => {
+            showToast("USB 視訊訊號已中斷", true, 4000);
+            stopStream();
+            overlayMsgEl.textContent = "USB 視訊訊號已中斷，插回裝置將自動重連，或按下下方按鈕重試。";
+            overlayEl.classList.remove("hidden");
+          });
+        }
+
+        const activeVId = vTrack?.getSettings()?.deviceId || vId;
+        const activeAId = stream.getAudioTracks()[0]?.getSettings()?.deviceId || "none";
+        await refreshDevices(activeVId, activeAId, false);
+        setStore(STORAGE_KEYS.preset, presetSelect.value);
+
+        try {
+          await videoEl.play();
+        } catch {
+          // 自動播放遭瀏覽器靜音政策阻擋時，改先靜音播畫面，點一下即恢復聲音
+          videoEl.muted = true;
+          updateVolumeUI();
+          await videoEl.play();
+          showToast("已自動顯示畫面（點擊畫面任意處即可開啟聲音）", false, 4500);
+          unlockAudioOnFirstInteraction();
+        }
+
+        overlayEl.classList.add("hidden");
+        updateStats();
+        statsTimer = setInterval(updateStats, 1500);
+      } catch (err) {
+        const errMap = {
+          NotAllowedError: "權限被拒絕：請在瀏覽器網址列允許「攝影機與麥克風」權限後重試。",
+          NotFoundError: "找不到 USB 視訊裝置，請確認 ShadowCast 或擷取卡已接妥。",
+          NotReadableError: "裝置正被其他程式佔用（如 OBS、Zoom、Teams），請先關閉後重試。",
+          OverconstrainedError: "裝置不支援所選畫質，請移至右上角改選「自動（裝置預設）」。"
+        };
+        const msg = errMap[err.name] || `無法開啟 USB 視訊：${err.message || err.name}`;
+        showToast(msg, true, 5000);
+        overlayMsgEl.textContent = msg;
+        overlayEl.classList.remove("hidden");
+      } finally {
+        isSwitching = false;
+      }
+    }
+
+    /* ===== 右上角選項顯示 / 隱藏邏輯 ===== */
+    function isControlFocused() {
+      const el = document.activeElement;
+      return Boolean(el && controlsEl.contains(el) && (el.tagName === "SELECT" || el.tagName === "INPUT"));
+    }
+
+    function showControls() {
+      clearTimeout(hideMenuTimer);
+      controlsEl.classList.add("visible");
+      document.body.classList.remove("hide-cursor");
+    }
+
+    function scheduleHideControls(delay = 320) {
+      clearTimeout(hideMenuTimer);
+      hideMenuTimer = setTimeout(() => {
+        if (!isHoveringHotspot && !isHoveringControls && !isControlFocused()) {
+          controlsEl.classList.remove("visible");
+        }
+      }, delay);
+    }
+
+    hotspotEl.addEventListener("mouseenter", () => {
+      isHoveringHotspot = true;
+      showControls();
+    });
+    hotspotEl.addEventListener("mouseleave", () => {
+      isHoveringHotspot = false;
+      scheduleHideControls();
+    });
+
+    controlsEl.addEventListener("mouseenter", () => {
+      isHoveringControls = true;
+      showControls();
+    });
+    controlsEl.addEventListener("mouseleave", () => {
+      isHoveringControls = false;
+      scheduleHideControls();
+    });
+    controlsEl.addEventListener("focusout", () => {
+      scheduleHideControls(250);
+    });
+
+    // 滑鼠移動時只管理游標自動隱藏，並在移入右上角座標範圍時顯示面板
+    document.addEventListener("mousemove", (e) => {
+      document.body.classList.remove("hide-cursor");
+      clearTimeout(hideCursorTimer);
+
+      const inTopRight = e.clientX >= window.innerWidth - 110 && e.clientY <= 75;
+      if (inTopRight) {
+        isHoveringHotspot = true;
+        showControls();
+        return;
+      }
+
+      if (currentStream && !isHoveringControls && !isControlFocused()) {
+        hideCursorTimer = setTimeout(() => {
+          if (!controlsEl.classList.contains("visible")) {
+            document.body.classList.add("hide-cursor");
+          }
+        }, 2500);
+      }
+    });
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    function takeScreenshot() {
+      if (!videoEl.videoWidth || !videoEl.videoHeight) {
+        showToast("目前沒有可擷取的畫面", true);
+        return;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = videoEl.videoWidth;
+      canvas.height = videoEl.videoHeight;
+      canvas.getContext("2d").drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+      const link = document.createElement("a");
+      const ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+      link.download = `usb-capture-${ts}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("已儲存截圖 PNG");
+    }
+
+    // 綁定操作事件
+    btnStart.addEventListener("click", () => startCapture(false));
+    btnReconnect.addEventListener("click", () => startCapture(false));
+
+    videoSelect.addEventListener("change", () => startCapture(true));
+    audioSelect.addEventListener("change", () => startCapture(true));
+    presetSelect.addEventListener("change", () => startCapture(true));
+
+    volumeSlider.addEventListener("input", () => {
+      const val = Number(volumeSlider.value);
+      videoEl.volume = val;
+      videoEl.muted = val === 0;
+      setStore(STORAGE_KEYS.volume, val);
+      updateVolumeUI();
+    });
+
+    btnMute.addEventListener("click", () => {
+      videoEl.muted = !videoEl.muted;
+      if (!videoEl.muted && videoEl.volume === 0) {
+        videoEl.volume = 1;
+        volumeSlider.value = "1";
+      }
+      updateVolumeUI();
+    });
+
+    btnFit.addEventListener("click", () => applyFitMode(fitIndex + 1));
+    btnSnap.addEventListener("click", takeScreenshot);
+    btnFullscreen.addEventListener("click", toggleFullscreen);
+    btnStop.addEventListener("click", () => {
+      stopStream();
+      controlsEl.classList.remove("visible");
+      overlayMsgEl.textContent = "已停止播放。按下下方按鈕可重新自動偵測 USB 視訊裝置。";
+      overlayEl.classList.remove("hidden");
+    });
+
+    videoEl.addEventListener("dblclick", toggleFullscreen);
+
+    document.addEventListener("fullscreenchange", () => {
+      btnFullscreen.textContent = document.fullscreenElement ? "離開全螢幕" : "全螢幕";
+    });
+
+    // 初始化：載入偏好並立即自動連線 ShadowCast / USB 裝置
+    (function init() {
+      const savedPreset = getStore(STORAGE_KEYS.preset);
+      if (savedPreset && [...presetSelect.options].some(o => o.value === savedPreset)) {
+        presetSelect.value = savedPreset;
+      }
+      const savedVol = Number(getStore(STORAGE_KEYS.volume, "1"));
+      if (Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 1) {
+        videoEl.volume = savedVol;
+        volumeSlider.value = String(savedVol);
+      }
+      updateVolumeUI();
+
+      const savedFit = Number(getStore(STORAGE_KEYS.fit, "0"));
+      applyFitMode(Number.isFinite(savedFit) ? savedFit : 0);
+
+      if (!navigator.mediaDevices) {
+        overlayEl.classList.remove("hidden");
+        overlayMsgEl.textContent =
+          "目前開啟方式不支援存取 USB 視訊（需要 https:// 或 http://localhost）。\n" +
+          "請在本機資料夾執行 python -m http.server 8080，再用瀏覽器開啟 http://localhost:8080/usb-capture.html。";
+        return;
+      }
+
+      // 監聽 USB 熱插拔：若目前未連線則自動重連，已連線則更新清單
+      navigator.mediaDevices.addEventListener?.("devicechange", () => {
+        if (!currentStream) {
+          startCapture(false);
+        } else {
+          refreshDevices(videoSelect.value, audioSelect.value, false);
+        }
+      });
+
+      // 開啟頁面即自動連接
+      startCapture(false);
+    })();
+  </script>
+</body>
+</html>
