@@ -85,33 +85,60 @@
       background: rgba(25, 95, 165, 0.92);
     }
     #toast.show { display: block; }
-    #hud {
+
+    /* 底部透明感應區：即使畫面為 iframe 網頁，滑鼠靠近底部仍能喚出控制列 */
+    #bottomTrigger {
       position: fixed;
-      left: 12px;
-      bottom: 12px;
-      z-index: 25;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 48px;
+      z-index: 24;
+      background: transparent;
+      pointer-events: auto;
+    }
+
+    /* 底部自動隱藏整合控制列 */
+    #bottomBar {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translate(-50%, 10px);
+      z-index: 30;
       display: flex;
-      gap: 8px;
       align-items: center;
+      justify-content: center;
       flex-wrap: wrap;
-      padding: 7px 11px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      gap: 8px;
+      max-width: calc(100vw - 24px);
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(10, 12, 16, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
       font-size: 12px;
+      backdrop-filter: blur(8px);
       opacity: 0;
-      transition: opacity 0.25s ease;
-      max-width: calc(100vw - 260px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
-    body:hover #hud,
-    #hud:hover,
-    #hud.show { opacity: 1; }
-    #status {
-      max-width: 38vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    #bottomBar.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
     }
+    .bar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bar-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 0 2px;
+    }
+
     button {
       background: #2b2b2b;
       color: #fff;
@@ -133,23 +160,42 @@
     #btnRescanBig:hover {
       background: #2563eb;
     }
-    /* 右下角長期固定顯示的兩個秒數輸入框 */
-    #settings {
-      position: fixed;
-      right: 12px;
-      bottom: 12px;
-      z-index: 30;
-      display: flex;
+
+    /* 圖示按鍵樣式 */
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 9px;
+      justify-content: center;
       border-radius: 8px;
-      background: rgba(0, 0, 0, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      font-size: 12px;
-      backdrop-filter: blur(4px);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f3f4f6;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+    .icon-btn.paused {
+      background: rgba(37, 99, 235, 0.85);
+      border-color: #60a5fa;
+      color: #fff;
+    }
+    .icon-btn.paused:hover {
+      background: rgba(59, 130, 246, 0.95);
+    }
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+    }
+
     .setting-item {
       display: flex;
       align-items: center;
@@ -157,25 +203,25 @@
       white-space: nowrap;
     }
     .setting-item label {
-      color: #ddd;
+      color: #d1d5db;
       user-select: none;
     }
     .setting-item input[type="number"] {
       width: 52px;
-      padding: 2px 4px;
-      border: 1px solid #777;
-      border-radius: 4px;
-      background: rgba(30, 30, 30, 0.95);
+      padding: 3px 5px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 5px;
+      background: rgba(25, 28, 36, 0.95);
       color: #fff;
       font-size: 12px;
       text-align: right;
       outline: none;
     }
     .setting-item input[type="number"]:focus {
-      border-color: #4ea1ff;
+      border-color: #60a5fa;
     }
     .unit {
-      color: #bbb;
+      color: #9ca3af;
       font-size: 11px;
     }
   </style>
@@ -205,24 +251,62 @@
     </div>
   </div>
 
-  <div id="hud" class="show">
-    <span id="status">待機中</span>
-    <button id="btnPrev" type="button">上一則</button>
-    <button id="btnNext" type="button">下一則</button>
-    <button id="btnRescanHud" type="button">重新掃描</button>
-    <button id="btnPickHud" type="button">選擇資料夾</button>
-  </div>
+  <div id="bottomTrigger" aria-hidden="true"></div>
 
-  <div id="settings" aria-label="展示秒數設定">
-    <div class="setting-item">
-      <label for="imgSeconds">圖片</label>
-      <input id="imgSeconds" type="number" min="1" step="1" value="10" inputmode="numeric" title="每張圖片展示秒數" />
-      <span class="unit">秒</span>
+  <div id="bottomBar" role="toolbar" aria-label="播放控制與秒數設定">
+    <div class="bar-group">
+      <button id="btnPrev" class="icon-btn" type="button" title="上一則" aria-label="上一則">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/>
+        </svg>
+      </button>
+
+      <button id="btnPause" class="icon-btn" type="button" title="暫停" aria-label="暫停">
+        <svg id="iconPause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+        </svg>
+        <svg id="iconPlay" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none;">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </button>
+
+      <button id="btnNext" class="icon-btn" type="button" title="下一則" aria-label="下一則">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/>
+        </svg>
+      </button>
     </div>
-    <div class="setting-item">
-      <label for="urlSeconds">網頁</label>
-      <input id="urlSeconds" type="number" min="1" step="1" value="60" inputmode="numeric" title="每個網頁 (.url / .link / .txt / .html) 展示秒數" />
-      <span class="unit">秒</span>
+
+    <div class="bar-divider"></div>
+
+    <div class="bar-group">
+      <button id="btnRescanHud" class="icon-btn" type="button" title="重新掃描" aria-label="重新掃描">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </button>
+
+      <button id="btnPickHud" class="icon-btn" type="button" title="選擇資料夾" aria-label="選擇資料夾">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="bar-divider"></div>
+
+    <div class="bar-group" aria-label="展示秒數設定">
+      <div class="setting-item">
+        <label for="imgSeconds">圖片</label>
+        <input id="imgSeconds" type="number" min="1" step="1" value="10" inputmode="numeric" title="每張圖片展示秒數" />
+        <span class="unit">秒</span>
+      </div>
+      <div class="setting-item">
+        <label for="urlSeconds">網頁</label>
+        <input id="urlSeconds" type="number" min="1" step="1" value="30" inputmode="numeric" title="每個網頁 (.url / .link / .txt / .html) 展示秒數" />
+        <span class="unit">秒</span>
+      </div>
     </div>
   </div>
 
@@ -256,9 +340,12 @@
     const webFrame = document.getElementById("webFrame");
     const overlayEl = document.getElementById("overlay");
     const msgEl = document.getElementById("msg");
-    const statusEl = document.getElementById("status");
-    const hudEl = document.getElementById("hud");
     const toastEl = document.getElementById("toast");
+    const bottomTrigger = document.getElementById("bottomTrigger");
+    const bottomBar = document.getElementById("bottomBar");
+    const btnPause = document.getElementById("btnPause");
+    const iconPause = document.getElementById("iconPause");
+    const iconPlay = document.getElementById("iconPlay");
     const imgSecInput = document.getElementById("imgSeconds");
     const urlSecInput = document.getElementById("urlSeconds");
 
@@ -280,6 +367,68 @@
 
     let currentSlideType = null;
     let currentSlideStartMs = null;
+    let currentActiveVideo = null;
+    let isPaused = false;
+    let pausedRemainingMs = null;
+
+    // 底部控制列自動顯示 / 隱藏狀態
+    let barHideTimer = null;
+    let isHoveringBar = false;
+
+    function isBarFocused() {
+      const active = document.activeElement;
+      return !!(active && bottomBar.contains(active) && active.tagName === "INPUT");
+    }
+
+    function showBottomBar(keepOpen = false) {
+      clearTimeout(barHideTimer);
+      bottomBar.classList.add("visible");
+      bottomTrigger.style.pointerEvents = "none";
+      if (!keepOpen && !isHoveringBar && !isBarFocused()) {
+        barHideTimer = setTimeout(hideBottomBar, 2200);
+      }
+    }
+
+    function hideBottomBar() {
+      if (isHoveringBar || isBarFocused()) return;
+      clearTimeout(barHideTimer);
+      bottomBar.classList.remove("visible");
+      bottomTrigger.style.pointerEvents = "auto";
+    }
+
+    function scheduleHideBottomBar(delayMs = 900) {
+      clearTimeout(barHideTimer);
+      barHideTimer = setTimeout(hideBottomBar, delayMs);
+    }
+
+    bottomTrigger.addEventListener("mouseenter", () => showBottomBar(false));
+    bottomTrigger.addEventListener("mousemove", () => showBottomBar(false));
+    bottomTrigger.addEventListener("touchstart", () => showBottomBar(false), { passive: true });
+
+    bottomBar.addEventListener("mouseenter", () => {
+      isHoveringBar = true;
+      showBottomBar(true);
+    });
+    bottomBar.addEventListener("mouseleave", () => {
+      isHoveringBar = false;
+      scheduleHideBottomBar(900);
+    });
+    bottomBar.addEventListener("focusin", () => showBottomBar(true));
+    bottomBar.addEventListener("focusout", () => {
+      setTimeout(() => {
+        if (!isHoveringBar && !isBarFocused()) {
+          scheduleHideBottomBar(900);
+        }
+      }, 0);
+    });
+
+    document.addEventListener("mousemove", e => {
+      if (e.clientY >= window.innerHeight - 96) {
+        showBottomBar(false);
+      } else if (!isHoveringBar && !isBarFocused() && bottomBar.classList.contains("visible")) {
+        scheduleHideBottomBar(600);
+      }
+    });
 
     function safeDecode(str) {
       try {
@@ -315,7 +464,7 @@
       } catch {}
     }
 
-    function showToast(text, isInfo = false, durationMs = 5000) {
+    function showToast(text, isInfo = false, durationMs = 4500) {
       clearTimeout(toastTimer);
       toastEl.textContent = text;
       toastEl.classList.toggle("info", isInfo);
@@ -338,12 +487,6 @@
       return type === "url" || type === "html";
     }
 
-    function typeLabel(type) {
-      if (type === "video") return "影片";
-      if (type === "url" || type === "html") return "網頁";
-      return "圖片";
-    }
-
     function clearTimer() {
       if (timerId !== null) {
         clearTimeout(timerId);
@@ -354,6 +497,15 @@
     function cleanupUrls() {
       objectUrls.forEach(u => URL.revokeObjectURL(u));
       objectUrls = [];
+    }
+
+    function updatePauseUI() {
+      iconPause.style.display = isPaused ? "none" : "block";
+      iconPlay.style.display = isPaused ? "block" : "none";
+      btnPause.classList.toggle("paused", isPaused);
+      const label = isPaused ? "繼續播放" : "暫停";
+      btnPause.title = label;
+      btnPause.setAttribute("aria-label", label);
     }
 
     function stopVideos(except = null) {
@@ -368,6 +520,7 @@
           }
         }
       });
+      if (!except) currentActiveVideo = null;
     }
 
     function clearWebFrame() {
@@ -387,12 +540,11 @@
       clearTimer();
       currentSlideType = null;
       currentSlideStartMs = null;
+      pausedRemainingMs = null;
       stopVideos();
       clearWebFrame();
       msgEl.textContent = text;
       overlayEl.classList.add("show");
-      hudEl.classList.add("show");
-      statusEl.textContent = "未載入清單";
     }
 
     function setPlaylist(items, newObjectUrls = [], sourceLabel = "") {
@@ -404,6 +556,9 @@
       playlist = items;
       index = 0;
       consecutiveErrors = 0;
+      isPaused = false;
+      pausedRemainingMs = null;
+      updatePauseUI();
 
       if (!items.length) {
         showError("目前資料夾中找不到支援的檔案（已自動排除本播放頁自身）。\n支援：圖片、影片、.url / .link / .txt（網址檔）、其他 .html 網頁檔。");
@@ -414,10 +569,9 @@
       const vidCount = items.filter(i => i.type === "video").length;
       const webCount = items.filter(i => isWebType(i.type)).length;
       const prefix = sourceLabel ? `[${sourceLabel}] ` : "";
-      showToast(`${prefix}已載入 ${items.length} 個檔案（圖片 ${imgCount}、影片 ${vidCount}、網頁 ${webCount}）`, true, 4000);
+      showToast(`${prefix}已載入 ${items.length} 個檔案（圖片 ${imgCount}、影片 ${vidCount}、網頁 ${webCount}）`, true, 3500);
 
       overlayEl.classList.remove("show");
-      hudEl.classList.remove("show");
       playCurrent();
     }
 
@@ -432,13 +586,57 @@
       const elapsed = Date.now() - currentSlideStartMs;
       const remaining = durationMs - elapsed;
 
+      if (isPaused) {
+        pausedRemainingMs = Math.max(200, remaining);
+        return;
+      }
+
       if (remaining <= 0) {
         if (myToken === token) next();
         return;
       }
       timerId = setTimeout(() => {
-        if (myToken === token) next();
+        if (myToken === token && !isPaused) next();
       }, remaining);
+    }
+
+    async function togglePause() {
+      if (!playlist.length || overlayEl.classList.contains("show")) return;
+
+      isPaused = !isPaused;
+      updatePauseUI();
+
+      if (isPaused) {
+        if (currentSlideType === "image" || isWebType(currentSlideType)) {
+          const durationMs = (currentSlideType === "image" ? imageDurationSec : urlDurationSec) * 1000;
+          const elapsed = currentSlideStartMs !== null ? (Date.now() - currentSlideStartMs) : 0;
+          pausedRemainingMs = Math.max(200, durationMs - elapsed);
+          clearTimer();
+        } else if (currentSlideType === "video" && currentActiveVideo) {
+          currentActiveVideo.pause();
+        }
+        showToast("已暫停", true, 1400);
+      } else {
+        if (currentSlideType === "image" || isWebType(currentSlideType)) {
+          const durationMs = (currentSlideType === "image" ? imageDurationSec : urlDurationSec) * 1000;
+          const remaining = pausedRemainingMs !== null ? Math.min(pausedRemainingMs, durationMs) : durationMs;
+          pausedRemainingMs = null;
+          currentSlideStartMs = Date.now() - (durationMs - remaining);
+          scheduleTimerForCurrent(token, currentSlideType, false);
+        } else if (currentSlideType === "video" && currentActiveVideo) {
+          if (currentActiveVideo.ended) {
+            next();
+          } else {
+            try {
+              await currentActiveVideo.play();
+            } catch {
+              currentActiveVideo.muted = true;
+              currentActiveVideo.play().catch(() => {});
+            }
+          }
+        }
+        showToast("繼續播放", true, 1400);
+      }
     }
 
     function handleLoadFailure(myToken, itemName, reason = "") {
@@ -526,9 +724,9 @@
       clearTimer();
       currentSlideType = null;
       currentSlideStartMs = null;
+      pausedRemainingMs = null;
 
       const item = playlist[index];
-      statusEl.textContent = `[${index + 1}/${playlist.length}] ${typeLabel(item.type)}：${item.name}`;
 
       if (item.type === "image") {
         stopVideos();
@@ -575,9 +773,6 @@
         if (myToken !== token) return;
         consecutiveErrors = 0;
         currentSlideType = "url";
-        statusEl.textContent = item.type === "html"
-          ? `[${index + 1}/${playlist.length}] 網頁：${item.name}`
-          : `[${index + 1}/${playlist.length}] 網頁：${item.name} (${targetUrl})`;
 
         webFrame.src = "about:blank";
         setTimeout(() => {
@@ -592,6 +787,7 @@
 
         const vid = vidEls[vidSlot++ % 2];
         stopVideos(vid);
+        currentActiveVideo = vid;
 
         vid.onended = null;
         vid.onerror = null;
@@ -600,19 +796,23 @@
         vid.currentTime = 0;
 
         vid.onended = () => {
-          if (myToken === token) next();
+          if (myToken === token && !isPaused) next();
         };
         vid.onerror = () => handleLoadFailure(myToken, item.name, "影片無法播放或編碼不支援");
 
-        try {
-          await vid.play();
-        } catch {
-          vid.muted = true;
+        if (isPaused) {
+          vid.load();
+        } else {
           try {
             await vid.play();
           } catch {
-            handleLoadFailure(myToken, item.name, "瀏覽器阻擋自動播放");
-            return;
+            vid.muted = true;
+            try {
+              await vid.play();
+            } catch {
+              handleLoadFailure(myToken, item.name, "瀏覽器阻擋自動播放");
+              return;
+            }
           }
         }
 
@@ -651,7 +851,11 @@
         if (normalizeInput) inputEl.value = seconds;
 
         if (currentSlideType === type && !overlayEl.classList.contains("show")) {
-          scheduleTimerForCurrent(token, type, false);
+          if (isPaused) {
+            pausedRemainingMs = seconds * 1000;
+          } else {
+            scheduleTimerForCurrent(token, type, false);
+          }
         }
       }
 
@@ -681,12 +885,10 @@
     function buildGitHubCandidates() {
       const host = location.hostname.toLowerCase();
       const rawSegments = location.pathname.split("/").filter(Boolean).map(safeDecode);
-      // 移除結尾的 HTML 檔名，只保留資料夾路徑片段
       if (rawSegments.length && !location.pathname.endsWith("/") && /\.(html?|xhtml)$/i.test(rawSegments[rawSegments.length - 1])) {
         rawSegments.pop();
       }
 
-      // 若使用者已於 GITHUB_CONFIG 手動指定 owner 與 repo，優先使用
       if (GITHUB_CONFIG.owner && GITHUB_CONFIG.repo) {
         const dirPath = GITHUB_CONFIG.dirPath
           ? GITHUB_CONFIG.dirPath.replace(/^\/+|\/+$/g, "")
@@ -718,17 +920,13 @@
       if (rawSegments.length >= 1) {
         const projectRepo = rawSegments[0];
         const subDir = rawSegments.slice(1).join("/");
-        // 1) 標準 Project Page（預設分支根目錄）
         pushCandidate(projectRepo, subDir, GITHUB_CONFIG.branch.trim());
-        // 2) Project Page（從 /docs 資料夾部署）
         if (!subDir.startsWith("docs/") && subDir !== "docs") {
           pushCandidate(projectRepo, subDir ? `docs/${subDir}` : "docs", GITHUB_CONFIG.branch.trim());
         }
-        // 3) Project Page（從 gh-pages 分支部署）
         if (!GITHUB_CONFIG.branch.trim()) {
           pushCandidate(projectRepo, subDir, "gh-pages");
         }
-        // 4) User / Org Page 的子資料夾（https://owner.github.io/sub/...）
         const userRepo = `${owner}.github.io`;
         const fullDir = rawSegments.join("/");
         pushCandidate(userRepo, fullDir, GITHUB_CONFIG.branch.trim());
@@ -736,7 +934,6 @@
           pushCandidate(userRepo, `docs/${fullDir}`, GITHUB_CONFIG.branch.trim());
         }
       } else {
-        // 根目錄 User / Org Page（https://owner.github.io/）
         const userRepo = `${owner}.github.io`;
         pushCandidate(userRepo, "", GITHUB_CONFIG.branch.trim());
         pushCandidate(userRepo, "docs", GITHUB_CONFIG.branch.trim());
@@ -788,12 +985,10 @@
             .map(name => ({ type: typeOf(name), name, src: TARGET_DIR + encodeURIComponent(name) }))
             .filter(x => x.type);
 
-          // 若成功找到可播檔案，直接採用
           if (items.length > 0) {
             return { items, rateLimited: false, attempted: true, matched: cand };
           }
 
-          // 若該目錄確定包含本播放頁本身，代表找對位置但確實沒有其他媒體檔，不需再試其他分支
           const hasSelf = fileNames.some(isSelfFile);
           if (hasSelf) {
             return { items: [], rateLimited: false, attempted: true, matched: cand, foundEmptyFolder: true };
@@ -905,7 +1100,6 @@
         return;
       }
 
-      statusEl.textContent = "正在掃描目前資料夾...";
       const isGitHubEnv = location.hostname.toLowerCase().endsWith(".github.io") || !!(GITHUB_CONFIG.owner && GITHUB_CONFIG.repo);
 
       let ghResult = { items: [], rateLimited: false, attempted: false };
@@ -955,7 +1149,7 @@
       } else if (indexCollision) {
         showError(
           "在本機伺服器下無法自動取得目錄列表：此檔案目前命名為 index.html，導致伺服器回傳網頁本身而非檔案清單。\n" +
-          "請在本機伺服器改名（如 display-player-v2.html），或在同資料夾放入 playlist.json。"
+          "請在本機伺服器改名（如 display-player-v3.html），或在同資料夾放入 playlist.json。"
         );
       } else {
         showError(
@@ -967,11 +1161,27 @@
 
     document.getElementById("btnNext").onclick = next;
     document.getElementById("btnPrev").onclick = prev;
+    btnPause.onclick = togglePause;
     document.getElementById("btnRescanBig").onclick = autoScanCurrentFolder;
     document.getElementById("btnRescanHud").onclick = autoScanCurrentFolder;
     document.getElementById("btnPickBig").onclick = pickFolder;
     document.getElementById("btnPickHud").onclick = pickFolder;
 
+    // 鍵盤快速鍵（輸入秒數時不觸發）
+    document.addEventListener("keydown", e => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (overlayEl.classList.contains("show")) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        togglePause();
+      } else if (e.key === "ArrowRight") {
+        next();
+      } else if (e.key === "ArrowLeft") {
+        prev();
+      }
+    });
+
+    updatePauseUI();
     autoScanCurrentFolder();
   </script>
 </body>
