@@ -474,21 +474,34 @@
 
                 <!-- 畫布與工具區（非觀察者且未交畫時顯示） -->
                 <div id="draw-workspace" class="space-y-3">
-                    <!-- 繪圖工具列 -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-900/65 border border-white/15">
-                        <!-- 顏色盤 -->
-                        <div id="draw-colors" class="flex flex-wrap items-center gap-2">
+                    <!-- 繪圖工具列（20 色色盤 + 畫筆 / 填色 / 常用圖形 / 筆觸 / 擦膠） -->
+                    <div class="space-y-2.5 p-2.5 sm:p-3 rounded-2xl bg-slate-900/65 border border-white/15">
+                        <!-- 第一列：20 款常用顏色盤 -->
+                        <div id="draw-colors" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                             <!-- 由 JS 動態填入 -->
                         </div>
 
-                        <!-- 筆觸與功能按鈕 -->
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <button type="button" id="tool-size-s" onclick="app.setBrushSize(3)" class="tool-pill px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold">細</button>
-                            <button type="button" id="tool-size-m" onclick="app.setBrushSize(7)" class="tool-pill active px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold">中</button>
-                            <button type="button" id="tool-size-l" onclick="app.setBrushSize(14)" class="tool-pill px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold">粗</button>
-                            <button type="button" id="tool-eraser" onclick="app.toggleEraser()" class="tool-pill px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold" data-i18n="toolEraser">🧽 擦膠</button>
-                            <button type="button" onclick="app.undoStroke()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold" data-i18n="toolUndo">↩️ 復原</button>
-                            <button type="button" onclick="app.clearCanvas()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-rose-200 text-xs font-bold" data-i18n="toolClear">🗑️ 清空</button>
+                        <!-- 第二列：繪圖工具、常用圖形、筆觸與操作 -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                            <!-- 工具與圖形 -->
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" id="tool-brush" onclick="app.setDrawTool('brush')" class="tool-pill active px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold" data-i18n="toolBrush">✏️ 畫筆</button>
+                                <button type="button" id="tool-fill" onclick="app.setDrawTool('fill')" class="tool-pill px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold" data-i18n="toolFill">🪣 填色</button>
+                                <button type="button" id="tool-line" onclick="app.setDrawTool('line')" class="tool-pill px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold" data-i18n="toolLine">╱ 直線</button>
+                                <button type="button" id="tool-rect" onclick="app.setDrawTool('rect')" class="tool-pill px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold" data-i18n="toolRect">▭ 方形</button>
+                                <button type="button" id="tool-circle" onclick="app.setDrawTool('circle')" class="tool-pill px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold" data-i18n="toolCircle">◯ 圓形</button>
+                                <button type="button" id="tool-triangle" onclick="app.setDrawTool('triangle')" class="tool-pill px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold" data-i18n="toolTriangle">△ 三角</button>
+                                <button type="button" id="tool-eraser" onclick="app.setDrawTool('eraser')" class="tool-pill px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold" data-i18n="toolEraser">🧽 擦膠</button>
+                            </div>
+
+                            <!-- 筆觸與復原/清空 -->
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" id="tool-size-s" onclick="app.setBrushSize(3)" class="tool-pill px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold" data-i18n="sizeS">細</button>
+                                <button type="button" id="tool-size-m" onclick="app.setBrushSize(7)" class="tool-pill active px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold" data-i18n="sizeM">中</button>
+                                <button type="button" id="tool-size-l" onclick="app.setBrushSize(14)" class="tool-pill px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold" data-i18n="sizeL">粗</button>
+                                <button type="button" onclick="app.undoStroke()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold" data-i18n="toolUndo">↩️ 復原</button>
+                                <button type="button" onclick="app.clearCanvas()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-rose-200 text-xs font-bold" data-i18n="toolClear">🗑️ 清空</button>
+                            </div>
                         </div>
                     </div>
 
@@ -860,6 +873,15 @@
                 drawingPhaseBadge: "🎨 30 秒作畫階段",
                 yourWordLabel: "你的題目詞語：",
                 drawSubmittedLabel: "已交畫",
+                toolBrush: "✏️ 畫筆",
+                toolFill: "🪣 填色",
+                toolLine: "╱ 直線",
+                toolRect: "▭ 方形",
+                toolCircle: "◯ 圓形",
+                toolTriangle: "△ 三角",
+                sizeS: "細",
+                sizeM: "中",
+                sizeL: "粗",
                 toolEraser: "🧽 擦膠",
                 toolUndo: "↩️ 復原",
                 toolClear: "🗑️ 清空",
@@ -1014,6 +1036,15 @@
                 drawingPhaseBadge: "🎨 30s Drawing Phase",
                 yourWordLabel: "Your Secret Word:",
                 drawSubmittedLabel: "Submitted",
+                toolBrush: "✏️ Brush",
+                toolFill: "🪣 Fill",
+                toolLine: "╱ Line",
+                toolRect: "▭ Rect",
+                toolCircle: "◯ Circle",
+                toolTriangle: "△ Triangle",
+                sizeS: "S",
+                sizeM: "M",
+                sizeL: "L",
                 toolEraser: "🧽 Eraser",
                 toolUndo: "↩️ Undo",
                 toolClear: "🗑️ Clear",
@@ -1110,9 +1141,11 @@
         ];
 
         const DRAW_COLORS = [
-            "#0f172a", "#ef4444", "#f97316", "#eab308",
-            "#22c55e", "#06b6d4", "#3b82f6", "#a855f7",
-            "#ec4899", "#854d0e"
+            "#0f172a", "#475569", "#94a3b8", "#ffffff",
+            "#991b1b", "#ef4444", "#f97316", "#f59e0b",
+            "#fde047", "#84cc16", "#22c55e", "#15803d",
+            "#06b6d4", "#38bdf8", "#2563eb", "#1e3a8a",
+            "#a855f7", "#ec4899", "#fed7aa", "#78350f"
         ];
         // 電腦「Emoji 組合畫畫」精選對照表與關鍵字拆解表
         const BOT_EXACT_EMOJI_COMBOS = {"長頸鹿": ["🦒", "📏", "🌿"], "企鵝": ["🐧", "❄️"], "章魚": ["🐙", "🌊"], "大象": ["🐘", "🥜"], "熊貓": ["🐼", "🎋"], "鯊魚": ["🦈", "🌊"], "蝴蝶": ["🦋", "🌸"], "恐龍": ["🦖", "🦴"], "蝸牛": ["🐌", "🌿"], "螃蟹": ["🦀", "🏖️"], "貓頭鷹": ["🦉", "🌙"], "袋鼠": ["🦘", "🇦🇺"], "獨角獸": ["🦄", "🌈"], "烏龜": ["🐢", "🌊"], "蜜蜂": ["🐝", "🍯"], "鯨魚": ["🐳", "💦"], "刺蝟": ["🦔", "🌵"], "獅子": ["🦁", "👑"], "青蛙": ["🐸", "🪷"], "兔子": ["🐰", "🥕"], "北極熊": ["🐻‍❄️", "🧊"], "海豚": ["🐬", "🌊"], "水母": ["🪼", "🌊"], "小丑魚": ["🤡", "🐟"], "珍珠奶茶": ["⚫", "🥛", "🍵"], "薄餅": ["🍕", "🧀"], "漢堡包": ["🍔", "🍟"], "壽司": ["🍣", "🥢"], "拉麵": ["🍜", "🥢"], "雪糕": ["🍦", "❄️"], "生日蛋糕": ["🎂", "🕯️"], "西瓜": ["🍉", "☀️"], "菠蘿": ["🍍", "🌴"], "香蕉": ["🍌", "🐒"], "薯條": ["🍟", "🍅"], "冬甩": ["🍩", "🍬"], "雞蛋仔": ["🐔", "🥚", "🧇"], "魚蛋": ["🐟", "🥚"], "點心蒸籠": ["🥟", "🫖"], "熱狗": ["🔥", "🐶", "🌭"], "士多啤梨": ["🍓", "🍰"], "爆谷": ["🍿", "🎬"], "牛角包": ["🥐", "☕"], "荷包蛋": ["🍳", "🥚"], "菠蘿包": ["🍍", "🍞"], "蛋撻": ["🥚", "🥧"], "叉燒包": ["🍖", "🥟"], "燒賣": ["🔥", "🥟"], "蝦餃": ["🦐", "🥟"], "凍檸茶": ["🧊", "🍋", "🍵"], "絲襪奶茶": ["🧦", "🥛", "🍵"], "紅豆冰": ["🔴", "🫘", "🧊"], "楊枝甘露": ["🥭", "🍊", "🥣"], "打邊爐": ["🍲", "🔥", "🥢"], "雨傘": ["☂️", "🌧️"], "牙刷": ["🪥", "🦷"], "眼鏡": ["👓", "👀"], "耳機": ["🎧", "🎵"], "智能手機": ["📱", "💬"], "相機": ["📷", "✨"], "剪刀": ["✂️", "📄"], "鬧鐘": ["⏰", "💤"], "電風扇": ["⚡", "💨"], "微波爐": ["⚡", "🔥", "🍱"], "雪櫃": ["❄️", "🚪", "🥛"], "馬桶": ["🚽", "🧻"], "背囊": ["🎒", "📚"], "鎖匙": ["🔑", "🚪"], "蠟燭": ["🕯️", "🔥"], "檯燈": ["💡", "🪑"], "手電筒": ["🔦", "🌙"], "結他": ["🎸", "🎵"], "鋼琴": ["🎹", "🎵"], "望遠鏡": ["🔭", "⭐"], "火箭": ["🚀", "🔥"], "直升機": ["🚁", "☁️"], "潛水艇": ["🌊", "🛳️", "⬇️"], "雙層巴士": ["2️⃣", "🚌"], "單車": ["🚲", "🛞"], "熱氣球": ["🔥", "🎈", "☁️"], "海盜船": ["🏴‍☠️", "⛵"], "火車": ["🚆", "🛤️"], "救護車": ["🚑", "🏥"], "飛碟": ["🛸", "👽"], "金字塔": ["🔺", "🐪", "🏜️"], "富士山": ["🗻", "🇯🇵"], "燈塔": ["💡", "🗼", "🌊"], "摩天輪": ["🎡", "🎡", "✨"], "過山車": ["🎢", "😱"], "鬼屋": ["👻", "🏠"], "彩虹": ["🌈", "🌧️", "☀️"], "火山爆發": ["🌋", "💥"], "仙人掌": ["🌵", "🏜️"], "雪人": ["⛄", "❄️"], "聖誕樹": ["🎄", "🎅"], "龍捲風": ["🌪️", "💨"], "流星": ["🌠", "🙏"], "太陽花": ["☀️", "🌻"], "蘑菇": ["🍄", "🌲"], "寶箱": ["💎", "📦", "🔑"], "皇冠": ["👑", "🤴"], "魔法棒": ["🪄", "✨"], "機械人": ["🤖", "⚙️"], "太空人": ["👨‍🚀", "🌙"], "踢足球": ["⚽", "👟"], "打籃球": ["🏀", "⛹️"], "游泳": ["🏊", "🌊"], "釣魚": ["🎣", "🐟"], "放風箏": ["🪁", "💨"], "露營": ["⛺", "🔥"], "衝浪": ["🏄", "🌊"], "滑雪": ["🎿", "❄️"], "打羽毛球": ["🏸", "🪶"], "舉重": ["🏋️", "💪"], "塞車": ["🚗", "🚕", "🛑"], "遲到": ["🏃", "⏰", "😱"], "中六合彩": ["🎟️", "💰", "🎉"], "打機": ["🎮", "🖥️"], "自拍": ["🤳", "📱"], "刷牙": ["🪥", "🦷", "🫧"], "沖涼": ["🚿", "🫧"], "發噩夢": ["😴", "👻", "😱"], "堆沙堡": ["🏖️", "🏰"], "掟雪球": ["❄️", "⚾", "☃️"], "變魔術": ["🎩", "🐰", "✨"], "倒立": ["🙃", "🤸"], "敷面膜": ["🧖", "🥒"], "鼻鼾": ["😴", "🔊", "🐽"], "太陽眼鏡": ["☀️", "🕶️"], "畢業帽": ["🎓", "📜"], "滿分試卷": ["💯", "📝"], "八達通": ["🐙", "💳"], "自由女神像": ["🗽", "🇺🇸"], "艾菲爾鐵塔": ["🗼", "🇫🇷"], "萬里長城": ["🧱", "🐉", "🇨🇳"], "聖誕老人": ["🎅", "🎁", "🛷"], "南瓜燈": ["🎃", "🕯️"], "吸血鬼": ["🧛", "🦇", "🩸"], "美人魚": ["🧜‍♀️", "🌊"], "孫悟空": ["🐒", "👑", "☁️"], "財神爺": ["🧧", "💰", "🏮"], "舞獅": ["🦁", "🥁", "🧧"], "龍舟": ["🐉", "🚣", "🌊"], "時光機": ["⏰", "🌀", "🚀"], "藏寶圖": ["🗺️", "❌", "💎"], "夾公仔機": ["🕹️", "🧸"], "扭計骰": ["🧊", "🟥", "🟦"], "麻雀": ["🀄", "🎲"], "啤牌": ["🃏", "♠️", "♥️"], "無人機": ["🚁", "📷", "🎮"], "VR眼鏡": ["🥽", "🎮", "🌐"], "黑洞": ["⚫", "🌌", "🌀"], "日蝕": ["☀️", "🌑"], "極光": ["🌌", "💚", "❄️"], "海嘯": ["🌊", "🌊", "😱"], "地震": ["🌍", "💥", "🏚️"], "紙鶴": ["📄", "🦢", "🙏"], "招財貓": ["🐱", "💰", "👋"], "存錢罌": ["🐷", "🪙"]};
@@ -1265,7 +1298,9 @@
                 this.isPointerDown = false;
                 this.brushColor = DRAW_COLORS[0];
                 this.brushSize = 7;
-                this.isEraser = false;
+                this.drawTool = 'brush'; // 'brush' | 'fill' | 'line' | 'rect' | 'circle' | 'triangle' | 'eraser'
+                this.shapeStart = null;
+                this.shapeBaseSnap = null;
                 this.strokeHistory = [];
 
                 this.initUserSession();
@@ -1418,27 +1453,29 @@
                 });
             }
 
-            // ==================== HTML5 畫布引擎 ====================
+            // ==================== HTML5 畫布引擎（畫筆 / 填色 / 圖形 / 擦膠） ====================
             initCanvasEngine() {
                 this.canvas = document.getElementById('draw-canvas');
                 if (!this.canvas) return;
-                this.ctx = this.canvas.getContext('2d');
+                this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
                 this.resetCanvasWhite();
 
-                // 渲染色盤
+                // 渲染 20 色常用色盤
                 const colorsEl = document.getElementById('draw-colors');
                 if (colorsEl) {
                     colorsEl.innerHTML = '';
                     DRAW_COLORS.forEach((hex, idx) => {
                         const btn = document.createElement('button');
                         btn.type = 'button';
-                        btn.className = `color-swatch w-7 h-7 rounded-full border-2 border-white/40 ${idx === 0 ? 'active' : ''}`;
+                        const borderCls = hex === '#ffffff' ? 'border-slate-400' : 'border-white/40';
+                        btn.className = `color-swatch w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 ${borderCls} ${idx === 0 ? 'active' : ''}`;
                         btn.style.backgroundColor = hex;
                         btn.onclick = () => {
                             sfx.click();
                             this.brushColor = hex;
-                            this.isEraser = false;
-                            document.getElementById('tool-eraser')?.classList.remove('active');
+                            if (this.drawTool === 'eraser') {
+                                this.setDrawTool('brush', true);
+                            }
                             colorsEl.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('active'));
                             btn.classList.add('active');
                         };
@@ -1459,31 +1496,61 @@
                 const startDraw = (e) => {
                     if (this.hasSubmittedDrawing) return;
                     e.preventDefault();
+                    const p = getPos(e);
+
+                    // 填色工具：單點即時泛洪填色
+                    if (this.drawTool === 'fill') {
+                        this.saveCanvasSnapshot();
+                        this.floodFill(Math.round(p.x), Math.round(p.y), this.brushColor);
+                        sfx.click();
+                        return;
+                    }
+
                     this.canvas.setPointerCapture?.(e.pointerId);
                     this.isPointerDown = true;
                     this.saveCanvasSnapshot();
-                    const p = getPos(e);
-                    this.ctx.beginPath();
-                    this.ctx.lineCap = 'round';
-                    this.ctx.lineJoin = 'round';
-                    this.ctx.strokeStyle = this.isEraser ? '#ffffff' : this.brushColor;
-                    this.ctx.lineWidth = this.isEraser ? Math.max(16, this.brushSize * 2.5) : this.brushSize;
-                    this.ctx.moveTo(p.x, p.y);
-                    this.ctx.lineTo(p.x + 0.1, p.y + 0.1);
-                    this.ctx.stroke();
+
+                    if (this.drawTool === 'brush' || this.drawTool === 'eraser') {
+                        const isEr = this.drawTool === 'eraser';
+                        this.ctx.beginPath();
+                        this.ctx.lineCap = 'round';
+                        this.ctx.lineJoin = 'round';
+                        this.ctx.strokeStyle = isEr ? '#ffffff' : this.brushColor;
+                        this.ctx.lineWidth = isEr ? Math.max(16, this.brushSize * 2.5) : this.brushSize;
+                        this.ctx.moveTo(p.x, p.y);
+                        this.ctx.lineTo(p.x + 0.1, p.y + 0.1);
+                        this.ctx.stroke();
+                    } else {
+                        // 圖形工具：記錄起點與底圖快照供拖曳即時預覽
+                        this.shapeStart = p;
+                        this.shapeBaseSnap = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+                    }
                 };
 
                 const moveDraw = (e) => {
                     if (!this.isPointerDown || this.hasSubmittedDrawing) return;
                     e.preventDefault();
                     const p = getPos(e);
-                    this.ctx.lineTo(p.x, p.y);
-                    this.ctx.stroke();
+
+                    if (this.drawTool === 'brush' || this.drawTool === 'eraser') {
+                        this.ctx.lineTo(p.x, p.y);
+                        this.ctx.stroke();
+                    } else if (this.shapeStart && this.shapeBaseSnap) {
+                        this.ctx.putImageData(this.shapeBaseSnap, 0, 0);
+                        this.drawShapeOnCanvas(this.drawTool, this.shapeStart, p);
+                    }
                 };
 
-                const endDraw = () => {
+                const endDraw = (e) => {
                     if (!this.isPointerDown) return;
+                    if (this.shapeStart && this.shapeBaseSnap && e && typeof e.clientX === 'number') {
+                        const p = getPos(e);
+                        this.ctx.putImageData(this.shapeBaseSnap, 0, 0);
+                        this.drawShapeOnCanvas(this.drawTool, this.shapeStart, p);
+                    }
                     this.isPointerDown = false;
+                    this.shapeStart = null;
+                    this.shapeBaseSnap = null;
                     this.ctx.closePath();
                 };
 
@@ -1491,7 +1558,118 @@
                 this.canvas.addEventListener('pointermove', moveDraw);
                 this.canvas.addEventListener('pointerup', endDraw);
                 this.canvas.addEventListener('pointercancel', endDraw);
-                this.canvas.addEventListener('pointerleave', endDraw);
+                this.canvas.addEventListener('pointerleave', (e) => {
+                    if (this.drawTool === 'brush' || this.drawTool === 'eraser') endDraw(e);
+                });
+            }
+
+            drawShapeOnCanvas(tool, start, end) {
+                if (!this.ctx) return;
+                this.ctx.save();
+                this.ctx.beginPath();
+                this.ctx.lineCap = 'round';
+                this.ctx.lineJoin = 'round';
+                this.ctx.strokeStyle = this.brushColor;
+                this.ctx.lineWidth = this.brushSize;
+
+                if (tool === 'line') {
+                    this.ctx.moveTo(start.x, start.y);
+                    this.ctx.lineTo(end.x, end.y);
+                } else if (tool === 'rect') {
+                    this.ctx.rect(start.x, start.y, end.x - start.x, end.y - start.y);
+                } else if (tool === 'circle') {
+                    const cx = (start.x + end.x) / 2;
+                    const cy = (start.y + end.y) / 2;
+                    const rx = Math.abs(end.x - start.x) / 2;
+                    const ry = Math.abs(end.y - start.y) / 2;
+                    this.ctx.ellipse(cx, cy, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, Math.PI * 2);
+                } else if (tool === 'triangle') {
+                    const topX = (start.x + end.x) / 2;
+                    this.ctx.moveTo(topX, start.y);
+                    this.ctx.lineTo(end.x, end.y);
+                    this.ctx.lineTo(start.x, end.y);
+                    this.ctx.closePath();
+                }
+                this.ctx.stroke();
+                this.ctx.restore();
+            }
+
+            hexToRgba(hex) {
+                const clean = String(hex || '#000000').replace('#', '');
+                const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+                return [(num >> 16) & 255, (num >> 8) & 255, num & 255, 255];
+            }
+
+            floodFill(startX, startY, fillHex) {
+                if (!this.ctx || !this.canvas) return;
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+                if (startX < 0 || startX >= w || startY < 0 || startY >= h) return;
+
+                const imgData = this.ctx.getImageData(0, 0, w, h);
+                const data = imgData.data;
+                const [fr, fg, fb, fa] = this.hexToRgba(fillHex);
+
+                const startIdx = (startY * w + startX) * 4;
+                const sr = data[startIdx], sg = data[startIdx + 1], sb = data[startIdx + 2];
+
+                // 若目標點顏色已與填充色幾乎相同，略過
+                if (Math.abs(sr - fr) <= 6 && Math.abs(sg - fg) <= 6 && Math.abs(sb - fb) <= 6) return;
+
+                const tolerance = 38;
+                const matchesStart = (idx) =>
+                    Math.abs(data[idx] - sr) <= tolerance &&
+                    Math.abs(data[idx + 1] - sg) <= tolerance &&
+                    Math.abs(data[idx + 2] - sb) <= tolerance;
+
+                const visited = new Uint8Array(w * h);
+                const stack = [startX, startY];
+
+                while (stack.length > 0) {
+                    const y = stack.pop();
+                    let x = stack.pop();
+
+                    while (x >= 0 && !visited[y * w + x] && matchesStart((y * w + x) * 4)) {
+                        x--;
+                    }
+                    x++;
+
+                    let spanUp = false;
+                    let spanDown = false;
+                    while (x < w && !visited[y * w + x] && matchesStart((y * w + x) * 4)) {
+                        const pos = y * w + x;
+                        const pIdx = pos * 4;
+                        visited[pos] = 1;
+                        data[pIdx] = fr;
+                        data[pIdx + 1] = fg;
+                        data[pIdx + 2] = fb;
+                        data[pIdx + 3] = fa;
+
+                        if (y > 0) {
+                            const upPos = (y - 1) * w + x;
+                            const upMatch = !visited[upPos] && matchesStart(upPos * 4);
+                            if (upMatch && !spanUp) {
+                                stack.push(x, y - 1);
+                                spanUp = true;
+                            } else if (!upMatch) {
+                                spanUp = false;
+                            }
+                        }
+                        if (y < h - 1) {
+                            const dnPos = (y + 1) * w + x;
+                            const dnMatch = !visited[dnPos] && matchesStart(dnPos * 4);
+                            if (dnMatch && !spanDown) {
+                                stack.push(x, y + 1);
+                                spanDown = true;
+                            } else if (!dnMatch) {
+                                spanDown = false;
+                            }
+                        }
+                        x++;
+                    }
+                }
+
+                this.ctx.putImageData(imgData, 0, 0);
             }
 
             resetCanvasWhite() {
@@ -1524,24 +1702,27 @@
                 this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
             }
 
-            setBrushSize(sz) {
-                sfx.click();
+            setDrawTool(tool, silent = false) {
+                if (!silent) sfx.click();
+                this.drawTool = tool;
+                const toolIds = ['brush', 'fill', 'line', 'rect', 'circle', 'triangle', 'eraser'];
+                toolIds.forEach(t => {
+                    const el = document.getElementById(`tool-${t}`);
+                    if (!el) return;
+                    if (t === tool) el.classList.add('active');
+                    else el.classList.remove('active');
+                });
+                if (this.canvas) {
+                    this.canvas.style.cursor = tool === 'fill' ? 'cell' : 'crosshair';
+                }
+            }
+
+            setBrushSize(sz, silent = false) {
+                if (!silent) sfx.click();
                 this.brushSize = sz;
-                this.isEraser = false;
-                document.getElementById('tool-eraser')?.classList.remove('active');
                 ['tool-size-s', 'tool-size-m', 'tool-size-l'].forEach(id => document.getElementById(id)?.classList.remove('active'));
                 const targetId = sz <= 3 ? 'tool-size-s' : (sz <= 8 ? 'tool-size-m' : 'tool-size-l');
                 document.getElementById(targetId)?.classList.add('active');
-            }
-
-            toggleEraser() {
-                sfx.click();
-                this.isEraser = !this.isEraser;
-                const el = document.getElementById('tool-eraser');
-                if (el) {
-                    if (this.isEraser) el.classList.add('active');
-                    else el.classList.remove('active');
-                }
             }
 
             exportCanvasDataUrl() {
@@ -3153,7 +3334,8 @@
                     workspace.classList.remove('hidden');
                     waitPanel.classList.add('hidden');
                     this.resetCanvasWhite();
-                    this.setBrushSize(7);
+                    this.setDrawTool('brush', true);
+                    this.setBrushSize(7, true);
                 }
 
                 this.updateDrawingProgressUI(data);
