@@ -560,6 +560,22 @@
                 <!-- 由 JS 動態生成紅藍二選一按鈕 -->
             </div>
 
+            <!-- 出題者專屬即時觀戰面板（自己的題目不用作答，顯示答題先後次序與所選答案） -->
+            <div id="q-author-live-panel" class="hidden glass-card rounded-3xl p-5 sm:p-6 mb-4 border border-fuchsia-400/40 bg-fuchsia-950/25">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="text-base sm:text-lg font-black text-fuchsia-200 flex items-center gap-2">
+                        <span>✍️</span> <span data-i18n="authorLiveTitle">這是你出的題目！即時觀看大家作答順序與選擇</span>
+                    </h3>
+                    <span id="q-author-live-count" class="px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-amber-200">0 / 0</span>
+                </div>
+                <div id="q-author-options-ref" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+                    <!-- 顯示本題兩選項與正解標記 -->
+                </div>
+                <div id="q-author-live-list" class="space-y-2 max-h-64 overflow-y-auto custom-scroll pr-1">
+                    <!-- 由 JS 即時依作答先後次序填入 -->
+                </div>
+            </div>
+
             <!-- 作答後等待提示與房主提前結算按鈕 -->
             <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mt-2">
                 <div id="q-wait-banner" class="hidden flex-1 w-full py-3 px-4 rounded-2xl bg-white/10 border border-white/15 text-center text-sm font-bold text-amber-200" data-i18n="lockedWait">
@@ -728,6 +744,12 @@
                 observerQuestionBanner: "👁️ 觀察者模式：本題僅供觀戰，不參與作答與計分",
                 observerRoundStatus: "👁️ 觀察者模式（本局不計分）",
                 observerRoundDetail: "本題結算完成，點擊右上角按鈕進入下一題！",
+                authorLiveTitle: "這是你出的題目！即時觀看大家作答順序與選擇",
+                authorLiveWaiting: "⏳ 等待其他玩家搶答中...",
+                authorRoundStatus: "✍️ 這是你出的題目（本題免作答）",
+                authorRoundDetail: (c, t) => `本題共有 ${c} / ${t} 位作答玩家答對了你的題目！`,
+                tagCorrectOpt: "✅ 正確答案",
+                tagWrongOpt: "❌ 錯誤答案",
                 createPwdPlaceholder: "例如：1234 或 party",
                 timeLimitLabel: "每題作答時間",
                 time10: "⚡ 10 秒（極限手速）",
@@ -867,6 +889,12 @@
                 observerQuestionBanner: "👁️ Observer Mode: Spectating only (not answering or scoring)",
                 observerRoundStatus: "👁️ Observer Mode (Spectating)",
                 observerRoundDetail: "Round complete! Click the button above to continue.",
+                authorLiveTitle: "Your Question! Live Answer Order & Choices",
+                authorLiveWaiting: "⏳ Waiting for players to answer...",
+                authorRoundStatus: "✍️ Your Question (No Answer Needed)",
+                authorRoundDetail: (c, t) => `${c} / ${t} players answered your question correctly!`,
+                tagCorrectOpt: "✅ Correct",
+                tagWrongOpt: "❌ Wrong",
                 createPwdPlaceholder: "e.g., 1234 or party",
                 timeLimitLabel: "Time Limit per Question",
                 time10: "⚡ 10s (Blitz Speed)",
@@ -1781,10 +1809,14 @@
                 });
             }
 
-            // 若所有真人玩家均已作答，立即讓電腦玩家回答；全員作答完畢則提早結算
+            // 若所有真人作答玩家（不含觀察者與本題出題者）均已作答，立即讓電腦玩家回答；全員作答完畢則提早結算
             checkAndTriggerBotsOrFinalize() {
                 if (!this.isHost || !this.wsState || this.wsState.status !== 'question' || this.isFinalizingRound) return;
-                const players = Object.values(this.roomData?.players || {}).filter(p => !p.isObserver);
+                const qIdx = this.wsState.currentQuestionIndex || 0;
+                const qObj = (this.wsState.questions || [])[qIdx];
+                const authorId = qObj?.authorId || null;
+
+                const players = Object.values(this.roomData?.players || {}).filter(p => !p.isObserver && p.id !== authorId);
                 if (players.length === 0) return;
 
                 const humanPlayers = players.filter(p => !p.isBot);
@@ -1794,8 +1826,6 @@
                     this.botTimers.forEach(t => clearTimeout(t));
                     this.botTimers = [];
 
-                    const qIdx = this.wsState.currentQuestionIndex || 0;
-                    const qObj = (this.wsState.questions || [])[qIdx];
                     if (qObj) {
                         const timeLimitMs = (this.wsState.timeLimit || 15) * 1000;
                         const baseReactionMs = Math.max(120, Math.min(timeLimitMs, Date.now() - this.localQuestionShownAt));
@@ -1818,7 +1848,7 @@
                 }
 
                 const totalPlayers = players.length;
-                const totalAnswered = Object.keys(this.wsAnswers).length;
+                const totalAnswered = players.filter(p => !!this.wsAnswers[p.id]).length;
                 if (totalPlayers > 0 && totalAnswered >= totalPlayers && !this.isFinalizingRound) {
                     this.isFinalizingRound = true;
                     setTimeout(() => this.finalizeRound(), 480);
@@ -2918,6 +2948,7 @@
                 const playersObj = data.players || {};
                 const me = playersObj[this.userId] || { score: 0 };
                 const isObserverMe = !!(this.isHost && data.hostObserver);
+                const isAuthorMe = !isObserverMe && (qObj.authorId === this.userId);
 
                 document.getElementById('q-current-num').textContent = String(qIdx + 1);
                 document.getElementById('q-total-num').textContent = String(questions.length);
@@ -2944,25 +2975,55 @@
                 ];
 
                 const grid = document.getElementById('q-options-grid');
-                grid.innerHTML = '';
-                qObj.options.forEach((optText, idx) => {
-                    const st = styles[idx] || styles[0];
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.id = `opt-btn-${idx}`;
-                    btn.className = `opt-btn ${st.cls} rounded-2xl p-5 sm:p-6 text-left flex items-center gap-3.5 shadow-xl min-h-[88px] sm:min-h-[104px]`;
-                    btn.innerHTML = `
-                        <span class="w-11 h-11 rounded-xl bg-black/20 flex items-center justify-center text-2xl font-black shrink-0">${st.shape}</span>
-                        <span class="text-lg sm:text-xl font-extrabold leading-snug text-white drop-shadow-sm break-words">${this.escapeHtml(optText)}</span>
-                    `;
-                    if (isObserverMe) {
-                        btn.disabled = true;
-                        btn.classList.add('opacity-85', 'cursor-default');
-                    } else {
-                        btn.onclick = () => this.submitAnswer(idx);
+                const authorPanel = document.getElementById('q-author-live-panel');
+
+                if (isAuthorMe) {
+                    grid.classList.add('hidden');
+                    grid.innerHTML = '';
+                    authorPanel.classList.remove('hidden');
+
+                    const refEl = document.getElementById('q-author-options-ref');
+                    if (refEl) {
+                        refEl.innerHTML = '';
+                        qObj.options.forEach((optText, idx) => {
+                            const isRight = idx === qObj.answer;
+                            const st = styles[idx] || styles[0];
+                            const box = document.createElement('div');
+                            box.className = `px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs sm:text-sm font-bold ${
+                                isRight
+                                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-100'
+                                    : 'bg-rose-500/15 border-rose-400/35 text-rose-100'
+                            }`;
+                            box.innerHTML = `
+                                <span class="truncate">${st.shape} ${this.escapeHtml(optText)}</span>
+                                <span class="shrink-0 text-[11px] font-black">${isRight ? this.t('tagCorrectOpt') : this.t('tagWrongOpt')}</span>
+                            `;
+                            refEl.appendChild(box);
+                        });
                     }
-                    grid.appendChild(btn);
-                });
+                } else {
+                    authorPanel.classList.add('hidden');
+                    grid.classList.remove('hidden');
+                    grid.innerHTML = '';
+                    qObj.options.forEach((optText, idx) => {
+                        const st = styles[idx] || styles[0];
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.id = `opt-btn-${idx}`;
+                        btn.className = `opt-btn ${st.cls} rounded-2xl p-5 sm:p-6 text-left flex items-center gap-3.5 shadow-xl min-h-[88px] sm:min-h-[104px]`;
+                        btn.innerHTML = `
+                            <span class="w-11 h-11 rounded-xl bg-black/20 flex items-center justify-center text-2xl font-black shrink-0">${st.shape}</span>
+                            <span class="text-lg sm:text-xl font-extrabold leading-snug text-white drop-shadow-sm break-words">${this.escapeHtml(optText)}</span>
+                        `;
+                        if (isObserverMe) {
+                            btn.disabled = true;
+                            btn.classList.add('opacity-85', 'cursor-default');
+                        } else {
+                            btn.onclick = () => this.submitAnswer(idx);
+                        }
+                        grid.appendChild(btn);
+                    });
+                }
 
                 this.updateQuestionAnswerCount(data);
 
@@ -3014,15 +3075,84 @@
             }
 
             updateQuestionAnswerCount(data) {
-                const activePlayers = Object.values(data.players || {}).filter(p => !p.isObserver);
-                const totalPlayers = activePlayers.length;
-                const answeredCount = activePlayers.filter(p => !!(data.currentAnswers || {})[p.id]).length;
+                const qObj = (data.questions || [])[data.currentQuestionIndex || 0];
+                const authorId = qObj?.authorId || null;
+                const eligiblePlayers = Object.values(data.players || {}).filter(p => !p.isObserver && p.id !== authorId);
+                const totalPlayers = eligiblePlayers.length;
+                const answeredCount = eligiblePlayers.filter(p => !!(data.currentAnswers || {})[p.id]).length;
                 document.getElementById('q-total-players').textContent = String(totalPlayers);
                 document.getElementById('q-answered-count').textContent = String(answeredCount);
+
+                if (qObj && authorId === this.userId && !(this.isHost && data.hostObserver)) {
+                    this.renderAuthorLiveFeed(data, qObj, eligiblePlayers);
+                }
+            }
+
+            renderAuthorLiveFeed(data, qObj, eligiblePlayers) {
+                const listEl = document.getElementById('q-author-live-list');
+                const countEl = document.getElementById('q-author-live-count');
+                if (!listEl) return;
+
+                const answers = data.currentAnswers || {};
+                const playersMap = data.players || {};
+                const entries = [];
+
+                Object.entries(answers).forEach(([pid, ans]) => {
+                    if (!ans || pid === qObj.authorId) return;
+                    const p = playersMap[pid];
+                    if (!p || p.isObserver) return;
+                    entries.push({
+                        pid,
+                        player: p,
+                        optionIndex: ans.optionIndex,
+                        reactionMs: typeof ans.reactionMs === 'number' ? ans.reactionMs : 999999,
+                        answeredAt: ans.answeredAt || 0
+                    });
+                });
+
+                entries.sort((a, b) => (a.reactionMs - b.reactionMs) || (a.answeredAt - b.answeredAt));
+
+                if (countEl) {
+                    countEl.textContent = `${entries.length} / ${eligiblePlayers.length}`;
+                }
+
+                listEl.innerHTML = '';
+                if (entries.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'py-5 text-center text-sm font-bold text-purple-200/80';
+                    empty.textContent = this.t('authorLiveWaiting');
+                    listEl.appendChild(empty);
+                    return;
+                }
+
+                const shapes = ['▲', '◆'];
+                entries.forEach((entry, idx) => {
+                    const isRight = entry.optionIndex === qObj.answer;
+                    const optText = qObj.options[entry.optionIndex] ?? '-';
+                    const secStr = (entry.reactionMs / 1000).toFixed(2) + 's';
+                    const row = document.createElement('div');
+                    row.className = `flex items-center justify-between gap-2.5 p-3 rounded-2xl border animate-pop ${
+                        isRight ? 'bg-emerald-500/15 border-emerald-400/40' : 'bg-rose-500/15 border-rose-400/35'
+                    }`;
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-lg bg-black/30 flex items-center justify-center font-black text-xs text-amber-300 shrink-0">#${idx + 1}</span>
+                            <span class="text-2xl shrink-0">${this.escapeHtml(entry.player.avatar)}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-black text-white truncate">${this.escapeHtml(entry.player.name)}</div>
+                                <div class="text-[11px] font-bold ${isRight ? 'text-emerald-300' : 'text-rose-300'} truncate">
+                                    ${isRight ? '✅' : '❌'} ${shapes[entry.optionIndex] || ''} ${this.escapeHtml(optText)}
+                                </div>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-900/70 text-xs font-black text-amber-200 shrink-0">${secStr}</span>
+                    `;
+                    listEl.appendChild(row);
+                });
             }
 
             scheduleBotAnswers(data, qIdx, qObj, timeLimitMs) {
-                const bots = Object.values(data.players || {}).filter(p => p.isBot);
+                const bots = Object.values(data.players || {}).filter(p => p.isBot && p.id !== qObj.authorId);
                 bots.forEach(bot => {
                     const minDelay = 1200;
                     const maxDelay = Math.max(2500, Math.floor(timeLimitMs * 0.82));
@@ -3049,6 +3179,9 @@
 
             submitAnswer(optionIndex) {
                 if (this.myLockedOption !== null || !this.roomData || this.roomData.status !== 'question') return;
+                if (this.isHost && this.roomData.hostObserver) return;
+                const qObj = (this.roomData.questions || [])[this.roomData.currentQuestionIndex || 0];
+                if (qObj && qObj.authorId === this.userId) return;
                 sfx.lock();
 
                 this.myLockedOption = optionIndex;
@@ -3091,7 +3224,8 @@
 
                 const correctEntries = [];
                 Object.entries(answers).forEach(([pid, ans]) => {
-                    if (ans && ans.optionIndex === qObj.answer && updatedStats[pid]) {
+                    if (pid === qObj.authorId) return;
+                    if (ans && ans.optionIndex === qObj.answer && updatedStats[pid] && !updatedStats[pid].isObserver) {
                         correctEntries.push({
                             pid,
                             reactionMs: typeof ans.reactionMs === 'number' ? ans.reactionMs : timeLimitMs
@@ -3174,10 +3308,17 @@
                 const detailEl = document.getElementById('round-my-detail');
 
                 const isObserverMe = !!(this.isHost && data.hostObserver);
+                const isAuthorMe = !isObserverMe && (qObj.authorId === this.userId);
                 if (isObserverMe) {
                     banner.className = "rounded-2xl p-4 sm:p-5 mb-5 text-center bg-cyan-500/20 border border-cyan-400/40";
                     statusEl.textContent = this.t('observerRoundStatus');
                     detailEl.textContent = this.t('observerRoundDetail');
+                } else if (isAuthorMe) {
+                    const eligibleCount = Object.values(data.players || {}).filter(p => !p.isObserver && p.id !== qObj.authorId).length;
+                    const correctCount = Object.entries(gains).filter(([pid, g]) => pid !== qObj.authorId && g && g.correct).length;
+                    banner.className = "rounded-2xl p-4 sm:p-5 mb-5 text-center bg-fuchsia-500/20 border border-fuchsia-400/40";
+                    statusEl.textContent = this.t('authorRoundStatus');
+                    detailEl.textContent = this.t('authorRoundDetail')(correctCount, eligibleCount);
                 } else if (myGain.correct) {
                     if (!silent) sfx.correct();
                     banner.className = "rounded-2xl p-4 sm:p-5 mb-5 text-center bg-emerald-500/20 border border-emerald-400/40";
