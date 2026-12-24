@@ -1063,50 +1063,8 @@
             "#ec4899", "#854d0e"
         ];
 
-        // 精選 100 個適合 30 秒內畫出來的趣味詞彙（中英對照）
-        const WORD_BANK = [
-            // 動物
-            { zh: "長頸鹿", en: "Giraffe" }, { zh: "企鵝", en: "Penguin" }, { zh: "章魚", en: "Octopus" },
-            { zh: "大象", en: "Elephant" }, { zh: "熊貓", en: "Panda" }, { zh: "鯊魚", en: "Shark" },
-            { zh: "蝴蝶", en: "Butterfly" }, { zh: "恐龍", en: "Dinosaur" }, { zh: "蝸牛", en: "Snail" },
-            { zh: "螃蟹", en: "Crab" }, { zh: "貓頭鷹", en: "Owl" }, { zh: "袋鼠", en: "Kangaroo" },
-            { zh: "獨角獸", en: "Unicorn" }, { zh: "烏龜", en: "Turtle" }, { zh: "蜜蜂", en: "Bee" },
-            { zh: "鯨魚", en: "Whale" }, { zh: "刺蝟", en: "Hedgehog" }, { zh: "獅子", en: "Lion" },
-            { zh: "青蛙", en: "Frog" }, { zh: "兔子", en: "Rabbit" },
-            // 食物飲品
-            { zh: "珍珠奶茶", en: "Bubble Tea" }, { zh: "薄餅", en: "Pizza" }, { zh: "漢堡包", en: "Burger" },
-            { zh: "壽司", en: "Sushi" }, { zh: "拉麵", en: "Ramen" }, { zh: "雪糕", en: "Ice Cream" },
-            { zh: "生日蛋糕", en: "Birthday Cake" }, { zh: "西瓜", en: "Watermelon" }, { zh: "菠蘿", en: "Pineapple" },
-            { zh: "香蕉", en: "Banana" }, { zh: "薯條", en: "French Fries" }, { zh: "冬甩", en: "Donut" },
-            { zh: "雞蛋仔", en: "Egg Waffle" }, { zh: "魚蛋", en: "Fish Balls" }, { zh: "點心蒸籠", en: "Dim Sum" },
-            { zh: "熱狗", en: "Hot Dog" }, { zh: "士多啤梨", en: "Strawberry" }, { zh: "爆谷", en: "Popcorn" },
-            { zh: "牛角包", en: "Croissant" }, { zh: "荷包蛋", en: "Fried Egg" },
-            // 日常用品
-            { zh: "雨傘", en: "Umbrella" }, { zh: "牙刷", en: "Toothbrush" }, { zh: "眼鏡", en: "Glasses" },
-            { zh: "耳機", en: "Headphones" }, { zh: "智能手機", en: "Smartphone" }, { zh: "相機", en: "Camera" },
-            { zh: "剪刀", en: "Scissors" }, { zh: "鬧鐘", en: "Alarm Clock" }, { zh: "電風扇", en: "Electric Fan" },
-            { zh: "微波爐", en: "Microwave" }, { zh: "雪櫃", en: "Fridge" }, { zh: "馬桶", en: "Toilet" },
-            { zh: "背囊", en: "Backpack" }, { zh: "鎖匙", en: "Key" }, { zh: "蠟燭", en: "Candle" },
-            { zh: "檯燈", en: "Desk Lamp" }, { zh: "手電筒", en: "Flashlight" }, { zh: "結他", en: "Guitar" },
-            { zh: "鋼琴", en: "Piano" }, { zh: "望遠鏡", en: "Telescope" },
-            // 交通與地標
-            { zh: "火箭", en: "Rocket" }, { zh: "直升機", en: "Helicopter" }, { zh: "潛水艇", en: "Submarine" },
-            { zh: "雙層巴士", en: "Double-decker Bus" }, { zh: "單車", en: "Bicycle" }, { zh: "熱氣球", en: "Hot Air Balloon" },
-            { zh: "海盜船", en: "Pirate Ship" }, { zh: "火車", en: "Train" }, { zh: "救護車", en: "Ambulance" },
-            { zh: "飛碟", en: "UFO" }, { zh: "金字塔", en: "Pyramid" }, { zh: "富士山", en: "Mount Fuji" },
-            { zh: "燈塔", en: "Lighthouse" }, { zh: "摩天輪", en: "Ferris Wheel" }, { zh: "過山車", en: "Roller Coaster" },
-            // 自然與奇幻
-            { zh: "彩虹", en: "Rainbow" }, { zh: "火山爆發", en: "Volcano" }, { zh: "仙人掌", en: "Cactus" },
-            { zh: "雪人", en: "Snowman" }, { zh: "聖誕樹", en: "Christmas Tree" }, { zh: "龍捲風", en: "Tornado" },
-            { zh: "流星", en: "Shooting Star" }, { zh: "太陽花", en: "Sunflower" }, { zh: "蘑菇", en: "Mushroom" },
-            { zh: "鬼屋", en: "Haunted House" }, { zh: "寶箱", en: "Treasure Chest" }, { zh: "皇冠", en: "Crown" },
-            { zh: "魔法棒", en: "Magic Wand" }, { zh: "機械人", en: "Robot" }, { zh: "太空人", en: "Astronaut" },
-            // 運動與趣味動作
-            { zh: "踢足球", en: "Playing Football" }, { zh: "打籃球", en: "Basketball" }, { zh: "游泳", en: "Swimming" },
-            { zh: "釣魚", en: "Fishing" }, { zh: "放風箏", en: "Flying a Kite" }, { zh: "露營", en: "Camping" },
-            { zh: "衝浪", en: "Surfing" }, { zh: "滑雪", en: "Skiing" }, { zh: "打羽毛球", en: "Badminton" },
-            { zh: "舉重", en: "Weightlifting" }
-        ];
+        // 精選 1000 個適合 30 秒內畫出來的中英對照趣味詞庫
+        const WORD_BANK = [["長頸鹿", "Giraffe"], ["企鵝", "Penguin"], ["章魚", "Octopus"], ["大象", "Elephant"], ["熊貓", "Panda"], ["鯊魚", "Shark"], ["蝴蝶", "Butterfly"], ["恐龍", "Dinosaur"], ["蝸牛", "Snail"], ["螃蟹", "Crab"], ["貓頭鷹", "Owl"], ["袋鼠", "Kangaroo"], ["獨角獸", "Unicorn"], ["烏龜", "Turtle"], ["蜜蜂", "Bee"], ["鯨魚", "Whale"], ["刺蝟", "Hedgehog"], ["獅子", "Lion"], ["青蛙", "Frog"], ["兔子", "Rabbit"], ["老虎", "Tiger"], ["斑馬", "Zebra"], ["河馬", "Hippo"], ["犀牛", "Rhino"], ["鱷魚", "Crocodile"], ["猴子", "Monkey"], ["猩猩", "Gorilla"], ["樹熊", "Koala"], ["狐狸", "Fox"], ["松鼠", "Squirrel"], ["駱駝", "Camel"], ["海豚", "Dolphin"], ["海星", "Starfish"], ["水母", "Jellyfish"], ["海馬", "Seahorse"], ["龍蝦", "Lobster"], ["小丑魚", "Clownfish"], ["魔鬼魚", "Manta Ray"], ["海豹", "Seal"], ["海象", "Walrus"], ["北極熊", "Polar Bear"], ["棕熊", "Brown Bear"], ["野狼", "Wolf"], ["鹿", "Deer"], ["梅花鹿", "Sika Deer"], ["羊駝", "Alpaca"], ["綿羊", "Sheep"], ["山羊", "Goat"], ["乳牛", "Cow"], ["豬", "Pig"], ["公雞", "Rooster"], ["母雞", "Hen"], ["小雞", "Chick"], ["鴨子", "Duck"], ["天鵝", "Swan"], ["紅鶴", "Flamingo"], ["孔雀", "Peacock"], ["鸚鵡", "Parrot"], ["老鷹", "Eagle"], ["鴿子", "Pigeon"], ["烏鴉", "Crow"], ["啄木鳥", "Woodpecker"], ["燕子", "Swallow"], ["鴕鳥", "Ostrich"], ["蝙蝠", "Bat"], ["老鼠", "Mouse"], ["倉鼠", "Hamster"], ["天竺鼠", "Guinea Pig"], ["貓咪", "Cat"], ["小狗", "Dog"], ["柴犬", "Shiba Inu"], ["貴婦狗", "Poodle"], ["柯基犬", "Corgi"], ["哈士奇", "Husky"], ["馬", "Horse"], ["驢子", "Donkey"], ["蛇", "Snake"], ["眼鏡蛇", "Cobra"], ["變色龍", "Chameleon"], ["壁虎", "Gecko"], ["蜘蛛", "Spider"], ["螞蟻", "Ant"], ["瓢蟲", "Ladybug"], ["蜻蜓", "Dragonfly"], ["螳螂", "Mantis"], ["毛毛蟲", "Caterpillar"], ["蚊子", "Mosquito"], ["蒼蠅", "Fly"], ["蟑螂", "Cockroach"], ["蠍子", "Scorpion"], ["甲蟲", "Beetle"], ["螢火蟲", "Firefly"], ["蚯蚓", "Earthworm"], ["貝殼", "Seashell"], ["寄居蟹", "Hermit Crab"], ["水獺", "Otter"], ["浣熊", "Raccoon"], ["穿山甲", "Pangolin"], ["土撥鼠", "Marmot"], ["樹懶", "Sloth"], ["豹", "Leopard"], ["獵豹", "Cheetah"], ["美洲豹", "Jaguar"], ["水牛", "Buffalo"], ["牦牛", "Yak"], ["海鷗", "Seagull"], ["鵜鶘", "Pelican"], ["蜂鳥", "Hummingbird"], ["犀鳥", "Hornbill"], ["火雞", "Turkey"], ["金魚", "Goldfish"], ["錦鯉", "Koi Fish"], ["河豚", "Pufferfish"], ["鰻魚", "Eel"], ["魷魚", "Squid"], ["青龍", "Azure Dragon"], ["鳳凰", "Phoenix"], ["劍齒虎", "Sabertooth Tiger"], ["長毛象", "Mammoth"], ["暴龍", "T-Rex"], ["三角龍", "Triceratops"], ["翼龍", "Pterosaur"], ["劍龍", "Stegosaurus"], ["雷龍", "Brontosaurus"], ["蝌蚪", "Tadpole"], ["珍珠奶茶", "Bubble Tea"], ["薄餅", "Pizza"], ["漢堡包", "Burger"], ["壽司", "Sushi"], ["拉麵", "Ramen"], ["雪糕", "Ice Cream"], ["生日蛋糕", "Birthday Cake"], ["西瓜", "Watermelon"], ["菠蘿", "Pineapple"], ["香蕉", "Banana"], ["薯條", "French Fries"], ["冬甩", "Donut"], ["雞蛋仔", "Egg Waffle"], ["魚蛋", "Fish Balls"], ["點心蒸籠", "Dim Sum"], ["熱狗", "Hot Dog"], ["士多啤梨", "Strawberry"], ["爆谷", "Popcorn"], ["牛角包", "Croissant"], ["荷包蛋", "Fried Egg"], ["蘋果", "Apple"], ["橙", "Orange"], ["檸檬", "Lemon"], ["葡萄", "Grapes"], ["車厘子", "Cherry"], ["水蜜桃", "Peach"], ["芒果", "Mango"], ["奇異果", "Kiwi"], ["椰子", "Coconut"], ["牛油果", "Avocado"], ["藍莓", "Blueberry"], ["火龍果", "Dragon Fruit"], ["榴槤", "Durian"], ["荔枝", "Lychee"], ["哈密瓜", "Melon"], ["梨子", "Pear"], ["木瓜", "Papaya"], ["柿子", "Persimmon"], ["石榴", "Pomegranate"], ["無花果", "Fig"], ["紅蘿蔔", "Carrot"], ["番茄", "Tomato"], ["粟米", "Corn"], ["西蘭花", "Broccoli"], ["青瓜", "Cucumber"], ["茄子", "Eggplant"], ["辣椒", "Chili Pepper"], ["洋蔥", "Onion"], ["大蒜", "Garlic"], ["薯仔", "Potato"], ["番薯", "Sweet Potato"], ["南瓜", "Pumpkin"], ["白蘿蔔", "Radish"], ["冬菇", "Shiitake Mushroom"], ["竹筍", "Bamboo Shoot"], ["生菜", "Lettuce"], ["菠菜", "Spinach"], ["芹菜", "Celery"], ["豌豆", "Peas"], ["花生", "Peanut"], ["菠蘿包", "Pineapple Bun"], ["蛋撻", "Egg Tart"], ["叉燒包", "BBQ Pork Bun"], ["燒賣", "Siu Mai"], ["蝦餃", "Har Gow"], ["腸粉", "Rice Noodle Roll"], ["格仔餅", "Grid Waffle"], ["西多士", "French Toast"], ["紅豆冰", "Red Bean Ice"], ["凍檸茶", "Iced Lemon Tea"], ["絲襪奶茶", "HK Milk Tea"], ["碗仔翅", "Imitation Shark Fin Soup"], ["煲仔飯", "Claypot Rice"], ["燒鵝", "Roast Goose"], ["叉燒飯", "Char Siu Rice"], ["雲吞麵", "Wonton Noodles"], ["車仔麵", "Cart Noodles"], ["楊枝甘露", "Mango Pomelo Sago"], ["豆腐花", "Tofu Pudding"], ["湯圓", "Tangyuan"], ["糉子", "Zongzi"], ["月餅", "Mooncake"], ["年糕", "New Year Cake"], ["蘿蔔糕", "Turnip Cake"], ["餃子", "Dumpling"], ["小籠包", "Xiaolongbao"], ["油條", "Youtiao"], ["飯糰", "Onigiri"], ["章魚燒", "Takoyaki"], ["天婦羅", "Tempura"], ["烏冬", "Udon"], ["咖哩飯", "Curry Rice"], ["蛋包飯", "Omurice"], ["銅鑼燒", "Dorayaki"], ["抹茶雪糕", "Matcha Ice Cream"], ["意大利粉", "Spaghetti"], ["千層麵", "Lasagna"], ["牛扒", "Steak"], ["炸雞", "Fried Chicken"], ["雞翼", "Chicken Wings"], ["三文治", "Sandwich"], ["法式長棍麵包", "Baguette"], ["多士", "Toast"], ["鬆餅", "Pancake"], ["窩夫", "Waffle"], ["朱古力", "Chocolate"], ["波板糖", "Lollipop"], ["棉花糖", "Cotton Candy"], ["布丁", "Pudding"], ["果凍", "Jelly"], ["曲奇餅", "Cookie"], ["馬卡龍", "Macaron"], ["提拉米蘇", "Tiramisu"], ["芝士蛋糕", "Cheesecake"], ["薯片", "Potato Chips"], ["芝士", "Cheese"], ["香腸", "Sausage"], ["煙肉", "Bacon"], ["火腿", "Ham"], ["沙律", "Salad"], ["咖啡", "Coffee"], ["可樂", "Cola"], ["果汁", "Juice"], ["牛奶", "Milk"], ["啤酒", "Beer"], ["紅酒", "Red Wine"], ["香檳", "Champagne"], ["茶壺", "Teapot"], ["珍珠", "Boba"], ["冰條", "Popsicle"], ["打邊爐", "Hot Pot"], ["串燒", "Skewers"], ["韓式炸雞", "Korean Fried Chicken"], ["泡菜", "Kimchi"], ["石鍋拌飯", "Bibimbap"], ["雨傘", "Umbrella"], ["牙刷", "Toothbrush"], ["眼鏡", "Glasses"], ["耳機", "Headphones"], ["智能手機", "Smartphone"], ["相機", "Camera"], ["剪刀", "Scissors"], ["鬧鐘", "Alarm Clock"], ["電風扇", "Electric Fan"], ["微波爐", "Microwave"], ["雪櫃", "Fridge"], ["馬桶", "Toilet"], ["背囊", "Backpack"], ["鎖匙", "Key"], ["蠟燭", "Candle"], ["檯燈", "Desk Lamp"], ["手電筒", "Flashlight"], ["結他", "Guitar"], ["鋼琴", "Piano"], ["望遠鏡", "Telescope"], ["牙膏", "Toothpaste"], ["毛巾", "Towel"], ["番梘", "Soap"], ["洗頭水", "Shampoo"], ["風筒", "Hair Dryer"], ["梳子", "Comb"], ["鏡子", "Mirror"], ["花灑", "Shower Head"], ["浴缸", "Bathtub"], ["洗手盆", "Sink"], ["洗衣機", "Washing Machine"], ["吸塵機", "Vacuum Cleaner"], ["熨斗", "Iron"], ["冷氣機", "Air Conditioner"], ["電視機", "Television"], ["遙控器", "Remote Control"], ["電飯煲", "Rice Cooker"], ["多士爐", "Toaster"], ["咖啡機", "Coffee Maker"], ["攪拌機", "Blender"], ["熱水壺", "Kettle"], ["平底鑊", "Frying Pan"], ["湯鍋", "Soup Pot"], ["菜刀", "Kitchen Knife"], ["砧板", "Cutting Board"], ["筷子", "Chopsticks"], ["湯匙", "Spoon"], ["叉子", "Fork"], ["碗", "Bowl"], ["碟子", "Plate"], ["馬克杯", "Mug"], ["水樽", "Water Bottle"], ["保溫杯", "Thermos"], ["吸管", "Straw"], ["開瓶器", "Bottle Opener"], ["垃圾桶", "Trash Can"], ["掃把", "Broom"], ["地拖", "Mop"], ["水桶", "Bucket"], ["衣架", "Hanger"], ["衣夾", "Clothespin"], ["雨衣", "Raincoat"], ["行李箱", "Suitcase"], ["手提袋", "Handbag"], ["銀包", "Wallet"], ["信用卡", "Credit Card"], ["八達通", "Octopus Card"], ["鎖頭", "Padlock"], ["鐵鎚", "Hammer"], ["螺絲批", "Screwdriver"], ["士巴拿", "Wrench"], ["鋸子", "Saw"], ["電鑽", "Power Drill"], ["梯子", "Ladder"], ["膠紙", "Tape"], ["電池", "Battery"], ["插蘇", "Power Plug"], ["拖板", "Power Strip"], ["燈泡", "Light Bulb"], ["火柴", "Matchstick"], ["打火機", "Lighter"], ["滅火筒", "Fire Extinguisher"], ["急救箱", "First Aid Kit"], ["體溫計", "Thermometer"], ["針筒", "Syringe"], ["藥丸", "Pill"], ["膠布", "Band-Aid"], ["口罩", "Face Mask"], ["放大鏡", "Magnifying Glass"], ["顯微鏡", "Microscope"], ["沙漏", "Hourglass"], ["指南針", "Compass"], ["天平", "Balance Scale"], ["磅秤", "Weighing Scale"], ["日曆", "Calendar"], ["時鐘", "Wall Clock"], ["手錶", "Watch"], ["枕頭", "Pillow"], ["被子", "Blanket"], ["床", "Bed"], ["梳化", "Sofa"], ["餐桌", "Dining Table"], ["椅子", "Chair"], ["書櫃", "Bookshelf"], ["衣櫃", "Wardrobe"], ["窗簾", "Curtain"], ["地毯", "Carpet"], ["花瓶", "Vase"], ["相框", "Photo Frame"], ["招財貓", "Lucky Cat"], ["存錢罌", "Piggy Bank"], ["禮物盒", "Gift Box"], ["氣球", "Balloon"], ["信封", "Envelope"], ["郵票", "Stamp"], ["紙巾盒", "Tissue Box"], ["廁紙", "Toilet Paper"], ["蚊香", "Mosquito Coil"], ["電蚊拍", "Electric Fly Swatter"], ["捕鼠夾", "Mousetrap"], ["火箭", "Rocket"], ["直升機", "Helicopter"], ["潛水艇", "Submarine"], ["雙層巴士", "Double-decker Bus"], ["單車", "Bicycle"], ["熱氣球", "Hot Air Balloon"], ["海盜船", "Pirate Ship"], ["火車", "Train"], ["救護車", "Ambulance"], ["飛碟", "UFO"], ["飛機", "Airplane"], ["戰鬥機", "Fighter Jet"], ["滑翔機", "Glider"], ["飛船", "Airship"], ["太空船", "Spaceship"], ["太空站", "Space Station"], ["人造衛星", "Satellite"], ["月球車", "Lunar Rover"], ["私家車", "Car"], ["的士", "Taxi"], ["警車", "Police Car"], ["消防車", "Fire Truck"], ["垃圾車", "Garbage Truck"], ["泥頭車", "Dump Truck"], ["挖泥機", "Excavator"], ["推土機", "Bulldozer"], ["吊車", "Crane"], ["拖拉機", "Tractor"], ["賽車", "Race Car"], ["電單車", "Motorcycle"], ["綿羊仔", "Scooter"], ["三輪車", "Tricycle"], ["滑板", "Skateboard"], ["滑板車", "Kick Scooter"], ["滾軸溜冰鞋", "Roller Skates"], ["輪椅", "Wheelchair"], ["嬰兒車", "Stroller"], ["購物車", "Shopping Cart"], ["電車", "Tram"], ["輕鐵", "Light Rail"], ["地鐵", "Subway"], ["高鐵", "High-Speed Train"], ["纜車", "Cable Car"], ["帆船", "Sailboat"], ["郵輪", "Cruise Ship"], ["貨櫃船", "Container Ship"], ["獨木舟", "Canoe"], ["橡皮艇", "Inflatable Boat"], ["水上電單車", "Jet Ski"], ["天星小輪", "Star Ferry"], ["馬車", "Horse Carriage"], ["雪橇", "Sleigh"], ["坦克車", "Tank"], ["航空母艦", "Aircraft Carrier"], ["降落傘", "Parachute"], ["交通燈", "Traffic Light"], ["斑馬線", "Zebra Crossing"], ["加油站", "Gas Station"], ["停車場", "Parking Lot"], ["方向盤", "Steering Wheel"], ["太陽", "Sun"], ["月亮", "Moon"], ["地球", "Earth"], ["土星", "Saturn"], ["火星", "Mars"], ["黑洞", "Black Hole"], ["銀河", "Milky Way"], ["彗星", "Comet"], ["隕石", "Meteorite"], ["星座", "Constellation"], ["金字塔", "Pyramid"], ["富士山", "Mount Fuji"], ["燈塔", "Lighthouse"], ["摩天輪", "Ferris Wheel"], ["過山車", "Roller Coaster"], ["鬼屋", "Haunted House"], ["城堡", "Castle"], ["萬里長城", "Great Wall"], ["艾菲爾鐵塔", "Eiffel Tower"], ["自由女神像", "Statue of Liberty"], ["比薩斜塔", "Leaning Tower of Pisa"], ["羅馬鬥獸場", "Colosseum"], ["悉尼歌劇院", "Sydney Opera House"], ["泰姬陵", "Taj Mahal"], ["東京鐵塔", "Tokyo Tower"], ["大笨鐘", "Big Ben"], ["凱旋門", "Arc de Triomphe"], ["獅身人面像", "Sphinx"], ["青馬大橋", "Tsing Ma Bridge"], ["維多利亞港", "Victoria Harbour"], ["太平山頂", "Victoria Peak"], ["天壇大佛", "Big Buddha"], ["鳥居", "Torii Gate"], ["神社", "Shrine"], ["寺廟", "Temple"], ["教堂", "Church"], ["清真寺", "Mosque"], ["摩天大廈", "Skyscraper"], ["公寓", "Apartment"], ["樹屋", "Treehouse"], ["冰屋", "Igloo"], ["帳篷", "Tent"], ["蒙古包", "Yurt"], ["風車", "Windmill"], ["水車", "Waterwheel"], ["穀倉", "Barn"], ["農場", "Farm"], ["溫室", "Greenhouse"], ["動物園", "Zoo"], ["水族館", "Aquarium"], ["博物館", "Museum"], ["圖書館", "Library"], ["學校", "School"], ["課室", "Classroom"], ["操場", "Playground"], ["醫院", "Hospital"], ["警署", "Police Station"], ["消防局", "Fire Station"], ["郵局", "Post Office"], ["銀行", "Bank"], ["超級市場", "Supermarket"], ["便利店", "Convenience Store"], ["茶餐廳", "Cha Chaan Teng"], ["咖啡店", "Coffee Shop"], ["麵包店", "Bakery"], ["電影院", "Cinema"], ["體育館", "Stadium"], ["游泳池", "Swimming Pool"], ["公園", "Park"], ["沙灘", "Beach"], ["機場", "Airport"], ["火車站", "Train Station"], ["碼頭", "Pier"], ["橋樑", "Bridge"], ["隧道", "Tunnel"], ["噴水池", "Fountain"], ["雕像", "Statue"], ["旋轉木馬", "Carousel"], ["海盜船機動遊戲", "Pirate Ship Ride"], ["跳樓機", "Drop Tower"], ["監獄", "Prison"], ["太空基地", "Space Base"], ["迷宮", "Maze"], ["墓地", "Graveyard"], ["屋頂", "Roof"], ["彩虹", "Rainbow"], ["火山爆發", "Volcano"], ["仙人掌", "Cactus"], ["雪人", "Snowman"], ["聖誕樹", "Christmas Tree"], ["龍捲風", "Tornado"], ["流星", "Shooting Star"], ["太陽花", "Sunflower"], ["蘑菇", "Mushroom"], ["櫻花", "Cherry Blossom"], ["玫瑰花", "Rose"], ["鬱金香", "Tulip"], ["荷花", "Lotus"], ["菊花", "Chrysanthemum"], ["洋紫荊", "Bauhinia"], ["蒲公英", "Dandelion"], ["四葉草", "Four-leaf Clover"], ["楓葉", "Maple Leaf"], ["竹子", "Bamboo"], ["椰子樹", "Palm Tree"], ["松樹", "Pine Tree"], ["柳樹", "Willow Tree"], ["食人花", "Venus Flytrap"], ["盆栽", "Bonsai"], ["草地", "Grass"], ["森林", "Forest"], ["沙漠", "Desert"], ["綠洲", "Oasis"], ["瀑布", "Waterfall"], ["河流", "River"], ["湖泊", "Lake"], ["海洋", "Ocean"], ["海浪", "Ocean Wave"], ["海嘯", "Tsunami"], ["島嶼", "Island"], ["冰山", "Iceberg"], ["冰川", "Glacier"], ["雪山", "Snowy Mountain"], ["峽谷", "Canyon"], ["山洞", "Cave"], ["溫泉", "Hot Spring"], ["沼澤", "Swamp"], ["懸崖", "Cliff"], ["極光", "Aurora"], ["日出", "Sunrise"], ["日落", "Sunset"], ["日蝕", "Solar Eclipse"], ["月蝕", "Lunar Eclipse"], ["烏雲", "Storm Cloud"], ["白雲", "Cloud"], ["閃電", "Lightning"], ["落雨", "Rain"], ["落雪", "Snow"], ["冰雹", "Hail"], ["起霧", "Fog"], ["颱風", "Typhoon"], ["地震", "Earthquake"], ["山火", "Wildfire"], ["水災", "Flood"], ["露水", "Dewdrop"], ["蜘蛛網", "Spider Web"], ["蜂巢", "Beehive"], ["鳥巢", "Bird Nest"], ["珊瑚", "Coral"], ["海藻", "Seaweed"], ["樹樁", "Tree Stump"], ["樹根", "Tree Roots"], ["種子", "Seed"], ["發芽", "Sprout"], ["花束", "Bouquet"], ["花環", "Flower Crown"], ["石頭", "Rock"], ["鑽石", "Diamond"], ["水晶", "Crystal"], ["黃金", "Gold Bar"], ["貝殼珍珠", "Pearl"], ["化石", "Fossil"], ["琥珀", "Amber"], ["火焰", "Fire"], ["煙霧", "Smoke"], ["機械人", "Robot"], ["太空人", "Astronaut"], ["醫生", "Doctor"], ["護士", "Nurse"], ["老師", "Teacher"], ["校長", "Principal"], ["學生", "Student"], ["警察", "Police Officer"], ["消防員", "Firefighter"], ["廚師", "Chef"], ["侍應", "Waiter"], ["司機", "Driver"], ["機師", "Pilot"], ["空姐", "Flight Attendant"], ["水手", "Sailor"], ["船長", "Captain"], ["農夫", "Farmer"], ["漁夫", "Fisherman"], ["郵差", "Postman"], ["速遞員", "Delivery Driver"], ["地盤工人", "Construction Worker"], ["清潔工", "Cleaner"], ["髮型師", "Hairdresser"], ["畫家", "Painter"], ["音樂家", "Musician"], ["歌手", "Singer"], ["舞蹈員", "Dancer"], ["演員", "Actor"], ["導演", "Director"], ["攝影師", "Photographer"], ["記者", "Reporter"], ["作家", "Writer"], ["科學家", "Scientist"], ["程式員", "Programmer"], ["工程師", "Engineer"], ["建築師", "Architect"], ["律師", "Lawyer"], ["法官", "Judge"], ["偵探", "Detective"], ["魔術師", "Magician"], ["小丑", "Clown"], ["雜技員", "Acrobat"], ["運動員", "Athlete"], ["教練", "Coach"], ["裁判", "Referee"], ["牙醫", "Dentist"], ["獸醫", "Vet"], ["藥劑師", "Pharmacist"], ["收銀員", "Cashier"], ["保安員", "Security Guard"], ["士兵", "Soldier"], ["將軍", "General"], ["忍者", "Ninja"], ["武士", "Samurai"], ["騎士", "Knight"], ["牛仔", "Cowboy"], ["海盜", "Pirate"], ["小偷", "Thief"], ["間諜", "Spy"], ["國王", "King"], ["皇后", "Queen"], ["王子", "Prince"], ["公主", "Princess"], ["皇帝", "Emperor"], ["嬰兒", "Baby"], ["老爺爺", "Grandpa"], ["老奶奶", "Grandma"], ["新郎", "Groom"], ["新娘", "Bride"], ["雙胞胎", "Twins"], ["大力士", "Strongman"], ["相撲手", "Sumo Wrestler"], ["拳擊手", "Boxer"], ["芭蕾舞者", "Ballerina"], ["拉拉隊", "Cheerleader"], ["寶箱", "Treasure Chest"], ["皇冠", "Crown"], ["魔法棒", "Magic Wand"], ["聖誕老人", "Santa Claus"], ["麋鹿", "Reindeer"], ["聖誕襪", "Christmas Stocking"], ["薑餅人", "Gingerbread Man"], ["南瓜燈", "Jack-o'-lantern"], ["女巫", "Witch"], ["魔法掃帚", "Magic Broom"], ["吸血鬼", "Vampire"], ["狼人", "Werewolf"], ["木乃伊", "Mummy"], ["喪屍", "Zombie"], ["幽靈", "Ghost"], ["骷髏頭", "Skull"], ["天使", "Angel"], ["惡魔", "Devil"], ["精靈", "Elf"], ["美人魚", "Mermaid"], ["小仙女", "Fairy"], ["巨人", "Giant"], ["矮人", "Dwarf"], ["神燈", "Magic Lamp"], ["魔毯", "Magic Carpet"], ["魔法書", "Spellbook"], ["水晶球", "Crystal Ball"], ["魔法藥水", "Magic Potion"], ["龍蛋", "Dragon Egg"], ["飛馬", "Pegasus"], ["九尾狐", "Nine-tailed Fox"], ["河童", "Kappa"], ["孫悟空", "Monkey King"], ["哪吒", "Nezha"], ["財神爺", "God of Wealth"], ["舞獅", "Lion Dance"], ["舞龍", "Dragon Dance"], ["紅包利是", "Red Packet"], ["鞭炮", "Firecrackers"], ["煙花", "Fireworks"], ["燈籠", "Lantern"], ["揮春", "Fai Chun"], ["龍舟", "Dragon Boat"], ["復活蛋", "Easter Egg"], ["許願樹", "Wishing Tree"], ["愛神邱比特", "Cupid"], ["外星人", "Alien"], ["超級英雄", "Superhero"], ["激光劍", "Lightsaber"], ["時光機", "Time Machine"], ["隱形斗篷", "Invisibility Cloak"], ["傳送門", "Portal"], ["盾牌", "Shield"], ["寶劍", "Sword"], ["弓箭", "Bow and Arrow"], ["飛鏢", "Shuriken"], ["炸彈", "Bomb"], ["大砲", "Cannon"], ["藏寶圖", "Treasure Map"], ["皇座", "Throne"], ["獎盃", "Trophy"], ["金牌", "Gold Medal"], ["許願星", "Wishing Star"], ["稻草人", "Scarecrow"], ["雪球", "Snowball"], ["踢足球", "Playing Football"], ["打籃球", "Basketball"], ["游泳", "Swimming"], ["釣魚", "Fishing"], ["放風箏", "Flying a Kite"], ["露營", "Camping"], ["衝浪", "Surfing"], ["滑雪", "Skiing"], ["打羽毛球", "Badminton"], ["舉重", "Weightlifting"], ["打乒乓球", "Table Tennis"], ["打網球", "Tennis"], ["打排球", "Volleyball"], ["打棒球", "Baseball"], ["高爾夫球", "Golf"], ["保齡球", "Bowling"], ["桌球", "Billiards"], ["飛鏢盤", "Dartboard"], ["射箭", "Archery"], ["劍擊", "Fencing"], ["柔道", "Judo"], ["空手道", "Karate"], ["跆拳道", "Taekwondo"], ["瑜伽", "Yoga"], ["跳繩", "Jump Rope"], ["呼拉圈", "Hula Hoop"], ["踩單車", "Cycling"], ["跑步", "Running"], ["跨欄", "Hurdles"], ["跳遠", "Long Jump"], ["跳高", "High Jump"], ["跳水", "Diving"], ["划船", "Rowing"], ["攀石", "Rock Climbing"], ["行山", "Hiking"], ["溜冰", "Ice Skating"], ["滑板特技", "Skateboarding"], ["拔河", "Tug of War"], ["捉迷藏", "Hide and Seek"], ["猜拳", "Rock Paper Scissors"], ["跳飛機", "Hopscotch"], ["鞦韆", "Swing"], ["滑梯", "Slide"], ["搖搖板", "Seesaw"], ["扭計骰", "Rubik's Cube"], ["積木", "Building Blocks"], ["拼圖", "Jigsaw Puzzle"], ["象棋", "Chinese Chess"], ["國際象棋", "Chess"], ["圍棋", "Go Game"], ["飛行棋", "Ludo"], ["麻雀", "Mahjong"], ["啤牌", "Playing Cards"], ["骰子", "Dice"], ["夾公仔機", "Claw Machine"], ["遊戲機手掣", "Game Controller"], ["街機", "Arcade Machine"], ["VR眼鏡", "VR Headset"], ["無人機", "Drone"], ["遙控車", "RC Car"], ["小提琴", "Violin"], ["大提琴", "Cello"], ["豎琴", "Harp"], ["長笛", "Flute"], ["色士風", "Saxophone"], ["小號", "Trumpet"], ["爵士鼓", "Drum Kit"], ["手風琴", "Accordion"], ["口琴", "Harmonica"], ["木琴", "Xylophone"], ["三角鐵", "Triangle"], ["二胡", "Erhu"], ["古箏", "Guzheng"], ["琵琶", "Pipa"], ["咪高峰", "Microphone"], ["喇叭", "Speaker"], ["黑膠唱片", "Vinyl Record"], ["音符", "Music Note"], ["搖搖", "Yo-Yo"], ["陀螺", "Spinning Top"], ["刷牙", "Brushing Teeth"], ["沖涼", "Taking a Shower"], ["洗頭", "Washing Hair"], ["訓覺", "Sleeping"], ["發噩夢", "Nightmare"], ["打呵欠", "Yawning"], ["打噴嚏", "Sneezing"], ["咳嗽", "Coughing"], ["流眼淚", "Crying"], ["大笑", "Laughing"], ["生氣", "Angry"], ["驚嚇", "Scared"], ["思考", "Thinking"], ["讀書", "Reading"], ["做功課", "Doing Homework"], ["考試", "Taking an Exam"], ["畫畫", "Drawing"], ["唱歌", "Singing"], ["跳舞", "Dancing"], ["煮飯", "Cooking"], ["洗碗", "Washing Dishes"], ["掃地", "Sweeping"], ["晾衫", "Hanging Laundry"], ["澆花", "Watering Plants"], ["遛狗", "Walking a Dog"], ["影相", "Taking a Photo"], ["自拍", "Selfie"], ["講電話", "Phone Call"], ["玩手機", "Using Phone"], ["打機", "Playing Video Games"], ["睇戲", "Watching a Movie"], ["聽音樂", "Listening to Music"], ["逛街", "Shopping"], ["排隊", "Queuing"], ["搭地鐵", "Taking the Subway"], ["追巴士", "Chasing the Bus"], ["塞車", "Traffic Jam"], ["遲到", "Being Late"], ["剪頭髮", "Getting a Haircut"], ["打針", "Getting an Injection"], ["剝牙", "Pulling a Tooth"], ["野餐", "Picnic"], ["燒烤", "Barbecue"], ["賞月", "Moon Gazing"], ["堆沙堡", "Building a Sandcastle"], ["掟雪球", "Snowball Fight"], ["滑倒", "Slipping"], ["跌倒", "Falling Down"], ["跳傘", "Skydiving"], ["潛水", "Scuba Diving"], ["騎馬", "Horse Riding"], ["握手", "Handshake"], ["擁抱", "Hugging"], ["擊掌", "High Five"], ["拍手", "Clapping"], ["敬禮", "Saluting"], ["鞠躬", "Bowing"], ["吹蠟燭", "Blowing Out Candles"], ["拆禮物", "Opening a Gift"], ["派利是", "Giving Red Packets"], ["數錢", "Counting Money"], ["中六合彩", "Winning the Lottery"], ["捉鬼", "Ghost Hunting"], ["逃跑", "Running Away"], ["偷窺", "Peeking"], ["吹泡泡", "Blowing Bubbles"], ["摺紙飛機", "Paper Airplane"], ["放煙花", "Setting Off Fireworks"], ["烤棉花糖", "Roasting Marshmallows"], ["種樹", "Planting a Tree"], ["除草", "Weeding"], ["擠牛奶", "Milking a Cow"], ["剪羊毛", "Shearing Sheep"], ["變魔術", "Doing Magic"], ["走鋼線", "Tightrope Walking"], ["倒立", "Handstand"], ["翻筋斗", "Somersault"], ["伸懶腰", "Stretching"], ["冥想", "Meditation"], ["按摩", "Massage"], ["敷面膜", "Face Masking"], ["化妝", "Applying Makeup"], ["照鏡", "Looking in Mirror"], ["量身高", "Measuring Height"], ["磅重", "Weighing"], ["打瞌睡", "Dozing Off"], ["夢遊", "Sleepwalking"], ["鼻鼾", "Snoring"], ["流口水", "Drooling"], ["吃太飽", "Stuffed"], ["T恤", "T-Shirt"], ["恤衫", "Shirt"], ["衛衣", "Hoodie"], ["毛衣", "Sweater"], ["西裝", "Suit"], ["連身裙", "Dress"], ["牛仔褲", "Jeans"], ["短褲", "Shorts"], ["百褶裙", "Pleated Skirt"], ["泳衣", "Swimsuit"], ["睡衣", "Pajamas"], ["校服", "School Uniform"], ["和服", "Kimono"], ["旗袍", "Cheongsam"], ["太空衣", "Spacesuit"], ["波鞋", "Sneakers"], ["高跟鞋", "High Heels"], ["拖鞋", "Slippers"], ["水鞋", "Rain Boots"], ["靴子", "Boots"], ["襪子", "Socks"], ["手套", "Gloves"], ["頸巾", "Scarf"], ["領帶", "Necktie"], ["煲呔", "Bow Tie"], ["皮帶", "Belt"], ["鴨舌帽", "Baseball Cap"], ["冷帽", "Beanie"], ["草帽", "Straw Hat"], ["安全帽", "Hard Hat"], ["太陽眼鏡", "Sunglasses"], ["耳環", "Earrings"], ["頸鏈", "Necklace"], ["戒指", "Ring"], ["手鏈", "Bracelet"], ["蝴蝶結", "Ribbon Bow"], ["鈕扣", "Button"], ["拉鏈", "Zipper"], ["口袋", "Pocket"], ["翅膀", "Wings"], ["眼睛", "Eye"], ["鼻子", "Nose"], ["嘴巴", "Mouth"], ["耳朵", "Ear"], ["牙齒", "Tooth"], ["舌頭", "Tongue"], ["鬍鬚", "Mustache"], ["頭髮", "Hair"], ["光頭", "Bald Head"], ["眉毛", "Eyebrow"], ["手掌", "Hand"], ["手指", "Finger"], ["拳頭", "Fist"], ["拇指讚好", "Thumbs Up"], ["腳掌", "Foot"], ["腳印", "Footprint"], ["心臟", "Heart"], ["大腦", "Brain"], ["骨頭", "Bone"], ["肌肉", "Muscle"], ["肚臍", "Belly Button"], ["眼淚", "Tear"], ["汗水", "Sweat"], ["笑臉", "Smiley Face"], ["哭臉", "Crying Face"], ["愛心", "Love Heart"], ["心碎", "Broken Heart"], ["骷髏骨", "Skeleton"], ["尾巴", "Tail"], ["爪印", "Paw Print"], ["鉛筆", "Pencil"], ["原子筆", "Ballpoint Pen"], ["毛筆", "Calligraphy Brush"], ["螢光筆", "Highlighter"], ["擦膠", "Eraser"], ["間尺", "Ruler"], ["量角器", "Protractor"], ["圓規", "Drawing Compass"], ["筆袋", "Pencil Case"], ["刨筆機", "Pencil Sharpener"], ["膠水", "Glue"], ["釘書機", "Stapler"], ["萬字夾", "Paperclip"], ["圖釘", "Thumbtack"], ["筆記簿", "Notebook"]].map(([zh, en]) => ({ zh, en }));
 
         const DRAW_TIME_SEC = 30;
         const GUESS_TIME_SEC = 60;
@@ -2207,17 +2165,9 @@
                             if (curRound && curRound.authorId === this.userId) {
                                 sfx.click();
                             }
-                            // 若當前畫家是電腦機器人，由房主自動協助判定完全命中
+                            // 若當前畫家是電腦機器人，由房主端背景自動比對判定（房主參賽時不會被劇透謎底）
                             if (this.isHost && curRound && curRound.authorIsBot) {
-                                const guessNorm = String(gObj.text || '').trim().toLowerCase();
-                                const zhNorm = String(curRound.word?.zh || '').trim().toLowerCase();
-                                const enNorm = String(curRound.word?.en || '').trim().toLowerCase();
-                                const isExact = guessNorm && (guessNorm === zhNorm || guessNorm === enNorm);
-                                setTimeout(() => {
-                                    if (!this.wsJudgments[guessId] && this.wsState?.status === 'guessing' && this.wsState.currentRoundIndex === gRound) {
-                                        this.judgeGuess(guessId, isExact);
-                                    }
-                                }, 450);
+                                this.scheduleAutoJudgeForBot(guessId, gObj, curRound, gRound);
                             }
                             this.rebuildAndRenderRoom();
                         }
@@ -3112,7 +3062,8 @@
 
                 const isObserverMe = !!(this.isHost && data.hostObserver);
                 const isDrawerMe = !isObserverMe && (roundObj.authorId === this.userId);
-                const isHostBotJudge = this.isHost && roundObj.authorIsBot;
+                // 僅當房主為「觀察者」且畫家是電腦時，才由房主查看謎底並可手動輔助判定；參賽中的房主不看謎底、正常猜題
+                const isObserverBotJudge = isObserverMe && roundObj.authorIsBot;
 
                 const me = (data.players || {})[this.userId] || { score: 0 };
                 document.getElementById('g-current-num').textContent = String(rIdx + 1);
@@ -3127,9 +3078,9 @@
                     imgEl.src = drawData?.dataUrl || '';
                 }
 
-                // 只有出題者、觀察者或代判電腦題的房主能看到正確詞語
+                // 只有本題出題者或觀察者能看到正確詞語（參賽中的房主不會看到電腦題目的答案）
                 const secretBar = document.getElementById('g-secret-word-bar');
-                if (isDrawerMe || isObserverMe || isHostBotJudge) {
+                if (isDrawerMe || isObserverMe) {
                     secretBar.classList.remove('hidden');
                     document.getElementById('g-secret-word-text').textContent = this.getWordDisplay(roundObj.word);
                 } else {
@@ -3150,7 +3101,7 @@
                 pJudge.classList.add('hidden');
                 pObserver.classList.add('hidden');
 
-                if (isDrawerMe || isHostBotJudge) {
+                if (isDrawerMe || isObserverBotJudge) {
                     pJudge.classList.remove('hidden');
                 } else if (isObserverMe) {
                     pObserver.classList.remove('hidden');
@@ -3236,6 +3187,9 @@
                         };
                         this.wsGuesses[guessId] = gObj;
                         this.publishGuessNode(data.gameId, rIdx, guessId, gObj);
+                        if (roundObj.authorIsBot) {
+                            this.scheduleAutoJudgeForBot(guessId, gObj, roundObj, rIdx);
+                        }
                         this.rebuildAndRenderRoom();
                     }, delay1);
                     this.botTimers.push(t1);
@@ -3276,10 +3230,10 @@
 
                 const isObserverMe = !!(this.isHost && data.hostObserver);
                 const isDrawerMe = !isObserverMe && (roundObj.authorId === this.userId);
-                const isHostBotJudge = this.isHost && roundObj.authorIsBot;
+                const isObserverBotJudge = isObserverMe && roundObj.authorIsBot;
                 const allGuesses = Object.values(this.wsGuesses || {}).sort((a, b) => a.createdAt - b.createdAt);
 
-                if (isDrawerMe || isHostBotJudge) {
+                if (isDrawerMe || isObserverBotJudge) {
                     this.renderJudgeList(allGuesses, solvedMap);
                 } else if (isObserverMe) {
                     this.renderObserverGuesses(allGuesses);
@@ -3479,21 +3433,54 @@
 
                 this.wsGuesses[guessId] = gObj;
                 this.publishGuessNode(this.roomData.gameId, rIdx, guessId, gObj);
+                if (this.isHost && roundObj.authorIsBot) {
+                    this.scheduleAutoJudgeForBot(guessId, gObj, roundObj, rIdx);
+                }
                 this.rebuildAndRenderRoom();
             }
 
-            judgeGuess(guessId, isCorrect) {
+            normalizeAnswerText(str) {
+                return String(str || '')
+                    .toLowerCase()
+                    .replace(/[\s\-_.,!?;:'"「」『』（）()【】\[\]、，。！？]/g, '');
+            }
+
+            scheduleAutoJudgeForBot(guessId, gObj, roundObj, roundIdx) {
+                const guessNorm = this.normalizeAnswerText(gObj.text);
+                const zhNorm = this.normalizeAnswerText(roundObj.word?.zh);
+                const enNorm = this.normalizeAnswerText(roundObj.word?.en);
+                const isHit = !!(guessNorm && (guessNorm === zhNorm || guessNorm === enNorm));
+
+                setTimeout(() => {
+                    if (!this.wsJudgments[guessId] && this.wsState?.status === 'guessing' && this.wsState.currentRoundIndex === roundIdx) {
+                        this.judgeGuess(guessId, isHit, true);
+                    }
+                }, 420);
+            }
+
+            judgeGuess(guessId, isCorrect, isAuto = false) {
                 if (!this.roomData || this.roomData.status !== 'guessing') return;
                 const rIdx = this.roomData.currentRoundIndex || 0;
                 const roundObj = (this.roomData.rounds || [])[rIdx];
                 if (!roundObj) return;
 
-                const canJudge = (roundObj.authorId === this.userId) || (this.isHost && roundObj.authorIsBot);
+                const isObserverMe = !!(this.isHost && this.roomData.hostObserver);
+                const canJudge = isAuto
+                    ? (this.isHost && roundObj.authorIsBot)
+                    : ((roundObj.authorId === this.userId) || (isObserverMe && roundObj.authorIsBot));
                 if (!canJudge) return;
                 if (this.wsJudgments[guessId]) return;
 
-                if (isCorrect) sfx.correct();
-                else sfx.click();
+                if (!isAuto) {
+                    if (isCorrect) sfx.correct();
+                    else sfx.click();
+                } else {
+                    const gObj = this.wsGuesses[guessId];
+                    if (gObj && gObj.uid === this.userId) {
+                        if (isCorrect) sfx.correct();
+                        else sfx.wrong();
+                    }
+                }
 
                 const jObj = {
                     status: isCorrect ? 'correct' : 'wrong',
