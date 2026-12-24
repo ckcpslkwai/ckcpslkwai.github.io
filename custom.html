@@ -8,6 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 載入 MQTT.js 瀏覽器加密 WebSocket 連線函式庫 -->
     <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <!-- 載入 QRCode.js 生成房間 QR Code -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- 載入 Google Fonts (Inter + Noto Sans TC) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -136,6 +138,35 @@
                 </button>
                 <button id="confirm-ok-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-400 font-black text-sm text-white shadow-lg transition" data-i18n="confirm">
                     確定
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 放大 QR Code 對話框（方便投影或遠距離掃碼加入） -->
+    <div id="qr-modal" onclick="if(event.target===this) app.closeQrModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-card rounded-3xl p-6 sm:p-7 max-w-sm w-full animate-pop text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-bold mb-2" data-i18n="qrModalBadge">
+                📱 掃碼免輸房號直接加入
+            </span>
+            <h3 class="text-2xl font-black text-white tracking-[0.15em] mb-1">
+                <span id="qr-modal-room-code">000000</span>
+            </h3>
+            <p class="text-xs text-purple-200 mb-4">
+                <span data-i18n="roomPwdLabel">房間密碼：</span><strong id="qr-modal-room-pwd" class="text-white">-</strong>
+            </p>
+            <div class="inline-flex items-center justify-center p-4 rounded-2xl bg-white shadow-2xl mb-4">
+                <div id="qr-modal-canvas" class="w-[220px] h-[220px] flex items-center justify-center"></div>
+            </div>
+            <p class="text-xs text-purple-200/90 mb-5 leading-relaxed" data-i18n="qrModalHint">
+                用手機相機掃描上方 QR Code，即可免輸入房號與密碼自動進入房間！
+            </p>
+            <div class="flex gap-2.5">
+                <button onclick="app.copyRoomInfo()" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition" data-i18n="btnCopyInvite">
+                    📋 複製邀請
+                </button>
+                <button onclick="app.closeQrModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-sm text-white transition" data-i18n="btnClose">
+                    關閉
                 </button>
             </div>
         </div>
@@ -282,6 +313,9 @@
                     <!-- 面板 B：加入房間 -->
                     <div id="panel-join" class="hidden flex-1 flex flex-col justify-between gap-4">
                         <div class="space-y-4">
+                            <div id="invite-auto-banner" class="hidden p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-xs sm:text-sm font-bold text-emerald-100 leading-relaxed">
+                                <!-- 透過邀請連結進入時動態顯示 -->
+                            </div>
                             <div>
                                 <label for="input-join-code" class="block text-xs font-bold text-purple-200 mb-1.5" data-i18n="joinCodeLabel">6 位數房間號碼</label>
                                 <input type="text" id="input-join-code" maxlength="6" inputmode="numeric" placeholder="輸入 6 位數房號（例如 482910）" data-i18n-placeholder="joinCodePlaceholder"
@@ -337,9 +371,19 @@
                         </p>
                     </div>
 
-                    <button onclick="app.confirmLeaveToHome()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-rose-200 text-xs sm:text-sm font-bold transition" data-i18n="btnLeaveRoom">
-                        🚪 離開房間
-                    </button>
+                    <div class="flex items-center gap-3 sm:gap-4">
+                        <!-- 房間 QR Code 快速掃碼卡（點擊可放大） -->
+                        <button type="button" onclick="app.openQrModal()" class="group flex flex-col items-center p-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 transition cursor-pointer" title="點擊放大 QR Code">
+                            <div class="p-1.5 rounded-xl bg-white shadow-md group-hover:scale-105 transition">
+                                <div id="lobby-qr-box" class="w-[76px] h-[76px] flex items-center justify-center"></div>
+                            </div>
+                            <span class="text-[10px] font-bold text-amber-200 mt-1" data-i18n="qrClickZoom">📱 點擊放大掃碼</span>
+                        </button>
+
+                        <button onclick="app.confirmLeaveToHome()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-rose-200 text-xs sm:text-sm font-bold transition self-start md:self-center" data-i18n="btnLeaveRoom">
+                            🚪 離開房間
+                        </button>
+                    </div>
                 </div>
 
                 <!-- 房主專屬控制台：選擇每位玩家出題數 -->
@@ -707,6 +751,12 @@
                 secUnit: "秒",
                 playerUnit: "人",
                 btnCopyInvite: "📋 複製邀請",
+                btnClose: "關閉",
+                qrClickZoom: "📱 點擊放大掃碼",
+                qrModalBadge: "📱 掃碼免輸房號直接加入",
+                qrModalHint: "用手機相機掃描上方 QR Code，即可免輸入房號與密碼自動進入房間！",
+                inviteBannerNeedName: (code) => `🔗 已透過邀請連結鎖定房間 ${code}！請先在左側輸入你的暱稱，按 Enter 或下方按鈕即可直接進房。`,
+                inviteAutoJoining: (code) => `🚀 已透過邀請連結自動進入房間 ${code}...`,
                 roomPwdLabel: "房間密碼：",
                 btnLeaveRoom: "🚪 離開房間",
                 selectQPerPlayerLabel: "✍️ 每位玩家出題數目",
@@ -840,6 +890,12 @@
                 secUnit: "s",
                 playerUnit: "players",
                 btnCopyInvite: "📋 Copy Invite",
+                btnClose: "Close",
+                qrClickZoom: "📱 Tap to Enlarge",
+                qrModalBadge: "📱 Scan to Join Instantly",
+                qrModalHint: "Scan with your phone camera to auto-join without typing the room code or password!",
+                inviteBannerNeedName: (code) => `🔗 Room ${code} locked via invite link! Enter your nickname on the left and press Enter or click Join.`,
+                inviteAutoJoining: (code) => `🚀 Auto-joining room ${code} via invite link...`,
                 roomPwdLabel: "Password: ",
                 btnLeaveRoom: "🚪 Leave Room",
                 selectQPerPlayerLabel: "✍️ Questions per Player",
@@ -1050,6 +1106,8 @@
                 this.localQuestionShownAt = 0;
                 this.myLockedOption = null;
                 this.lastRenderedStageKey = '';
+                this.lastQrUrl = '';
+                this.pendingInviteCode = '';
                 this.confettiAnimId = null;
 
                 this.initUserSession();
@@ -1150,18 +1208,36 @@
                 try {
                     const params = new URLSearchParams(window.location.search);
                     const roomFromUrl = (params.get('room') || '').replace(/\D/g, '').slice(0, 6);
+                    const pwdFromUrl = params.get('pwd') || '';
                     if (roomFromUrl.length === 6) {
+                        this.pendingInviteCode = roomFromUrl;
                         document.getElementById('input-join-code').value = roomFromUrl;
+                        document.getElementById('input-join-password').value = pwdFromUrl;
                         this.switchHomeTab('join');
-                        this.showToast(
-                            this.lang === 'en'
-                                ? `Room ${roomFromUrl} loaded! Enter nickname & password to join.`
-                                : `已自動帶入房號 ${roomFromUrl}，請輸入暱稱與房間密碼加入！`,
-                            "info"
-                        );
+
+                        const savedName = (document.getElementById('input-nickname')?.value || '').trim();
+                        if (savedName) {
+                            this.showToast(this.t('inviteAutoJoining')(roomFromUrl), "info");
+                            setTimeout(() => {
+                                if (!this.roomCode) this.joinRoom();
+                            }, 350);
+                        } else {
+                            const banner = document.getElementById('invite-auto-banner');
+                            if (banner) {
+                                banner.textContent = this.t('inviteBannerNeedName')(roomFromUrl);
+                                banner.classList.remove('hidden');
+                            }
+                            this.showToast(this.t('inviteBannerNeedName')(roomFromUrl), "info");
+                            setTimeout(() => document.getElementById('input-nickname')?.focus(), 200);
+                        }
                     }
                 } catch (e) {}
 
+                document.getElementById('input-nickname')?.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && this.pendingInviteCode && !this.roomCode) {
+                        this.joinRoom();
+                    }
+                });
                 document.getElementById('input-join-password')?.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') this.joinRoom();
                 });
@@ -1350,22 +1426,82 @@
                 return name;
             }
 
-            copyRoomInfo() {
-                sfx.click();
-                if (!this.roomCode || !this.roomData) return;
-                let shareUrl = '';
+            getInviteUrl() {
+                if (!this.roomCode || !this.roomData) return window.location.href;
                 try {
                     const url = new URL(window.location.href);
                     url.searchParams.set('room', this.roomCode);
-                    shareUrl = url.toString();
+                    if (this.roomData.password) {
+                        url.searchParams.set('pwd', this.roomData.password);
+                    } else {
+                        url.searchParams.delete('pwd');
+                    }
+                    return url.toString();
                 } catch (e) {
-                    shareUrl = window.location.href;
+                    return window.location.href;
                 }
+            }
 
+            renderQrInto(container, text, size) {
+                if (!container) return;
+                container.innerHTML = '';
+                if (typeof QRCode !== 'undefined') {
+                    try {
+                        new QRCode(container, {
+                            text: text,
+                            width: size,
+                            height: size,
+                            colorDark: '#0f172a',
+                            colorLight: '#ffffff',
+                            correctLevel: QRCode.CorrectLevel.M
+                        });
+                        return;
+                    } catch (e) {}
+                }
+                const img = document.createElement('img');
+                img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=4&data=${encodeURIComponent(text)}`;
+                img.alt = 'Room QR Code';
+                img.width = size;
+                img.height = size;
+                img.className = 'rounded';
+                container.appendChild(img);
+            }
+
+            openQrModal() {
+                if (!this.roomCode || !this.roomData) return;
+                sfx.click();
+                const modal = document.getElementById('qr-modal');
+                document.getElementById('qr-modal-room-code').textContent = this.roomCode;
+                document.getElementById('qr-modal-room-pwd').textContent = this.roomData.password ? this.roomData.password : this.t('noPwdDisplay');
+                this.renderQrInto(document.getElementById('qr-modal-canvas'), this.getInviteUrl(), 220);
+                modal.classList.remove('hidden');
+            }
+
+            closeQrModal() {
+                sfx.click();
+                document.getElementById('qr-modal')?.classList.add('hidden');
+            }
+
+            async copyRoomInfo() {
+                sfx.click();
+                if (!this.roomCode || !this.roomData) return;
+                const shareUrl = this.getInviteUrl();
                 const pwdDisplay = this.roomData.password ? this.roomData.password : this.t('noPwdDisplay');
                 const text = this.lang === 'en'
-                    ? `✍️ Join my Custom Quiz Battle!\n🚪 Room: ${this.roomCode}\n🔑 Password: ${pwdDisplay}\n🔗 Link: ${shareUrl}`
-                    : `✍️ 來玩《全民出題大亂鬥》互相出題二選一搶答！\n🚪 房號：${this.roomCode}\n🔑 密碼：${pwdDisplay}\n🔗 連結：${shareUrl}`;
+                    ? `✍️ Join my Custom Quiz Battle! (Tap link to auto-join)\n🔗 ${shareUrl}\n🚪 Room: ${this.roomCode} · 🔑 Password: ${pwdDisplay}`
+                    : `✍️ 來玩《全民出題大亂鬥》互相出題二選一搶答！（點擊連結免輸房號直接加入）\n🔗 ${shareUrl}\n🚪 房號：${this.roomCode} · 🔑 密碼：${pwdDisplay}`;
+
+                const copiedMsg = this.lang === 'en'
+                    ? "Direct-join invite link copied! Friends can tap to join without typing the code."
+                    : "已複製一鍵加入邀請連結！好友點擊即可免輸房號直接進房";
+
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(text);
+                        this.showToast(copiedMsg, "success");
+                        return;
+                    }
+                } catch (e) {}
 
                 try {
                     const ta = document.createElement('textarea');
@@ -1378,11 +1514,11 @@
                     const ok = document.execCommand('copy');
                     ta.remove();
                     if (ok) {
-                        this.showToast(this.lang === 'en' ? "Room code, password & invite link copied!" : "已複製房號、密碼與邀請連結！快傳給好友吧", "success");
+                        this.showToast(copiedMsg, "success");
                         return;
                     }
                 } catch (e) {}
-                this.showToast(`${this.roomCode} / ${this.roomData.password}`, "info");
+                this.showToast(`${this.roomCode} / ${pwdDisplay}`, "info");
             }
 
             confirmLeaveToHome() {
@@ -1966,7 +2102,20 @@
                 this.hasSubmittedMyQuestions = false;
                 this.isStartingQuizFromWriting = false;
                 this.lastRenderedStageKey = '';
+                this.lastQrUrl = '';
+                this.pendingInviteCode = '';
                 this.activeBrokerName = '';
+
+                document.getElementById('qr-modal')?.classList.add('hidden');
+                document.getElementById('invite-auto-banner')?.classList.add('hidden');
+                try {
+                    const cleanUrl = new URL(window.location.href);
+                    if (cleanUrl.searchParams.has('room') || cleanUrl.searchParams.has('pwd')) {
+                        cleanUrl.searchParams.delete('room');
+                        cleanUrl.searchParams.delete('pwd');
+                        window.history.replaceState({}, '', cleanUrl.toString());
+                    }
+                } catch (e) {}
 
                 this.setConnStatus(this.t('connReady'), 'emerald');
                 this.showView('view-home');
@@ -2284,6 +2433,12 @@
             renderLobby(data) {
                 document.getElementById('lobby-room-code').textContent = data.roomCode;
                 document.getElementById('lobby-room-password').textContent = data.password ? data.password : this.t('noPwdDisplay');
+
+                const inviteUrl = this.getInviteUrl();
+                if (inviteUrl && inviteUrl !== this.lastQrUrl) {
+                    this.lastQrUrl = inviteUrl;
+                    this.renderQrInto(document.getElementById('lobby-qr-box'), inviteUrl, 76);
+                }
                 document.getElementById('lobby-time-limit').textContent = String(data.timeLimit || 15);
 
                 const playersArr = Object.values(data.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
