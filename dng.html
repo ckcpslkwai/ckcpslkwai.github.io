@@ -377,7 +377,30 @@
 
                 <!-- 房主專屬控制台 -->
                 <div id="host-controls" class="hidden my-5 p-4 rounded-2xl bg-indigo-950/60 border border-indigo-400/30 space-y-3">
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <!-- 詞庫來源與維基分類 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="select-word-source" class="block text-xs font-bold text-amber-300 mb-1" data-i18n="wordSourceLabel">📚 詞庫來源</label>
+                            <select id="select-word-source" onchange="app.onWordSourceChange()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/20 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <option value="builtin" selected data-i18n="ws_builtin">⚡ 內建 1000 題精選詞庫（零等待・100% 好畫）</option>
+                                <option value="wiki" data-i18n="ws_wiki">🌐 維基百科即時抽詞（具象分類＋有圖過濾）</option>
+                            </select>
+                        </div>
+                        <div id="wiki-category-wrap" class="hidden">
+                            <label for="select-wiki-category" class="block text-xs font-bold text-cyan-300 mb-1" data-i18n="wikiCatLabel">🧭 維基抽詞分類</label>
+                            <select id="select-wiki-category" onchange="app.onWordSourceChange()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/20 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                                <option value="all" selected data-i18n="wc_all">🌟 綜合可畫分類（動物・美食・交通・地標・樂器）</option>
+                                <option value="animals" data-i18n="wc_animals">🐾 動物世界</option>
+                                <option value="food" data-i18n="wc_food">🍜 美食與水果</option>
+                                <option value="vehicles" data-i18n="wc_vehicles">🚗 交通工具</option>
+                                <option value="landmarks" data-i18n="wc_landmarks">🗼 世界地標與建築</option>
+                                <option value="instruments" data-i18n="wc_instruments">🎸 樂器</option>
+                                <option value="objects" data-i18n="wc_objects">🧰 日常用品與運動</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-white/10">
                         <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-cyan-200 cursor-pointer select-none">
                             <input type="checkbox" id="lobby-host-observer-toggle" onchange="app.onHostObserverToggle()" class="w-4 h-4 rounded accent-cyan-400 cursor-pointer">
                             <span data-i18n="hostObserverCheckLabel">👁️ 房主只成為觀察者（不畫畫、不猜題、不計分）</span>
@@ -403,6 +426,7 @@
                     <p class="text-sm sm:text-base font-bold text-cyan-200" data-i18n="guestWaitBanner">
                         ⏳ 已成功進入房間！請等待房主按下「開始 30 秒畫畫」...
                     </p>
+                    <p id="guest-source-info" class="text-xs font-bold text-amber-300"></p>
                 </div>
 
                 <!-- 玩家名單網格 -->
@@ -816,6 +840,20 @@
                 btnLeaveRoom: "🚪 離開房間",
                 btnAddBot: "🤖 加入電腦機器人",
                 btnStartDrawing: "🎨 開始 30 秒畫畫！",
+                btnFetchingWiki: "🌐 正在從維基百科抽詞...",
+                wordSourceLabel: "📚 詞庫來源",
+                ws_builtin: "⚡ 內建 1000 題精選詞庫（零等待・100% 好畫）",
+                ws_wiki: "🌐 維基百科即時抽詞（具象分類＋有圖過濾）",
+                wikiCatLabel: "🧭 維基抽詞分類",
+                wc_all: "🌟 綜合可畫分類（動物・美食・交通・地標・樂器）",
+                wc_animals: "🐾 動物世界",
+                wc_food: "🍜 美食與水果",
+                wc_vehicles: "🚗 交通工具",
+                wc_landmarks: "🗼 世界地標與建築",
+                wc_instruments: "🎸 樂器",
+                wc_objects: "🧰 日常用品與運動",
+                guestSrcBuiltin: "目前詞庫：⚡ 內建 1000 題精選詞庫",
+                guestSrcWiki: (catLabel) => `目前詞庫：🌐 維基百科即時抽詞（${catLabel}）`,
                 hostHint: "💡 需至少 2 名參賽玩家才可開戰。開始後每人獲派 1 個詞語並限時 30 秒畫出，完結後隨機輪流展示搶答！",
                 guestWaitBanner: "⏳ 已成功進入房間！請等待房主按下「開始 30 秒畫畫」...",
                 playersListTitle: "參賽選手清單（最多 30 人）",
@@ -956,6 +994,20 @@
                 btnLeaveRoom: "🚪 Leave Room",
                 btnAddBot: "🤖 Add Bot",
                 btnStartDrawing: "🎨 Start 30s Drawing!",
+                btnFetchingWiki: "🌐 Fetching from Wikipedia...",
+                wordSourceLabel: "📚 Word Source",
+                ws_builtin: "⚡ Built-in 1,000 Curated Words (Instant)",
+                ws_wiki: "🌐 Live Wikipedia Category Draw (Filtered)",
+                wikiCatLabel: "🧭 Wikipedia Category",
+                wc_all: "🌟 All Drawable Categories (Mixed)",
+                wc_animals: "🐾 Animals",
+                wc_food: "🍜 Food & Fruits",
+                wc_vehicles: "🚗 Vehicles",
+                wc_landmarks: "🗼 Landmarks & Buildings",
+                wc_instruments: "🎸 Musical Instruments",
+                wc_objects: "🧰 Daily Objects & Sports",
+                guestSrcBuiltin: "Word Source: ⚡ Built-in 1,000 Curated Words",
+                guestSrcWiki: (catLabel) => `Word Source: 🌐 Live Wikipedia (${catLabel})`,
                 hostHint: "💡 Min 2 active players to start. Everyone gets a random word and 30s to draw, then battle in random order!",
                 guestWaitBanner: "⏳ Joined! Waiting for the host to start the 30s drawing phase...",
                 playersListTitle: "Players in Lobby (Max 30)",
@@ -1068,6 +1120,34 @@
 
         const DRAW_TIME_SEC = 30;
         const GUESS_TIME_SEC = 60;
+        // 維基百科具象分類對應表（中／英文維基）
+        const WIKI_CATEGORIES = {
+            animals: {
+                zh: ["Category:哺乳動物", "Category:鳥類", "Category:海洋動物", "Category:昆蟲"],
+                en: ["Category:Mammals", "Category:Birds", "Category:Marine_animals", "Category:Insects"]
+            },
+            food: {
+                zh: ["Category:水果", "Category:香港飲食", "Category:日本料理", "Category:甜品", "Category:蔬菜"],
+                en: ["Category:Fruits", "Category:Desserts", "Category:Fast_food", "Category:Vegetables"]
+            },
+            vehicles: {
+                zh: ["Category:交通工具", "Category:船舶", "Category:航空器", "Category:鐵路車輛"],
+                en: ["Category:Vehicles", "Category:Aircraft", "Category:Ships", "Category:Bicycles"]
+            },
+            landmarks: {
+                zh: ["Category:世界遺產", "Category:香港地標", "Category:摩天大樓", "Category:塔"],
+                en: ["Category:World_Heritage_Sites", "Category:Skyscrapers", "Category:Towers", "Category:Bridges"]
+            },
+            instruments: {
+                zh: ["Category:樂器", "Category:弦樂器", "Category:管樂器", "Category:打擊樂器"],
+                en: ["Category:Musical_instruments", "Category:String_instruments", "Category:Percussion_instruments"]
+            },
+            objects: {
+                zh: ["Category:日常用品", "Category:家用電器", "Category:文具", "Category:體育運動"],
+                en: ["Category:Household_items", "Category:Home_appliances", "Category:Stationery", "Category:Sports"]
+            }
+        };
+
 
         // 三組公開支援 TLS/WSS 的 MQTT 雲端中繼節點
         const MQTT_BROKERS = [
@@ -1624,6 +1704,90 @@
                     input.disabled = false;
                     input.placeholder = this.t('createPwdPlaceholder');
                 }
+            }
+
+            async onWordSourceChange() {
+                if (!this.isHost || !this.wsState) return;
+                sfx.click();
+                const src = document.getElementById('select-word-source')?.value || 'builtin';
+                const cat = document.getElementById('select-wiki-category')?.value || 'all';
+                const wrap = document.getElementById('wiki-category-wrap');
+                if (wrap) {
+                    if (src === 'wiki') wrap.classList.remove('hidden');
+                    else wrap.classList.add('hidden');
+                }
+                await this.publishRoomState({ wordSource: src, wikiCategory: cat });
+            }
+
+            cleanWikiTitle(rawTitle, isEn) {
+                let title = String(rawTitle || '').replace(/\s*[（(][^）)]*[）)]\s*$/g, '').trim();
+                if (!title) return null;
+                if (/[0-9０-９]/.test(title)) return null;
+
+                if (isEn) {
+                    const badEn = /\b(list|category|history|template|index|outline|glossary|disambiguation|species|genus|family|order|class)\b/i;
+                    if (badEn.test(title)) return null;
+                    if (title.length < 3 || title.length > 18) return null;
+                    if (title.split(/\s+/).length > 2) return null;
+                    if (!/^[A-Za-z\s\-']+$/.test(title)) return null;
+                    return title;
+                } else {
+                    const badZh = /(列表|分類|模板|消歧義|世紀|事件|歷史|文化|主義|條約|戰爭|共和國|協會|組織|公司|大學|學院|人物|總覽|概述|科$|屬$|目$|綱$)/;
+                    if (badZh.test(title)) return null;
+                    if (title.length < 2 || title.length > 5) return null;
+                    // 確保主要為中文字，避免抽到拉丁學名
+                    const cjkCount = (title.match(/[\u4e00-\u9fff]/g) || []).length;
+                    if (cjkCount < 2 || cjkCount / title.length < 0.7) return null;
+                    return title;
+                }
+            }
+
+            async fetchWikipediaWords(neededCount, categoryKey = 'all') {
+                const isEn = this.lang === 'en';
+                const host = isEn ? 'en.wikipedia.org' : 'zh.wikipedia.org';
+                const catKeys = categoryKey === 'all' ? Object.keys(WIKI_CATEGORIES) : [categoryKey];
+
+                // 隨機挑選 2~3 個維基分類並行抓取，提高多樣性與速度
+                const allWikiCats = [];
+                catKeys.forEach(k => {
+                    const arr = WIKI_CATEGORIES[k]?.[isEn ? 'en' : 'zh'] || [];
+                    arr.forEach(c => allWikiCats.push(c));
+                });
+                const pickedCats = [...allWikiCats].sort(() => Math.random() - 0.5).slice(0, Math.min(3, allWikiCats.length));
+
+                const withImage = [];
+                const withoutImage = [];
+                const seen = new Set();
+
+                await Promise.all(pickedCats.map(async (catTitle) => {
+                    try {
+                        const controller = new AbortController();
+                        const timer = setTimeout(() => controller.abort(), 5500);
+                        const variantParam = isEn ? '' : '&variant=zh-hk';
+                        const url = `https://${host}/w/api.php?action=query&generator=categorymembers&gcmtitle=${encodeURIComponent(catTitle)}&gcmnamespace=0&gcmlimit=50&prop=pageimages&piprop=thumbnail&pithumbsize=100${variantParam}&format=json&origin=*`;
+                        const res = await fetch(url, { signal: controller.signal });
+                        clearTimeout(timer);
+                        if (!res.ok) return;
+                        const json = await res.json();
+                        const pages = Object.values(json?.query?.pages || {});
+                        pages.forEach(page => {
+                            const cleaned = this.cleanWikiTitle(page.title, isEn);
+                            if (!cleaned) return;
+                            const key = cleaned.toLowerCase();
+                            if (seen.has(key)) return;
+                            seen.add(key);
+                            const wordObj = { zh: cleaned, en: cleaned, source: 'wiki' };
+                            if (page.thumbnail) withImage.push(wordObj);
+                            else withoutImage.push(wordObj);
+                        });
+                    } catch (e) {
+                        console.warn('[Wiki] fetch failed for', catTitle, e);
+                    }
+                }));
+
+                // 優先使用「有配圖」的具象條目，不足再用無配圖條目
+                const shuffle = (arr) => arr.sort(() => Math.random() - 0.5);
+                return [...shuffle(withImage), ...shuffle(withoutImage)].slice(0, neededCount);
             }
 
             async onHostObserverToggle() {
@@ -2403,6 +2567,8 @@
                         password: password,
                         hostId: this.userId,
                         hostObserver: hostObserver,
+                        wordSource: 'builtin',
+                        wikiCategory: 'all',
                         status: 'lobby',
                         gameId: Date.now().toString(36),
                         wordAssignments: {},
@@ -2665,14 +2831,31 @@
 
                 const hostControls = document.getElementById('host-controls');
                 const guestBanner = document.getElementById('guest-waiting-banner');
+                const wordSource = data.wordSource || 'builtin';
+                const wikiCategory = data.wikiCategory || 'all';
                 if (this.isHost) {
                     hostControls.classList.remove('hidden');
                     guestBanner.classList.add('hidden');
                     const obsToggle = document.getElementById('lobby-host-observer-toggle');
                     if (obsToggle) obsToggle.checked = !!data.hostObserver;
+                    const srcSel = document.getElementById('select-word-source');
+                    if (srcSel && srcSel.value !== wordSource) srcSel.value = wordSource;
+                    const catSel = document.getElementById('select-wiki-category');
+                    if (catSel && catSel.value !== wikiCategory) catSel.value = wikiCategory;
+                    const catWrap = document.getElementById('wiki-category-wrap');
+                    if (catWrap) {
+                        if (wordSource === 'wiki') catWrap.classList.remove('hidden');
+                        else catWrap.classList.add('hidden');
+                    }
                 } else {
                     hostControls.classList.add('hidden');
                     guestBanner.classList.remove('hidden');
+                    const guestSrcEl = document.getElementById('guest-source-info');
+                    if (guestSrcEl) {
+                        guestSrcEl.textContent = wordSource === 'wiki'
+                            ? this.t('guestSrcWiki')(this.t(`wc_${wikiCategory}`))
+                            : this.t('guestSrcBuiltin');
+                    }
                 }
 
                 const grid = document.getElementById('lobby-players-grid');
@@ -2730,17 +2913,58 @@
                     return;
                 }
 
+                const wordSource = document.getElementById('select-word-source')?.value || this.wsState?.wordSource || 'builtin';
+                const wikiCategory = document.getElementById('select-wiki-category')?.value || this.wsState?.wikiCategory || 'all';
+
                 const newGameId = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
                 this.wsDrawings = {};
                 this.wsGuesses = {};
                 this.wsJudgments = {};
                 this.isTransitioningToGuess = false;
 
-                // 洗牌詞庫並為每位參賽玩家派發不重複詞語
-                const shuffledWords = [...WORD_BANK].sort(() => Math.random() - 0.5);
+                let assignedPool = [];
+                if (wordSource === 'wiki') {
+                    const startBtn = document.getElementById('btn-start-game');
+                    if (startBtn) {
+                        startBtn.disabled = true;
+                        startBtn.textContent = this.t('btnFetchingWiki');
+                    }
+                    try {
+                        assignedPool = await this.fetchWikipediaWords(activePlayers.length, wikiCategory);
+                    } finally {
+                        if (startBtn) {
+                            startBtn.disabled = false;
+                            startBtn.textContent = this.t('btnStartDrawing');
+                        }
+                    }
+                    if (assignedPool.length > 0) {
+                        this.showToast(
+                            this.lang === 'en'
+                                ? `🌐 Fetched ${assignedPool.length} drawable word(s) from Wikipedia!`
+                                : `🌐 已從維基百科抽出 ${assignedPool.length} 個可畫詞語！`,
+                            "success"
+                        );
+                    } else {
+                        this.showToast(
+                            this.lang === 'en'
+                                ? "Wikipedia fetch timed out — using built-in 1,000-word bank!"
+                                : "維基百科連線逾時，已自動改用內建 1000 題精選詞庫！",
+                            "warning"
+                        );
+                    }
+                }
+
+                // 若維基抽詞數量不足或選擇內建詞庫，以 1000 題內建詞庫補足
+                const fallbackShuffled = [...WORD_BANK].sort(() => Math.random() - 0.5);
+                let fbIdx = 0;
                 const wordAssignments = {};
                 activePlayers.forEach((p, idx) => {
-                    wordAssignments[p.id] = shuffledWords[idx % shuffledWords.length];
+                    if (assignedPool[idx]) {
+                        wordAssignments[p.id] = assignedPool[idx];
+                    } else {
+                        wordAssignments[p.id] = fallbackShuffled[fbIdx % fallbackShuffled.length];
+                        fbIdx++;
+                    }
                 });
 
                 const resetStats = {};
