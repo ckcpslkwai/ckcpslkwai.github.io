@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>全民出題大亂鬥 - 好友自訂二選一搶答競技場</title>
+    <title>全民出題大亂鬥 - 好友自訂問答搶答競技場</title>
     <!-- 載入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 載入 MQTT.js 瀏覽器加密 WebSocket 連線函式庫 -->
@@ -54,9 +54,11 @@
             cursor: not-allowed;
         }
 
-        /* 二選一選項按鈕 */
+        /* 多色選項按鈕（支援 2~4 個選項） */
         .opt-red { background: linear-gradient(135deg, #ef4444, #dc2626); border-bottom: 6px solid #991b1b; }
         .opt-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); border-bottom: 6px solid #1e40af; }
+        .opt-yellow { background: linear-gradient(135deg, #f59e0b, #d97706); border-bottom: 6px solid #92400e; }
+        .opt-green { background: linear-gradient(135deg, #10b981, #059669); border-bottom: 6px solid #065f46; }
 
         .opt-btn {
             transition: transform 0.12s ease, filter 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
@@ -182,7 +184,7 @@
                 <h1 class="text-lg sm:text-xl font-black tracking-tight leading-none bg-gradient-to-r from-amber-300 via-white to-fuchsia-300 bg-clip-text text-transparent" data-i18n="appTitle">
                     全民出題大亂鬥
                 </h1>
-                <p class="text-[11px] text-purple-300 font-semibold" data-i18n="appSubtitle">好友自訂二選一搶答競技場</p>
+                <p class="text-[11px] text-purple-300 font-semibold" data-i18n="appSubtitle">好友自訂 2~4 選一搶答競技場</p>
             </div>
         </div>
 
@@ -210,13 +212,13 @@
         <section id="view-home" class="w-full max-w-4xl animate-pop">
             <div class="text-center mb-6 sm:mb-8">
                 <span class="inline-block px-4 py-1.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs sm:text-sm font-bold mb-3" data-i18n="heroBadge">
-                    ✍️ 每人親手出題 · 一對一錯二選一 · 隨機出題極速搶答
+                    ✍️ 每人親手出題 · 自選 2~4 個答案 · 輪流隨機極速搶答
                 </span>
                 <h2 class="text-3xl sm:text-5xl font-black tracking-tight mb-2 drop-shadow-md" data-i18n="heroHeading">
                     召集好友，輪流出題互相考驗！
                 </h2>
                 <p class="text-sm sm:text-base text-purple-200 max-w-2xl mx-auto" data-i18n="heroDesc">
-                    房主決定每人出題數，所有玩家寫下題目與一對一錯的答案，完成後隨機洗牌開戰，每題即時揭曉出題者！
+                    房主決定每人出題數與每題答案數（2~4 個），所有玩家親手出題，完成後輪流隨機洗牌開戰，每題即時揭曉出題者！
                 </p>
             </div>
 
@@ -300,7 +302,7 @@
 
                             <div class="p-3.5 rounded-2xl bg-indigo-950/50 border border-indigo-400/25 text-xs text-purple-200 space-y-1">
                                 <p class="font-bold text-amber-300" data-i18n="rulesTitle">🏆 玩法規則一覽：</p>
-                                <p data-i18n="rule1">• 開局前由房主設定每位玩家的出題數，所有人撰寫題目並設定一對一錯兩個答案。</p>
+                                <p data-i18n="rule1">• 開局前由房主設定每位玩家的出題數與每題答案數（2~4 個），所有人撰寫題目並設定 1 個正確與其餘錯誤答案。</p>
                                 <p data-i18n="rule2">• 全員交題後採「輪流隨機」順序開戰（所有人的題目各出一次後才重複），每題顯示出題者；最快答對 100 分，遞減至 90 分。</p>
                             </div>
                         </div>
@@ -389,17 +391,29 @@
                 <!-- 房主專屬控制台：選擇每位玩家出題數 -->
                 <div id="host-controls" class="hidden my-5 p-4 rounded-2xl bg-indigo-950/60 border border-indigo-400/30 space-y-3">
                     <div class="flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-3">
-                        <div class="flex-1">
-                            <label for="select-q-per-player" class="block text-xs font-bold text-amber-300 mb-1.5" data-i18n="selectQPerPlayerLabel">✍️ 每位玩家出題數目</label>
-                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                                <select id="select-q-per-player" onchange="app.onQuestionsPerPlayerChange()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-                                    <option value="1" data-i18n="qpp_1">1 題 / 每人（快節奏）</option>
-                                    <option value="2" selected data-i18n="qpp_2">2 題 / 每人（標準推薦）</option>
-                                    <option value="3" data-i18n="qpp_3">3 題 / 每人（豐富對決）</option>
-                                    <option value="4" data-i18n="qpp_4">4 題 / 每人（長局激戰）</option>
-                                    <option value="5" data-i18n="qpp_5">5 題 / 每人（終極馬拉松）</option>
-                                </select>
-                                <span id="lobby-total-q-preview" class="px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-400/30 text-xs font-bold text-amber-200 text-center">
+                        <div class="flex-1 space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="select-q-per-player" class="block text-xs font-bold text-amber-300 mb-1" data-i18n="selectQPerPlayerLabel">✍️ 每位玩家出題數目</label>
+                                    <select id="select-q-per-player" onchange="app.onQuestionsPerPlayerChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                        <option value="1" data-i18n="qpp_1">1 題 / 每人（快節奏）</option>
+                                        <option value="2" selected data-i18n="qpp_2">2 題 / 每人（標準推薦）</option>
+                                        <option value="3" data-i18n="qpp_3">3 題 / 每人（豐富對決）</option>
+                                        <option value="4" data-i18n="qpp_4">4 題 / 每人（長局激戰）</option>
+                                        <option value="5" data-i18n="qpp_5">5 題 / 每人（終極馬拉松）</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="select-options-count" class="block text-xs font-bold text-cyan-300 mb-1" data-i18n="selectOptionsCountLabel">🔢 每題答案數目（2~4）</label>
+                                    <select id="select-options-count" onchange="app.onOptionsCountChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                                        <option value="2" selected data-i18n="optCnt_2">2 個答案（1 對 1 錯）</option>
+                                        <option value="3" data-i18n="optCnt_3">3 個答案（1 對 2 錯）</option>
+                                        <option value="4" data-i18n="optCnt_4">4 個答案（1 對 3 錯）</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <span id="lobby-total-q-preview" class="inline-block px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-xs font-bold text-amber-200">
                                     本局預計總題數：2 題
                                 </span>
                             </div>
@@ -457,7 +471,7 @@
                         <h2 id="writing-heading" class="text-xl sm:text-2xl font-black text-white">
                             請撰寫你的 2 道題目
                         </h2>
-                        <p class="text-xs sm:text-sm text-purple-200 mt-0.5" data-i18n="writingSub">
+                        <p id="writing-sub" class="text-xs sm:text-sm text-purple-200 mt-0.5">
                             每題設定 1 個「正確答案」與 1 個「錯誤答案」，遊戲開始時將自動隨機打亂選項與出題順序！
                         </p>
                     </div>
@@ -711,9 +725,9 @@
         // =========================================================================
         const I18N = {
             zh: {
-                pageTitle: "全民出題大亂鬥 - 好友自訂二選一搶答競技場",
+                pageTitle: "全民出題大亂鬥 - 好友自訂問答搶答競技場",
                 appTitle: "全民出題大亂鬥",
-                appSubtitle: "好友自訂二選一搶答競技場",
+                appSubtitle: "好友自訂 2~4 選一搶答競技場",
                 connReady: "即時多人連線就緒",
                 connConnected: "已連線",
                 connCreating: "正在建立房間...",
@@ -723,9 +737,9 @@
                 confirmTitle: "確認操作",
                 cancel: "取消",
                 confirm: "確定",
-                heroBadge: "✍️ 每人親手出題 · 一對一錯二選一 · 隨機出題極速搶答",
+                heroBadge: "✍️ 每人親手出題 · 自選 2~4 個答案 · 輪流隨機極速搶答",
                 heroHeading: "召集好友，輪流出題互相考驗！",
-                heroDesc: "房主決定每人出題數，所有玩家寫下題目與一對一錯的答案，完成後隨機洗牌開戰，每題即時揭曉出題者！",
+                heroDesc: "房主決定每人出題數與每題答案數（2~4 個），所有玩家親手出題，完成後輪流隨機洗牌開戰，每題即時揭曉出題者！",
                 step1Title: "步驟一：設定你的參賽角色",
                 nicknameLabel: "你的暱稱（最多 12 字）",
                 nicknamePlaceholder: "輸入酷炫暱稱...",
@@ -757,7 +771,7 @@
                 time20: "🧠 20 秒（輕鬆思考）",
                 time30: "🌿 30 秒（休閒派對）",
                 rulesTitle: "🏆 玩法規則一覽：",
-                rule1: "• 開局前由房主設定每位玩家的出題數，所有人撰寫題目並設定一對一錯兩個答案。",
+                rule1: "• 開局前由房主設定每位玩家的出題數與每題答案數（2~4 個），所有人撰寫題目並設定 1 個正確與其餘錯誤答案。",
                 rule2: "• 全員交題後採「輪流隨機」順序開戰（所有人的題目各出一次後才重複），每題顯示出題者；最快答對 100 分，遞減至 90 分。",
                 btnCreateRoom: "🚀 立即創建對戰房間",
                 btnCreatingRoom: "⏳ 正在建立雲端對戰房間...",
@@ -782,13 +796,17 @@
                 roomPwdLabel: "房間密碼：",
                 btnLeaveRoom: "🚪 離開房間",
                 selectQPerPlayerLabel: "✍️ 每位玩家出題數目",
+                selectOptionsCountLabel: "🔢 每題答案數目（2~4）",
+                optCnt_2: "2 個答案（1 對 1 錯）",
+                optCnt_3: "3 個答案（1 對 2 錯）",
+                optCnt_4: "4 個答案（1 對 3 錯）",
                 qpp_1: "1 題 / 每人（快節奏）",
                 qpp_2: "2 題 / 每人（標準推薦）",
                 qpp_3: "3 題 / 每人（豐富對決）",
                 qpp_4: "4 題 / 每人（長局激戰）",
                 qpp_5: "5 題 / 每人（終極馬拉松）",
-                totalQPreview: (n) => `本局預計總題數：${n} 題`,
-                guestQppInfo: (qpp, total) => `目前設定：每人出 ${qpp} 題（全場共 ${total} 題）`,
+                totalQPreview: (n, optCnt) => `本局預計總題數：${n} 題 · 每題 ${optCnt} 個答案`,
+                guestQppInfo: (qpp, total, optCnt) => `目前設定：每人出 ${qpp} 題（共 ${total} 題）· 每題 ${optCnt} 個答案`,
                 btnAddBot: "🤖 加入電腦機器人",
                 btnStartWriting: "✍️ 開始出題階段！",
                 hostHint: "💡 需至少 2 名玩家才可開戰。按下開始後，所有玩家將依設定的題目數撰寫題目與一對一錯答案，全員完成後即隨機順序開戰！",
@@ -796,9 +814,9 @@
                 playersListTitle: "參賽選手清單（最多 30 人）",
                 writingBadge: "✍️ 全員出題階段",
                 writingHeading: (n) => `請撰寫你的 ${n} 道題目`,
-                writingSub: "每題設定 1 個「正確答案」與 1 個「錯誤答案」，遊戲開始時將自動隨機打亂選項與出題順序！",
+                writingSub: (wrongCnt) => `每題設定 1 個「正確答案」與 ${wrongCnt} 個「錯誤答案」，遊戲開始時將自動隨機打亂選項與出題順序！`,
                 submittedProgressLabel: "已交題",
-                writingTip: "💡 提示：正確答案與錯誤答案會自動隨機分配到紅／藍選項，放心填寫！",
+                writingTip: "💡 提示：正確答案與錯誤答案會自動隨機分配到各色選項，放心填寫！",
                 btnSubmitQuestions: "✅ 完成並提交我的題目",
                 writingDoneTitle: "你已完成出題！",
                 writingDoneSub: "等待其他玩家完成出題，全員提交後將立即洗牌展開對決...",
@@ -812,6 +830,7 @@
                 cardCorrectLabel: "✅ 正確答案",
                 cardCorrectPlaceholder: "輸入正確的答案...",
                 cardWrongLabel: "❌ 錯誤答案",
+                cardWrongLabelIdx: (n) => `❌ 錯誤答案 ${n}`,
                 cardWrongPlaceholder: "輸入誘答用的錯誤答案...",
                 authorBadge: (av, name) => `✍️ 出題者：${av} ${name}`,
                 authorPill: (av, name) => `本題由 ${av} ${name} 出題`,
@@ -856,9 +875,9 @@
                 personCount: (c, pct) => `${c} 人 (${pct}%)`
             },
             en: {
-                pageTitle: "Custom Quiz Battle - Write Your Own 2-Choice Trivia Arena",
+                pageTitle: "Custom Quiz Battle - Write Your Own Trivia Arena",
                 appTitle: "Custom Quiz Battle",
-                appSubtitle: "Player-Authored 2-Choice Arena",
+                appSubtitle: "Player-Authored 2~4 Choice Arena",
                 connReady: "Multiplayer Ready",
                 connConnected: "Connected",
                 connCreating: "Creating room...",
@@ -868,9 +887,9 @@
                 confirmTitle: "Confirm Action",
                 cancel: "Cancel",
                 confirm: "Confirm",
-                heroBadge: "✍️ Everyone Writes Questions · 1 Right / 1 Wrong · Shuffled Live Battle",
+                heroBadge: "✍️ Everyone Writes Questions · 2~4 Choices · Round-Robin Live Battle",
                 heroHeading: "Gather Friends & Quiz Each Other!",
-                heroDesc: "The host chooses how many questions each player writes. Everyone enters 1 right & 1 wrong answer, then battle in random order with the author revealed each round!",
+                heroDesc: "The host chooses how many questions each player writes and how many answers per question (2~4). Everyone writes their own questions, then battle in round-robin random order!",
                 step1Title: "Step 1: Customize Your Player",
                 nicknameLabel: "Your Nickname (Max 12 chars)",
                 nicknamePlaceholder: "Enter a cool nickname...",
@@ -902,7 +921,7 @@
                 time20: "🧠 20s (Relaxed)",
                 time30: "🌿 30s (Party Mode)",
                 rulesTitle: "🏆 How to Play:",
-                rule1: "• The host picks how many questions each player writes (1 correct + 1 wrong answer each).",
+                rule1: "• The host picks questions per player and choices per question (2~4 options: 1 correct + wrong decoys).",
                 rule2: "• Once everyone submits, questions play in round-robin random order (everyone appears once before repeating) showing the author; 100~90 pts for speed.",
                 btnCreateRoom: "🚀 Create Battle Room",
                 btnCreatingRoom: "⏳ Creating cloud room...",
@@ -927,13 +946,17 @@
                 roomPwdLabel: "Password: ",
                 btnLeaveRoom: "🚪 Leave Room",
                 selectQPerPlayerLabel: "✍️ Questions per Player",
+                selectOptionsCountLabel: "🔢 Answers per Question (2~4)",
+                optCnt_2: "2 Answers (1 Right, 1 Wrong)",
+                optCnt_3: "3 Answers (1 Right, 2 Wrong)",
+                optCnt_4: "4 Answers (1 Right, 3 Wrong)",
                 qpp_1: "1 Q / player (Quick)",
                 qpp_2: "2 Qs / player (Recommended)",
                 qpp_3: "3 Qs / player (Standard)",
                 qpp_4: "4 Qs / player (Extended)",
                 qpp_5: "5 Qs / player (Marathon)",
-                totalQPreview: (n) => `Estimated Total: ${n} questions`,
-                guestQppInfo: (qpp, total) => `Setting: ${qpp} Q(s) per player (${total} total)`,
+                totalQPreview: (n, optCnt) => `Total: ${n} questions · ${optCnt} choices each`,
+                guestQppInfo: (qpp, total, optCnt) => `Setting: ${qpp} Q(s)/player (${total} total) · ${optCnt} choices each`,
                 btnAddBot: "🤖 Add Bot",
                 btnStartWriting: "✍️ Start Writing Phase!",
                 hostHint: "💡 Min 2 players to start. Everyone writes their questions with 1 right & 1 wrong answer, then the shuffled battle begins automatically!",
@@ -941,9 +964,9 @@
                 playersListTitle: "Players in Lobby (Max 30)",
                 writingBadge: "✍️ Question Writing Phase",
                 writingHeading: (n) => `Write Your ${n} Question${n > 1 ? 's' : ''}`,
-                writingSub: "Provide 1 correct answer and 1 wrong answer for each. Options and question order will be shuffled randomly!",
+                writingSub: (wrongCnt) => `Provide 1 correct answer and ${wrongCnt} wrong answer${wrongCnt > 1 ? 's' : ''} for each. Options and order will be shuffled automatically!`,
                 submittedProgressLabel: "Submitted",
-                writingTip: "💡 Tip: Right and wrong answers are randomly placed into Red/Blue choices automatically!",
+                writingTip: "💡 Tip: Right and wrong answers are randomly placed into color-coded choices automatically!",
                 btnSubmitQuestions: "✅ Submit All My Questions",
                 writingDoneTitle: "Questions Submitted!",
                 writingDoneSub: "Waiting for other players to finish writing. The battle starts automatically once everyone is done!",
@@ -957,6 +980,7 @@
                 cardCorrectLabel: "✅ Correct Answer",
                 cardCorrectPlaceholder: "Enter the right answer...",
                 cardWrongLabel: "❌ Wrong Answer",
+                cardWrongLabelIdx: (n) => `❌ Wrong Answer ${n}`,
                 cardWrongPlaceholder: "Enter a decoy wrong answer...",
                 authorBadge: (av, name) => `✍️ Author: ${av} ${name}`,
                 authorPill: (av, name) => `Written by ${av} ${name}`,
@@ -1022,14 +1046,16 @@
         const BOT_TRIVIA_BANK_ZH = [["唐詩《靜夜思》中，「舉頭望明月」的下一句是什麼？", "低頭思故鄉", ["疑是地上霜", "春眠不覺曉", "紅掌撥清波"]], ["成語「畫蛇添足」是用來比喻什麼行為？", "多此一舉反而不當", ["畫畫非常有天分", "做事非常細心", "跑步速度很快"]], ["以下哪一個詞語是「快樂」的反義詞？", "悲傷", ["開心", "高興", "愉快"]], ["《西遊記》中，孫悟空在花果山水簾洞自封的稱號是什麼？", "齊天大聖", ["平天大聖", "通天大聖", "覆海大聖"]], ["唐詩《春曉》中，「春眠不覺曉，處處聞啼鳥」的下一句是什麼？", "夜來風雨聲", ["白日依山盡", "粒粒皆辛苦", "誰知盤中飧"]], ["唐代詩人中，哪一位被後世尊稱為「詩聖」？", "杜甫", ["李白", "白居易", "王維"]], ["「先天下之憂而憂，後天下之樂而樂」出自哪一篇宋代名作？", "《岳陽樓記》", ["《醉翁亭記》", "《赤壁賦》", "《出師表》"]], ["「但願人長久，千里共嬋娟」出自宋代詞人蘇軾的哪一首詞？", "《水調歌頭·明月幾時有》", ["《念奴嬌·赤壁懷古》", "《江城子·密州出獵》", "《定風波》"]], ["古典名著《三國演義》中，「草船借箭」這計策是誰設計執行的？", "諸葛亮", ["周瑜", "司馬懿", "郭嘉"]], ["宋代散文家周敦頤的《愛蓮說》中，他讚美蓮花「出淤泥而不染」，用以比喻哪一種人？", "君子", ["隱士", "富貴者", "將軍"]], ["《紅樓夢》中，「木石前盟」指的是哪兩位人物的前世緣分？", "賈寶玉與林黛玉", ["賈寶玉與薛寶釵", "賈璉與王熙鳳", "甄士隱與賈雨村"]], ["成語「洛陽紙貴」最初是為了形容哪一位文學家的作品大受歡迎？", "左思《三都賦》", ["司馬相如《子虛賦》", "曹植《洛神賦》", "王勃《滕王閣序》"]], ["唐宋八大家之中，被譽為「文起八代之衰」的古文運動領袖是誰？", "韓愈", ["柳宗元", "歐陽脩", "蘇軾"]], ["元曲四大家中，創作著名悲劇《竇娥冤》的戲曲家是哪一位？", "關漢卿", ["馬致遠", "白樸", "鄭光祖"]], ["魯迅於 1918 年發表、被視為中國現代文學史上第一篇白話小說的作品是？", "《狂人日記》", ["《阿Q正傳》", "《孔乙己》", "《吶喊》"]], ["英文單字「Library」的中文意思是什麼？", "圖書館", ["超級市場", "消防局", "運動場"]], ["以下哪一個英文單字代表「星期三」？", "Wednesday", ["Tuesday", "Thursday", "Saturday"]], ["「My sister ____ to school every morning.」空格應填入哪一個動詞？", "goes", ["go", "going", "went"]], ["英文單字「Breakfast」指的是哪一餐？", "早餐", ["午餐", "下午茶", "晚餐"]], ["以下哪一個英文單字的意思是「大象」？", "Elephant", ["Giraffe", "Kangaroo", "Penguin"]], ["英文片語「Break a leg」在演藝與日常生活中通常表示什麼意思？", "祝你好運", ["小心滑倒", "趕快逃跑", "放棄比賽"]], ["英文諺語「Once in a blue moon」形容一件事情發生的頻率是？", "千載難逢、極為罕見", ["每天晚上都會發生", "每月滿月時發生", "毫無預警地頻繁發生"]], ["英文單字「Environment」在初中英文課程中代表什麼？", "環境", ["實驗", "政府", "娛樂"]], ["英文片語「Piece of cake」用來形容一件事情怎麼樣？", "輕而易舉、非常簡單", ["非常昂貴", "十分美味", "令人頭痛"]], ["英文單字「Generous」用來形容一個人具有什麼性格？", "慷慨大方的", ["害羞內向的", "粗心大意的", "固執己見的"]], ["英文單字「Serendipity」最貼近以下哪一項中文含義？", "意外發現的美好巧合", ["長途旅行的疲憊", "難以解開的謎題", "莊嚴隆重的儀式"]], ["英文單字「Ephemeral」用來形容事物具有什麼特性？", "短暫如朝露的", ["永恆不朽的", "極其沉重的", "色彩繽紛的"]], ["英文片語「Bite the bullet」的意思最接近以下哪一句成語？", "咬緊牙關硬著頭皮做", ["自食惡果", "畫蛇添足", "一箭雙鵰"]], ["英文單字「Ubiquitous」最準確的中文解釋是什麼？", "無處不在的", ["獨一無二的", "模稜兩可的", "令人費解的"]], ["英文單字「Pragmatic」形容一種處事態度，意思是？", "務實的、講求實際的", ["空想的、不切實際的", "悲觀消極的", "衝動魯莽的"]], ["1 公里（km）等於多少米（m）？", "1000 米", ["100 米", "500 米", "10000 米"]], ["一個正方形有 4 條相等的邊，如果每條邊長 6 厘米，它的周界是多少厘米？", "24 厘米", ["12 厘米", "18 厘米", "36 厘米"]], ["1 公斤（kg）等於多少克（g）？", "1000 克", ["10 克", "100 克", "5000 克"]], ["一個直角（Right angle）是多少度？", "90 度", ["45 度", "180 度", "360 度"]], ["平年（非閏年）的二月有多少天？", "28 天", ["29 天", "30 天", "31 天"]], ["在質數的世界裡，唯一一個「偶數」質數是哪一個數字？", "2", ["0", "4", "6"]], ["直角三角形中，兩條直角邊分別為 3 厘米和 4 厘米，斜邊長度是多少厘米？（畢氏定理）", "5 厘米", ["6 厘米", "7 厘米", "8 厘米"]], ["擲一粒公平的六面骰子，擲出「偶數」（2、4 或 6）的機率是多少？", "1/2", ["1/3", "1/6", "2/3"]], ["任何非零實數的 0 次方（例如 5⁰）等於多少？", "1", ["0", "5", "無意義"]], ["一個圓的直徑是 10 厘米，它的半徑是多少厘米？", "5 厘米", ["10 厘米", "20 厘米", "31.4 厘米"]], ["若時鐘顯示為「3 點 15 分」，請問時針與分針之間的夾角是多少度？", "7.5 度", ["0 度", "15 度", "22.5 度"]], ["一個標準正十二面體總共有多少個面？", "12 個正五邊形", ["10 個正方形", "12 個正三角形", "12 個正六邊形"]], ["著名的費氏數列（1, 1, 2, 3, 5, 8, 13, 21, ...）中，下一個數字是多少？", "34", ["29", "32", "36"]], ["在黃金比例 φ（Phi）的近似值中，最接近以下哪一個數值？", "1.618", ["1.414", "2.718", "3.142"]], ["在三維空間中，凸多面體的歐拉公式「V - E + F」（頂點數 − 邊數 + 面數）恆等於多少？", "2", ["0", "1", "4"]], ["在標準大氣壓力下，水在攝氏多少度會沸騰變成水蒸氣？", "100°C", ["0°C", "50°C", "200°C"]], ["以下哪一種動物屬於「哺乳類」動物？", "鯨魚", ["企鵝", "青蛙", "鱷魚"]], ["昆蟲的身體通常分為頭、胸、腹三部分，而且長有多少隻腳？", "6 隻", ["4 隻", "8 隻", "10 隻"]], ["磁鐵的兩個相同磁極（例如 N 極對 N 極）互相靠近時會怎樣？", "互相排斥", ["互相吸引", "變成無磁性", "立刻發熱"]], ["植物主要依靠哪一個器官從泥土中吸收水分和養分？", "根", ["花", "果實", "種子"]], ["植物行光合作用時，主要是透過葉片中的哪一種色素來吸收光能？", "葉綠素", ["血紅素", "黑色素", "花青素"]], ["化學元素週期表中，元素符號「Au」代表的是哪一種貴金屬？", "金", ["銀", "銅", "鉑"]], ["地球大氣層中，體積比例佔最多（約 78%）的是哪一種氣體？", "氮氣", ["氧氣", "二氧化碳", "氫氣"]], ["太陽系八大行星之中，體積最大且擁有著名「大紅斑」的是哪一顆？", "木星", ["土星", "海王星", "天王星"]], ["在初中科學酸鹼度（pH 值）量表中，純水在室溫下的 pH 值為多少？", "7", ["0", "10", "14"]], ["聲音在以下哪一種介質中的傳播速度最快？", "鋼鐵", ["真空", "空氣", "純水"]], ["人體內表層面積最大、總重量最重的器官是什麼？", "皮膚", ["肝臟", "小腸", "肺臟"]], ["細胞中被稱為「發電廠」、負責產生大部分 ATP 能量的胞器是什麼？", "粒線體", ["高基氏體", "溶小體", "核糖體"]], ["在物理學中，用來衡量電阻的國際標準單位（SI 單位）是什麼？", "歐姆（Ω）", ["伏特（V）", "安培（A）", "瓦特（W）"]], ["愛因斯坦的質能互換公式 E = mc² 中，字母「c」代表什麼物理常數？", "真空中的光速", ["地球重力加速度", "普朗克常數", "音速"]], ["地球表面覆蓋面積最大的是陸地還是海洋？", "海洋（約佔七成）", ["陸地（約佔七成）", "兩者各佔一半", "冰川佔最多"]], ["太陽每天早上從哪一個方向升起？", "東方", ["西方", "南方", "北方"]], ["全球七大洲之中，面積最大、人口最多的是哪一個洲？", "亞洲", ["歐洲", "非洲", "大洋洲"]], ["世界著名的「金字塔」位於非洲哪一個國家？", "埃及", ["肯亞", "南非", "摩洛哥"]], ["地球上最寒冷、棲息著大量企鵝的大陸是哪裡？", "南極洲", ["北美洲", "南美洲", "歐洲"]], ["流經南美洲、流域面積與總流量皆居世界第一的河流是？", "亞馬遜河", ["尼羅河", "長江", "密西西比河"]], ["世界上陸地面積最小的主權國家是哪一個？", "梵蒂岡", ["摩納哥", "聖馬利諾", "列支敦斯登"]], ["世界上最深的海洋海溝「馬里亞納海溝」位於哪一個大洋？", "太平洋", ["大西洋", "印度洋", "北冰洋"]], ["世界最高峰「珠穆朗瑪峰」（聖母峰）位於哪一條山脈？", "喜馬拉雅山脈", ["阿爾卑斯山脈", "安第斯山脈", "落基山脈"]], ["地球上將南北半球平分的 0 度緯線稱為什麼？", "赤道", ["本初子午線", "北回歸線", "國際換日線"]], ["澳洲的正式首都是以下哪一座城市？", "坎培拉", ["雪梨（悉尼）", "墨爾本", "布里斯本"]], ["橫跨歐亞兩洲、扼守黑海與地中海咽喉的著名城市是？", "伊斯坦堡", ["雅典", "開羅", "威尼斯"]], ["世界上唯一一個同時被「一個國家」完全包圍的「國中之國」且面積遠大於梵蒂岡的是？", "賴索托", ["瑞士", "盧森堡", "不丹"]], ["連結地中海與紅海、大幅縮短歐亞航程的著名人工運河是？", "蘇伊士運河", ["巴拿馬運河", "基爾運河", "京杭大運河"]], ["地球上陸地海拔最低的鹹水湖「死海」，位於哪兩個國家交界處？", "以色列與約旦", ["埃及與利比亞", "土耳其與希臘", "伊朗與伊拉克"]], ["中國神話中，傳說中「補天」的女神是誰？", "女媧", ["嫦娥", "織女", "媽祖"]], ["中國神話中，喝下長生不老藥後飛上月亮的仙女是誰？", "嫦娥", ["精衛", "白素貞", "孟姜女"]], ["中國神話中，射下天上九個太陽拯救百姓的英雄是誰？", "后羿", ["大禹", "盤古", "神農"]], ["中國神話中，用巨斧劈開混沌、開天闢地的巨人是誰？", "盤古", ["誇父", "共工", "伏羲"]], ["希臘神話中，掌管天空與雷電的眾神之王是誰？", "宙斯", ["波賽頓", "阿波羅", "黑帝斯"]], ["希臘神話中，智慧與戰略女神雅典娜的象徵動物是什麼？", "貓頭鷹", ["孔雀", "雄鷹", "白鴿"]], ["古埃及神話中，擁有「胡狼頭」並掌管木乃伊製作與引導亡靈的神明是誰？", "阿努比斯", ["荷魯斯", "拉", "歐西里斯"]], ["希臘神話中，因為飛得太靠近太陽導致蠟翼融化而墜海的人物是？", "伊卡洛斯", ["奧德修斯", "珀爾修斯", "阿基里斯"]], ["北歐神話中，手持雷神之鎚「妙爾尼爾」（Mjölnir）的雷神是誰？", "索爾（Thor）", ["洛基（Loki）", "提爾（Tyr）", "海姆達爾"]], ["希臘神話中，頭上長滿毒蛇、凡直視她雙眼就會變成石頭的怪物是？", "美杜莎", ["米諾陶洛斯", "刻耳柏洛斯", "史芬克斯"]], ["北歐神話中，諸神之父奧丁（Odin）所騎乘的駿馬「斯萊布尼爾」有幾條腿？", "八條腿", ["四條腿", "六條腿", "兩條腿加雙翼"]], ["希臘神話中，因盜取天火贈予人類而遭宙斯懲罰、每日被巨鷹啄食肝臟的泰坦神是？", "普羅米修斯", ["阿特拉斯", "克羅諾斯", "厄庇墨透斯"]], ["北歐神話中，象徵世界毀滅與重生的最終決戰稱為什麼？", "諸神黃昏（Ragnarök）", ["英靈殿（Valhalla）", "世界樹（Yggdrasil）", "彩虹橋（Bifröst）"]], ["美索不達米亞神話史詩《吉爾伽美什史詩》中，主角吉爾伽美什是哪一座古城的國王？", "烏魯克（Uruk）", ["巴比倫", "特洛伊", "底比斯"]], ["印度神話的三大主神「三相神」（Trimurti）中，負責「毀滅與再生」的神明是？", "濕婆（Shiva）", ["梵天（Brahma）", "毗濕奴（Vishnu）", "因陀羅（Indra）"]], ["《多啦A夢》中，多啦A夢最喜歡吃的食物是什麼？", "銅鑼燒（豆沙包）", ["拉麵", "壽司", "漢堡包"]], ["《寶可夢》（寵物小精靈）中，小智最初最著名的電屬性夥伴是哪一隻？", "比卡超（皮卡丘）", ["噴火龍", "傑尼龜", "妙蛙種子"]], ["《蠟筆小新》中，野原新之助家裡養的白色小狗叫什麼名字？", "小白", ["小黑", "旺財", "布丁"]], ["吉卜力動畫《龍貓》中，姊妹倆在巴士站撐傘遇見的巨大毛茸茸森林精靈是？", "龍貓（多多洛）", ["無臉男", "波妞", "卡西法"]], ["《櫻桃小丸子》中，小丸子讀小學幾年級？", "三年級", ["一年級", "五年級", "六年級"]], ["吉卜力動畫《神隱少女》（千與千尋）中，千尋被湯婆婆奪走原名後被改叫什麼？", "小千", ["小尋", "小白", "小玲"]], ["動畫《鬼滅之刃》中，主角竈門炭治郎最初習得的呼吸法是？", "水之呼吸", ["炎之呼吸", "雷之呼吸", "霞之呼吸"]], ["在《航海王》（One Piece）中，草帽海賊團第一艘陪伴大家啟航的海賊船叫什麼名字？", "前進梅利號", ["千陽號", "白鯨號", "奧羅·傑克森號"]], ["《名偵探柯南》中，江戶川柯南原本的高中生偵探真實姓名是什麼？", "工藤新一", ["服部平次", "黑羽快斗", "赤井秀一"]], ["漫畫《火影忍者》中，主角漩渦鳴人最著名的招牌忍術除了「影分身之術」，還有哪一招？", "螺旋丸", ["千鳥", "龜派氣功", "橡膠槍"]], ["經典漫畫《灌籃高手》中，湘北高中王牌流川楓的球衣背號是幾號？", "11 號", ["10 號", "14 號", "7 號"]], ["《鋼之鍊金術師》中，愛德華與阿爾馮斯兄弟為了復活母親觸犯了哪一項鍊金術最大禁忌？", "人體鍊成", ["國土鍊成", "賢者之石分解", "時間逆轉"]], ["《死亡筆記本》中，將筆記本掉落在人間、特別愛吃蘋果的死神叫什麼名字？", "路克（Ryuk）", ["雷姆（Rem）", "梅羅（Mello）", "尼亞（Near）"]], ["新海誠執導、2016 年風靡亞洲的動畫電影《你的名字。》中，男女主角交換身體的名字分別是？", "立花瀧與宮水三葉", ["森嶋帆高與天野陽菜", "遠野貴樹與篠原明里", "岩戶鈴芽與宗像草太"]], ["經典科幻動畫《新世紀福音戰士》（EVA）的總導演是哪一位日本動畫大師？", "庵野秀明", ["富野由悠季", "押井守", "今敏"]], ["在音樂簡譜中，數字「1、2、3」對應的唱名是什麼？", "Do、Re、Mi", ["Fa、Sol、La", "Sol、La、Si", "Mi、Fa、Sol"]], ["以下哪一種樂器屬於「敲擊樂器」（打擊樂器）？", "木琴", ["小提琴", "長笛", "小號"]], ["一支標準的小提琴總共有多少條琴弦？", "4 條", ["6 條", "8 條", "12 條"]], ["著名兒歌《小星星》（Twinkle, Twinkle, Little Star）開頭六個音的唱名是？", "Do Do Sol Sol La La", ["Do Re Mi Fa Sol La", "Mi Re Do Re Mi Mi", "Sol Sol Mi Mi Fa Fa"]], ["在管弦樂團中，站在樂團最前方手持指揮棒引導全團演奏的人稱為什麼？", "指揮家", ["調音師", "填詞人", "錄音師"]], ["被尊稱為「樂聖」、在失聰後仍創作出《第九號交響曲〈合唱〉》的作曲家是？", "貝多芬", ["莫札特", "巴哈", "蕭邦"]], ["一架現代標準音樂會鋼琴，總共有幾個琴鍵（白鍵與黑鍵合計）？", "88 鍵", ["76 鍵", "84 鍵", "96 鍵"]], ["波蘭作曲家蕭邦（Chopin）以精湛的單一樂器創作聞名，被譽為「什麼詩人」？", "鋼琴詩人", ["小提琴詩人", "歌劇詩人", "交響樂詩人"]], ["中國傳統拉弦樂器「二胡」有幾條琴弦？", "2 條", ["4 條", "7 條", "21 條"]], ["義大利作曲家韋瓦第（Vivaldi）最家喻戶曉的小提琴協奏曲組曲叫什麼名字？", "《四季》", ["《天鵝湖》", "《命運》", "《卡農》"]], ["在樂譜記號中，義大利文縮寫「pp」（pianissimo）代表演奏者應該如何彈奏？", "非常小聲（極弱）", ["非常大聲（極強）", "逐漸加快速度", "立即停止演奏"]], ["在古典音樂中，現代國際標準音高「A4」（中央 C 上方的 A 音）的頻率定為多少赫茲（Hz）？", "440 Hz", ["256 Hz", "528 Hz", "380 Hz"]], ["香港粵語流行樂壇傳奇填詞人「兩個偉文」以外，與黃偉文並稱「詞壇雙壁」的是哪一位？", "林夕", ["盧國沾", "鄭國江", "黎彼得"]], ["在樂理中，由「C、E、G」三個音同時彈奏所組成的是哪一種和弦？", "C 大三和弦", ["C 小三和弦", "G 大三和弦", "F 大三和弦"]], ["英國搖滾天團「披頭四」（The Beatles）誕生於英國哪一座港口城市？", "利物浦", ["曼徹斯特", "倫敦", "愛丁堡"]], ["在顏料三原色中，將「紅色」與「黃色」混合後會變成什麼顏色？", "橙色", ["綠色", "紫色", "藍色"]], ["在顏料三原色中，將「藍色」與「黃色」混合後會變成什麼顏色？", "綠色", ["橙色", "紫色", "啡色"]], ["中國傳統「水墨畫」主要使用哪一種工具在宣紙上作畫？", "毛筆與墨汁", ["油畫筆與松節油", "粉彩筆", "噴漆罐"]], ["以下哪一種顏色通常被歸類為「冷色調」？", "藍色", ["紅色", "橙色", "黃色"]], ["摺紙藝術（Origami）最經典、象徵和平與祝福的摺紙造型是什麼？", "紙鶴", ["紙船", "紙飛機", "紙盒"]], ["文藝復興三傑中，同時創作了《蒙娜麗莎》與《最後的晚餐》的藝術大師是誰？", "達文西", ["米開朗基羅", "拉斐爾", "波提切利"]], ["名畫《星夜》（The Starry Night）是哪一位後印象派畫家的傑作？", "梵谷", ["莫內", "畢卡索", "高更"]], ["以描繪《睡蓮》系列與光影變化聞名的法國「印象派」代表畫家是？", "莫內（Monet）", ["畢卡索（Picasso）", "達利（Dalí）", "米勒（Millet）"]], ["北宋張擇端創作、生動描繪汴京繁華市井生活與虹橋景色的國寶級長卷畫作是？", "《清明上河圖》", ["《富春山居圖》", "《千里江山圖》", "《韓熙載夜宴圖》"]], ["文藝復興大師米開朗基羅所雕刻、高達五米多的著名大理石雕像是哪一件？", "《大衛像》", ["《沉思者》", "《斷臂維納斯》", "《自由女神像》"]], ["以《記憶的堅持》中「融化的軟時鐘」聞名世界的超現實主義畫家是哪一位？", "達利", ["馬諦斯", "克林姆", "安迪·沃荷"]], ["表現主義名畫《吶喊》（The Scream）是哪一位挪威畫家的代表作？", "愛德華·孟克", ["古斯塔夫·克林姆", "馬克·夏卡爾", "保羅·塞尚"]], ["畢卡索為了抗議 1937 年西班牙內戰中納粹空軍轟炸小鎮而創作的反戰立體派巨作是？", "《格爾尼卡》（Guernica）", ["《亞維農的少女》", "《夢》", "《哭泣的女人》"]], ["荷蘭黃金時代畫家維梅爾（Vermeer）最負盛名、被譽為「北方蒙娜麗莎」的畫作是？", "《戴珍珠耳環的少女》", ["《夜巡》", "《倒牛奶的女僕》", "《向日葵》"]], ["美國普普藝術（Pop Art）大師安迪·沃荷（Andy Warhol）最標誌性的罐頭絹印系列是哪個品牌？", "金寶湯（Campbell's Soup）", ["可口可樂", "亨氏番茄醬", "百事可樂"]], ["任天堂經典遊戲《超級瑪利歐》中，瑪利歐的招牌帽子是什麼顏色？", "紅色", ["綠色", "藍色", "紫色"]], ["在沙盒遊戲《Minecraft》（我的世界）中，哪一種綠色怪物靠近玩家時會爆炸？", "苦力怕（Creeper）", ["殭屍", "骷髏射手", "史萊姆"]], ["經典益智遊戲《俄羅斯方塊》（Tetris）中，每個方塊都由幾個小正方形組成？", "4 個", ["3 個", "5 個", "6 個"]], ["任天堂推出的《星之卡比》中，主角「卡比」是什麼顏色的圓滾滾角色？", "粉紅色", ["藍色", "黃色", "綠色"]], ["經典街機遊戲《食鬼》（Pac-Man）中，黃色圓形主角在迷宮裡主要吃什麼得分？", "豆子（光點）與水果", ["漢堡包", "金幣與蘑菇", "鑽石"]], ["《薩爾達傳說》系列中，玩家操作的主角名字是什麼？", "林克（Link）", ["薩爾達（Zelda）", "加儂（Ganon）", "卡比（Kirby）"]], ["由 Sony 推出的家用遊戲主機系列名稱是什麼？", "PlayStation", ["Xbox", "Switch", "Dreamcast"]], ["動作角色扮演遊戲《艾爾登法環》（Elden Ring）是由哪一家日本工作室開發？", "FromSoftware", ["Capcom", "Square Enix", "Konami"]], ["由 SEGA 打造、以超音速奔跑著稱的藍色刺蝟吉祥物叫什麼名字？", "音速小子（Sonic）", ["古惑狼（Crash）", "洛克人（Mega Man）", "皮克敏"]], ["由 Capcom 開發、玩家扮演獵人討伐火龍等巨獸的動作遊戲系列叫什麼？", "《魔物獵人》（Monster Hunter）", ["《惡靈古堡》", "《快打旋風》", "《惡魔獵人》"]], ["經典秘技「上上下下左右左右 B A」最初出現在哪一家公司的遊戲中，被稱為「科樂美秘技」？", "Konami（科樂美）", ["SEGA", "Bandai Namco", "SNK"]], ["在 2017 年奪得 TGA 年度最佳遊戲（Game of the Year）的作品是哪一款？", "《薩爾達傳說：曠野之息》", ["《戰神》", "《隻狼：暗影雙死》", "《巫師 3：狂獵》"]], ["經典射擊遊戲《毀滅戰士》（DOOM）的 1993 年初代版本，是由哪兩位傳奇開發者領軍製作？", "約翰·卡馬克與約翰·羅梅洛", ["小島秀夫與宮本茂", "蓋布·紐維爾與陶德·霍華德", "三上真司與神谷英樹"]], ["《最終幻想 VII》（Final Fantasy VII）中，主角克勞德在神羅公司反抗的最終宿敵是誰？", "賽菲羅斯（Sephiroth）", ["克夫卡（Kefka）", "威斯克（Wesker）", "薩菲爾"]], ["Valve 公司旗下的知名數位 PC 遊戲發行平台以及其推出的掌機分別叫什麼？", "Steam 與 Steam Deck", ["Origin 與 Ally", "Epic 與 Legion", "GOG 與 Switch"]], ["香港特別行政區的區花是什麼？", "洋紫荊", ["荷花", "梅花", "向日葵"]], ["香港由三大主要地區組成，包括香港島、九龍以及哪一個地區？", "新界", ["澳門", "深圳", "廣州"]], ["以下哪一種交通工具只行走於香港島北岸，被市民親切稱為「叮叮」？", "電車", ["輕鐵", "天星小輪", "山頂纜車"]], ["香港人日常乘搭港鐵、巴士及購物最常用的非接觸式電子支付卡是什麼？", "八達通", ["悠遊卡", "西瓜卡", "羊城通"]], ["香港的緊急求助電話號碼（報警、火警、救護車）是多少？", "999", ["110", "911", "119"]], ["香港最高的山峰是哪一座，海拔高約 957 米？", "大帽山", ["太平山", "鳳凰山", "獅子山"]], ["香港於哪一年回歸祖國，正式成立香港特別行政區？", "1997 年", ["1984 年", "1999 年", "2000 年"]], ["香港十八區之中，陸地面積最大的是哪一區？", "離島區", ["元朗區", "大埔區", "沙田區"]], ["每年農曆四月初八，香港哪一個離島會舉辦名列國家級非物質文化遺產的「太平清醮」及搶包山？", "長洲", ["南丫島", "坪洲", "蒲台島"]], ["香港現行的「聯繫匯率制度」將港元與哪一種外幣掛鈎？", "美元", ["英鎊", "歐元", "日圓"]], ["現存香港最古老的法定古蹟之一「李鄭屋漢墓」，是在哪一年興建徙置大廈時意外發掘出來的？", "1955 年", ["1945 年", "1967 年", "1978 年"]], ["香港「獅子山隧道」於 1967 年通車時，是香港第一條行車隧道，請問它連接哪兩個地區？", "九龍塘與沙田", ["紅磡與銅鑼灣", "荃灣與屯門", "柴灣與將軍澳"]], ["連接香港、珠海及澳門的「港珠澳大橋」於哪一年正式通車？", "2018 年", ["2016 年", "2020 年", "2022 年"]], ["香港地下鐵路（現港鐵）於 1979 年 10 月 1 日正式通車時，首批投入服務的路段連接哪兩個車站？", "石硤尾至觀塘", ["中環至尖沙咀", "旺角至銅鑼灣", "荃灣至太子"]], ["香港第一座大型水塘、建於 1863 年以解決香港島食水短缺問題的是哪一座水塘？", "薄扶林水塘", ["萬宜水庫", "船灣淡水湖", "城門水塘"]], ["農曆五月初五的端午節，傳統習俗除了扒龍舟之外，還會吃什麼應節食品？", "糉子", ["月餅", "湯圓", "年糕"]], ["中國傳統「文房四寶」指的是筆、墨、紙和哪一樣物品？", "硯", ["尺", "印章", "書架"]], ["農曆八月十五日是哪一個中國傳統節日，一家人會賞月和吃月餅？", "中秋節", ["重陽節", "清明節", "元宵節"]], ["中國十二生肖之中，排在最第一位的是哪一種動物？", "鼠", ["牛", "虎", "龍"]], ["農曆九月初九的「重陽節」，民間有什麼傳統戶外習俗？", "登高賞菊", ["划龍舟", "貼春聯", "猜燈謎"]], ["中國古代「四大發明」包括造紙術、印刷術、火藥以及哪一項？", "指南針", ["算盤", "地震儀", "絲綢"]], ["春秋戰國時期，提倡「仁」與「禮」並被後世尊為「至聖先師」的儒家創始人是誰？", "孔子", ["老子", "墨子", "韓非子"]], ["中國傳統二十四節氣之中，標誌著春季正式開始的第一個節氣是什麼？", "立春", ["雨水", "驚蟄", "春分"]], ["中國傳統「四書五經」中的「四書」，包括《論語》、《孟子》、《大學》以及哪一部經典？", "《中庸》", ["《詩經》", "《易經》", "《春秋》"]], ["舉世聞名的「秦始皇兵馬俑」位於中國哪一座古都附近？", "西安（長安）", ["洛陽", "南京", "北京"]], ["被譽為「天下第一行書」的書法名作《蘭亭集序》，是由東晉哪一位書法家所寫？", "王羲之", ["顏真卿", "歐陽詢", "張旭"]], ["中國傳統京劇臉譜中，畫上「紅色臉譜」（如關羽）通常象徵人物具有什麼性格？", "忠勇俠義", ["陰險奸詐", "剛直粗豪", "陰沉老練"]], ["中國第一部紀傳體通史《史記》，是由西漢哪一位史學家所撰寫？", "司馬遷", ["班固", "司馬光", "陳壽"]], ["中國傳統「六藝」（君子須具備的六種才能）指的是禮、樂、射、御、書以及哪一項？", "數", ["畫", "棋", "醫"]], ["明代醫藥學家李時珍耗時近三十年編撰完成的中國古代藥物學巨著是？", "《本草綱目》", ["《黃帝內經》", "《傷寒雜病論》", "《千金方》"]], ["日本的首都是哪一座城市？", "東京", ["大阪", "京都", "札幌"]], ["日本最高且最著名的火山是哪一座？", "富士山", ["阿蘇山", "櫻島", "立山"]], ["日本傳統服飾稱為什麼？", "和服", ["韓服", "旗袍", "長衫"]], ["日本春季最受歡迎的「花見」活動，主要是欣賞哪一種花盛開？", "櫻花", ["鬱金香", "玫瑰花", "向日葵"]], ["日本傳統國技、兩名力士在圓形土俵上角力的運動稱為什麼？", "相撲", ["空手道", "劍道", "柔道"]], ["日本四大主要島嶼中，面積最大、東京與大阪皆位於其上的是哪一座島？", "本州", ["北海道", "九州", "四國"]], ["在日本神社入口處常見的紅色牌坊狀建築，用來區分神域與人間，稱為什麼？", "鳥居", ["天守閣", "枯山水", "茶室"]], ["日本神話《古事記》中，因躲入「天岩戶」而使世界陷入黑暗的太陽女神是？", "天照大神", ["月讀命", "須佐之男", "伊邪那美"]], ["日本古代曾作為首都長達千年以上、擁有清水寺與金閣寺等古蹟的文化名城是？", "京都", ["橫濱", "名古屋", "福岡"]], ["日本高速鐵路系統於 1964 年東京奧運前夕通車，舉世聞名的名稱是什麼？", "新幹線", ["磁浮列車", "山手線", "地下鐵"]], ["日本浮世繪名作《神奈川沖浪裏》是由哪一位江戶時代繪師所創作？", "葛飾北齋", ["歌川廣重", "喜多川歌麿", "東洲齋寫樂"]], ["1600 年決定日本戰國時代霸權、由德川家康率領東軍大勝石田三成西軍的著名戰役是？", "關原之戰", ["桶狹間之戰", "長篠之戰", "川中島之戰"]], ["日本傳統美學概念「侘寂」（Wabi-sabi）核心欣賞的是什麼樣的美感？", "不完美、樸素與歲月流逝的韻味", ["金碧輝煌與極致對稱", "鮮豔奪目的流行色彩", "宏偉壯觀的科技感"]], ["被譽為世界最早長篇寫實小說之一的《源氏物語》，是由平安時代哪一位女作家所著？", "紫式部", ["清少納言", "小野小町", "和泉式部"]], ["日本傳統短詩「俳句」的標準音節格式（五七五）總共由幾個音拍組成？", "17 音拍", ["14 音拍", "21 音拍", "31 音拍"]]];
 
         const BOT_SAMPLE_QUESTIONS_EN = [
-            { question: "Which direction does the sun rise from?", correctAnswer: "East", wrongAnswer: "West" },
-            { question: "How many hearts does an octopus have?", correctAnswer: "3 hearts", wrongAnswer: "1 heart" },
-            { question: "Which covers more of Earth's surface?", correctAnswer: "Oceans", wrongAnswer: "Land" },
-            { question: "How many keys are on a standard piano?", correctAnswer: "88 keys", wrongAnswer: "64 keys" },
-            { question: "Which of these animals is a mammal?", correctAnswer: "Whale", wrongAnswer: "Penguin" },
-            { question: "What is the only even prime number?", correctAnswer: "2", wrongAnswer: "4" },
-            { question: "Does sound travel faster in air or in water?", correctAnswer: "Water", wrongAnswer: "Air" },
-            { question: "Which planet is known as the Red Planet?", correctAnswer: "Mars", wrongAnswer: "Venus" }
+            { question: "Which direction does the sun rise from?", correctAnswer: "East", wrongOptions: ["West", "North", "South"] },
+            { question: "How many hearts does an octopus have?", correctAnswer: "3 hearts", wrongOptions: ["1 heart", "2 hearts", "4 hearts"] },
+            { question: "What covers the largest portion of Earth's surface?", correctAnswer: "Oceans", wrongOptions: ["Deserts", "Forests", "Ice caps"] },
+            { question: "How many keys are on a standard piano?", correctAnswer: "88 keys", wrongOptions: ["64 keys", "76 keys", "96 keys"] },
+            { question: "Which of these animals is a mammal?", correctAnswer: "Whale", wrongOptions: ["Penguin", "Frog", "Crocodile"] },
+            { question: "What is the only even prime number?", correctAnswer: "2", wrongOptions: ["0", "4", "6"] },
+            { question: "In which medium does sound travel fastest?", correctAnswer: "Steel", wrongOptions: ["Air", "Water", "Vacuum"] },
+            { question: "Which planet is known as the Red Planet?", correctAnswer: "Mars", wrongOptions: ["Venus", "Jupiter", "Mercury"] },
+            { question: "What is the capital city of Australia?", correctAnswer: "Canberra", wrongOptions: ["Sydney", "Melbourne", "Brisbane"] },
+            { question: "Which chemical element has the symbol Au?", correctAnswer: "Gold", wrongOptions: ["Silver", "Copper", "Platinum"] }
         ];
 
         // 三組公開支援 TLS/WSS 的 MQTT 雲端中繼節點
@@ -1186,7 +1212,11 @@
                     } else if (st === 'writing') {
                         this.updateWritingProgressUI(this.roomData);
                         const qpp = this.roomData.questionsPerPlayer || 2;
-                        document.getElementById('writing-heading').textContent = this.t('writingHeading')(qpp);
+                        const optCnt = this.roomData.optionsCount || 2;
+                        const isObs = !!(this.isHost && this.roomData.hostObserver);
+                        document.getElementById('writing-heading').textContent = isObs ? this.t('observerWritingTitle') : this.t('writingHeading')(qpp);
+                        const subEl = document.getElementById('writing-sub');
+                        if (subEl) subEl.textContent = this.t('writingSub')(optCnt - 1);
                     } else if (st === 'question') {
                         const qObj = (this.roomData.questions || [])[this.roomData.currentQuestionIndex || 0];
                         if (qObj) {
@@ -1833,7 +1863,8 @@
                             const isSmart = Math.random() < 0.65;
                             let optIdx = qObj.answer;
                             if (!isSmart) {
-                                optIdx = qObj.answer === 0 ? 1 : 0;
+                                const wrongs = qObj.options.map((_, i) => i).filter(i => i !== qObj.answer);
+                                optIdx = wrongs[Math.floor(Math.random() * wrongs.length)];
                             }
                             const ansObj = {
                                 optionIndex: optIdx,
@@ -2206,6 +2237,7 @@
                         hostObserver: hostObserver,
                         timeLimit: timeLimit,
                         questionsPerPlayer: 2,
+                        optionsCount: 2,
                         status: 'lobby',
                         gameId: Date.now().toString(36),
                         submittedIds: [],
@@ -2326,6 +2358,13 @@
                 sfx.click();
                 const qpp = parseInt(document.getElementById('select-q-per-player')?.value || '2', 10);
                 await this.publishRoomState({ questionsPerPlayer: qpp });
+            }
+
+            async onOptionsCountChange() {
+                if (!this.isHost || !this.wsState) return;
+                sfx.click();
+                const optCnt = Math.max(2, Math.min(4, parseInt(document.getElementById('select-options-count')?.value || '2', 10)));
+                await this.publishRoomState({ optionsCount: optCnt });
             }
 
             async addBotPlayer() {
@@ -2476,6 +2515,7 @@
 
                 const activePlayersArr = playersArr.filter(p => !p.isObserver);
                 const qpp = data.questionsPerPlayer || 2;
+                const optCnt = Math.max(2, Math.min(4, data.optionsCount || 2));
                 const totalQ = activePlayersArr.length * qpp;
 
                 const hostControls = document.getElementById('host-controls');
@@ -2485,15 +2525,17 @@
                     guestBanner.classList.add('hidden');
                     const sel = document.getElementById('select-q-per-player');
                     if (sel && String(sel.value) !== String(qpp)) sel.value = String(qpp);
+                    const optSel = document.getElementById('select-options-count');
+                    if (optSel && String(optSel.value) !== String(optCnt)) optSel.value = String(optCnt);
                     const obsToggle = document.getElementById('lobby-host-observer-toggle');
                     if (obsToggle) obsToggle.checked = !!data.hostObserver;
                     const previewEl = document.getElementById('lobby-total-q-preview');
-                    if (previewEl) previewEl.textContent = this.t('totalQPreview')(totalQ);
+                    if (previewEl) previewEl.textContent = this.t('totalQPreview')(totalQ, optCnt);
                 } else {
                     hostControls.classList.add('hidden');
                     guestBanner.classList.remove('hidden');
                     const guestInfo = document.getElementById('guest-qpp-info');
-                    if (guestInfo) guestInfo.textContent = this.t('guestQppInfo')(qpp, totalQ);
+                    if (guestInfo) guestInfo.textContent = this.t('guestQppInfo')(qpp, totalQ, optCnt);
                 }
 
                 const grid = document.getElementById('lobby-players-grid');
@@ -2548,6 +2590,7 @@
                 }
 
                 const qpp = parseInt(document.getElementById('select-q-per-player')?.value || '2', 10);
+                const optCnt = Math.max(2, Math.min(4, parseInt(document.getElementById('select-options-count')?.value || '2', 10)));
                 const newGameId = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
                 this.wsSubmissions = {};
                 this.wsAnswers = {};
@@ -2572,6 +2615,7 @@
                     status: 'writing',
                     gameId: newGameId,
                     questionsPerPlayer: qpp,
+                    optionsCount: optCnt,
                     submittedIds: [],
                     questions: [],
                     currentQuestionIndex: 0,
@@ -2583,6 +2627,8 @@
 
             renderWritingPhase(data) {
                 const qpp = data.questionsPerPlayer || 2;
+                const optCnt = Math.max(2, Math.min(4, data.optionsCount || 2));
+                const wrongCnt = optCnt - 1;
                 const isObserverMe = !!(this.isHost && data.hostObserver);
                 const alreadySubmitted = isObserverMe || (data.submittedIds || []).includes(this.userId) || !!this.wsSubmissions[this.userId];
                 this.hasSubmittedMyQuestions = alreadySubmitted;
@@ -2590,6 +2636,8 @@
                 document.getElementById('writing-heading').textContent = isObserverMe
                     ? this.t('observerWritingTitle')
                     : this.t('writingHeading')(qpp);
+                const subEl = document.getElementById('writing-sub');
+                if (subEl) subEl.textContent = this.t('writingSub')(wrongCnt);
 
                 const formContainer = document.getElementById('writing-form-container');
                 const waitContainer = document.getElementById('writing-waiting-container');
@@ -2608,6 +2656,17 @@
 
                     cardsList.innerHTML = '';
                     for (let i = 0; i < qpp; i++) {
+                        let wrongInputsHtml = '';
+                        for (let w = 0; w < wrongCnt; w++) {
+                            const wLabel = wrongCnt === 1 ? this.t('cardWrongLabel') : this.t('cardWrongLabelIdx')(w + 1);
+                            wrongInputsHtml += `
+                                <div>
+                                    <label for="write-wrong-${i}-${w}" class="block text-xs font-bold text-rose-300 mb-1">${this.escapeHtml(wLabel)}</label>
+                                    <input type="text" id="write-wrong-${i}-${w}" maxlength="60" placeholder="${this.escapeHtml(this.t('cardWrongPlaceholder'))}"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-rose-950/40 border border-rose-400/40 text-white font-bold placeholder-rose-200/40 focus:outline-none focus:ring-2 focus:ring-rose-400 text-sm">
+                                </div>
+                            `;
+                        }
                         const card = document.createElement('div');
                         card.className = 'p-4 sm:p-5 rounded-2xl bg-slate-900/55 border border-white/15 space-y-3';
                         card.innerHTML = `
@@ -2627,11 +2686,7 @@
                                     <input type="text" id="write-right-${i}" maxlength="60" placeholder="${this.escapeHtml(this.t('cardCorrectPlaceholder'))}"
                                         class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-950/40 border border-emerald-400/40 text-white font-bold placeholder-emerald-200/40 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm">
                                 </div>
-                                <div>
-                                    <label for="write-wrong-${i}" class="block text-xs font-bold text-rose-300 mb-1">${this.escapeHtml(this.t('cardWrongLabel'))}</label>
-                                    <input type="text" id="write-wrong-${i}" maxlength="60" placeholder="${this.escapeHtml(this.t('cardWrongPlaceholder'))}"
-                                        class="w-full px-3.5 py-2.5 rounded-xl bg-rose-950/40 border border-rose-400/40 text-white font-bold placeholder-rose-200/40 focus:outline-none focus:ring-2 focus:ring-rose-400 text-sm">
-                                </div>
+                                ${wrongInputsHtml}
                             </div>
                         `;
                         cardsList.appendChild(card);
@@ -2699,10 +2754,12 @@
             scheduleBotSubmissions(data) {
                 const bots = Object.values(data.players || {}).filter(p => p.isBot);
                 const qpp = data.questionsPerPlayer || 2;
+                const optCnt = Math.max(2, Math.min(4, data.optionsCount || 2));
+                const wrongCnt = optCnt - 1;
                 const pool = this.lang === 'en'
-                    ? BOT_SAMPLE_QUESTIONS_EN.map(x => ({ question: x.question, correctAnswer: x.correctAnswer, wrongOptions: [x.wrongAnswer] }))
-                    : BOT_TRIVIA_BANK_ZH.map(([q, c, wrongs]) => ({ question: q, correctAnswer: c, wrongOptions: wrongs }));
-                // 洗牌機器人題庫（中文完整保留原版 195 題，每題隨機從 3 個錯誤選項中挑 1 個組成二選一）
+                    ? BOT_SAMPLE_QUESTIONS_EN.map(x => ({ question: x.question, correctAnswer: x.correctAnswer, wrongOptions: [...x.wrongOptions] }))
+                    : BOT_TRIVIA_BANK_ZH.map(([q, c, wrongs]) => ({ question: q, correctAnswer: c, wrongOptions: [...wrongs] }));
+                // 洗牌機器人題庫（中文完整保留原版 195 題，依房主設定自動抽 1~3 個錯誤選項）
                 for (let i = pool.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
                     [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -2718,11 +2775,11 @@
                         for (let k = 0; k < qpp; k++) {
                             const picked = pool[poolCursor % pool.length];
                             poolCursor++;
-                            const wrongChoice = picked.wrongOptions[Math.floor(Math.random() * picked.wrongOptions.length)];
+                            const shuffledWrongs = [...picked.wrongOptions].sort(() => Math.random() - 0.5).slice(0, wrongCnt);
                             items.push({
                                 question: picked.question,
                                 correctAnswer: picked.correctAnswer,
-                                wrongAnswer: wrongChoice
+                                wrongAnswers: shuffledWrongs
                             });
                         }
 
@@ -2747,16 +2804,16 @@
                 sfx.click();
 
                 const qpp = this.roomData.questionsPerPlayer || 2;
+                const optCnt = Math.max(2, Math.min(4, this.roomData.optionsCount || 2));
+                const wrongCnt = optCnt - 1;
                 const items = [];
 
                 for (let i = 0; i < qpp; i++) {
                     const qEl = document.getElementById(`write-q-${i}`);
                     const rEl = document.getElementById(`write-right-${i}`);
-                    const wEl = document.getElementById(`write-wrong-${i}`);
 
                     const qText = (qEl?.value || '').trim();
                     const rText = (rEl?.value || '').trim();
-                    const wText = (wEl?.value || '').trim();
 
                     if (!qText) {
                         this.showToast(this.lang === 'en' ? `Please enter question #${i + 1}!` : `請填寫第 ${i + 1} 題的題目內容！`, "warning");
@@ -2768,21 +2825,40 @@
                         rEl?.focus();
                         return;
                     }
-                    if (!wText) {
-                        this.showToast(this.lang === 'en' ? `Please enter the wrong answer for Q#${i + 1}!` : `請填寫第 ${i + 1} 題的錯誤答案！`, "warning");
-                        wEl?.focus();
-                        return;
-                    }
-                    if (rText.toLowerCase() === wText.toLowerCase()) {
-                        this.showToast(this.lang === 'en' ? `Right and wrong answers for Q#${i + 1} cannot be identical!` : `第 ${i + 1} 題的正確答案與錯誤答案不能完全相同！`, "warning");
-                        wEl?.focus();
-                        return;
+
+                    const wrongAnswers = [];
+                    const seenLower = new Set([rText.toLowerCase()]);
+                    for (let w = 0; w < wrongCnt; w++) {
+                        const wEl = document.getElementById(`write-wrong-${i}-${w}`);
+                        const wText = (wEl?.value || '').trim();
+                        if (!wText) {
+                            this.showToast(
+                                this.lang === 'en'
+                                    ? `Please enter wrong answer ${wrongCnt > 1 ? '#' + (w + 1) + ' ' : ''}for Q#${i + 1}!`
+                                    : `請填寫第 ${i + 1} 題的錯誤答案${wrongCnt > 1 ? ' ' + (w + 1) : ''}！`,
+                                "warning"
+                            );
+                            wEl?.focus();
+                            return;
+                        }
+                        if (seenLower.has(wText.toLowerCase())) {
+                            this.showToast(
+                                this.lang === 'en'
+                                    ? `Options in Q#${i + 1} cannot be identical!`
+                                    : `第 ${i + 1} 題的各個選項不能重複！`,
+                                "warning"
+                            );
+                            wEl?.focus();
+                            return;
+                        }
+                        seenLower.add(wText.toLowerCase());
+                        wrongAnswers.push(wText);
                     }
 
                     items.push({
                         question: qText,
                         correctAnswer: rText,
-                        wrongAnswer: wText
+                        wrongAnswers
                     });
                 }
 
@@ -2856,13 +2932,18 @@
                 const authorPools = [];
                 Object.values(this.wsSubmissions || {}).forEach(sub => {
                     const items = (sub.items || []).map(item => {
-                        const correctFirst = Math.random() < 0.5;
+                        const wrongs = Array.isArray(item.wrongAnswers)
+                            ? item.wrongAnswers
+                            : (item.wrongAnswer ? [item.wrongAnswer] : []);
+                        const tagged = [
+                            { text: item.correctAnswer, isCorrect: true },
+                            ...wrongs.map(w => ({ text: w, isCorrect: false }))
+                        ];
+                        shuffleArr(tagged);
                         return {
                             question: item.question,
-                            options: correctFirst
-                                ? [item.correctAnswer, item.wrongAnswer]
-                                : [item.wrongAnswer, item.correctAnswer],
-                            answer: correctFirst ? 0 : 1,
+                            options: tagged.map(o => o.text),
+                            answer: tagged.findIndex(o => o.isCorrect),
                             authorId: sub.authorId,
                             authorName: sub.authorName,
                             authorAvatar: sub.authorAvatar
@@ -2971,7 +3052,9 @@
 
                 const styles = [
                     { cls: 'opt-red', shape: '▲' },
-                    { cls: 'opt-blue', shape: '◆' }
+                    { cls: 'opt-blue', shape: '◆' },
+                    { cls: 'opt-yellow', shape: '●' },
+                    { cls: 'opt-green', shape: '■' }
                 ];
 
                 const grid = document.getElementById('q-options-grid');
@@ -3125,7 +3208,7 @@
                     return;
                 }
 
-                const shapes = ['▲', '◆'];
+                const shapes = ['▲', '◆', '●', '■'];
                 entries.forEach((entry, idx) => {
                     const isRight = entry.optionIndex === qObj.answer;
                     const optText = qObj.options[entry.optionIndex] ?? '-';
@@ -3162,7 +3245,11 @@
                         if (!this.roomData || this.roomData.status !== 'question' || this.roomData.currentQuestionIndex !== qIdx) return;
                         if (this.wsAnswers[bot.id]) return;
                         const isSmart = bot.id === qObj.authorId ? true : (Math.random() < 0.65);
-                        const optIdx = isSmart ? qObj.answer : (qObj.answer === 0 ? 1 : 0);
+                        let optIdx = qObj.answer;
+                        if (!isSmart) {
+                            const wrongs = qObj.options.map((_, i) => i).filter(i => i !== qObj.answer);
+                            optIdx = wrongs[Math.floor(Math.random() * wrongs.length)];
+                        }
                         const ansObj = {
                             optionIndex: optIdx,
                             reactionMs: delayMs,
@@ -3188,7 +3275,8 @@
                 const timeLimitMs = (this.roomData.timeLimit || 15) * 1000;
                 const reactionMs = Math.max(120, Math.min(timeLimitMs, Date.now() - this.localQuestionShownAt));
 
-                for (let i = 0; i < 2; i++) {
+                const optLen = (qObj && qObj.options ? qObj.options.length : 4);
+                for (let i = 0; i < optLen; i++) {
                     const btn = document.getElementById(`opt-btn-${i}`);
                     if (!btn) continue;
                     btn.disabled = true;
@@ -3331,19 +3419,20 @@
                     detailEl.textContent = this.t('wrongDetail');
                 }
 
-                const shapes = ['▲', '◆'];
+                const shapes = ['▲', '◆', '●', '■'];
                 document.getElementById('round-author-tag').textContent = this.t('authorBadge')(qObj.authorAvatar || '✍️', qObj.authorName || '?');
-                document.getElementById('round-correct-text').textContent = `${shapes[qObj.answer]} ${qObj.options[qObj.answer]}`;
+                document.getElementById('round-correct-text').textContent = `${shapes[qObj.answer] || ''} ${qObj.options[qObj.answer]}`;
                 document.getElementById('round-question-recap').textContent = qObj.question || '';
 
-                const counts = [0, 0];
+                const optLen = qObj.options.length;
+                const counts = new Array(optLen).fill(0);
                 Object.values(answers).forEach(a => {
-                    if (a && typeof a.optionIndex === 'number' && a.optionIndex >= 0 && a.optionIndex < 2) {
+                    if (a && typeof a.optionIndex === 'number' && a.optionIndex >= 0 && a.optionIndex < optLen) {
                         counts[a.optionIndex]++;
                     }
                 });
 
-                const barColors = ['bg-red-500', 'bg-blue-500'];
+                const barColors = ['bg-red-500', 'bg-blue-500', 'bg-amber-500', 'bg-emerald-500'];
                 const chartEl = document.getElementById('round-stats-chart');
                 chartEl.innerHTML = '';
                 qObj.options.forEach((optText, idx) => {
