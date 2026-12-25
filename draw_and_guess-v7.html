@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head><script type='text/javascript' nonce='aMM9+ybZltzoNrrL0GNhQQ==' src='https://contribution.usercontent.google.com/ZWYitsQMDYreDnfTWoCN7G1XmOmN4x8kf_ZcyHucrfYup11ri9FH_MxsqNvbXzE-uulLyxNcA0Hx9WwfHYDaZ0YZSbIFPQzHuiRxtL8DtFvvaFmgs3AgaOgaH8R_IcfflktboJf8r8552Suv9I33rcEnimw9S53tt6MotaQRPRfz9_0DMFFePxQ0eGym-pv0g05S3B4EO2m-M8iKJ7oOrn2yyQsD-RnvGo8Iv6lRsy-kVvzPKHVeMBHQuBjmYDgqbG0QAr3xGr-3tCHYq3ifi1xytNsXck0Q4rdNQ8abhQNK54RccLgb7nFoxRZECXqnxPzLWMZyGmsVZKTrdbn8bP7Yy_80gpG3d86daW3XEvXMUaNQsYrEmD8zYJOEzXrfTeaxBHAq0nMvUo4y3OccjBGNTaDygRY-uU1eONhUbKVeNZnMh7DL3D9kDIs2UVTia3j6EaO2Yguhv6H8jnVk3rTuNSiuQOwPaMuDon2NwcNskJHradP5v3Het97Pm0jk0LRZtju6BCCbJjCrhgJSaECKkKWwkzwhPFkabIIf5coQifBF3ZfASC24sesuozWDg33JMm_yEeeqKSre6vGNBWbTGBDBXOzaq1__PCEjHY0_YgXzodNOM2RsKRkwDza_NhV90uDlXP1UCjMEgqymyHqibOnWrZ5E-yB8nmihR1makXapy6XOOtAfZ5Km7s6VQkgXHrxxiFTIeG30hb-YdzgajHAhzAQlepc8'></script>
+<head><script type='text/javascript' nonce='Wap7g9oozV80G5qWEoKF1g==' src='https://contribution.usercontent.google.com/qHP9BWIwlfX2b5Oen-_-asm5bDPd-rWQgX5ZSDI9215vqboFdvbiLJ4ZHmrBqRTqhpGH-DMAstIRI5DLnEfh4Fi5aJMxe4IWbte1k0UsPi48ZgSbx9ynxzJEMDMuUNXHH93YIa0YBcanD8-zXrfIgLjE-x5oHMnGp5RscGHivUPhsrp9xASkxTZjUJeQo4ZXL3Ub98ckKp1NmM4uqg760y9N1yT_wNjCcZ8I0GdTG8bR0_PtqJnQeqB-ce_lrYYhe8ieilBi91raOM_IcvC9SifdE2YJiMMLEcqDfTAVGhX-grYr2u6Gh8rzdZ8NEMCwBhwkjQ_BHgiGgEeT_Fg9nFMoPwOt4nc20goJ3LgZxM1I9tXbr66Xm9qdgnyw4J9c0WRHxi1fCXmVKFbOhj3z3bJIrbO6cfrmdTbafcgXUPFiq2s5mtKG5-BDkYZH6pTqRvyLQAAIC8JnnCgnNBfOeHHZ1Bd1k2mdorftPjWEV0DV176C2NfXV8PlyvYGhyKr2T2nv1rffc63IMjUguNVupG1YR6Oh4gO9p7Lu0NoEpWxtgo_UuPT9iOjuSdBxIKGnEINDtL_TjiCRChtxPJwcZhXfoivCCFKfcNVBzGE2zELl0agtlK1ErOTn7RzCbCPDc4WEqPxilItoMRwMVDpwbO8M6bWJhTEARyJHZpHqfT2QxkaTXaEBbfDIjMbEbc48ebhygjndV7CXKfSBOPzCFBL3FH7QGq2zqoH'></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>猜猜畫畫大亂鬥 - 即時多人連線繪畫搶答</title>
@@ -377,12 +377,31 @@
 
                 <!-- 房主專屬控制台 -->
                 <div id="host-controls" class="hidden my-5 p-4 rounded-2xl bg-indigo-950/60 border border-indigo-400/30 space-y-3">
-                    <!-- 詞庫來源與維基分類 -->
+                    <!-- 遊戲模式與題目難度 -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="select-game-mode" class="block text-xs font-bold text-fuchsia-300 mb-1" data-i18n="gameModeLabel">🎮 遊戲模式</label>
+                            <select id="select-game-mode" onchange="app.onGameConfigChange()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/20 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-fuchsia-400">
+                                <option value="classic" selected data-i18n="mode_classic">🎨 經典模式（全員同時畫 → 輪流展示估）</option>
+                                <option value="live" data-i18n="mode_live">⚡ 即時猜模式（輪流當畫家，邊畫邊即時估）</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="select-difficulty" class="block text-xs font-bold text-amber-300 mb-1" data-i18n="difficultyLabel">🎯 題目難度</label>
+                            <select id="select-difficulty" onchange="app.onGameConfigChange()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/20 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <option value="easy" data-i18n="diff_easy">🌱 簡易（中 1~3 字 · 英 1 單字 &lt;6 字母）</option>
+                                <option value="medium" selected data-i18n="diff_medium">🔥 中等（中 2~4 字 · 英 &lt;8 字母或 2 字 ≤12 字母）</option>
+                                <option value="hard" data-i18n="diff_hard">👑 高難度（中 4 字或以上 · 英 16 字母以上）</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 詞庫來源與維基分類 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10">
                         <div>
                             <label for="select-word-source" class="block text-xs font-bold text-amber-300 mb-1" data-i18n="wordSourceLabel">📚 詞庫來源</label>
                             <select id="select-word-source" onchange="app.onWordSourceChange()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/20 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-                                <option value="builtin" selected data-i18n="ws_builtin">⚡ 內建 1000 題精選詞庫（零等待・100% 好畫）</option>
+                                <option value="builtin" selected data-i18n="ws_builtin">⚡ 內建 1000+ 精選詞庫（零等待・100% 好畫）</option>
                                 <option value="wiki" data-i18n="ws_wiki">🌐 維基百科即時抽詞（具象分類＋有圖過濾）</option>
                             </select>
                         </div>
@@ -400,8 +419,8 @@
                         </div>
                     </div>
 
-                    <!-- 畫畫與估題時間設定（以秒為單位） -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10">
+                    <!-- 經典模式：畫畫與估題時間設定 -->
+                    <div id="classic-time-settings" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10">
                         <div>
                             <label for="input-draw-time" class="block text-xs font-bold text-emerald-300 mb-1" data-i18n="drawTimeSettingLabel">🎨 畫畫時間（秒，預設 30）</label>
                             <input type="number" id="input-draw-time" min="5" max="300" step="5" value="30" onchange="app.onTimeSettingsChange()"
@@ -414,6 +433,25 @@
                         </div>
                     </div>
 
+                    <!-- 即時猜模式：輪數（1-5 輪）與畫畫時間設定（預設 60 秒） -->
+                    <div id="live-mode-settings" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10">
+                        <div>
+                            <label for="select-live-rounds" class="block text-xs font-bold text-cyan-300 mb-1" data-i18n="liveRoundsLabel">🔁 遊玩輪數（每輪每人當一次畫家）</label>
+                            <select id="select-live-rounds" onchange="app.onGameConfigChange()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/20 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                                <option value="1" selected data-i18n="lr_1">1 輪（快速開局）</option>
+                                <option value="2" data-i18n="lr_2">2 輪（標準推薦）</option>
+                                <option value="3" data-i18n="lr_3">3 輪（歡樂加長）</option>
+                                <option value="4" data-i18n="lr_4">4 輪（激戰四輪）</option>
+                                <option value="5" data-i18n="lr_5">5 輪（終極馬拉松）</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="input-live-time" class="block text-xs font-bold text-emerald-300 mb-1" data-i18n="liveTimeSettingLabel">⏱ 每回合畫畫及搶答時間（秒，預設 60）</label>
+                            <input type="number" id="input-live-time" min="15" max="300" step="5" value="60" onchange="app.onTimeSettingsChange()"
+                                class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/20 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        </div>
+                    </div>
+
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-white/10">
                         <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-cyan-200 cursor-pointer select-none">
                             <input type="checkbox" id="lobby-host-observer-toggle" onchange="app.onHostObserverToggle()" class="w-4 h-4 rounded accent-cyan-400 cursor-pointer">
@@ -421,30 +459,13 @@
                         </label>
 
                         <div class="flex flex-wrap items-center gap-2 justify-end">
-                            <button type="button" onclick="app.toggleApiKeyPanel()" id="btn-ai-key" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold text-amber-200 transition flex items-center gap-1" data-i18n="btnApiKey">
-                                🔑 AI看圖金鑰
-                            </button>
                             <button onclick="app.addBotPlayer()" class="px-3.5 py-2.5 rounded-xl bg-purple-600/70 hover:bg-purple-500/80 border border-purple-400/30 text-xs sm:text-sm font-bold transition flex items-center gap-1.5" data-i18n="btnAddBot">
                                 🤖 加入電腦機器人
                             </button>
                             <button onclick="app.startDrawingPhase()" id="btn-start-game" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-sm sm:text-base shadow-lg btn-3d" data-i18n="btnStartDrawing">
-                                🎨 開始畫畫！
+                                🎨 開始 30 秒畫畫！
                             </button>
                         </div>
-                    </div>
-
-                    <!-- 可選填 Gemini Vision AI 金鑰折疊區（讓電腦真正看圖猜畫，僅存於本機瀏覽器） -->
-                    <div id="api-key-panel" class="hidden pt-3 border-t border-white/10 space-y-2">
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                            <input type="password" id="gemini-api-key-input" placeholder="選填：貼上 Google Gemini API Key，啟用電腦「看圖 AI」真正看畫猜題" data-i18n-placeholder="apiKeyPlaceholder"
-                                class="flex-1 px-3 py-2 rounded-xl bg-slate-900/80 border border-white/20 text-xs text-white placeholder-purple-300/60 focus:outline-none focus:ring-2 focus:ring-amber-400">
-                            <button type="button" onclick="app.saveGeminiApiKey()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition whitespace-nowrap" data-i18n="btnSaveKey">
-                                💾 儲存金鑰
-                            </button>
-                        </div>
-                        <p class="text-[11px] text-purple-300/90" data-i18n="apiKeyHint">
-                            🤖 有填金鑰：電腦會真正看畫作猜詞（完全不知謎底）；未填金鑰：電腦只負責出畫不猜題，確保公平！
-                        </p>
                     </div>
 
                     <p class="text-xs text-purple-300" data-i18n="hostHint">
@@ -505,6 +526,8 @@
 
                 <!-- 畫布與工具區（非觀察者且未交畫時顯示） -->
                 <div id="draw-workspace" class="space-y-3">
+                    <div id="draw-classic-slot">
+                        <div id="draw-board-shared" class="space-y-2.5">
                     <!-- 繪圖工具列（20 色色盤 + 畫筆 / 填色 / 常用圖形 / 筆觸 / 擦膠） -->
                     <div class="space-y-2.5 p-2.5 sm:p-3 rounded-2xl bg-slate-900/65 border border-white/15">
                         <!-- 第一列：20 款常用顏色盤 -->
@@ -539,6 +562,8 @@
                     <!-- HTML5 畫布容器 -->
                     <div class="w-full rounded-2xl overflow-hidden border-2 border-white/25 shadow-2xl bg-white">
                         <canvas id="draw-canvas" width="640" height="400" class="w-full h-auto block"></canvas>
+                    </div>
+                        </div>
                     </div>
 
                     <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1">
@@ -617,8 +642,17 @@
                         <span id="g-secret-word-text" class="text-lg sm:text-xl font-black text-amber-300">-</span>
                     </div>
 
-                    <div class="w-full rounded-2xl overflow-hidden bg-white border-2 border-white/25 shadow-2xl aspect-[16/10] flex items-center justify-center">
+                    <!-- 經典模式：靜態畫作展示框 -->
+                    <div id="g-artwork-wrap" class="w-full rounded-2xl overflow-hidden bg-white border-2 border-white/25 shadow-2xl aspect-[16/10] flex items-center justify-center">
                         <img id="g-artwork-img" alt="Player Artwork" class="w-full h-full object-contain">
+                    </div>
+
+                    <!-- 即時猜模式（畫家視角）：動態移入共用繪圖工具列與畫布 -->
+                    <div id="live-drawer-slot" class="hidden"></div>
+
+                    <!-- 即時猜模式（猜題者／觀察者視角）：即時同步觀看畫布 -->
+                    <div id="live-viewer-wrap" class="hidden w-full rounded-2xl overflow-hidden bg-white border-2 border-white/25 shadow-2xl">
+                        <canvas id="live-viewer-canvas" width="640" height="400" class="w-full h-auto block bg-white"></canvas>
                     </div>
 
                     <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -872,6 +906,26 @@
                 btnJoiningRoom: "🔍 正在搜尋房間並驗證密碼...",
                 roomCodeBadge: "房間號碼",
                 lobbyDrawBadge: (d, g) => `🎨 作畫 ${d}秒 · 搶答 ${g}秒`,
+                gameModeLabel: "🎮 遊戲模式",
+                mode_classic: "🎨 經典模式（全員同時畫 → 輪流展示估）",
+                mode_live: "⚡ 即時猜模式（輪流當畫家，邊畫邊即時估）",
+                difficultyLabel: "🎯 題目難度",
+                diff_easy: "🌱 簡易（中 1~3 字 · 英 1 單字 <6 字母）",
+                diff_medium: "🔥 中等（中 2~4 字 · 英 <8 字母或 2 字 ≤12 字母）",
+                diff_hard: "👑 高難度（中 4 字或以上 · 英 16 字母以上）",
+                diffShort_easy: "🌱 簡易",
+                diffShort_medium: "🔥 中等",
+                diffShort_hard: "👑 高難度",
+                liveRoundsLabel: "🔁 遊玩輪數（每輪每人當一次畫家）",
+                lr_1: "1 輪（快速開局）",
+                lr_2: "2 輪（標準推薦）",
+                lr_3: "3 輪（歡樂加長）",
+                lr_4: "4 輪（激戰四輪）",
+                lr_5: "5 輪（終極馬拉松）",
+                liveTimeSettingLabel: "⏱ 每回合畫畫及搶答時間（秒，預設 60）",
+                lobbyLiveBadge: (r, t) => `⚡ 即時猜 · ${r}輪 · 每回合 ${t}秒`,
+                btnStartLive: "⚡ 開始即時猜對決！",
+                liveTimerHint: (g) => `⚡ 即時猜限時 ${g} 秒！畫家邊畫邊判定，愈早答中分數愈高`,
                 drawTimeSettingLabel: "🎨 畫畫時間（秒，預設 30）",
                 guessTimeSettingLabel: "💡 作答／估題時間（秒，預設 60）",
                 playerUnit: "人",
@@ -884,11 +938,6 @@
                 inviteAutoJoining: (code) => `🚀 已透過邀請連結自動進入房間 ${code}...`,
                 roomPwdLabel: "房間密碼：",
                 btnLeaveRoom: "🚪 離開房間",
-                btnApiKey: "🔑 AI看圖金鑰",
-                btnApiKeySet: "🔑 AI看圖已啟用",
-                apiKeyPlaceholder: "選填：貼上 Google Gemini API Key，啟用電腦「看圖 AI」真正看畫猜題",
-                btnSaveKey: "💾 儲存金鑰",
-                apiKeyHint: "🤖 有填金鑰：電腦會真正看畫作猜詞（完全不知謎底）；未填金鑰：電腦只負責出畫不猜題，確保公平！",
                 btnAddBot: "🤖 加入電腦機器人",
                 btnStartDrawing: "🎨 開始畫畫！",
                 btnFetchingWiki: "🌐 正在從維基百科抽詞...",
@@ -1042,6 +1091,26 @@
                 btnJoiningRoom: "🔍 Searching & verifying...",
                 roomCodeBadge: "Room Code",
                 lobbyDrawBadge: (d, g) => `🎨 Draw ${d}s · Guess ${g}s`,
+                gameModeLabel: "🎮 Game Mode",
+                mode_classic: "🎨 Classic (Draw All → Showcase & Guess)",
+                mode_live: "⚡ Live Guess (Take Turns Drawing Live)",
+                difficultyLabel: "🎯 Word Difficulty",
+                diff_easy: "🌱 Easy (ZH 1-3 chars · EN 1 word <6 letters)",
+                diff_medium: "🔥 Medium (ZH 2-4 chars · EN <8 or 2 words ≤12)",
+                diff_hard: "👑 Hard (ZH 4+ chars · EN 16+ letters)",
+                diffShort_easy: "🌱 Easy",
+                diffShort_medium: "🔥 Medium",
+                diffShort_hard: "👑 Hard",
+                liveRoundsLabel: "🔁 Rounds (Each player draws once per round)",
+                lr_1: "1 Round (Quick)",
+                lr_2: "2 Rounds (Recommended)",
+                lr_3: "3 Rounds (Fun)",
+                lr_4: "4 Rounds (Extended)",
+                lr_5: "5 Rounds (Marathon)",
+                liveTimeSettingLabel: "⏱ Draw & Guess Time per Turn (sec, default 60)",
+                lobbyLiveBadge: (r, t) => `⚡ Live · ${r} Round(s) · ${t}s/turn`,
+                btnStartLive: "⚡ Start Live Battle!",
+                liveTimerHint: (g) => `⚡ Live ${g}s! Draw & judge in real time — faster hits score higher`,
                 drawTimeSettingLabel: "🎨 Draw Time (seconds, default 30)",
                 guessTimeSettingLabel: "💡 Guess Time (seconds, default 60)",
                 playerUnit: "players",
@@ -1054,11 +1123,6 @@
                 inviteAutoJoining: (code) => `🚀 Auto-joining room ${code} via invite link...`,
                 roomPwdLabel: "Password: ",
                 btnLeaveRoom: "🚪 Leave Room",
-                btnApiKey: "🔑 Vision AI Key",
-                btnApiKeySet: "🔑 Vision AI Active",
-                apiKeyPlaceholder: "Optional: Paste Google Gemini API Key so bots genuinely look at drawings to guess",
-                btnSaveKey: "💾 Save Key",
-                apiKeyHint: "🤖 With key: Bots use Vision AI to guess drawings (no cheating). Without key: Bots only draw and do not guess.",
                 btnAddBot: "🤖 Add Bot",
                 btnStartDrawing: "🎨 Start Drawing!",
                 btnFetchingWiki: "🌐 Fetching from Wikipedia...",
@@ -1198,7 +1262,7 @@
 
 
         // 精選 1000 個適合 30 秒內畫出來的中英對照趣味詞庫
-        const WORD_BANK = [["長頸鹿", "Giraffe"], ["企鵝", "Penguin"], ["章魚", "Octopus"], ["大象", "Elephant"], ["熊貓", "Panda"], ["鯊魚", "Shark"], ["蝴蝶", "Butterfly"], ["恐龍", "Dinosaur"], ["蝸牛", "Snail"], ["螃蟹", "Crab"], ["貓頭鷹", "Owl"], ["袋鼠", "Kangaroo"], ["獨角獸", "Unicorn"], ["烏龜", "Turtle"], ["蜜蜂", "Bee"], ["鯨魚", "Whale"], ["刺蝟", "Hedgehog"], ["獅子", "Lion"], ["青蛙", "Frog"], ["兔子", "Rabbit"], ["老虎", "Tiger"], ["斑馬", "Zebra"], ["河馬", "Hippo"], ["犀牛", "Rhino"], ["鱷魚", "Crocodile"], ["猴子", "Monkey"], ["猩猩", "Gorilla"], ["樹熊", "Koala"], ["狐狸", "Fox"], ["松鼠", "Squirrel"], ["駱駝", "Camel"], ["海豚", "Dolphin"], ["海星", "Starfish"], ["水母", "Jellyfish"], ["海馬", "Seahorse"], ["龍蝦", "Lobster"], ["小丑魚", "Clownfish"], ["魔鬼魚", "Manta Ray"], ["海豹", "Seal"], ["海象", "Walrus"], ["北極熊", "Polar Bear"], ["棕熊", "Brown Bear"], ["野狼", "Wolf"], ["鹿", "Deer"], ["梅花鹿", "Sika Deer"], ["羊駝", "Alpaca"], ["綿羊", "Sheep"], ["山羊", "Goat"], ["乳牛", "Cow"], ["豬", "Pig"], ["公雞", "Rooster"], ["母雞", "Hen"], ["小雞", "Chick"], ["鴨子", "Duck"], ["天鵝", "Swan"], ["紅鶴", "Flamingo"], ["孔雀", "Peacock"], ["鸚鵡", "Parrot"], ["老鷹", "Eagle"], ["鴿子", "Pigeon"], ["烏鴉", "Crow"], ["啄木鳥", "Woodpecker"], ["燕子", "Swallow"], ["鴕鳥", "Ostrich"], ["蝙蝠", "Bat"], ["老鼠", "Mouse"], ["倉鼠", "Hamster"], ["天竺鼠", "Guinea Pig"], ["貓咪", "Cat"], ["小狗", "Dog"], ["柴犬", "Shiba Inu"], ["貴婦狗", "Poodle"], ["柯基犬", "Corgi"], ["哈士奇", "Husky"], ["馬", "Horse"], ["驢子", "Donkey"], ["蛇", "Snake"], ["眼鏡蛇", "Cobra"], ["變色龍", "Chameleon"], ["壁虎", "Gecko"], ["蜘蛛", "Spider"], ["螞蟻", "Ant"], ["瓢蟲", "Ladybug"], ["蜻蜓", "Dragonfly"], ["螳螂", "Mantis"], ["毛毛蟲", "Caterpillar"], ["蚊子", "Mosquito"], ["蒼蠅", "Fly"], ["蟑螂", "Cockroach"], ["蠍子", "Scorpion"], ["甲蟲", "Beetle"], ["螢火蟲", "Firefly"], ["蚯蚓", "Earthworm"], ["貝殼", "Seashell"], ["寄居蟹", "Hermit Crab"], ["水獺", "Otter"], ["浣熊", "Raccoon"], ["穿山甲", "Pangolin"], ["土撥鼠", "Marmot"], ["樹懶", "Sloth"], ["豹", "Leopard"], ["獵豹", "Cheetah"], ["美洲豹", "Jaguar"], ["水牛", "Buffalo"], ["牦牛", "Yak"], ["海鷗", "Seagull"], ["鵜鶘", "Pelican"], ["蜂鳥", "Hummingbird"], ["犀鳥", "Hornbill"], ["火雞", "Turkey"], ["金魚", "Goldfish"], ["錦鯉", "Koi Fish"], ["河豚", "Pufferfish"], ["鰻魚", "Eel"], ["魷魚", "Squid"], ["青龍", "Azure Dragon"], ["鳳凰", "Phoenix"], ["劍齒虎", "Sabertooth Tiger"], ["長毛象", "Mammoth"], ["暴龍", "T-Rex"], ["三角龍", "Triceratops"], ["翼龍", "Pterosaur"], ["劍龍", "Stegosaurus"], ["雷龍", "Brontosaurus"], ["蝌蚪", "Tadpole"], ["珍珠奶茶", "Bubble Tea"], ["薄餅", "Pizza"], ["漢堡包", "Burger"], ["壽司", "Sushi"], ["拉麵", "Ramen"], ["雪糕", "Ice Cream"], ["生日蛋糕", "Birthday Cake"], ["西瓜", "Watermelon"], ["菠蘿", "Pineapple"], ["香蕉", "Banana"], ["薯條", "French Fries"], ["冬甩", "Donut"], ["雞蛋仔", "Egg Waffle"], ["魚蛋", "Fish Balls"], ["點心蒸籠", "Dim Sum"], ["熱狗", "Hot Dog"], ["士多啤梨", "Strawberry"], ["爆谷", "Popcorn"], ["牛角包", "Croissant"], ["荷包蛋", "Fried Egg"], ["蘋果", "Apple"], ["橙", "Orange"], ["檸檬", "Lemon"], ["葡萄", "Grapes"], ["車厘子", "Cherry"], ["水蜜桃", "Peach"], ["芒果", "Mango"], ["奇異果", "Kiwi"], ["椰子", "Coconut"], ["牛油果", "Avocado"], ["藍莓", "Blueberry"], ["火龍果", "Dragon Fruit"], ["榴槤", "Durian"], ["荔枝", "Lychee"], ["哈密瓜", "Melon"], ["梨子", "Pear"], ["木瓜", "Papaya"], ["柿子", "Persimmon"], ["石榴", "Pomegranate"], ["無花果", "Fig"], ["紅蘿蔔", "Carrot"], ["番茄", "Tomato"], ["粟米", "Corn"], ["西蘭花", "Broccoli"], ["青瓜", "Cucumber"], ["茄子", "Eggplant"], ["辣椒", "Chili Pepper"], ["洋蔥", "Onion"], ["大蒜", "Garlic"], ["薯仔", "Potato"], ["番薯", "Sweet Potato"], ["南瓜", "Pumpkin"], ["白蘿蔔", "Radish"], ["冬菇", "Shiitake Mushroom"], ["竹筍", "Bamboo Shoot"], ["生菜", "Lettuce"], ["菠菜", "Spinach"], ["芹菜", "Celery"], ["豌豆", "Peas"], ["花生", "Peanut"], ["菠蘿包", "Pineapple Bun"], ["蛋撻", "Egg Tart"], ["叉燒包", "BBQ Pork Bun"], ["燒賣", "Siu Mai"], ["蝦餃", "Har Gow"], ["腸粉", "Rice Noodle Roll"], ["格仔餅", "Grid Waffle"], ["西多士", "French Toast"], ["紅豆冰", "Red Bean Ice"], ["凍檸茶", "Iced Lemon Tea"], ["絲襪奶茶", "HK Milk Tea"], ["碗仔翅", "Imitation Shark Fin Soup"], ["煲仔飯", "Claypot Rice"], ["燒鵝", "Roast Goose"], ["叉燒飯", "Char Siu Rice"], ["雲吞麵", "Wonton Noodles"], ["車仔麵", "Cart Noodles"], ["楊枝甘露", "Mango Pomelo Sago"], ["豆腐花", "Tofu Pudding"], ["湯圓", "Tangyuan"], ["糉子", "Zongzi"], ["月餅", "Mooncake"], ["年糕", "New Year Cake"], ["蘿蔔糕", "Turnip Cake"], ["餃子", "Dumpling"], ["小籠包", "Xiaolongbao"], ["油條", "Youtiao"], ["飯糰", "Onigiri"], ["章魚燒", "Takoyaki"], ["天婦羅", "Tempura"], ["烏冬", "Udon"], ["咖哩飯", "Curry Rice"], ["蛋包飯", "Omurice"], ["銅鑼燒", "Dorayaki"], ["抹茶雪糕", "Matcha Ice Cream"], ["意大利粉", "Spaghetti"], ["千層麵", "Lasagna"], ["牛扒", "Steak"], ["炸雞", "Fried Chicken"], ["雞翼", "Chicken Wings"], ["三文治", "Sandwich"], ["法式長棍麵包", "Baguette"], ["多士", "Toast"], ["鬆餅", "Pancake"], ["窩夫", "Waffle"], ["朱古力", "Chocolate"], ["波板糖", "Lollipop"], ["棉花糖", "Cotton Candy"], ["布丁", "Pudding"], ["果凍", "Jelly"], ["曲奇餅", "Cookie"], ["馬卡龍", "Macaron"], ["提拉米蘇", "Tiramisu"], ["芝士蛋糕", "Cheesecake"], ["薯片", "Potato Chips"], ["芝士", "Cheese"], ["香腸", "Sausage"], ["煙肉", "Bacon"], ["火腿", "Ham"], ["沙律", "Salad"], ["咖啡", "Coffee"], ["可樂", "Cola"], ["果汁", "Juice"], ["牛奶", "Milk"], ["啤酒", "Beer"], ["紅酒", "Red Wine"], ["香檳", "Champagne"], ["茶壺", "Teapot"], ["珍珠", "Boba"], ["冰條", "Popsicle"], ["打邊爐", "Hot Pot"], ["串燒", "Skewers"], ["韓式炸雞", "Korean Fried Chicken"], ["泡菜", "Kimchi"], ["石鍋拌飯", "Bibimbap"], ["雨傘", "Umbrella"], ["牙刷", "Toothbrush"], ["眼鏡", "Glasses"], ["耳機", "Headphones"], ["智能手機", "Smartphone"], ["相機", "Camera"], ["剪刀", "Scissors"], ["鬧鐘", "Alarm Clock"], ["電風扇", "Electric Fan"], ["微波爐", "Microwave"], ["雪櫃", "Fridge"], ["馬桶", "Toilet"], ["背囊", "Backpack"], ["鎖匙", "Key"], ["蠟燭", "Candle"], ["檯燈", "Desk Lamp"], ["手電筒", "Flashlight"], ["結他", "Guitar"], ["鋼琴", "Piano"], ["望遠鏡", "Telescope"], ["牙膏", "Toothpaste"], ["毛巾", "Towel"], ["番梘", "Soap"], ["洗頭水", "Shampoo"], ["風筒", "Hair Dryer"], ["梳子", "Comb"], ["鏡子", "Mirror"], ["花灑", "Shower Head"], ["浴缸", "Bathtub"], ["洗手盆", "Sink"], ["洗衣機", "Washing Machine"], ["吸塵機", "Vacuum Cleaner"], ["熨斗", "Iron"], ["冷氣機", "Air Conditioner"], ["電視機", "Television"], ["遙控器", "Remote Control"], ["電飯煲", "Rice Cooker"], ["多士爐", "Toaster"], ["咖啡機", "Coffee Maker"], ["攪拌機", "Blender"], ["熱水壺", "Kettle"], ["平底鑊", "Frying Pan"], ["湯鍋", "Soup Pot"], ["菜刀", "Kitchen Knife"], ["砧板", "Cutting Board"], ["筷子", "Chopsticks"], ["湯匙", "Spoon"], ["叉子", "Fork"], ["碗", "Bowl"], ["碟子", "Plate"], ["馬克杯", "Mug"], ["水樽", "Water Bottle"], ["保溫杯", "Thermos"], ["吸管", "Straw"], ["開瓶器", "Bottle Opener"], ["垃圾桶", "Trash Can"], ["掃把", "Broom"], ["地拖", "Mop"], ["水桶", "Bucket"], ["衣架", "Hanger"], ["衣夾", "Clothespin"], ["雨衣", "Raincoat"], ["行李箱", "Suitcase"], ["手提袋", "Handbag"], ["銀包", "Wallet"], ["信用卡", "Credit Card"], ["八達通", "Octopus Card"], ["鎖頭", "Padlock"], ["鐵鎚", "Hammer"], ["螺絲批", "Screwdriver"], ["士巴拿", "Wrench"], ["鋸子", "Saw"], ["電鑽", "Power Drill"], ["梯子", "Ladder"], ["膠紙", "Tape"], ["電池", "Battery"], ["插蘇", "Power Plug"], ["拖板", "Power Strip"], ["燈泡", "Light Bulb"], ["火柴", "Matchstick"], ["打火機", "Lighter"], ["滅火筒", "Fire Extinguisher"], ["急救箱", "First Aid Kit"], ["體溫計", "Thermometer"], ["針筒", "Syringe"], ["藥丸", "Pill"], ["膠布", "Band-Aid"], ["口罩", "Face Mask"], ["放大鏡", "Magnifying Glass"], ["顯微鏡", "Microscope"], ["沙漏", "Hourglass"], ["指南針", "Compass"], ["天平", "Balance Scale"], ["磅秤", "Weighing Scale"], ["日曆", "Calendar"], ["時鐘", "Wall Clock"], ["手錶", "Watch"], ["枕頭", "Pillow"], ["被子", "Blanket"], ["床", "Bed"], ["梳化", "Sofa"], ["餐桌", "Dining Table"], ["椅子", "Chair"], ["書櫃", "Bookshelf"], ["衣櫃", "Wardrobe"], ["窗簾", "Curtain"], ["地毯", "Carpet"], ["花瓶", "Vase"], ["相框", "Photo Frame"], ["招財貓", "Lucky Cat"], ["存錢罌", "Piggy Bank"], ["禮物盒", "Gift Box"], ["氣球", "Balloon"], ["信封", "Envelope"], ["郵票", "Stamp"], ["紙巾盒", "Tissue Box"], ["廁紙", "Toilet Paper"], ["蚊香", "Mosquito Coil"], ["電蚊拍", "Electric Fly Swatter"], ["捕鼠夾", "Mousetrap"], ["火箭", "Rocket"], ["直升機", "Helicopter"], ["潛水艇", "Submarine"], ["雙層巴士", "Double-decker Bus"], ["單車", "Bicycle"], ["熱氣球", "Hot Air Balloon"], ["海盜船", "Pirate Ship"], ["火車", "Train"], ["救護車", "Ambulance"], ["飛碟", "UFO"], ["飛機", "Airplane"], ["戰鬥機", "Fighter Jet"], ["滑翔機", "Glider"], ["飛船", "Airship"], ["太空船", "Spaceship"], ["太空站", "Space Station"], ["人造衛星", "Satellite"], ["月球車", "Lunar Rover"], ["私家車", "Car"], ["的士", "Taxi"], ["警車", "Police Car"], ["消防車", "Fire Truck"], ["垃圾車", "Garbage Truck"], ["泥頭車", "Dump Truck"], ["挖泥機", "Excavator"], ["推土機", "Bulldozer"], ["吊車", "Crane"], ["拖拉機", "Tractor"], ["賽車", "Race Car"], ["電單車", "Motorcycle"], ["綿羊仔", "Scooter"], ["三輪車", "Tricycle"], ["滑板", "Skateboard"], ["滑板車", "Kick Scooter"], ["滾軸溜冰鞋", "Roller Skates"], ["輪椅", "Wheelchair"], ["嬰兒車", "Stroller"], ["購物車", "Shopping Cart"], ["電車", "Tram"], ["輕鐵", "Light Rail"], ["地鐵", "Subway"], ["高鐵", "High-Speed Train"], ["纜車", "Cable Car"], ["帆船", "Sailboat"], ["郵輪", "Cruise Ship"], ["貨櫃船", "Container Ship"], ["獨木舟", "Canoe"], ["橡皮艇", "Inflatable Boat"], ["水上電單車", "Jet Ski"], ["天星小輪", "Star Ferry"], ["馬車", "Horse Carriage"], ["雪橇", "Sleigh"], ["坦克車", "Tank"], ["航空母艦", "Aircraft Carrier"], ["降落傘", "Parachute"], ["交通燈", "Traffic Light"], ["斑馬線", "Zebra Crossing"], ["加油站", "Gas Station"], ["停車場", "Parking Lot"], ["方向盤", "Steering Wheel"], ["太陽", "Sun"], ["月亮", "Moon"], ["地球", "Earth"], ["土星", "Saturn"], ["火星", "Mars"], ["黑洞", "Black Hole"], ["銀河", "Milky Way"], ["彗星", "Comet"], ["隕石", "Meteorite"], ["星座", "Constellation"], ["金字塔", "Pyramid"], ["富士山", "Mount Fuji"], ["燈塔", "Lighthouse"], ["摩天輪", "Ferris Wheel"], ["過山車", "Roller Coaster"], ["鬼屋", "Haunted House"], ["城堡", "Castle"], ["萬里長城", "Great Wall"], ["艾菲爾鐵塔", "Eiffel Tower"], ["自由女神像", "Statue of Liberty"], ["比薩斜塔", "Leaning Tower of Pisa"], ["羅馬鬥獸場", "Colosseum"], ["悉尼歌劇院", "Sydney Opera House"], ["泰姬陵", "Taj Mahal"], ["東京鐵塔", "Tokyo Tower"], ["大笨鐘", "Big Ben"], ["凱旋門", "Arc de Triomphe"], ["獅身人面像", "Sphinx"], ["青馬大橋", "Tsing Ma Bridge"], ["維多利亞港", "Victoria Harbour"], ["太平山頂", "Victoria Peak"], ["天壇大佛", "Big Buddha"], ["鳥居", "Torii Gate"], ["神社", "Shrine"], ["寺廟", "Temple"], ["教堂", "Church"], ["清真寺", "Mosque"], ["摩天大廈", "Skyscraper"], ["公寓", "Apartment"], ["樹屋", "Treehouse"], ["冰屋", "Igloo"], ["帳篷", "Tent"], ["蒙古包", "Yurt"], ["風車", "Windmill"], ["水車", "Waterwheel"], ["穀倉", "Barn"], ["農場", "Farm"], ["溫室", "Greenhouse"], ["動物園", "Zoo"], ["水族館", "Aquarium"], ["博物館", "Museum"], ["圖書館", "Library"], ["學校", "School"], ["課室", "Classroom"], ["操場", "Playground"], ["醫院", "Hospital"], ["警署", "Police Station"], ["消防局", "Fire Station"], ["郵局", "Post Office"], ["銀行", "Bank"], ["超級市場", "Supermarket"], ["便利店", "Convenience Store"], ["茶餐廳", "Cha Chaan Teng"], ["咖啡店", "Coffee Shop"], ["麵包店", "Bakery"], ["電影院", "Cinema"], ["體育館", "Stadium"], ["游泳池", "Swimming Pool"], ["公園", "Park"], ["沙灘", "Beach"], ["機場", "Airport"], ["火車站", "Train Station"], ["碼頭", "Pier"], ["橋樑", "Bridge"], ["隧道", "Tunnel"], ["噴水池", "Fountain"], ["雕像", "Statue"], ["旋轉木馬", "Carousel"], ["海盜船機動遊戲", "Pirate Ship Ride"], ["跳樓機", "Drop Tower"], ["監獄", "Prison"], ["太空基地", "Space Base"], ["迷宮", "Maze"], ["墓地", "Graveyard"], ["屋頂", "Roof"], ["彩虹", "Rainbow"], ["火山爆發", "Volcano"], ["仙人掌", "Cactus"], ["雪人", "Snowman"], ["聖誕樹", "Christmas Tree"], ["龍捲風", "Tornado"], ["流星", "Shooting Star"], ["太陽花", "Sunflower"], ["蘑菇", "Mushroom"], ["櫻花", "Cherry Blossom"], ["玫瑰花", "Rose"], ["鬱金香", "Tulip"], ["荷花", "Lotus"], ["菊花", "Chrysanthemum"], ["洋紫荊", "Bauhinia"], ["蒲公英", "Dandelion"], ["四葉草", "Four-leaf Clover"], ["楓葉", "Maple Leaf"], ["竹子", "Bamboo"], ["椰子樹", "Palm Tree"], ["松樹", "Pine Tree"], ["柳樹", "Willow Tree"], ["食人花", "Venus Flytrap"], ["盆栽", "Bonsai"], ["草地", "Grass"], ["森林", "Forest"], ["沙漠", "Desert"], ["綠洲", "Oasis"], ["瀑布", "Waterfall"], ["河流", "River"], ["湖泊", "Lake"], ["海洋", "Ocean"], ["海浪", "Ocean Wave"], ["海嘯", "Tsunami"], ["島嶼", "Island"], ["冰山", "Iceberg"], ["冰川", "Glacier"], ["雪山", "Snowy Mountain"], ["峽谷", "Canyon"], ["山洞", "Cave"], ["溫泉", "Hot Spring"], ["沼澤", "Swamp"], ["懸崖", "Cliff"], ["極光", "Aurora"], ["日出", "Sunrise"], ["日落", "Sunset"], ["日蝕", "Solar Eclipse"], ["月蝕", "Lunar Eclipse"], ["烏雲", "Storm Cloud"], ["白雲", "Cloud"], ["閃電", "Lightning"], ["落雨", "Rain"], ["落雪", "Snow"], ["冰雹", "Hail"], ["起霧", "Fog"], ["颱風", "Typhoon"], ["地震", "Earthquake"], ["山火", "Wildfire"], ["水災", "Flood"], ["露水", "Dewdrop"], ["蜘蛛網", "Spider Web"], ["蜂巢", "Beehive"], ["鳥巢", "Bird Nest"], ["珊瑚", "Coral"], ["海藻", "Seaweed"], ["樹樁", "Tree Stump"], ["樹根", "Tree Roots"], ["種子", "Seed"], ["發芽", "Sprout"], ["花束", "Bouquet"], ["花環", "Flower Crown"], ["石頭", "Rock"], ["鑽石", "Diamond"], ["水晶", "Crystal"], ["黃金", "Gold Bar"], ["貝殼珍珠", "Pearl"], ["化石", "Fossil"], ["琥珀", "Amber"], ["火焰", "Fire"], ["煙霧", "Smoke"], ["機械人", "Robot"], ["太空人", "Astronaut"], ["醫生", "Doctor"], ["護士", "Nurse"], ["老師", "Teacher"], ["校長", "Principal"], ["學生", "Student"], ["警察", "Police Officer"], ["消防員", "Firefighter"], ["廚師", "Chef"], ["侍應", "Waiter"], ["司機", "Driver"], ["機師", "Pilot"], ["空姐", "Flight Attendant"], ["水手", "Sailor"], ["船長", "Captain"], ["農夫", "Farmer"], ["漁夫", "Fisherman"], ["郵差", "Postman"], ["速遞員", "Delivery Driver"], ["地盤工人", "Construction Worker"], ["清潔工", "Cleaner"], ["髮型師", "Hairdresser"], ["畫家", "Painter"], ["音樂家", "Musician"], ["歌手", "Singer"], ["舞蹈員", "Dancer"], ["演員", "Actor"], ["導演", "Director"], ["攝影師", "Photographer"], ["記者", "Reporter"], ["作家", "Writer"], ["科學家", "Scientist"], ["程式員", "Programmer"], ["工程師", "Engineer"], ["建築師", "Architect"], ["律師", "Lawyer"], ["法官", "Judge"], ["偵探", "Detective"], ["魔術師", "Magician"], ["小丑", "Clown"], ["雜技員", "Acrobat"], ["運動員", "Athlete"], ["教練", "Coach"], ["裁判", "Referee"], ["牙醫", "Dentist"], ["獸醫", "Vet"], ["藥劑師", "Pharmacist"], ["收銀員", "Cashier"], ["保安員", "Security Guard"], ["士兵", "Soldier"], ["將軍", "General"], ["忍者", "Ninja"], ["武士", "Samurai"], ["騎士", "Knight"], ["牛仔", "Cowboy"], ["海盜", "Pirate"], ["小偷", "Thief"], ["間諜", "Spy"], ["國王", "King"], ["皇后", "Queen"], ["王子", "Prince"], ["公主", "Princess"], ["皇帝", "Emperor"], ["嬰兒", "Baby"], ["老爺爺", "Grandpa"], ["老奶奶", "Grandma"], ["新郎", "Groom"], ["新娘", "Bride"], ["雙胞胎", "Twins"], ["大力士", "Strongman"], ["相撲手", "Sumo Wrestler"], ["拳擊手", "Boxer"], ["芭蕾舞者", "Ballerina"], ["拉拉隊", "Cheerleader"], ["寶箱", "Treasure Chest"], ["皇冠", "Crown"], ["魔法棒", "Magic Wand"], ["聖誕老人", "Santa Claus"], ["麋鹿", "Reindeer"], ["聖誕襪", "Christmas Stocking"], ["薑餅人", "Gingerbread Man"], ["南瓜燈", "Jack-o'-lantern"], ["女巫", "Witch"], ["魔法掃帚", "Magic Broom"], ["吸血鬼", "Vampire"], ["狼人", "Werewolf"], ["木乃伊", "Mummy"], ["喪屍", "Zombie"], ["幽靈", "Ghost"], ["骷髏頭", "Skull"], ["天使", "Angel"], ["惡魔", "Devil"], ["精靈", "Elf"], ["美人魚", "Mermaid"], ["小仙女", "Fairy"], ["巨人", "Giant"], ["矮人", "Dwarf"], ["神燈", "Magic Lamp"], ["魔毯", "Magic Carpet"], ["魔法書", "Spellbook"], ["水晶球", "Crystal Ball"], ["魔法藥水", "Magic Potion"], ["龍蛋", "Dragon Egg"], ["飛馬", "Pegasus"], ["九尾狐", "Nine-tailed Fox"], ["河童", "Kappa"], ["孫悟空", "Monkey King"], ["哪吒", "Nezha"], ["財神爺", "God of Wealth"], ["舞獅", "Lion Dance"], ["舞龍", "Dragon Dance"], ["紅包利是", "Red Packet"], ["鞭炮", "Firecrackers"], ["煙花", "Fireworks"], ["燈籠", "Lantern"], ["揮春", "Fai Chun"], ["龍舟", "Dragon Boat"], ["復活蛋", "Easter Egg"], ["許願樹", "Wishing Tree"], ["愛神邱比特", "Cupid"], ["外星人", "Alien"], ["超級英雄", "Superhero"], ["激光劍", "Lightsaber"], ["時光機", "Time Machine"], ["隱形斗篷", "Invisibility Cloak"], ["傳送門", "Portal"], ["盾牌", "Shield"], ["寶劍", "Sword"], ["弓箭", "Bow and Arrow"], ["飛鏢", "Shuriken"], ["炸彈", "Bomb"], ["大砲", "Cannon"], ["藏寶圖", "Treasure Map"], ["皇座", "Throne"], ["獎盃", "Trophy"], ["金牌", "Gold Medal"], ["許願星", "Wishing Star"], ["稻草人", "Scarecrow"], ["雪球", "Snowball"], ["踢足球", "Playing Football"], ["打籃球", "Basketball"], ["游泳", "Swimming"], ["釣魚", "Fishing"], ["放風箏", "Flying a Kite"], ["露營", "Camping"], ["衝浪", "Surfing"], ["滑雪", "Skiing"], ["打羽毛球", "Badminton"], ["舉重", "Weightlifting"], ["打乒乓球", "Table Tennis"], ["打網球", "Tennis"], ["打排球", "Volleyball"], ["打棒球", "Baseball"], ["高爾夫球", "Golf"], ["保齡球", "Bowling"], ["桌球", "Billiards"], ["飛鏢盤", "Dartboard"], ["射箭", "Archery"], ["劍擊", "Fencing"], ["柔道", "Judo"], ["空手道", "Karate"], ["跆拳道", "Taekwondo"], ["瑜伽", "Yoga"], ["跳繩", "Jump Rope"], ["呼拉圈", "Hula Hoop"], ["踩單車", "Cycling"], ["跑步", "Running"], ["跨欄", "Hurdles"], ["跳遠", "Long Jump"], ["跳高", "High Jump"], ["跳水", "Diving"], ["划船", "Rowing"], ["攀石", "Rock Climbing"], ["行山", "Hiking"], ["溜冰", "Ice Skating"], ["滑板特技", "Skateboarding"], ["拔河", "Tug of War"], ["捉迷藏", "Hide and Seek"], ["猜拳", "Rock Paper Scissors"], ["跳飛機", "Hopscotch"], ["鞦韆", "Swing"], ["滑梯", "Slide"], ["搖搖板", "Seesaw"], ["扭計骰", "Rubik's Cube"], ["積木", "Building Blocks"], ["拼圖", "Jigsaw Puzzle"], ["象棋", "Chinese Chess"], ["國際象棋", "Chess"], ["圍棋", "Go Game"], ["飛行棋", "Ludo"], ["麻雀", "Mahjong"], ["啤牌", "Playing Cards"], ["骰子", "Dice"], ["夾公仔機", "Claw Machine"], ["遊戲機手掣", "Game Controller"], ["街機", "Arcade Machine"], ["VR眼鏡", "VR Headset"], ["無人機", "Drone"], ["遙控車", "RC Car"], ["小提琴", "Violin"], ["大提琴", "Cello"], ["豎琴", "Harp"], ["長笛", "Flute"], ["色士風", "Saxophone"], ["小號", "Trumpet"], ["爵士鼓", "Drum Kit"], ["手風琴", "Accordion"], ["口琴", "Harmonica"], ["木琴", "Xylophone"], ["三角鐵", "Triangle"], ["二胡", "Erhu"], ["古箏", "Guzheng"], ["琵琶", "Pipa"], ["咪高峰", "Microphone"], ["喇叭", "Speaker"], ["黑膠唱片", "Vinyl Record"], ["音符", "Music Note"], ["搖搖", "Yo-Yo"], ["陀螺", "Spinning Top"], ["刷牙", "Brushing Teeth"], ["沖涼", "Taking a Shower"], ["洗頭", "Washing Hair"], ["訓覺", "Sleeping"], ["發噩夢", "Nightmare"], ["打呵欠", "Yawning"], ["打噴嚏", "Sneezing"], ["咳嗽", "Coughing"], ["流眼淚", "Crying"], ["大笑", "Laughing"], ["生氣", "Angry"], ["驚嚇", "Scared"], ["思考", "Thinking"], ["讀書", "Reading"], ["做功課", "Doing Homework"], ["考試", "Taking an Exam"], ["畫畫", "Drawing"], ["唱歌", "Singing"], ["跳舞", "Dancing"], ["煮飯", "Cooking"], ["洗碗", "Washing Dishes"], ["掃地", "Sweeping"], ["晾衫", "Hanging Laundry"], ["澆花", "Watering Plants"], ["遛狗", "Walking a Dog"], ["影相", "Taking a Photo"], ["自拍", "Selfie"], ["講電話", "Phone Call"], ["玩手機", "Using Phone"], ["打機", "Playing Video Games"], ["睇戲", "Watching a Movie"], ["聽音樂", "Listening to Music"], ["逛街", "Shopping"], ["排隊", "Queuing"], ["搭地鐵", "Taking the Subway"], ["追巴士", "Chasing the Bus"], ["塞車", "Traffic Jam"], ["遲到", "Being Late"], ["剪頭髮", "Getting a Haircut"], ["打針", "Getting an Injection"], ["剝牙", "Pulling a Tooth"], ["野餐", "Picnic"], ["燒烤", "Barbecue"], ["賞月", "Moon Gazing"], ["堆沙堡", "Building a Sandcastle"], ["掟雪球", "Snowball Fight"], ["滑倒", "Slipping"], ["跌倒", "Falling Down"], ["跳傘", "Skydiving"], ["潛水", "Scuba Diving"], ["騎馬", "Horse Riding"], ["握手", "Handshake"], ["擁抱", "Hugging"], ["擊掌", "High Five"], ["拍手", "Clapping"], ["敬禮", "Saluting"], ["鞠躬", "Bowing"], ["吹蠟燭", "Blowing Out Candles"], ["拆禮物", "Opening a Gift"], ["派利是", "Giving Red Packets"], ["數錢", "Counting Money"], ["中六合彩", "Winning the Lottery"], ["捉鬼", "Ghost Hunting"], ["逃跑", "Running Away"], ["偷窺", "Peeking"], ["吹泡泡", "Blowing Bubbles"], ["摺紙飛機", "Paper Airplane"], ["放煙花", "Setting Off Fireworks"], ["烤棉花糖", "Roasting Marshmallows"], ["種樹", "Planting a Tree"], ["除草", "Weeding"], ["擠牛奶", "Milking a Cow"], ["剪羊毛", "Shearing Sheep"], ["變魔術", "Doing Magic"], ["走鋼線", "Tightrope Walking"], ["倒立", "Handstand"], ["翻筋斗", "Somersault"], ["伸懶腰", "Stretching"], ["冥想", "Meditation"], ["按摩", "Massage"], ["敷面膜", "Face Masking"], ["化妝", "Applying Makeup"], ["照鏡", "Looking in Mirror"], ["量身高", "Measuring Height"], ["磅重", "Weighing"], ["打瞌睡", "Dozing Off"], ["夢遊", "Sleepwalking"], ["鼻鼾", "Snoring"], ["流口水", "Drooling"], ["吃太飽", "Stuffed"], ["T恤", "T-Shirt"], ["恤衫", "Shirt"], ["衛衣", "Hoodie"], ["毛衣", "Sweater"], ["西裝", "Suit"], ["連身裙", "Dress"], ["牛仔褲", "Jeans"], ["短褲", "Shorts"], ["百褶裙", "Pleated Skirt"], ["泳衣", "Swimsuit"], ["睡衣", "Pajamas"], ["校服", "School Uniform"], ["和服", "Kimono"], ["旗袍", "Cheongsam"], ["太空衣", "Spacesuit"], ["波鞋", "Sneakers"], ["高跟鞋", "High Heels"], ["拖鞋", "Slippers"], ["水鞋", "Rain Boots"], ["靴子", "Boots"], ["襪子", "Socks"], ["手套", "Gloves"], ["頸巾", "Scarf"], ["領帶", "Necktie"], ["煲呔", "Bow Tie"], ["皮帶", "Belt"], ["鴨舌帽", "Baseball Cap"], ["冷帽", "Beanie"], ["草帽", "Straw Hat"], ["安全帽", "Hard Hat"], ["太陽眼鏡", "Sunglasses"], ["耳環", "Earrings"], ["頸鏈", "Necklace"], ["戒指", "Ring"], ["手鏈", "Bracelet"], ["蝴蝶結", "Ribbon Bow"], ["鈕扣", "Button"], ["拉鏈", "Zipper"], ["口袋", "Pocket"], ["翅膀", "Wings"], ["眼睛", "Eye"], ["鼻子", "Nose"], ["嘴巴", "Mouth"], ["耳朵", "Ear"], ["牙齒", "Tooth"], ["舌頭", "Tongue"], ["鬍鬚", "Mustache"], ["頭髮", "Hair"], ["光頭", "Bald Head"], ["眉毛", "Eyebrow"], ["手掌", "Hand"], ["手指", "Finger"], ["拳頭", "Fist"], ["拇指讚好", "Thumbs Up"], ["腳掌", "Foot"], ["腳印", "Footprint"], ["心臟", "Heart"], ["大腦", "Brain"], ["骨頭", "Bone"], ["肌肉", "Muscle"], ["肚臍", "Belly Button"], ["眼淚", "Tear"], ["汗水", "Sweat"], ["笑臉", "Smiley Face"], ["哭臉", "Crying Face"], ["愛心", "Love Heart"], ["心碎", "Broken Heart"], ["骷髏骨", "Skeleton"], ["尾巴", "Tail"], ["爪印", "Paw Print"], ["鉛筆", "Pencil"], ["原子筆", "Ballpoint Pen"], ["毛筆", "Calligraphy Brush"], ["螢光筆", "Highlighter"], ["擦膠", "Eraser"], ["間尺", "Ruler"], ["量角器", "Protractor"], ["圓規", "Drawing Compass"], ["筆袋", "Pencil Case"], ["刨筆機", "Pencil Sharpener"], ["膠水", "Glue"], ["釘書機", "Stapler"], ["萬字夾", "Paperclip"], ["圖釘", "Thumbtack"], ["筆記簿", "Notebook"]].map(([zh, en]) => ({ zh, en }));
+        const WORD_BANK = [["長頸鹿", "Giraffe"], ["企鵝", "Penguin"], ["章魚", "Octopus"], ["大象", "Elephant"], ["熊貓", "Panda"], ["鯊魚", "Shark"], ["蝴蝶", "Butterfly"], ["恐龍", "Dinosaur"], ["蝸牛", "Snail"], ["螃蟹", "Crab"], ["貓頭鷹", "Owl"], ["袋鼠", "Kangaroo"], ["獨角獸", "Unicorn"], ["烏龜", "Turtle"], ["蜜蜂", "Bee"], ["鯨魚", "Whale"], ["刺蝟", "Hedgehog"], ["獅子", "Lion"], ["青蛙", "Frog"], ["兔子", "Rabbit"], ["老虎", "Tiger"], ["斑馬", "Zebra"], ["河馬", "Hippo"], ["犀牛", "Rhino"], ["鱷魚", "Crocodile"], ["猴子", "Monkey"], ["猩猩", "Gorilla"], ["樹熊", "Koala"], ["狐狸", "Fox"], ["松鼠", "Squirrel"], ["駱駝", "Camel"], ["海豚", "Dolphin"], ["海星", "Starfish"], ["水母", "Jellyfish"], ["海馬", "Seahorse"], ["龍蝦", "Lobster"], ["小丑魚", "Clownfish"], ["魔鬼魚", "Manta Ray"], ["海豹", "Seal"], ["海象", "Walrus"], ["北極熊", "Polar Bear"], ["棕熊", "Brown Bear"], ["野狼", "Wolf"], ["鹿", "Deer"], ["梅花鹿", "Sika Deer"], ["羊駝", "Alpaca"], ["綿羊", "Sheep"], ["山羊", "Goat"], ["乳牛", "Cow"], ["豬", "Pig"], ["公雞", "Rooster"], ["母雞", "Hen"], ["小雞", "Chick"], ["鴨子", "Duck"], ["天鵝", "Swan"], ["紅鶴", "Flamingo"], ["孔雀", "Peacock"], ["鸚鵡", "Parrot"], ["老鷹", "Eagle"], ["鴿子", "Pigeon"], ["烏鴉", "Crow"], ["啄木鳥", "Woodpecker"], ["燕子", "Swallow"], ["鴕鳥", "Ostrich"], ["蝙蝠", "Bat"], ["老鼠", "Mouse"], ["倉鼠", "Hamster"], ["天竺鼠", "Guinea Pig"], ["貓咪", "Cat"], ["小狗", "Dog"], ["柴犬", "Shiba Inu"], ["貴婦狗", "Poodle"], ["柯基犬", "Corgi"], ["哈士奇", "Husky"], ["馬", "Horse"], ["驢子", "Donkey"], ["蛇", "Snake"], ["眼鏡蛇", "Cobra"], ["變色龍", "Chameleon"], ["壁虎", "Gecko"], ["蜘蛛", "Spider"], ["螞蟻", "Ant"], ["瓢蟲", "Ladybug"], ["蜻蜓", "Dragonfly"], ["螳螂", "Mantis"], ["毛毛蟲", "Caterpillar"], ["蚊子", "Mosquito"], ["蒼蠅", "Fly"], ["蟑螂", "Cockroach"], ["蠍子", "Scorpion"], ["甲蟲", "Beetle"], ["螢火蟲", "Firefly"], ["蚯蚓", "Earthworm"], ["貝殼", "Seashell"], ["寄居蟹", "Hermit Crab"], ["水獺", "Otter"], ["浣熊", "Raccoon"], ["穿山甲", "Pangolin"], ["土撥鼠", "Marmot"], ["樹懶", "Sloth"], ["豹", "Leopard"], ["獵豹", "Cheetah"], ["美洲豹", "Jaguar"], ["水牛", "Buffalo"], ["牦牛", "Yak"], ["海鷗", "Seagull"], ["鵜鶘", "Pelican"], ["蜂鳥", "Hummingbird"], ["犀鳥", "Hornbill"], ["火雞", "Turkey"], ["金魚", "Goldfish"], ["錦鯉", "Koi Fish"], ["河豚", "Pufferfish"], ["鰻魚", "Eel"], ["魷魚", "Squid"], ["青龍", "Azure Dragon"], ["鳳凰", "Phoenix"], ["劍齒虎", "Sabertooth Tiger"], ["長毛象", "Mammoth"], ["暴龍", "T-Rex"], ["三角龍", "Triceratops"], ["翼龍", "Pterosaur"], ["劍龍", "Stegosaurus"], ["雷龍", "Brontosaurus"], ["蝌蚪", "Tadpole"], ["珍珠奶茶", "Bubble Tea"], ["薄餅", "Pizza"], ["漢堡包", "Burger"], ["壽司", "Sushi"], ["拉麵", "Ramen"], ["雪糕", "Ice Cream"], ["生日蛋糕", "Birthday Cake"], ["西瓜", "Watermelon"], ["菠蘿", "Pineapple"], ["香蕉", "Banana"], ["薯條", "French Fries"], ["冬甩", "Donut"], ["雞蛋仔", "Egg Waffle"], ["魚蛋", "Fish Balls"], ["點心蒸籠", "Dim Sum"], ["熱狗", "Hot Dog"], ["士多啤梨", "Strawberry"], ["爆谷", "Popcorn"], ["牛角包", "Croissant"], ["荷包蛋", "Fried Egg"], ["蘋果", "Apple"], ["橙", "Orange"], ["檸檬", "Lemon"], ["葡萄", "Grapes"], ["車厘子", "Cherry"], ["水蜜桃", "Peach"], ["芒果", "Mango"], ["奇異果", "Kiwi"], ["椰子", "Coconut"], ["牛油果", "Avocado"], ["藍莓", "Blueberry"], ["火龍果", "Dragon Fruit"], ["榴槤", "Durian"], ["荔枝", "Lychee"], ["哈密瓜", "Melon"], ["梨子", "Pear"], ["木瓜", "Papaya"], ["柿子", "Persimmon"], ["石榴", "Pomegranate"], ["無花果", "Fig"], ["紅蘿蔔", "Carrot"], ["番茄", "Tomato"], ["粟米", "Corn"], ["西蘭花", "Broccoli"], ["青瓜", "Cucumber"], ["茄子", "Eggplant"], ["辣椒", "Chili Pepper"], ["洋蔥", "Onion"], ["大蒜", "Garlic"], ["薯仔", "Potato"], ["番薯", "Sweet Potato"], ["南瓜", "Pumpkin"], ["白蘿蔔", "Radish"], ["冬菇", "Shiitake Mushroom"], ["竹筍", "Bamboo Shoot"], ["生菜", "Lettuce"], ["菠菜", "Spinach"], ["芹菜", "Celery"], ["豌豆", "Peas"], ["花生", "Peanut"], ["菠蘿包", "Pineapple Bun"], ["蛋撻", "Egg Tart"], ["叉燒包", "BBQ Pork Bun"], ["燒賣", "Siu Mai"], ["蝦餃", "Har Gow"], ["腸粉", "Rice Noodle Roll"], ["格仔餅", "Grid Waffle"], ["西多士", "French Toast"], ["紅豆冰", "Red Bean Ice"], ["凍檸茶", "Iced Lemon Tea"], ["絲襪奶茶", "HK Milk Tea"], ["碗仔翅", "Imitation Shark Fin Soup"], ["煲仔飯", "Claypot Rice"], ["燒鵝", "Roast Goose"], ["叉燒飯", "Char Siu Rice"], ["雲吞麵", "Wonton Noodles"], ["車仔麵", "Cart Noodles"], ["楊枝甘露", "Mango Pomelo Sago"], ["豆腐花", "Tofu Pudding"], ["湯圓", "Tangyuan"], ["糉子", "Zongzi"], ["月餅", "Mooncake"], ["年糕", "New Year Cake"], ["蘿蔔糕", "Turnip Cake"], ["餃子", "Dumpling"], ["小籠包", "Xiaolongbao"], ["油條", "Youtiao"], ["飯糰", "Onigiri"], ["章魚燒", "Takoyaki"], ["天婦羅", "Tempura"], ["烏冬", "Udon"], ["咖哩飯", "Curry Rice"], ["蛋包飯", "Omurice"], ["銅鑼燒", "Dorayaki"], ["抹茶雪糕", "Matcha Ice Cream"], ["意大利粉", "Spaghetti"], ["千層麵", "Lasagna"], ["牛扒", "Steak"], ["炸雞", "Fried Chicken"], ["雞翼", "Chicken Wings"], ["三文治", "Sandwich"], ["法式長棍麵包", "Baguette"], ["多士", "Toast"], ["鬆餅", "Pancake"], ["窩夫", "Waffle"], ["朱古力", "Chocolate"], ["波板糖", "Lollipop"], ["棉花糖", "Cotton Candy"], ["布丁", "Pudding"], ["果凍", "Jelly"], ["曲奇餅", "Cookie"], ["馬卡龍", "Macaron"], ["提拉米蘇", "Tiramisu"], ["芝士蛋糕", "Cheesecake"], ["薯片", "Potato Chips"], ["芝士", "Cheese"], ["香腸", "Sausage"], ["煙肉", "Bacon"], ["火腿", "Ham"], ["沙律", "Salad"], ["咖啡", "Coffee"], ["可樂", "Cola"], ["果汁", "Juice"], ["牛奶", "Milk"], ["啤酒", "Beer"], ["紅酒", "Red Wine"], ["香檳", "Champagne"], ["茶壺", "Teapot"], ["珍珠", "Boba"], ["冰條", "Popsicle"], ["打邊爐", "Hot Pot"], ["串燒", "Skewers"], ["韓式炸雞", "Korean Fried Chicken"], ["泡菜", "Kimchi"], ["石鍋拌飯", "Bibimbap"], ["雨傘", "Umbrella"], ["牙刷", "Toothbrush"], ["眼鏡", "Glasses"], ["耳機", "Headphones"], ["智能手機", "Smartphone"], ["相機", "Camera"], ["剪刀", "Scissors"], ["鬧鐘", "Alarm Clock"], ["電風扇", "Electric Fan"], ["微波爐", "Microwave"], ["雪櫃", "Fridge"], ["馬桶", "Toilet"], ["背囊", "Backpack"], ["鎖匙", "Key"], ["蠟燭", "Candle"], ["檯燈", "Desk Lamp"], ["手電筒", "Flashlight"], ["結他", "Guitar"], ["鋼琴", "Piano"], ["望遠鏡", "Telescope"], ["牙膏", "Toothpaste"], ["毛巾", "Towel"], ["番梘", "Soap"], ["洗頭水", "Shampoo"], ["風筒", "Hair Dryer"], ["梳子", "Comb"], ["鏡子", "Mirror"], ["花灑", "Shower Head"], ["浴缸", "Bathtub"], ["洗手盆", "Sink"], ["洗衣機", "Washing Machine"], ["吸塵機", "Vacuum Cleaner"], ["熨斗", "Iron"], ["冷氣機", "Air Conditioner"], ["電視機", "Television"], ["遙控器", "Remote Control"], ["電飯煲", "Rice Cooker"], ["多士爐", "Toaster"], ["咖啡機", "Coffee Maker"], ["攪拌機", "Blender"], ["熱水壺", "Kettle"], ["平底鑊", "Frying Pan"], ["湯鍋", "Soup Pot"], ["菜刀", "Kitchen Knife"], ["砧板", "Cutting Board"], ["筷子", "Chopsticks"], ["湯匙", "Spoon"], ["叉子", "Fork"], ["碗", "Bowl"], ["碟子", "Plate"], ["馬克杯", "Mug"], ["水樽", "Water Bottle"], ["保溫杯", "Thermos"], ["吸管", "Straw"], ["開瓶器", "Bottle Opener"], ["垃圾桶", "Trash Can"], ["掃把", "Broom"], ["地拖", "Mop"], ["水桶", "Bucket"], ["衣架", "Hanger"], ["衣夾", "Clothespin"], ["雨衣", "Raincoat"], ["行李箱", "Suitcase"], ["手提袋", "Handbag"], ["銀包", "Wallet"], ["信用卡", "Credit Card"], ["八達通", "Octopus Card"], ["鎖頭", "Padlock"], ["鐵鎚", "Hammer"], ["螺絲批", "Screwdriver"], ["士巴拿", "Wrench"], ["鋸子", "Saw"], ["電鑽", "Power Drill"], ["梯子", "Ladder"], ["膠紙", "Tape"], ["電池", "Battery"], ["插蘇", "Power Plug"], ["拖板", "Power Strip"], ["燈泡", "Light Bulb"], ["火柴", "Matchstick"], ["打火機", "Lighter"], ["滅火筒", "Fire Extinguisher"], ["急救箱", "First Aid Kit"], ["體溫計", "Thermometer"], ["針筒", "Syringe"], ["藥丸", "Pill"], ["膠布", "Band-Aid"], ["口罩", "Face Mask"], ["放大鏡", "Magnifying Glass"], ["顯微鏡", "Microscope"], ["沙漏", "Hourglass"], ["指南針", "Compass"], ["天平", "Balance Scale"], ["磅秤", "Weighing Scale"], ["日曆", "Calendar"], ["時鐘", "Wall Clock"], ["手錶", "Watch"], ["枕頭", "Pillow"], ["被子", "Blanket"], ["床", "Bed"], ["梳化", "Sofa"], ["餐桌", "Dining Table"], ["椅子", "Chair"], ["書櫃", "Bookshelf"], ["衣櫃", "Wardrobe"], ["窗簾", "Curtain"], ["地毯", "Carpet"], ["花瓶", "Vase"], ["相框", "Photo Frame"], ["招財貓", "Lucky Cat"], ["存錢罌", "Piggy Bank"], ["禮物盒", "Gift Box"], ["氣球", "Balloon"], ["信封", "Envelope"], ["郵票", "Stamp"], ["紙巾盒", "Tissue Box"], ["廁紙", "Toilet Paper"], ["蚊香", "Mosquito Coil"], ["電蚊拍", "Electric Fly Swatter"], ["捕鼠夾", "Mousetrap"], ["火箭", "Rocket"], ["直升機", "Helicopter"], ["潛水艇", "Submarine"], ["雙層巴士", "Double-decker Bus"], ["單車", "Bicycle"], ["熱氣球", "Hot Air Balloon"], ["海盜船", "Pirate Ship"], ["火車", "Train"], ["救護車", "Ambulance"], ["飛碟", "UFO"], ["飛機", "Airplane"], ["戰鬥機", "Fighter Jet"], ["滑翔機", "Glider"], ["飛船", "Airship"], ["太空船", "Spaceship"], ["太空站", "Space Station"], ["人造衛星", "Satellite"], ["月球車", "Lunar Rover"], ["私家車", "Car"], ["的士", "Taxi"], ["警車", "Police Car"], ["消防車", "Fire Truck"], ["垃圾車", "Garbage Truck"], ["泥頭車", "Dump Truck"], ["挖泥機", "Excavator"], ["推土機", "Bulldozer"], ["吊車", "Crane"], ["拖拉機", "Tractor"], ["賽車", "Race Car"], ["電單車", "Motorcycle"], ["綿羊仔", "Scooter"], ["三輪車", "Tricycle"], ["滑板", "Skateboard"], ["滑板車", "Kick Scooter"], ["滾軸溜冰鞋", "Roller Skates"], ["輪椅", "Wheelchair"], ["嬰兒車", "Stroller"], ["購物車", "Shopping Cart"], ["電車", "Tram"], ["輕鐵", "Light Rail"], ["地鐵", "Subway"], ["高鐵", "High-Speed Train"], ["纜車", "Cable Car"], ["帆船", "Sailboat"], ["郵輪", "Cruise Ship"], ["貨櫃船", "Container Ship"], ["獨木舟", "Canoe"], ["橡皮艇", "Inflatable Boat"], ["水上電單車", "Jet Ski"], ["天星小輪", "Star Ferry"], ["馬車", "Horse Carriage"], ["雪橇", "Sleigh"], ["坦克車", "Tank"], ["航空母艦", "Aircraft Carrier"], ["降落傘", "Parachute"], ["交通燈", "Traffic Light"], ["斑馬線", "Zebra Crossing"], ["加油站", "Gas Station"], ["停車場", "Parking Lot"], ["方向盤", "Steering Wheel"], ["太陽", "Sun"], ["月亮", "Moon"], ["地球", "Earth"], ["土星", "Saturn"], ["火星", "Mars"], ["黑洞", "Black Hole"], ["銀河", "Milky Way"], ["彗星", "Comet"], ["隕石", "Meteorite"], ["星座", "Constellation"], ["金字塔", "Pyramid"], ["富士山", "Mount Fuji"], ["燈塔", "Lighthouse"], ["摩天輪", "Ferris Wheel"], ["過山車", "Roller Coaster"], ["鬼屋", "Haunted House"], ["城堡", "Castle"], ["萬里長城", "Great Wall"], ["艾菲爾鐵塔", "Eiffel Tower"], ["自由女神像", "Statue of Liberty"], ["比薩斜塔", "Leaning Tower of Pisa"], ["羅馬鬥獸場", "Colosseum"], ["悉尼歌劇院", "Sydney Opera House"], ["泰姬陵", "Taj Mahal"], ["東京鐵塔", "Tokyo Tower"], ["大笨鐘", "Big Ben"], ["凱旋門", "Arc de Triomphe"], ["獅身人面像", "Sphinx"], ["青馬大橋", "Tsing Ma Bridge"], ["維多利亞港", "Victoria Harbour"], ["太平山頂", "Victoria Peak"], ["天壇大佛", "Big Buddha"], ["鳥居", "Torii Gate"], ["神社", "Shrine"], ["寺廟", "Temple"], ["教堂", "Church"], ["清真寺", "Mosque"], ["摩天大廈", "Skyscraper"], ["公寓", "Apartment"], ["樹屋", "Treehouse"], ["冰屋", "Igloo"], ["帳篷", "Tent"], ["蒙古包", "Yurt"], ["風車", "Windmill"], ["水車", "Waterwheel"], ["穀倉", "Barn"], ["農場", "Farm"], ["溫室", "Greenhouse"], ["動物園", "Zoo"], ["水族館", "Aquarium"], ["博物館", "Museum"], ["圖書館", "Library"], ["學校", "School"], ["課室", "Classroom"], ["操場", "Playground"], ["醫院", "Hospital"], ["警署", "Police Station"], ["消防局", "Fire Station"], ["郵局", "Post Office"], ["銀行", "Bank"], ["超級市場", "Supermarket"], ["便利店", "Convenience Store"], ["茶餐廳", "Cha Chaan Teng"], ["咖啡店", "Coffee Shop"], ["麵包店", "Bakery"], ["電影院", "Cinema"], ["體育館", "Stadium"], ["游泳池", "Swimming Pool"], ["公園", "Park"], ["沙灘", "Beach"], ["機場", "Airport"], ["火車站", "Train Station"], ["碼頭", "Pier"], ["橋樑", "Bridge"], ["隧道", "Tunnel"], ["噴水池", "Fountain"], ["雕像", "Statue"], ["旋轉木馬", "Carousel"], ["海盜船機動遊戲", "Pirate Ship Ride"], ["跳樓機", "Drop Tower"], ["監獄", "Prison"], ["太空基地", "Space Base"], ["迷宮", "Maze"], ["墓地", "Graveyard"], ["屋頂", "Roof"], ["彩虹", "Rainbow"], ["火山爆發", "Volcano"], ["仙人掌", "Cactus"], ["雪人", "Snowman"], ["聖誕樹", "Christmas Tree"], ["龍捲風", "Tornado"], ["流星", "Shooting Star"], ["太陽花", "Sunflower"], ["蘑菇", "Mushroom"], ["櫻花", "Cherry Blossom"], ["玫瑰花", "Rose"], ["鬱金香", "Tulip"], ["荷花", "Lotus"], ["菊花", "Chrysanthemum"], ["洋紫荊", "Bauhinia"], ["蒲公英", "Dandelion"], ["四葉草", "Four-leaf Clover"], ["楓葉", "Maple Leaf"], ["竹子", "Bamboo"], ["椰子樹", "Palm Tree"], ["松樹", "Pine Tree"], ["柳樹", "Willow Tree"], ["食人花", "Venus Flytrap"], ["盆栽", "Bonsai"], ["草地", "Grass"], ["森林", "Forest"], ["沙漠", "Desert"], ["綠洲", "Oasis"], ["瀑布", "Waterfall"], ["河流", "River"], ["湖泊", "Lake"], ["海洋", "Ocean"], ["海浪", "Ocean Wave"], ["海嘯", "Tsunami"], ["島嶼", "Island"], ["冰山", "Iceberg"], ["冰川", "Glacier"], ["雪山", "Snowy Mountain"], ["峽谷", "Canyon"], ["山洞", "Cave"], ["溫泉", "Hot Spring"], ["沼澤", "Swamp"], ["懸崖", "Cliff"], ["極光", "Aurora"], ["日出", "Sunrise"], ["日落", "Sunset"], ["日蝕", "Solar Eclipse"], ["月蝕", "Lunar Eclipse"], ["烏雲", "Storm Cloud"], ["白雲", "Cloud"], ["閃電", "Lightning"], ["落雨", "Rain"], ["落雪", "Snow"], ["冰雹", "Hail"], ["起霧", "Fog"], ["颱風", "Typhoon"], ["地震", "Earthquake"], ["山火", "Wildfire"], ["水災", "Flood"], ["露水", "Dewdrop"], ["蜘蛛網", "Spider Web"], ["蜂巢", "Beehive"], ["鳥巢", "Bird Nest"], ["珊瑚", "Coral"], ["海藻", "Seaweed"], ["樹樁", "Tree Stump"], ["樹根", "Tree Roots"], ["種子", "Seed"], ["發芽", "Sprout"], ["花束", "Bouquet"], ["花環", "Flower Crown"], ["石頭", "Rock"], ["鑽石", "Diamond"], ["水晶", "Crystal"], ["黃金", "Gold Bar"], ["貝殼珍珠", "Pearl"], ["化石", "Fossil"], ["琥珀", "Amber"], ["火焰", "Fire"], ["煙霧", "Smoke"], ["機械人", "Robot"], ["太空人", "Astronaut"], ["醫生", "Doctor"], ["護士", "Nurse"], ["老師", "Teacher"], ["校長", "Principal"], ["學生", "Student"], ["警察", "Police Officer"], ["消防員", "Firefighter"], ["廚師", "Chef"], ["侍應", "Waiter"], ["司機", "Driver"], ["機師", "Pilot"], ["空姐", "Flight Attendant"], ["水手", "Sailor"], ["船長", "Captain"], ["農夫", "Farmer"], ["漁夫", "Fisherman"], ["郵差", "Postman"], ["速遞員", "Delivery Driver"], ["地盤工人", "Construction Worker"], ["清潔工", "Cleaner"], ["髮型師", "Hairdresser"], ["畫家", "Painter"], ["音樂家", "Musician"], ["歌手", "Singer"], ["舞蹈員", "Dancer"], ["演員", "Actor"], ["導演", "Director"], ["攝影師", "Photographer"], ["記者", "Reporter"], ["作家", "Writer"], ["科學家", "Scientist"], ["程式員", "Programmer"], ["工程師", "Engineer"], ["建築師", "Architect"], ["律師", "Lawyer"], ["法官", "Judge"], ["偵探", "Detective"], ["魔術師", "Magician"], ["小丑", "Clown"], ["雜技員", "Acrobat"], ["運動員", "Athlete"], ["教練", "Coach"], ["裁判", "Referee"], ["牙醫", "Dentist"], ["獸醫", "Vet"], ["藥劑師", "Pharmacist"], ["收銀員", "Cashier"], ["保安員", "Security Guard"], ["士兵", "Soldier"], ["將軍", "General"], ["忍者", "Ninja"], ["武士", "Samurai"], ["騎士", "Knight"], ["牛仔", "Cowboy"], ["海盜", "Pirate"], ["小偷", "Thief"], ["間諜", "Spy"], ["國王", "King"], ["皇后", "Queen"], ["王子", "Prince"], ["公主", "Princess"], ["皇帝", "Emperor"], ["嬰兒", "Baby"], ["老爺爺", "Grandpa"], ["老奶奶", "Grandma"], ["新郎", "Groom"], ["新娘", "Bride"], ["雙胞胎", "Twins"], ["大力士", "Strongman"], ["相撲手", "Sumo Wrestler"], ["拳擊手", "Boxer"], ["芭蕾舞者", "Ballerina"], ["拉拉隊", "Cheerleader"], ["寶箱", "Treasure Chest"], ["皇冠", "Crown"], ["魔法棒", "Magic Wand"], ["聖誕老人", "Santa Claus"], ["麋鹿", "Reindeer"], ["聖誕襪", "Christmas Stocking"], ["薑餅人", "Gingerbread Man"], ["南瓜燈", "Jack-o'-lantern"], ["女巫", "Witch"], ["魔法掃帚", "Magic Broom"], ["吸血鬼", "Vampire"], ["狼人", "Werewolf"], ["木乃伊", "Mummy"], ["喪屍", "Zombie"], ["幽靈", "Ghost"], ["骷髏頭", "Skull"], ["天使", "Angel"], ["惡魔", "Devil"], ["精靈", "Elf"], ["美人魚", "Mermaid"], ["小仙女", "Fairy"], ["巨人", "Giant"], ["矮人", "Dwarf"], ["神燈", "Magic Lamp"], ["魔毯", "Magic Carpet"], ["魔法書", "Spellbook"], ["水晶球", "Crystal Ball"], ["魔法藥水", "Magic Potion"], ["龍蛋", "Dragon Egg"], ["飛馬", "Pegasus"], ["九尾狐", "Nine-tailed Fox"], ["河童", "Kappa"], ["孫悟空", "Monkey King"], ["哪吒", "Nezha"], ["財神爺", "God of Wealth"], ["舞獅", "Lion Dance"], ["舞龍", "Dragon Dance"], ["紅包利是", "Red Packet"], ["鞭炮", "Firecrackers"], ["煙花", "Fireworks"], ["燈籠", "Lantern"], ["揮春", "Fai Chun"], ["龍舟", "Dragon Boat"], ["復活蛋", "Easter Egg"], ["許願樹", "Wishing Tree"], ["愛神邱比特", "Cupid"], ["外星人", "Alien"], ["超級英雄", "Superhero"], ["激光劍", "Lightsaber"], ["時光機", "Time Machine"], ["隱形斗篷", "Invisibility Cloak"], ["傳送門", "Portal"], ["盾牌", "Shield"], ["寶劍", "Sword"], ["弓箭", "Bow and Arrow"], ["飛鏢", "Shuriken"], ["炸彈", "Bomb"], ["大砲", "Cannon"], ["藏寶圖", "Treasure Map"], ["皇座", "Throne"], ["獎盃", "Trophy"], ["金牌", "Gold Medal"], ["許願星", "Wishing Star"], ["稻草人", "Scarecrow"], ["雪球", "Snowball"], ["踢足球", "Playing Football"], ["打籃球", "Basketball"], ["游泳", "Swimming"], ["釣魚", "Fishing"], ["放風箏", "Flying a Kite"], ["露營", "Camping"], ["衝浪", "Surfing"], ["滑雪", "Skiing"], ["打羽毛球", "Badminton"], ["舉重", "Weightlifting"], ["打乒乓球", "Table Tennis"], ["打網球", "Tennis"], ["打排球", "Volleyball"], ["打棒球", "Baseball"], ["高爾夫球", "Golf"], ["保齡球", "Bowling"], ["桌球", "Billiards"], ["飛鏢盤", "Dartboard"], ["射箭", "Archery"], ["劍擊", "Fencing"], ["柔道", "Judo"], ["空手道", "Karate"], ["跆拳道", "Taekwondo"], ["瑜伽", "Yoga"], ["跳繩", "Jump Rope"], ["呼拉圈", "Hula Hoop"], ["踩單車", "Cycling"], ["跑步", "Running"], ["跨欄", "Hurdles"], ["跳遠", "Long Jump"], ["跳高", "High Jump"], ["跳水", "Diving"], ["划船", "Rowing"], ["攀石", "Rock Climbing"], ["行山", "Hiking"], ["溜冰", "Ice Skating"], ["滑板特技", "Skateboarding"], ["拔河", "Tug of War"], ["捉迷藏", "Hide and Seek"], ["猜拳", "Rock Paper Scissors"], ["跳飛機", "Hopscotch"], ["鞦韆", "Swing"], ["滑梯", "Slide"], ["搖搖板", "Seesaw"], ["扭計骰", "Rubik's Cube"], ["積木", "Building Blocks"], ["拼圖", "Jigsaw Puzzle"], ["象棋", "Chinese Chess"], ["國際象棋", "Chess"], ["圍棋", "Go Game"], ["飛行棋", "Ludo"], ["麻雀", "Mahjong"], ["啤牌", "Playing Cards"], ["骰子", "Dice"], ["夾公仔機", "Claw Machine"], ["遊戲機手掣", "Game Controller"], ["街機", "Arcade Machine"], ["VR眼鏡", "VR Headset"], ["無人機", "Drone"], ["遙控車", "RC Car"], ["小提琴", "Violin"], ["大提琴", "Cello"], ["豎琴", "Harp"], ["長笛", "Flute"], ["色士風", "Saxophone"], ["小號", "Trumpet"], ["爵士鼓", "Drum Kit"], ["手風琴", "Accordion"], ["口琴", "Harmonica"], ["木琴", "Xylophone"], ["三角鐵", "Triangle"], ["二胡", "Erhu"], ["古箏", "Guzheng"], ["琵琶", "Pipa"], ["咪高峰", "Microphone"], ["喇叭", "Speaker"], ["黑膠唱片", "Vinyl Record"], ["音符", "Music Note"], ["搖搖", "Yo-Yo"], ["陀螺", "Spinning Top"], ["刷牙", "Brushing Teeth"], ["沖涼", "Taking a Shower"], ["洗頭", "Washing Hair"], ["訓覺", "Sleeping"], ["發噩夢", "Nightmare"], ["打呵欠", "Yawning"], ["打噴嚏", "Sneezing"], ["咳嗽", "Coughing"], ["流眼淚", "Crying"], ["大笑", "Laughing"], ["生氣", "Angry"], ["驚嚇", "Scared"], ["思考", "Thinking"], ["讀書", "Reading"], ["做功課", "Doing Homework"], ["考試", "Taking an Exam"], ["畫畫", "Drawing"], ["唱歌", "Singing"], ["跳舞", "Dancing"], ["煮飯", "Cooking"], ["洗碗", "Washing Dishes"], ["掃地", "Sweeping"], ["晾衫", "Hanging Laundry"], ["澆花", "Watering Plants"], ["遛狗", "Walking a Dog"], ["影相", "Taking a Photo"], ["自拍", "Selfie"], ["講電話", "Phone Call"], ["玩手機", "Using Phone"], ["打機", "Playing Video Games"], ["睇戲", "Watching a Movie"], ["聽音樂", "Listening to Music"], ["逛街", "Shopping"], ["排隊", "Queuing"], ["搭地鐵", "Taking the Subway"], ["追巴士", "Chasing the Bus"], ["塞車", "Traffic Jam"], ["遲到", "Being Late"], ["剪頭髮", "Getting a Haircut"], ["打針", "Getting an Injection"], ["剝牙", "Pulling a Tooth"], ["野餐", "Picnic"], ["燒烤", "Barbecue"], ["賞月", "Moon Gazing"], ["堆沙堡", "Building a Sandcastle"], ["掟雪球", "Snowball Fight"], ["滑倒", "Slipping"], ["跌倒", "Falling Down"], ["跳傘", "Skydiving"], ["潛水", "Scuba Diving"], ["騎馬", "Horse Riding"], ["握手", "Handshake"], ["擁抱", "Hugging"], ["擊掌", "High Five"], ["拍手", "Clapping"], ["敬禮", "Saluting"], ["鞠躬", "Bowing"], ["吹蠟燭", "Blowing Out Candles"], ["拆禮物", "Opening a Gift"], ["派利是", "Giving Red Packets"], ["數錢", "Counting Money"], ["中六合彩", "Winning the Lottery"], ["捉鬼", "Ghost Hunting"], ["逃跑", "Running Away"], ["偷窺", "Peeking"], ["吹泡泡", "Blowing Bubbles"], ["摺紙飛機", "Paper Airplane"], ["放煙花", "Setting Off Fireworks"], ["烤棉花糖", "Roasting Marshmallows"], ["種樹", "Planting a Tree"], ["除草", "Weeding"], ["擠牛奶", "Milking a Cow"], ["剪羊毛", "Shearing Sheep"], ["變魔術", "Doing Magic"], ["走鋼線", "Tightrope Walking"], ["倒立", "Handstand"], ["翻筋斗", "Somersault"], ["伸懶腰", "Stretching"], ["冥想", "Meditation"], ["按摩", "Massage"], ["敷面膜", "Face Masking"], ["化妝", "Applying Makeup"], ["照鏡", "Looking in Mirror"], ["量身高", "Measuring Height"], ["磅重", "Weighing"], ["打瞌睡", "Dozing Off"], ["夢遊", "Sleepwalking"], ["鼻鼾", "Snoring"], ["流口水", "Drooling"], ["吃太飽", "Stuffed"], ["T恤", "T-Shirt"], ["恤衫", "Shirt"], ["衛衣", "Hoodie"], ["毛衣", "Sweater"], ["西裝", "Suit"], ["連身裙", "Dress"], ["牛仔褲", "Jeans"], ["短褲", "Shorts"], ["百褶裙", "Pleated Skirt"], ["泳衣", "Swimsuit"], ["睡衣", "Pajamas"], ["校服", "School Uniform"], ["和服", "Kimono"], ["旗袍", "Cheongsam"], ["太空衣", "Spacesuit"], ["波鞋", "Sneakers"], ["高跟鞋", "High Heels"], ["拖鞋", "Slippers"], ["水鞋", "Rain Boots"], ["靴子", "Boots"], ["襪子", "Socks"], ["手套", "Gloves"], ["頸巾", "Scarf"], ["領帶", "Necktie"], ["煲呔", "Bow Tie"], ["皮帶", "Belt"], ["鴨舌帽", "Baseball Cap"], ["冷帽", "Beanie"], ["草帽", "Straw Hat"], ["安全帽", "Hard Hat"], ["太陽眼鏡", "Sunglasses"], ["耳環", "Earrings"], ["頸鏈", "Necklace"], ["戒指", "Ring"], ["手鏈", "Bracelet"], ["蝴蝶結", "Ribbon Bow"], ["鈕扣", "Button"], ["拉鏈", "Zipper"], ["口袋", "Pocket"], ["翅膀", "Wings"], ["眼睛", "Eye"], ["鼻子", "Nose"], ["嘴巴", "Mouth"], ["耳朵", "Ear"], ["牙齒", "Tooth"], ["舌頭", "Tongue"], ["鬍鬚", "Mustache"], ["頭髮", "Hair"], ["光頭", "Bald Head"], ["眉毛", "Eyebrow"], ["手掌", "Hand"], ["手指", "Finger"], ["拳頭", "Fist"], ["拇指讚好", "Thumbs Up"], ["腳掌", "Foot"], ["腳印", "Footprint"], ["心臟", "Heart"], ["大腦", "Brain"], ["骨頭", "Bone"], ["肌肉", "Muscle"], ["肚臍", "Belly Button"], ["眼淚", "Tear"], ["汗水", "Sweat"], ["笑臉", "Smiley Face"], ["哭臉", "Crying Face"], ["愛心", "Love Heart"], ["心碎", "Broken Heart"], ["骷髏骨", "Skeleton"], ["尾巴", "Tail"], ["爪印", "Paw Print"], ["鉛筆", "Pencil"], ["原子筆", "Ballpoint Pen"], ["毛筆", "Calligraphy Brush"], ["螢光筆", "Highlighter"], ["擦膠", "Eraser"], ["間尺", "Ruler"], ["量角器", "Protractor"], ["圓規", "Drawing Compass"], ["筆袋", "Pencil Case"], ["刨筆機", "Pencil Sharpener"], ["膠水", "Glue"], ["釘書機", "Stapler"], ["萬字夾", "Paperclip"], ["圖釘", "Thumbtack"], ["筆記簿", "Notebook"], ["旋轉木馬樂園", "Merry-Go-Round Carousel"], ["海底世界水族館", "Underwater Aquarium"], ["消防車雲梯救援", "Firetruck Ladder Rescue"], ["太空人月球漫步", "Astronaut Moonwalk"], ["聖誕老人送禮物", "Santa Claus Delivering"], ["恐龍博物館化石", "Dinosaur Museum Fossil"], ["香港雙層觀光巴士", "Double Decker Sightseeing"], ["維多利亞港煙花", "Victoria Harbour Fireworks"], ["日本新幹線子彈車", "Japanese Bullet Train"], ["超級英雄拯救地球", "Superhero Saving Earth"], ["海盜船尋找寶藏", "Pirate Ship Treasure"], ["魔法師騎掃帚飛行", "Wizard Flying Broomstick"], ["北極熊企鵝堆雪人", "Polar Bear Snowman"], ["熱氣球環遊世界", "Hot Air Balloon Trip"], ["露營帳篷營火晚會", "Camping Tent Campfire"], ["外星飛碟綁架乳牛", "Alien Spaceship Abduction"], ["美人魚海底珊瑚礁", "Mermaid Coral Reef"], ["舞龍舞獅賀新年", "Dragon Lion Dance Parade"], ["過山車主題樂園", "Roller Coaster Theme Park"], ["沙灘排球太陽傘", "Beach Volleyball Umbrella"], ["古埃及法老金字塔", "Egyptian Pharaoh Pyramid"], ["萬聖節鬼屋南瓜燈", "Halloween Haunted House"], ["咖啡店拉花拿鐵", "Coffee Shop Latte Art"], ["迴轉壽司輸送帶", "Conveyor Belt Sushi"], ["機械人足球比賽", "Robot Football Match"], ["雪山纜車滑雪場", "Mountain Cable Car Skiing"], ["火山爆發岩漿流出", "Volcanic Eruption Lava"], ["太陽系八大行星", "Solar System Planets"], ["交響樂團指揮家", "Symphony Orchestra"], ["籃球選手入樽得分", "Basketball Slam Dunk"], ["馬戲團小丑踏單車", "Circus Clown Unicycle"], ["偵探用放大鏡查案", "Detective Magnifying Glass"], ["郵輪出海看海豚", "Cruise Ship Watching"], ["天文台望遠鏡觀星", "Observatory Telescope"], ["潛水艇探索沉船", "Submarine Shipwreck"], ["農夫開拖拉機收割", "Farmer Driving Tractor"], ["茶餐廳菠蘿油奶茶", "Pineapple Bun Milk Tea"], ["中秋節提燈籠賞月", "Mid-Autumn Lantern Festival"], ["端午節扒龍舟比賽", "Dragon Boat Racing"], ["跳傘運動員降落傘", "Skydiver Parachute Jump"], ["消防員用喉射水", "Firefighter Water Hose"], ["醫生用聽診器檢查", "Doctor Stethoscope Check"], ["廚師拋鑊炒蛋炒飯", "Chef Cooking Fried Rice"], ["建築工人起摩天樓", "Construction Skyscraper"], ["學生背書包追校車", "Student Chasing School Bus"], ["漁夫海邊釣大鯊魚", "Fisherman Catching Shark"], ["蜘蛛俠大廈間飛躍", "Spiderman Swinging Building"], ["雪糕車排隊買雪糕", "Ice Cream Truck Queue"], ["夾公仔機夾泰迪熊", "Claw Machine Teddy Bear"], ["長頸鹿吃高樹樹葉", "Giraffe Eating Tree Leaves"], ["大象用長鼻噴水花", "Elephant Spraying Water"], ["熊貓抱竹子打瞌睡", "Panda Eating Bamboo"], ["貓咪追紅色毛線球", "Kitten Chasing Yarn Ball"], ["小狗公園接飛盤", "Puppy Catching Frisbee"], ["松鼠樹上收集松果", "Squirrel Collecting Acorns"], ["蜜蜂花園採花蜜", "Honeybee Collecting Nectar"], ["變色龍樹枝捉昆蟲", "Chameleon Catching Insect"], ["蝙蝠山洞倒掛睡覺", "Bat Hanging Upside Down"], ["袋鼠媽媽袋住寶寶", "Kangaroo Carrying Joey"], ["復活節兔子藏彩蛋", "Easter Bunny Hiding Eggs"], ["美人魚岩石上唱歌", "Mermaid Singing On Rock"], ["孫悟空腳踏筋斗雲", "Monkey King Flying Cloud"], ["財神爺派金元寶", "God Of Wealth Gold Ingots"], ["魔術師帽子變白兔", "Magician Rabbit From Hat"], ["鋼琴家舞台上演奏", "Pianist Playing Concert"], ["攝影師拍日落海景", "Photographer Sunset View"], ["牙醫幫病人檢查牙", "Dentist Checking Teeth"], ["髮型師幫客人剪髮", "Hairdresser Cutting Hair"], ["太空站圍繞地球轉", "Space Station Orbiting"], ["龍捲風捲走屋頂", "Tornado Lifting Roof"]].map(([zh, en]) => ({ zh, en }));
 
         const DRAW_TIME_SEC = 30;
         const GUESS_TIME_SEC = 60;
@@ -1347,6 +1411,10 @@
                 this.shapeStart = null;
                 this.shapeBaseSnap = null;
                 this.strokeHistory = [];
+                this.liveStrokeBuffer = [];
+                this.liveStrokeFlushTimer = null;
+                this.botGuessScheduleMap = {};
+                this.botExpedited = false;
 
                 this.initUserSession();
                 this.initUI();
@@ -1444,9 +1512,6 @@
                     if (savedAvatar && AVATARS.includes(savedAvatar)) {
                         this.selectedAvatar = savedAvatar;
                     }
-                    const savedKey = localStorage.getItem('dgb_gemini_api_key') || localStorage.getItem('qb_gemini_api_key');
-                    const keyEl = document.getElementById('gemini-api-key-input');
-                    if (savedKey && keyEl) keyEl.value = savedKey;
                 } catch (e) {}
             }
 
@@ -1557,7 +1622,9 @@
                     // 填色工具：單點即時泛洪填色
                     if (this.drawTool === 'fill') {
                         this.saveCanvasSnapshot();
-                        this.floodFill(Math.round(p.x), Math.round(p.y), this.brushColor);
+                        const fx = Math.round(p.x), fy = Math.round(p.y);
+                        this.floodFill(fx, fy, this.brushColor);
+                        this.emitLiveCanvasOp({ op: 'fill', x: fx, y: fy, color: this.brushColor });
                         sfx.click();
                         return;
                     }
@@ -1568,14 +1635,17 @@
 
                     if (this.drawTool === 'brush' || this.drawTool === 'eraser') {
                         const isEr = this.drawTool === 'eraser';
+                        const strokeColor = isEr ? '#ffffff' : this.brushColor;
+                        const strokeW = isEr ? Math.max(16, this.brushSize * 2.5) : this.brushSize;
                         this.ctx.beginPath();
                         this.ctx.lineCap = 'round';
                         this.ctx.lineJoin = 'round';
-                        this.ctx.strokeStyle = isEr ? '#ffffff' : this.brushColor;
-                        this.ctx.lineWidth = isEr ? Math.max(16, this.brushSize * 2.5) : this.brushSize;
+                        this.ctx.strokeStyle = strokeColor;
+                        this.ctx.lineWidth = strokeW;
                         this.ctx.moveTo(p.x, p.y);
                         this.ctx.lineTo(p.x + 0.1, p.y + 0.1);
                         this.ctx.stroke();
+                        this.queueLiveStrokePoint(p.x, p.y, strokeColor, strokeW, true);
                     } else {
                         // 圖形工具：記錄起點與底圖快照供拖曳即時預覽
                         this.shapeStart = p;
@@ -1589,8 +1659,12 @@
                     const p = getPos(e);
 
                     if (this.drawTool === 'brush' || this.drawTool === 'eraser') {
+                        const isEr = this.drawTool === 'eraser';
+                        const strokeColor = isEr ? '#ffffff' : this.brushColor;
+                        const strokeW = isEr ? Math.max(16, this.brushSize * 2.5) : this.brushSize;
                         this.ctx.lineTo(p.x, p.y);
                         this.ctx.stroke();
+                        this.queueLiveStrokePoint(p.x, p.y, strokeColor, strokeW, false);
                     } else if (this.shapeStart && this.shapeBaseSnap) {
                         this.ctx.putImageData(this.shapeBaseSnap, 0, 0);
                         this.drawShapeOnCanvas(this.drawTool, this.shapeStart, p);
@@ -1603,6 +1677,18 @@
                         const p = getPos(e);
                         this.ctx.putImageData(this.shapeBaseSnap, 0, 0);
                         this.drawShapeOnCanvas(this.drawTool, this.shapeStart, p);
+                        this.emitLiveCanvasOp({
+                            op: 'shape',
+                            tool: this.drawTool,
+                            x1: Math.round(this.shapeStart.x),
+                            y1: Math.round(this.shapeStart.y),
+                            x2: Math.round(p.x),
+                            y2: Math.round(p.y),
+                            color: this.brushColor,
+                            size: this.brushSize
+                        });
+                    } else {
+                        this.flushLiveStrokeBuffer();
                     }
                     this.isPointerDown = false;
                     this.shapeStart = null;
@@ -1748,7 +1834,12 @@
                 if (!this.ctx || this.strokeHistory.length === 0) return;
                 sfx.click();
                 const prev = this.strokeHistory.pop();
-                if (prev) this.ctx.putImageData(prev, 0, 0);
+                if (prev) {
+                    this.ctx.putImageData(prev, 0, 0);
+                    if (this.isCurrentLiveDrawer()) {
+                        this.emitLiveCanvasOp({ op: 'img', dataUrl: this.exportCanvasDataUrl() });
+                    }
+                }
             }
 
             clearCanvas() {
@@ -1756,6 +1847,120 @@
                 this.saveCanvasSnapshot();
                 this.ctx.fillStyle = '#ffffff';
                 this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                this.emitLiveCanvasOp({ op: 'clear' });
+            }
+
+            isCurrentLiveDrawer() {
+                if (!this.roomData || this.roomData.status !== 'live_round') return false;
+                if (this.isHost && this.roomData.hostObserver) return false;
+                const roundObj = (this.roomData.rounds || [])[this.roomData.currentRoundIndex || 0];
+                return !!(roundObj && roundObj.authorId === this.userId);
+            }
+
+            emitLiveCanvasOp(opObj) {
+                if (!this.mqttClient || !this.roomCode || !this.wsState || this.wsState.status !== 'live_round') return;
+                if (!this.isCurrentLiveDrawer() && !(this.isHost && opObj.fromBot)) return;
+                const topic = this.getTopicCanvas(this.roomCode, this.wsState.gameId, this.wsState.currentRoundIndex || 0);
+                this.mqttClient.publish(topic, JSON.stringify(opObj), { qos: 0, retain: false });
+            }
+
+            queueLiveStrokePoint(x, y, color, size, isStart) {
+                if (!this.isCurrentLiveDrawer()) return;
+                const pt = [Math.round(x), Math.round(y)];
+                if (isStart) {
+                    this.flushLiveStrokeBuffer();
+                    this.liveStrokeBuffer = [pt];
+                    this.liveStrokeMeta = { color, size };
+                } else {
+                    this.liveStrokeBuffer.push(pt);
+                }
+                if (!this.liveStrokeFlushTimer) {
+                    this.liveStrokeFlushTimer = setTimeout(() => this.flushLiveStrokeBuffer(), 45);
+                }
+            }
+
+            flushLiveStrokeBuffer() {
+                if (this.liveStrokeFlushTimer) {
+                    clearTimeout(this.liveStrokeFlushTimer);
+                    this.liveStrokeFlushTimer = null;
+                }
+                if (!this.liveStrokeBuffer || this.liveStrokeBuffer.length === 0) return;
+                const pts = this.liveStrokeBuffer;
+                const meta = this.liveStrokeMeta || { color: this.brushColor, size: this.brushSize };
+                this.emitLiveCanvasOp({ op: 'pts', pts, color: meta.color, size: meta.size });
+                // 保留最後一個點作為下一段連線起點，避免折線斷裂
+                this.liveStrokeBuffer = this.isPointerDown ? [pts[pts.length - 1]] : [];
+            }
+
+            resetLiveViewerCanvas() {
+                const vc = document.getElementById('live-viewer-canvas');
+                if (!vc) return;
+                const vctx = vc.getContext('2d', { willReadFrequently: true });
+                vctx.fillStyle = '#ffffff';
+                vctx.fillRect(0, 0, vc.width, vc.height);
+            }
+
+            applyLiveCanvasOp(opObj) {
+                const vc = document.getElementById('live-viewer-canvas');
+                if (!vc || !opObj) return;
+                const vctx = vc.getContext('2d', { willReadFrequently: true });
+
+                if (opObj.op === 'clear') {
+                    vctx.fillStyle = '#ffffff';
+                    vctx.fillRect(0, 0, vc.width, vc.height);
+                } else if (opObj.op === 'pts' && Array.isArray(opObj.pts) && opObj.pts.length > 0) {
+                    vctx.save();
+                    vctx.beginPath();
+                    vctx.lineCap = 'round';
+                    vctx.lineJoin = 'round';
+                    vctx.strokeStyle = opObj.color || '#0f172a';
+                    vctx.lineWidth = opObj.size || 7;
+                    vctx.moveTo(opObj.pts[0][0], opObj.pts[0][1]);
+                    if (opObj.pts.length === 1) {
+                        vctx.lineTo(opObj.pts[0][0] + 0.1, opObj.pts[0][1] + 0.1);
+                    } else {
+                        for (let i = 1; i < opObj.pts.length; i++) {
+                            vctx.lineTo(opObj.pts[i][0], opObj.pts[i][1]);
+                        }
+                    }
+                    vctx.stroke();
+                    vctx.restore();
+                } else if (opObj.op === 'shape') {
+                    const prevCtx = this.ctx;
+                    const prevColor = this.brushColor;
+                    const prevSize = this.brushSize;
+                    this.ctx = vctx;
+                    this.brushColor = opObj.color || '#0f172a';
+                    this.brushSize = opObj.size || 7;
+                    this.drawShapeOnCanvas(opObj.tool, { x: opObj.x1, y: opObj.y1 }, { x: opObj.x2, y: opObj.y2 });
+                    this.ctx = prevCtx;
+                    this.brushColor = prevColor;
+                    this.brushSize = prevSize;
+                } else if (opObj.op === 'fill') {
+                    const prevCanvas = this.canvas;
+                    const prevCtx = this.ctx;
+                    this.canvas = vc;
+                    this.ctx = vctx;
+                    this.floodFill(opObj.x, opObj.y, opObj.color || '#0f172a');
+                    this.canvas = prevCanvas;
+                    this.ctx = prevCtx;
+                } else if (opObj.op === 'img' && opObj.dataUrl) {
+                    const img = new Image();
+                    img.onload = () => {
+                        vctx.fillStyle = '#ffffff';
+                        vctx.fillRect(0, 0, vc.width, vc.height);
+                        vctx.drawImage(img, 0, 0, vc.width, vc.height);
+                    };
+                    img.src = opObj.dataUrl;
+                }
+            }
+
+            mountSharedDrawBoard(targetId) {
+                const board = document.getElementById('draw-board-shared');
+                const target = document.getElementById(targetId);
+                if (board && target && board.parentElement !== target) {
+                    target.appendChild(board);
+                }
             }
 
             setDrawTool(tool, silent = false) {
@@ -2026,55 +2231,6 @@
                     .replace(/'/g, '&#39;');
             }
 
-            getGeminiApiKey() {
-                try {
-                    const el = document.getElementById('gemini-api-key-input');
-                    const val = (el && el.value.trim()) || localStorage.getItem('dgb_gemini_api_key') || localStorage.getItem('qb_gemini_api_key') || '';
-                    return val.trim();
-                } catch (e) {
-                    return '';
-                }
-            }
-
-            toggleApiKeyPanel() {
-                sfx.click();
-                document.getElementById('api-key-panel')?.classList.toggle('hidden');
-            }
-
-            updateApiKeyButtonState() {
-                const btn = document.getElementById('btn-ai-key');
-                if (!btn) return;
-                const hasKey = !!this.getGeminiApiKey();
-                btn.textContent = hasKey ? this.t('btnApiKeySet') : this.t('btnApiKey');
-                if (hasKey) {
-                    btn.classList.add('bg-emerald-500/25', 'border-emerald-400/50', 'text-emerald-200');
-                    btn.classList.remove('bg-white/10', 'border-white/15', 'text-amber-200');
-                } else {
-                    btn.classList.remove('bg-emerald-500/25', 'border-emerald-400/50', 'text-emerald-200');
-                    btn.classList.add('bg-white/10', 'border-white/15', 'text-amber-200');
-                }
-            }
-
-            async saveGeminiApiKey() {
-                sfx.click();
-                const input = document.getElementById('gemini-api-key-input');
-                const val = input ? input.value.trim() : '';
-                try {
-                    if (val) {
-                        localStorage.setItem('dgb_gemini_api_key', val);
-                        this.showToast(this.lang === 'en' ? "Gemini Vision AI key saved! Bots will genuinely look at drawings to guess." : "已儲存 Gemini 金鑰！電腦將使用「看圖 AI」真正看畫猜題", "success");
-                    } else {
-                        localStorage.removeItem('dgb_gemini_api_key');
-                        this.showToast(this.lang === 'en' ? "Key cleared. Bots will only draw and won't guess." : "已清除金鑰，電腦將只負責出畫、不參與猜題", "info");
-                    }
-                } catch (e) {}
-                this.updateApiKeyButtonState();
-                document.getElementById('api-key-panel')?.classList.add('hidden');
-                if (this.isHost && this.wsState) {
-                    await this.publishRoomState({ aiBotGuessEnabled: !!val });
-                }
-            }
-
             toggleMute() {
                 sfx.muted = !sfx.muted;
                 const btn = document.getElementById('btn-mute');
@@ -2130,23 +2286,72 @@
             }
 
             getGuessTimeSec(data = this.roomData) {
+                if (data?.status === 'live_round' || data?.gameMode === 'live') {
+                    const liveRaw = parseInt(data?.liveTimeSec, 10);
+                    return Number.isFinite(liveRaw) ? Math.max(15, Math.min(300, liveRaw)) : GUESS_TIME_SEC;
+                }
                 const raw = parseInt(data?.guessTimeSec, 10);
                 return Number.isFinite(raw) ? Math.max(10, Math.min(300, raw)) : GUESS_TIME_SEC;
+            }
+
+            getLiveTimeSec(data = this.roomData) {
+                const raw = parseInt(data?.liveTimeSec, 10);
+                return Number.isFinite(raw) ? Math.max(15, Math.min(300, raw)) : GUESS_TIME_SEC;
+            }
+
+            matchesDifficulty(wordObj, diffKey, isEn) {
+                if (!wordObj) return false;
+                if (isEn) {
+                    const text = String(wordObj.en || '').trim();
+                    const words = text.split(/[\s\-]+/).filter(Boolean);
+                    const letters = (text.match(/[A-Za-z]/g) || []).length;
+                    if (diffKey === 'easy') return words.length === 1 && letters > 0 && letters < 6;
+                    if (diffKey === 'medium') return (words.length === 1 && letters < 8) || (words.length === 2 && letters <= 12);
+                    if (diffKey === 'hard') return letters >= 16;
+                    return true;
+                } else {
+                    const text = String(wordObj.zh || '').trim();
+                    const cjkLen = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+                    if (diffKey === 'easy') return cjkLen >= 1 && cjkLen <= 3;
+                    if (diffKey === 'medium') return cjkLen >= 2 && cjkLen <= 4;
+                    if (diffKey === 'hard') return cjkLen >= 4;
+                    return true;
+                }
+            }
+
+            getFilteredBuiltinPool(diffKey) {
+                const isEn = this.lang === 'en';
+                const filtered = WORD_BANK.filter(w => this.matchesDifficulty(w, diffKey, isEn));
+                return filtered.length > 0 ? filtered : [...WORD_BANK];
+            }
+
+            async onGameConfigChange() {
+                if (!this.isHost || !this.wsState) return;
+                sfx.click();
+                const gameMode = document.getElementById('select-game-mode')?.value || 'classic';
+                const difficulty = document.getElementById('select-difficulty')?.value || 'medium';
+                const liveRoundsCount = Math.max(1, Math.min(5, parseInt(document.getElementById('select-live-rounds')?.value || '1', 10)));
+                await this.publishRoomState({ gameMode, difficulty, liveRoundsCount });
             }
 
             async onTimeSettingsChange() {
                 if (!this.isHost || !this.wsState) return;
                 const dEl = document.getElementById('input-draw-time');
                 const gEl = document.getElementById('input-guess-time');
+                const lEl = document.getElementById('input-live-time');
                 let dSec = parseInt(dEl?.value, 10);
                 let gSec = parseInt(gEl?.value, 10);
+                let lSec = parseInt(lEl?.value, 10);
                 if (!Number.isFinite(dSec)) dSec = DRAW_TIME_SEC;
                 if (!Number.isFinite(gSec)) gSec = GUESS_TIME_SEC;
+                if (!Number.isFinite(lSec)) lSec = GUESS_TIME_SEC;
                 dSec = Math.max(5, Math.min(300, dSec));
                 gSec = Math.max(10, Math.min(300, gSec));
+                lSec = Math.max(15, Math.min(300, lSec));
                 if (dEl) dEl.value = String(dSec);
                 if (gEl) gEl.value = String(gSec);
-                await this.publishRoomState({ drawTimeSec: dSec, guessTimeSec: gSec });
+                if (lEl) lEl.value = String(lSec);
+                await this.publishRoomState({ drawTimeSec: dSec, guessTimeSec: gSec, liveTimeSec: lSec });
             }
 
             async onWordSourceChange() {
@@ -2162,7 +2367,7 @@
                 await this.publishRoomState({ wordSource: src, wikiCategory: cat });
             }
 
-            cleanWikiTitle(rawTitle, isEn) {
+            cleanWikiTitle(rawTitle, isEn, diffKey = 'medium') {
                 let title = String(rawTitle || '').replace(/\s*[（(][^）)]*[）)]\s*$/g, '').trim();
                 if (!title) return null;
                 if (/[0-9０-９]/.test(title)) return null;
@@ -2170,22 +2375,21 @@
                 if (isEn) {
                     const badEn = /\b(list|category|history|template|index|outline|glossary|disambiguation|species|genus|family|order|class)\b/i;
                     if (badEn.test(title)) return null;
-                    if (title.length < 3 || title.length > 18) return null;
-                    if (title.split(/\s+/).length > 2) return null;
                     if (!/^[A-Za-z\s\-']+$/.test(title)) return null;
+                    if (!this.matchesDifficulty({ en: title }, diffKey, true)) return null;
                     return title;
                 } else {
                     const badZh = /(列表|分類|模板|消歧義|世紀|事件|歷史|文化|主義|條約|戰爭|共和國|協會|組織|公司|大學|學院|人物|總覽|概述|科$|屬$|目$|綱$)/;
                     if (badZh.test(title)) return null;
-                    if (title.length < 2 || title.length > 5) return null;
-                    // 確保主要為中文字，避免抽到拉丁學名
                     const cjkCount = (title.match(/[\u4e00-\u9fff]/g) || []).length;
-                    if (cjkCount < 2 || cjkCount / title.length < 0.7) return null;
+                    if (cjkCount < 1 || cjkCount / title.length < 0.75) return null;
+                    if (diffKey === 'hard' && cjkCount > 8) return null;
+                    if (!this.matchesDifficulty({ zh: title }, diffKey, false)) return null;
                     return title;
                 }
             }
 
-            async fetchWikipediaWords(neededCount, categoryKey = 'all') {
+            async fetchWikipediaWords(neededCount, categoryKey = 'all', diffKey = 'medium') {
                 const isEn = this.lang === 'en';
                 const host = isEn ? 'en.wikipedia.org' : 'zh.wikipedia.org';
                 const catKeys = categoryKey === 'all' ? Object.keys(WIKI_CATEGORIES) : [categoryKey];
@@ -2214,7 +2418,7 @@
                         const json = await res.json();
                         const pages = Object.values(json?.query?.pages || {});
                         pages.forEach(page => {
-                            const cleaned = this.cleanWikiTitle(page.title, isEn);
+                            const cleaned = this.cleanWikiTitle(page.title, isEn, diffKey);
                             if (!cleaned) return;
                             const key = cleaned.toLowerCase();
                             if (seen.has(key)) return;
@@ -2395,6 +2599,8 @@
             getTopicGuessesWildcard(code) { return `${TOPIC_PREFIX}/${code}/g/#`; }
             getTopicJudge(code, gameId, roundIdx, guessId) { return `${TOPIC_PREFIX}/${code}/j/${gameId}/${roundIdx}/${guessId}`; }
             getTopicJudgesWildcard(code) { return `${TOPIC_PREFIX}/${code}/j/#`; }
+            getTopicCanvas(code, gameId, roundIdx) { return `${TOPIC_PREFIX}/${code}/c/${gameId}/${roundIdx}`; }
+            getTopicCanvasWildcard(code) { return `${TOPIC_PREFIX}/${code}/c/#`; }
 
             republishHostPresence() {
                 if (!this.isHost || !this.mqttClient || !this.roomCode || !this.wsState) return;
@@ -2600,7 +2806,8 @@
                         this.getTopicPlayersWildcard(code),
                         this.getTopicDrawingsWildcard(code),
                         this.getTopicGuessesWildcard(code),
-                        this.getTopicJudgesWildcard(code)
+                        this.getTopicJudgesWildcard(code),
+                        this.getTopicCanvasWildcard(code)
                     ];
                     if (this.isHost) {
                         topics.push(this.getTopicPing(code));
@@ -2633,6 +2840,7 @@
                 const drawPrefix = `${TOPIC_PREFIX}/${this.roomCode}/d/`;
                 const guessPrefix = `${TOPIC_PREFIX}/${this.roomCode}/g/`;
                 const judgePrefix = `${TOPIC_PREFIX}/${this.roomCode}/j/`;
+                const canvasPrefix = `${TOPIC_PREFIX}/${this.roomCode}/c/`;
 
                 if (topic === pingTopic) {
                     if (this.isHost && this.wsState && this.wsState.status !== 'closed') {
@@ -2745,6 +2953,10 @@
                                     this.checkAllDrawingsSubmitted();
                                 });
                             } else {
+                                if (this.wsState.status === 'round_result' && this.wsState.lastRoundSummary?.roundKey === dUid) {
+                                    const rrImg = document.getElementById('rr-artwork-img');
+                                    if (rrImg) rrImg.src = drawObj.dataUrl;
+                                }
                                 this.rebuildAndRenderRoom();
                             }
                         }
@@ -2760,7 +2972,7 @@
                     const [gGameId, gRoundStr, guessId] = parts;
                     const gRound = parseInt(gRoundStr, 10);
 
-                    if (!this.wsState || this.wsState.gameId !== gGameId || this.wsState.currentRoundIndex !== gRound || this.wsState.status !== 'guessing') {
+                    if (!this.wsState || this.wsState.gameId !== gGameId || this.wsState.currentRoundIndex !== gRound || (this.wsState.status !== 'guessing' && this.wsState.status !== 'live_round')) {
                         return;
                     }
                     try {
@@ -2775,6 +2987,9 @@
                             // 若當前畫家是電腦機器人，由房主端背景自動比對判定（房主參賽時不會被劇透謎底）
                             if (this.isHost && curRound && curRound.authorIsBot) {
                                 this.scheduleAutoJudgeForBot(guessId, gObj, curRound, gRound);
+                            }
+                            if (this.isHost) {
+                                this.checkExpediteBotsAfterHumansGuess();
                             }
                             this.rebuildAndRenderRoom();
                         }
@@ -2806,9 +3021,30 @@
                             }
                         }
                         this.rebuildAndRenderRoom();
-                        if (this.isHost && this.wsState.status === 'guessing') {
+                        if (this.isHost && (this.wsState.status === 'guessing' || this.wsState.status === 'live_round')) {
                             this.checkAllGuessersSolved();
                         }
+                    } catch (e) {}
+                    return;
+                }
+
+                // 接收即時猜模式的畫布串流指令
+                if (topic.startsWith(canvasPrefix) && text) {
+                    const rest = topic.slice(canvasPrefix.length);
+                    const parts = rest.split('/');
+                    if (parts.length !== 2) return;
+                    const [cGameId, cRoundStr] = parts;
+                    const cRound = parseInt(cRoundStr, 10);
+                    if (!this.wsState || this.wsState.gameId !== cGameId || this.wsState.currentRoundIndex !== cRound || this.wsState.status !== 'live_round') {
+                        return;
+                    }
+                    const curRound = (this.wsState.rounds || [])[cRound];
+                    if (curRound && curRound.authorId === this.userId && !(this.isHost && this.wsState.hostObserver)) {
+                        return; // 畫家自己不需重繪自己的串流
+                    }
+                    try {
+                        const opObj = JSON.parse(text);
+                        this.applyLiveCanvasOp(opObj);
                     } catch (e) {}
                 }
             }
@@ -3010,11 +3246,14 @@
                         password: password,
                         hostId: this.userId,
                         hostObserver: hostObserver,
+                        gameMode: 'classic',
+                        difficulty: 'medium',
+                        liveRoundsCount: 1,
                         wordSource: 'builtin',
                         wikiCategory: 'all',
                         drawTimeSec: DRAW_TIME_SEC,
                         guessTimeSec: GUESS_TIME_SEC,
-                        aiBotGuessEnabled: !!this.getGeminiApiKey(),
+                        liveTimeSec: GUESS_TIME_SEC,
                         status: 'lobby',
                         gameId: Date.now().toString(36),
                         wordAssignments: {},
@@ -3236,7 +3475,7 @@
                     } else {
                         this.updateDrawingProgressUI(data);
                     }
-                } else if (data.status === 'guessing') {
+                } else if (data.status === 'guessing' || data.status === 'live_round') {
                     if (this.lastRenderedStageKey !== stageKey) {
                         this.clearTimers();
                         this.lastRenderedStageKey = stageKey;
@@ -3277,19 +3516,34 @@
 
                 const hostControls = document.getElementById('host-controls');
                 const guestBanner = document.getElementById('guest-waiting-banner');
+                const gameMode = data.gameMode || 'classic';
+                const difficulty = data.difficulty || 'medium';
+                const liveRoundsCount = Math.max(1, Math.min(5, data.liveRoundsCount || 1));
                 const wordSource = data.wordSource || 'builtin';
                 const wikiCategory = data.wikiCategory || 'all';
                 const drawSec = this.getDrawTimeSec(data);
-                const guessSec = this.getGuessTimeSec(data);
+                const guessSec = parseInt(data?.guessTimeSec, 10) || GUESS_TIME_SEC;
+                const liveSec = this.getLiveTimeSec(data);
 
                 const badgeEl = document.getElementById('lobby-time-badge');
-                if (badgeEl) badgeEl.textContent = this.t('lobbyDrawBadge')(drawSec, guessSec);
+                if (badgeEl) {
+                    badgeEl.textContent = gameMode === 'live'
+                        ? this.t('lobbyLiveBadge')(liveRoundsCount, liveSec)
+                        : this.t('lobbyDrawBadge')(drawSec, guessSec);
+                }
 
                 if (this.isHost) {
                     hostControls.classList.remove('hidden');
                     guestBanner.classList.add('hidden');
                     const obsToggle = document.getElementById('lobby-host-observer-toggle');
                     if (obsToggle) obsToggle.checked = !!data.hostObserver;
+                    const modeSel = document.getElementById('select-game-mode');
+                    if (modeSel && modeSel.value !== gameMode) modeSel.value = gameMode;
+                    const diffSel = document.getElementById('select-difficulty');
+                    if (diffSel && diffSel.value !== difficulty) diffSel.value = difficulty;
+                    const lrSel = document.getElementById('select-live-rounds');
+                    if (lrSel && String(lrSel.value) !== String(liveRoundsCount)) lrSel.value = String(liveRoundsCount);
+
                     const srcSel = document.getElementById('select-word-source');
                     if (srcSel && srcSel.value !== wordSource) srcSel.value = wordSource;
                     const catSel = document.getElementById('select-wiki-category');
@@ -3299,19 +3553,37 @@
                         if (wordSource === 'wiki') catWrap.classList.remove('hidden');
                         else catWrap.classList.add('hidden');
                     }
+
+                    const classicWrap = document.getElementById('classic-time-settings');
+                    const liveWrap = document.getElementById('live-mode-settings');
+                    if (gameMode === 'live') {
+                        classicWrap?.classList.add('hidden');
+                        liveWrap?.classList.remove('hidden');
+                    } else {
+                        classicWrap?.classList.remove('hidden');
+                        liveWrap?.classList.add('hidden');
+                    }
+
+                    const startBtn = document.getElementById('btn-start-game');
+                    if (startBtn && !startBtn.disabled) {
+                        startBtn.textContent = gameMode === 'live' ? this.t('btnStartLive') : this.t('btnStartDrawing');
+                    }
+
                     const dEl = document.getElementById('input-draw-time');
                     if (dEl && document.activeElement !== dEl) dEl.value = String(drawSec);
                     const gEl = document.getElementById('input-guess-time');
                     if (gEl && document.activeElement !== gEl) gEl.value = String(guessSec);
-                    this.updateApiKeyButtonState();
+                    const lEl = document.getElementById('input-live-time');
+                    if (lEl && document.activeElement !== lEl) lEl.value = String(liveSec);
                 } else {
                     hostControls.classList.add('hidden');
                     guestBanner.classList.remove('hidden');
                     const guestSrcEl = document.getElementById('guest-source-info');
                     if (guestSrcEl) {
-                        guestSrcEl.textContent = wordSource === 'wiki'
+                        const srcStr = wordSource === 'wiki'
                             ? this.t('guestSrcWiki')(this.t(`wc_${wikiCategory}`))
                             : this.t('guestSrcBuiltin');
+                        guestSrcEl.textContent = `${srcStr} · ${this.t('diffShort_' + difficulty)}`;
                     }
                 }
 
@@ -3370,12 +3642,19 @@
                     return;
                 }
 
+                const gameMode = document.getElementById('select-game-mode')?.value || this.wsState?.gameMode || 'classic';
+                const difficulty = document.getElementById('select-difficulty')?.value || this.wsState?.difficulty || 'medium';
+                const liveRoundsCount = Math.max(1, Math.min(5, parseInt(document.getElementById('select-live-rounds')?.value || '1', 10)));
                 const wordSource = document.getElementById('select-word-source')?.value || this.wsState?.wordSource || 'builtin';
                 const wikiCategory = document.getElementById('select-wiki-category')?.value || this.wsState?.wikiCategory || 'all';
                 const drawSecRaw = parseInt(document.getElementById('input-draw-time')?.value, 10);
                 const guessSecRaw = parseInt(document.getElementById('input-guess-time')?.value, 10);
+                const liveSecRaw = parseInt(document.getElementById('input-live-time')?.value, 10);
                 const drawTimeSec = Number.isFinite(drawSecRaw) ? Math.max(5, Math.min(300, drawSecRaw)) : DRAW_TIME_SEC;
                 const guessTimeSec = Number.isFinite(guessSecRaw) ? Math.max(10, Math.min(300, guessSecRaw)) : GUESS_TIME_SEC;
+                const liveTimeSec = Number.isFinite(liveSecRaw) ? Math.max(15, Math.min(300, liveSecRaw)) : GUESS_TIME_SEC;
+
+                const neededWordCount = gameMode === 'live' ? (activePlayers.length * liveRoundsCount) : activePlayers.length;
 
                 const newGameId = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
                 this.wsDrawings = {};
@@ -3391,42 +3670,39 @@
                         startBtn.textContent = this.t('btnFetchingWiki');
                     }
                     try {
-                        assignedPool = await this.fetchWikipediaWords(activePlayers.length, wikiCategory);
+                        assignedPool = await this.fetchWikipediaWords(neededWordCount, wikiCategory, difficulty);
                     } finally {
                         if (startBtn) {
                             startBtn.disabled = false;
-                            startBtn.textContent = this.t('btnStartDrawing');
+                            startBtn.textContent = gameMode === 'live' ? this.t('btnStartLive') : this.t('btnStartDrawing');
                         }
                     }
                     if (assignedPool.length > 0) {
                         this.showToast(
                             this.lang === 'en'
                                 ? `🌐 Fetched ${assignedPool.length} drawable word(s) from Wikipedia!`
-                                : `🌐 已從維基百科抽出 ${assignedPool.length} 個可畫詞語！`,
+                                : `🌐 已從維基百科抽出 ${assignedPool.length} 個符合難度的可畫詞語！`,
                             "success"
                         );
                     } else {
                         this.showToast(
                             this.lang === 'en'
-                                ? "Wikipedia fetch timed out — using built-in 1,000-word bank!"
-                                : "維基百科連線逾時，已自動改用內建 1000 題精選詞庫！",
+                                ? "Wikipedia fetch timed out — using built-in difficulty word bank!"
+                                : "維基百科連線逾時，已自動改用內建對應難度詞庫！",
                             "warning"
                         );
                     }
                 }
 
-                // 若維基抽詞數量不足或選擇內建詞庫，以 1000 題內建詞庫補足
-                const fallbackShuffled = [...WORD_BANK].sort(() => Math.random() - 0.5);
+                // 依所選難度過濾內建詞庫並洗牌作為補足
+                const fallbackShuffled = [...this.getFilteredBuiltinPool(difficulty)].sort(() => Math.random() - 0.5);
                 let fbIdx = 0;
-                const wordAssignments = {};
-                activePlayers.forEach((p, idx) => {
-                    if (assignedPool[idx]) {
-                        wordAssignments[p.id] = assignedPool[idx];
-                    } else {
-                        wordAssignments[p.id] = fallbackShuffled[fbIdx % fallbackShuffled.length];
-                        fbIdx++;
-                    }
-                });
+                const pickWord = (idx) => {
+                    if (assignedPool[idx]) return assignedPool[idx];
+                    const w = fallbackShuffled[fbIdx % fallbackShuffled.length];
+                    fbIdx++;
+                    return w;
+                };
 
                 const resetStats = {};
                 Object.entries(playersObj).forEach(([pid, p]) => {
@@ -3443,12 +3719,65 @@
                     };
                 });
 
+                // 分支 A：即時猜模式（輪流成為畫家，共 liveRoundsCount 輪）
+                if (gameMode === 'live') {
+                    const rounds = [];
+                    let wordCursor = 0;
+                    let lastAuthorId = null;
+
+                    for (let r = 0; r < liveRoundsCount; r++) {
+                        const order = [...activePlayers].sort(() => Math.random() - 0.5);
+                        if (order.length > 1 && lastAuthorId && order[0].id === lastAuthorId) {
+                            const swapIdx = order.findIndex(p => p.id !== lastAuthorId);
+                            if (swapIdx > 0) [order[0], order[swapIdx]] = [order[swapIdx], order[0]];
+                        }
+                        order.forEach(p => {
+                            rounds.push({
+                                authorId: p.id,
+                                authorName: p.name,
+                                authorAvatar: p.avatar,
+                                authorIsBot: !!p.isBot,
+                                cycleNum: r + 1,
+                                word: pickWord(wordCursor++)
+                            });
+                        });
+                        if (order.length > 0) lastAuthorId = order[order.length - 1].id;
+                    }
+
+                    await this.publishRoomState({
+                        status: 'live_round',
+                        gameId: newGameId,
+                        gameMode: 'live',
+                        difficulty,
+                        liveRoundsCount,
+                        drawTimeSec,
+                        guessTimeSec,
+                        liveTimeSec,
+                        wordAssignments: {},
+                        drawingSubmittedIds: [],
+                        rounds,
+                        currentRoundIndex: 0,
+                        playerStats: resetStats,
+                        lastRoundSummary: null
+                    });
+                    return;
+                }
+
+                // 分支 B：經典模式（全員同時畫 → 輪流隨機展示）
+                const wordAssignments = {};
+                activePlayers.forEach((p, idx) => {
+                    wordAssignments[p.id] = pickWord(idx);
+                });
+
                 await this.publishRoomState({
                     status: 'drawing',
                     gameId: newGameId,
+                    gameMode: 'classic',
+                    difficulty,
+                    liveRoundsCount,
                     drawTimeSec,
                     guessTimeSec,
-                    aiBotGuessEnabled: !!this.getGeminiApiKey(),
+                    liveTimeSec,
                     wordAssignments,
                     drawingSubmittedIds: [],
                     rounds: [],
@@ -3484,6 +3813,7 @@
                 } else {
                     workspace.classList.remove('hidden');
                     waitPanel.classList.add('hidden');
+                    this.mountSharedDrawBoard('draw-classic-slot');
                     this.resetCanvasWhite();
                     this.setDrawTool('brush', true);
                     this.setBrushSize(7, true);
@@ -3723,15 +4053,6 @@
                 return Math.max(50, Math.min(100, Math.round(50 + 50 * remainingRatio)));
             }
 
-            getEligibleGuessers(playersObj, roundObj, data = this.roomData) {
-                const allowBotGuess = !!data?.aiBotGuessEnabled;
-                return Object.values(playersObj || {}).filter(p =>
-                    !p.isObserver &&
-                    p.id !== roundObj.authorId &&
-                    (!p.isBot || allowBotGuess)
-                );
-            }
-
             getSolvedMapForCurrentRound(roundObj) {
                 const solved = {}; // { [uid]: { guessId, uid, name, avatar, text, elapsedMs, pts } }
                 Object.values(this.wsGuesses || {}).forEach(g => {
@@ -3757,8 +4078,11 @@
             renderGuessingPhase(data) {
                 this.clearTimers();
                 this.isFinalizingRound = false;
+                this.botExpedited = false;
+                this.botGuessScheduleMap = {};
                 this.localPhaseStartAt = Date.now();
 
+                const isLive = data.status === 'live_round';
                 const rounds = data.rounds || [];
                 const rIdx = data.currentRoundIndex || 0;
                 const roundObj = rounds[rIdx];
@@ -3775,11 +4099,49 @@
                 document.getElementById('g-drawer-badge').textContent = this.t('drawerBadge')(roundObj.authorAvatar, roundObj.authorName);
                 document.getElementById('g-my-score').textContent = isObserverMe ? '👁️' : String(me.score || 0);
 
-                // 顯示畫作圖片
-                const drawData = this.wsDrawings[roundObj.authorId];
-                const imgEl = document.getElementById('g-artwork-img');
-                if (imgEl) {
-                    imgEl.src = drawData?.dataUrl || '';
+                // 切換左側畫布／圖片模式（經典靜態展示 vs 即時畫家畫布 vs 即時觀戰畫布）
+                const artworkWrap = document.getElementById('g-artwork-wrap');
+                const liveDrawerSlot = document.getElementById('live-drawer-slot');
+                const liveViewerWrap = document.getElementById('live-viewer-wrap');
+
+                if (isLive) {
+                    artworkWrap.classList.add('hidden');
+                    if (isDrawerMe) {
+                        liveViewerWrap.classList.add('hidden');
+                        liveDrawerSlot.classList.remove('hidden');
+                        this.hasSubmittedDrawing = false;
+                        this.mountSharedDrawBoard('live-drawer-slot');
+                        this.resetCanvasWhite();
+                        this.setDrawTool('brush', true);
+                        this.setBrushSize(7, true);
+                    } else {
+                        liveDrawerSlot.classList.add('hidden');
+                        liveViewerWrap.classList.remove('hidden');
+                        this.resetLiveViewerCanvas();
+                        // 若畫家是電腦機器人，由房主生成 Emoji/素描畫作並即時廣播至所有觀眾畫布
+                        if (this.isHost && roundObj.authorIsBot) {
+                            setTimeout(async () => {
+                                if (!this.roomData || this.roomData.status !== 'live_round' || this.roomData.currentRoundIndex !== rIdx) return;
+                                const dataUrl = await this.generateBotArtworkDataUrl(roundObj.word);
+                                const roundKey = `r${rIdx}_${roundObj.authorId}`;
+                                this.wsDrawings[roundKey] = {
+                                    authorId: roundObj.authorId,
+                                    authorName: roundObj.authorName,
+                                    authorAvatar: roundObj.authorAvatar,
+                                    dataUrl
+                                };
+                                this.applyLiveCanvasOp({ op: 'img', dataUrl });
+                                this.emitLiveCanvasOp({ op: 'img', dataUrl, fromBot: true });
+                            }, 600);
+                        }
+                    }
+                } else {
+                    liveDrawerSlot.classList.add('hidden');
+                    liveViewerWrap.classList.add('hidden');
+                    artworkWrap.classList.remove('hidden');
+                    const drawData = this.wsDrawings[roundObj.authorId];
+                    const imgEl = document.getElementById('g-artwork-img');
+                    if (imgEl) imgEl.src = drawData?.dataUrl || '';
                 }
 
                 // 只有本題出題者或觀察者能看到正確詞語（參賽中的房主不會看到電腦題目的答案）
@@ -3823,7 +4185,7 @@
 
                 const guessSec = this.getGuessTimeSec(data);
                 const gHintEl = document.getElementById('g-timer-hint');
-                if (gHintEl) gHintEl.textContent = this.t('guessTimerHint')(guessSec);
+                if (gHintEl) gHintEl.textContent = isLive ? this.t('liveTimerHint')(guessSec) : this.t('guessTimerHint')(guessSec);
 
                 // 自訂秒數搶答倒數計時
                 const limitMs = guessSec * 1000;
@@ -3869,129 +4231,85 @@
                 }
             }
 
-            async fetchVisionAIGuesses(dataUrl, maxGuesses = 6) {
-                const apiKey = this.getGeminiApiKey();
-                if (!apiKey || !dataUrl || !dataUrl.includes(',')) return [];
+            fireSingleBotGuess(bot, data, rIdx, roundObj) {
+                if (!this.roomData || (this.roomData.status !== 'guessing' && this.roomData.status !== 'live_round') || this.roomData.currentRoundIndex !== rIdx) return;
+                const solvedMap = this.getSolvedMapForCurrentRound(roundObj);
+                if (solvedMap[bot.id]) return;
+                // 若該電腦本回合已試答過則不再重複發送
+                if (Object.values(this.wsGuesses || {}).some(g => g && g.uid === bot.id)) return;
 
-                const [meta, base64Data] = dataUrl.split(',');
-                const mimeMatch = meta.match(/data:([^;]+);/);
-                const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-
-                const isEn = this.lang === 'en';
-                const prompt = isEn
-                    ? `You are playing Pictionary (Draw & Guess). Look carefully at this drawing or emoji hint and guess what single word or short phrase it represents.
-Return ONLY a JSON array of ${maxGuesses} short, distinct guesses ordered from most likely to least likely (1 to 3 words each, no explanations, no markdown):
-["guess1", "guess2", "guess3"]`
-                    : `你正在玩《猜猜畫畫》遊戲。請仔細觀察這幅畫作（或 Emoji 組合提示），猜測它代表什麼詞語。
-請直接以 JSON 陣列格式回傳 ${maxGuesses} 個最有可能的簡短繁體中文（香港用語）猜測詞語，由最有可能排到次有可能（每個詞 2~5 字，不要任何解釋或 Markdown 標記）：
-["猜測1", "猜測2", "猜測3"]`;
-
-                const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-                for (const model of models) {
-                    try {
-                        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-                        const controller = new AbortController();
-                        const timer = setTimeout(() => controller.abort(), 9000);
-                        const res = await fetch(endpoint, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                contents: [{
-                                    parts: [
-                                        { text: prompt },
-                                        { inline_data: { mime_type: mimeType, data: base64Data } }
-                                    ]
-                                }],
-                                generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
-                            }),
-                            signal: controller.signal
-                        });
-                        clearTimeout(timer);
-                        if (!res.ok) continue;
-                        const json = await res.json();
-                        const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                        const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-                        const parsed = JSON.parse(cleaned);
-                        if (Array.isArray(parsed)) {
-                            const valid = parsed
-                                .map(s => String(s || '').trim())
-                                .filter(s => s.length >= 1 && s.length <= 24);
-                            if (valid.length > 0) return valid;
-                        }
-                    } catch (e) {
-                        console.warn(`[Vision AI] ${model} failed:`, e);
-                    }
+                // 命中機率固定為 1/4 (25%)
+                const guessRight = Math.random() < 0.25;
+                const diffPool = this.getFilteredBuiltinPool(data.difficulty || 'medium');
+                let decoy = diffPool[Math.floor(Math.random() * diffPool.length)];
+                if (decoy && decoy.zh === roundObj.word?.zh && diffPool.length > 1) {
+                    decoy = diffPool[(diffPool.indexOf(decoy) + 1) % diffPool.length];
                 }
-                return [];
+                const guessText = guessRight ? this.getWordDisplay(roundObj.word) : this.getWordDisplay(decoy);
+
+                const guessId = `g_${bot.id}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
+                const gObj = {
+                    id: guessId,
+                    uid: bot.id,
+                    name: bot.name,
+                    avatar: bot.avatar,
+                    text: guessText,
+                    elapsedMs: Math.max(400, Date.now() - this.localPhaseStartAt),
+                    createdAt: Date.now()
+                };
+                this.wsGuesses[guessId] = gObj;
+                this.publishGuessNode(data.gameId, rIdx, guessId, gObj);
+                if (roundObj.authorIsBot) {
+                    this.scheduleAutoJudgeForBot(guessId, gObj, roundObj, rIdx);
+                }
+                this.rebuildAndRenderRoom();
             }
 
-            async scheduleBotGuesses(data, rIdx, roundObj) {
-                // 未設定 Gemini API Key 時，電腦不作弊、不參與猜題
-                if (!data.aiBotGuessEnabled || !this.getGeminiApiKey()) return;
-
+            scheduleBotGuesses(data, rIdx, roundObj) {
                 const bots = Object.values(data.players || {}).filter(p => p.isBot && p.id !== roundObj.authorId);
-                if (bots.length === 0) return;
+                const isLive = data.status === 'live_round';
+                bots.forEach((bot) => {
+                    // 加快電腦猜題速度（經典模式 1.5~6 秒，即時猜模式 3~9.5 秒）
+                    const delay = isLive
+                        ? (3000 + Math.floor(Math.random() * 6500))
+                        : (1500 + Math.floor(Math.random() * 4500));
+                    const t = setTimeout(() => {
+                        delete this.botGuessScheduleMap[bot.id];
+                        this.fireSingleBotGuess(bot, data, rIdx, roundObj);
+                    }, delay);
+                    this.botGuessScheduleMap[bot.id] = { timer: t, bot, data, rIdx, roundObj };
+                    this.botTimers.push(t);
+                });
+            }
 
-                const drawData = this.wsDrawings[roundObj.authorId];
-                if (!drawData || !drawData.dataUrl) return;
+            // 最後一位真人玩家答題後，所有尚未試答的電腦必須在 5 秒內試答
+            checkExpediteBotsAfterHumansGuess() {
+                if (!this.isHost || !this.wsState || this.botExpedited) return;
+                if (this.wsState.status !== 'guessing' && this.wsState.status !== 'live_round') return;
+                const rIdx = this.wsState.currentRoundIndex || 0;
+                const roundObj = (this.wsState.rounds || [])[rIdx];
+                if (!roundObj) return;
 
-                // 呼叫看圖 AI 真正觀察畫作（絕不傳送謎底詞語）
-                const aiGuesses = await this.fetchVisionAIGuesses(drawData.dataUrl, Math.max(4, bots.length * 2));
-                if (!this.roomData || this.roomData.status !== 'guessing' || this.roomData.currentRoundIndex !== rIdx) return;
+                const eligibleHumans = Object.values(this.roomData?.players || {}).filter(
+                    p => !p.isObserver && !p.isBot && p.id !== roundObj.authorId
+                );
+                if (eligibleHumans.length === 0) return;
 
-                if (aiGuesses.length === 0) {
-                    this.showToast(
-                        this.lang === 'en' ? "Vision AI could not read the drawing this round (check API key)." : "看圖 AI 本回合未能連線，請檢查 Gemini API 金鑰設定",
-                        "warning"
-                    );
-                    return;
-                }
+                const guessedUids = new Set(Object.values(this.wsGuesses || {}).map(g => g?.uid).filter(Boolean));
+                if (!eligibleHumans.every(p => guessedUids.has(p.id))) return;
 
-                const guessLimitMs = this.getGuessTimeSec(data) * 1000;
-                const shuffledBots = [...bots].sort(() => Math.random() - 0.5);
-
-                // 將 AI 看圖猜出的候選答案分批交由各電腦玩家在不同時間點送出
-                shuffledBots.forEach((bot, idx) => {
-                    const firstGuess = aiGuesses[idx % aiGuesses.length];
-                    const secondGuess = aiGuesses[(idx + shuffledBots.length) % aiGuesses.length];
-
-                    const delay1 = Math.min(guessLimitMs - 3000, 2500 + idx * 1800 + Math.floor(Math.random() * 2500));
-                    const sendBotGuess = (text) => {
-                        if (!text || !this.roomData || this.roomData.status !== 'guessing' || this.roomData.currentRoundIndex !== rIdx) return;
-                        const solvedMap = this.getSolvedMapForCurrentRound(roundObj);
-                        if (solvedMap[bot.id]) return;
-
-                        const guessId = `g_${bot.id}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
-                        const gObj = {
-                            id: guessId,
-                            uid: bot.id,
-                            name: bot.name,
-                            avatar: bot.avatar,
-                            text,
-                            elapsedMs: Math.max(500, Date.now() - this.localPhaseStartAt),
-                            createdAt: Date.now()
-                        };
-                        this.wsGuesses[guessId] = gObj;
-                        this.publishGuessNode(data.gameId, rIdx, guessId, gObj);
-                        if (roundObj.authorIsBot) {
-                            this.scheduleAutoJudgeForBot(guessId, gObj, roundObj, rIdx);
-                        }
-                        this.rebuildAndRenderRoom();
-                    };
-
-                    if (delay1 > 0) {
-                        const t1 = setTimeout(() => sendBotGuess(firstGuess), delay1);
-                        this.botTimers.push(t1);
-                    }
-
-                    // 若第一猜未中，間隔數秒後送出第二個看圖猜測
-                    if (secondGuess && secondGuess !== firstGuess) {
-                        const delay2 = Math.min(guessLimitMs - 2000, delay1 + 7000 + Math.floor(Math.random() * 5000));
-                        if (delay2 > delay1 + 1500) {
-                            const t2 = setTimeout(() => sendBotGuess(secondGuess), delay2);
-                            this.botTimers.push(t2);
-                        }
-                    }
+                this.botExpedited = true;
+                Object.entries(this.botGuessScheduleMap || {}).forEach(([botId, entry]) => {
+                    if (guessedUids.has(botId)) return;
+                    clearTimeout(entry.timer);
+                    // 強制在 0.7 ~ 4.4 秒內（< 5 秒）送出試答
+                    const quickDelay = 700 + Math.floor(Math.random() * 3700);
+                    const newTimer = setTimeout(() => {
+                        delete this.botGuessScheduleMap[botId];
+                        this.fireSingleBotGuess(entry.bot, entry.data, entry.rIdx, entry.roundObj);
+                    }, quickDelay);
+                    this.botGuessScheduleMap[botId] = { ...entry, timer: newTimer };
+                    this.botTimers.push(newTimer);
                 });
             }
 
@@ -4008,7 +4326,7 @@ Return ONLY a JSON array of ${maxGuesses} short, distinct guesses ordered from m
                     imgEl.src = drawData.dataUrl;
                 }
 
-                const eligiblePlayers = this.getEligibleGuessers(data.players, roundObj, data);
+                const eligiblePlayers = Object.values(data.players || {}).filter(p => !p.isObserver && p.id !== roundObj.authorId);
                 const solvedMap = this.getSolvedMapForCurrentRound(roundObj);
                 const solvedList = Object.values(solvedMap).sort((a, b) => a.elapsedMs - b.elapsedMs);
 
@@ -4196,7 +4514,7 @@ Return ONLY a JSON array of ${maxGuesses} short, distinct guesses ordered from m
             }
 
             submitGuess() {
-                if (!this.roomData || this.roomData.status !== 'guessing') return;
+                if (!this.roomData || (this.roomData.status !== 'guessing' && this.roomData.status !== 'live_round')) return;
                 if (this.isHost && this.roomData.hostObserver) return;
                 const rIdx = this.roomData.currentRoundIndex || 0;
                 const roundObj = (this.roomData.rounds || [])[rIdx];
@@ -4235,6 +4553,9 @@ Return ONLY a JSON array of ${maxGuesses} short, distinct guesses ordered from m
                 if (this.isHost && roundObj.authorIsBot) {
                     this.scheduleAutoJudgeForBot(guessId, gObj, roundObj, rIdx);
                 }
+                if (this.isHost) {
+                    this.checkExpediteBotsAfterHumansGuess();
+                }
                 this.rebuildAndRenderRoom();
             }
 
@@ -4251,14 +4572,14 @@ Return ONLY a JSON array of ${maxGuesses} short, distinct guesses ordered from m
                 const isHit = !!(guessNorm && (guessNorm === zhNorm || guessNorm === enNorm));
 
                 setTimeout(() => {
-                    if (!this.wsJudgments[guessId] && this.wsState?.status === 'guessing' && this.wsState.currentRoundIndex === roundIdx) {
+                    if (!this.wsJudgments[guessId] && (this.wsState?.status === 'guessing' || this.wsState?.status === 'live_round') && this.wsState.currentRoundIndex === roundIdx) {
                         this.judgeGuess(guessId, isHit, true);
                     }
                 }, 420);
             }
 
             judgeGuess(guessId, isCorrect, isAuto = false) {
-                if (!this.roomData || this.roomData.status !== 'guessing') return;
+                if (!this.roomData || (this.roomData.status !== 'guessing' && this.roomData.status !== 'live_round')) return;
                 const rIdx = this.roomData.currentRoundIndex || 0;
                 const roundObj = (this.roomData.rounds || [])[rIdx];
                 if (!roundObj) return;
@@ -4295,33 +4616,69 @@ Return ONLY a JSON array of ${maxGuesses} short, distinct guesses ordered from m
             }
 
             checkAllGuessersSolved() {
-                if (!this.isHost || !this.wsState || this.wsState.status !== 'guessing' || this.isFinalizingRound) return;
+                if (!this.isHost || !this.wsState || (this.wsState.status !== 'guessing' && this.wsState.status !== 'live_round') || this.isFinalizingRound) return;
                 const rIdx = this.wsState.currentRoundIndex || 0;
                 const roundObj = (this.wsState.rounds || [])[rIdx];
                 if (!roundObj) return;
 
-                const eligiblePlayers = this.getEligibleGuessers(this.roomData?.players, roundObj, this.roomData);
+                const eligiblePlayers = Object.values(this.roomData?.players || {}).filter(p => !p.isObserver && p.id !== roundObj.authorId);
                 if (eligiblePlayers.length === 0) return;
 
                 const solvedMap = this.getSolvedMapForCurrentRound(roundObj);
-                if (eligiblePlayers.every(p => !!solvedMap[p.id])) {
+                const eligibleHumans = eligiblePlayers.filter(p => !p.isBot);
+                const eligibleBots = eligiblePlayers.filter(p => p.isBot);
+
+                const allSolved = eligiblePlayers.every(p => !!solvedMap[p.id]);
+                const allHumansSolved = eligibleHumans.every(p => !!solvedMap[p.id]);
+                const allBotsDone = eligibleBots.every(bot => {
+                    const botGuesses = Object.values(this.wsGuesses || {}).filter(g => g && g.uid === bot.id);
+                    return botGuesses.length > 0 && botGuesses.every(g => !!this.wsJudgments[g.id]);
+                });
+
+                if (allSolved || (allHumansSolved && allBotsDone)) {
                     this.isFinalizingRound = true;
                     setTimeout(() => this.finalizeGuessRound(), 650);
                 }
             }
 
             async finalizeGuessRound() {
-                if (!this.isHost || !this.roomData || this.roomData.status !== 'guessing') return;
+                if (!this.isHost || !this.roomData || (this.roomData.status !== 'guessing' && this.roomData.status !== 'live_round')) return;
                 this.isFinalizingRound = true;
                 this.clearTimers();
 
                 const data = this.roomData;
+                const isLive = data.status === 'live_round';
                 const rIdx = data.currentRoundIndex || 0;
                 const roundObj = (data.rounds || [])[rIdx];
                 if (!roundObj) return;
 
+                let liveSnapshotUrl = '';
+                if (isLive) {
+                    const roundKey = `r${rIdx}_${roundObj.authorId}`;
+                    if (this.wsDrawings[roundKey]?.dataUrl) {
+                        liveSnapshotUrl = this.wsDrawings[roundKey].dataUrl;
+                    } else if (roundObj.authorId === this.userId && !(this.isHost && data.hostObserver) && this.canvas) {
+                        liveSnapshotUrl = this.exportCanvasDataUrl();
+                    } else {
+                        const vc = document.getElementById('live-viewer-canvas');
+                        if (vc) {
+                            try { liveSnapshotUrl = vc.toDataURL('image/jpeg', 0.65); } catch (e) {}
+                        }
+                    }
+                    if (liveSnapshotUrl) {
+                        const snapObj = {
+                            authorId: roundObj.authorId,
+                            authorName: roundObj.authorName,
+                            authorAvatar: roundObj.authorAvatar,
+                            dataUrl: liveSnapshotUrl
+                        };
+                        this.wsDrawings[roundKey] = snapObj;
+                        await this.publishDrawingNode(data.gameId, roundKey, snapObj);
+                    }
+                }
+
                 const updatedStats = JSON.parse(JSON.stringify(data.players || {}));
-                const eligiblePlayers = this.getEligibleGuessers(updatedStats, roundObj, data);
+                const eligiblePlayers = Object.values(updatedStats).filter(p => !p.isObserver && p.id !== roundObj.authorId);
                 const solvedMap = this.getSolvedMapForCurrentRound(roundObj);
                 const solvedList = Object.values(solvedMap).sort((a, b) => a.elapsedMs - b.elapsedMs);
 
@@ -4344,6 +4701,7 @@ Return ONLY a JSON array of ${maxGuesses} short, distinct guesses ordered from m
                 }
 
                 const summary = {
+                    roundKey: isLive ? `r${rIdx}_${roundObj.authorId}` : roundObj.authorId,
                     authorId: roundObj.authorId,
                     authorName: roundObj.authorName,
                     authorAvatar: roundObj.authorAvatar,
@@ -4414,7 +4772,7 @@ Return ONLY a JSON array of ${maxGuesses} short, distinct guesses ordered from m
                 }
 
                 // 作品回顧
-                const drawData = this.wsDrawings[summary.authorId];
+                const drawData = (summary.roundKey && this.wsDrawings[summary.roundKey]) || this.wsDrawings[summary.authorId];
                 document.getElementById('rr-artwork-img').src = drawData?.dataUrl || '';
                 document.getElementById('rr-drawer-tag').textContent = this.t('drawerBadge')(summary.authorAvatar, summary.authorName);
                 document.getElementById('rr-word-text').textContent = this.getWordDisplay(summary.word);
@@ -4490,8 +4848,9 @@ Return ONLY a JSON array of ${maxGuesses} short, distinct guesses ordered from m
                 } else {
                     this.wsGuesses = {};
                     this.wsJudgments = {};
+                    const nextStatus = this.roomData.gameMode === 'live' ? 'live_round' : 'guessing';
                     await this.publishRoomState({
-                        status: 'guessing',
+                        status: nextStatus,
                         currentRoundIndex: nextIdx,
                         lastRoundSummary: null
                     });
