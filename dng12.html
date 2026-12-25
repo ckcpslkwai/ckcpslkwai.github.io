@@ -106,23 +106,11 @@
         .custom-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 99px; }
         .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 99px; }
 
-        /* 手機虛擬鍵盤友善排版：確保打字時畫作與輸入欄同時清楚可見 */
-        body.kb-open header {
-            display: none !important;
-        }
-        body.kb-open main {
-            padding-top: 0.35rem !important;
-            padding-bottom: 0.35rem !important;
-            justify-content: flex-start !important;
-        }
-        body.kb-open #view-guessing .kb-hide {
-            display: none !important;
-        }
-        /* 確保猜題者畫布與圖片在任何螢幕比例下都能完整顯示全幅畫面（不裁切、不溢出） */
+        /* 跨裝置・跨瀏覽器穩定畫布排版：不因虛擬鍵盤彈出而隱藏介面或重疊按鈕 */
         #live-viewer-canvas {
             display: block;
             max-width: 100%;
-            width: auto;
+            width: 100%;
             height: auto;
             aspect-ratio: 16 / 10;
             object-fit: contain;
@@ -135,39 +123,22 @@
             height: auto;
             object-fit: contain;
         }
-        body.kb-open #g-artwork-wrap {
-            height: clamp(135px, calc(var(--vv-h, 55vh) - 165px), 260px) !important;
-            aspect-ratio: auto !important;
-        }
-        body.kb-open #live-viewer-canvas {
-            max-height: clamp(135px, calc(var(--vv-h, 55vh) - 185px), 250px) !important;
-            max-width: 100% !important;
-            width: auto !important;
-            height: auto !important;
-        }
-        body.kb-open #g-artwork-img {
-            max-height: clamp(135px, calc(var(--vv-h, 55vh) - 165px), 260px) !important;
-        }
-        body.kb-open #view-guessing .glass-card {
-            padding: 0.6rem !important;
-            border-radius: 1rem !important;
-        }
-        body.kb-open #guesser-history-wrap {
-            display: none !important;
-        }
         @media (max-width: 1023px) {
+            /* 使用穩定視口高度 (svh / vh)，避免 iOS Safari 與 Android 瀏覽器開鍵盤時畫面跳動或裁切 */
             #view-guessing.guesser-compact #g-artwork-wrap {
-                max-height: 36dvh;
+                max-height: 36vh;
+                max-height: 36svh;
                 aspect-ratio: auto;
             }
-            #view-guessing.guesser-compact #live-viewer-canvas {
-                max-height: 34dvh;
-                max-width: 100%;
-                width: auto;
-                height: auto;
-            }
             #view-guessing.guesser-compact #g-artwork-img {
-                max-height: 36dvh;
+                max-height: 36vh;
+                max-height: 36svh;
+            }
+            #view-guessing.guesser-compact #live-viewer-canvas {
+                width: auto;
+                max-width: 100%;
+                max-height: 35vh;
+                max-height: 35svh;
             }
         }
 
@@ -724,8 +695,22 @@
             <!-- 左右主戰場：左側展示畫作，右側搶答／出題者判定面板 -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 <!-- 左欄：畫作展示框 -->
-                <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5">
-                    <div id="g-secret-word-bar" class="hidden mb-3 px-4 py-2 rounded-2xl bg-fuchsia-500/25 border border-fuchsia-400/45 flex items-center justify-between gap-2">
+                <div class="lg:col-span-7 glass-card rounded-3xl p-3.5 sm:p-5">
+                    <!-- 畫作頂部操作列（置於畫布上方，永遠不被底部虛擬鍵盤遮擋，左右完全分開） -->
+                    <div id="g-artwork-toolbar" class="hidden mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <button id="btn-sync-live-canvas" type="button" onclick="app.requestLiveCanvasSync()" class="hidden px-3.5 py-1.5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400/50 text-cyan-100 text-xs font-black transition items-center gap-1.5" data-i18n="btnSyncCanvas">
+                                🔄 同步最新畫面
+                            </button>
+                        </div>
+                        <div class="ml-auto">
+                            <button id="g-host-force-end" onclick="app.finalizeGuessRound()" class="hidden px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-purple-100 transition whitespace-nowrap" data-i18n="btnForceEndRound">
+                                ⏭ 房主立即結算本回合
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="g-secret-word-bar" class="hidden mb-2.5 px-4 py-2 rounded-2xl bg-fuchsia-500/25 border border-fuchsia-400/45 flex items-center justify-between gap-2">
                         <span class="text-xs sm:text-sm font-bold text-fuchsia-100" data-i18n="secretAnswerLabel">🎯 本題正確答案：</span>
                         <span id="g-secret-word-text" class="text-lg sm:text-xl font-black text-amber-300">-</span>
                     </div>
@@ -738,25 +723,13 @@
                     <!-- 即時猜模式（畫家視角）：動態移入共用繪圖工具列與畫布 -->
                     <div id="live-drawer-slot" class="hidden"></div>
 
-                    <!-- 即時猜模式（猜題者／觀察者視角）：即時同步觀看畫布 + 左側手動同步按鈕 -->
-                    <div id="live-viewer-wrap" class="hidden space-y-2">
-                        <div class="w-full rounded-2xl overflow-hidden bg-white border-2 border-white/25 shadow-2xl flex items-center justify-center">
-                            <canvas id="live-viewer-canvas" width="640" height="400" class="bg-white"></canvas>
-                        </div>
-                        <div class="flex items-center justify-start">
-                            <button id="btn-sync-live-canvas" type="button" onclick="app.requestLiveCanvasSync()" class="px-3.5 py-1.5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400/50 text-cyan-100 text-xs font-black transition flex items-center gap-1.5" data-i18n="btnSyncCanvas">
-                                🔄 同步最新畫面
-                            </button>
-                        </div>
+                    <!-- 即時猜模式（猜題者／觀察者視角）：即時同步觀看畫布 -->
+                    <div id="live-viewer-wrap" class="hidden w-full rounded-2xl overflow-hidden bg-white border-2 border-white/25 shadow-2xl flex items-center justify-center">
+                        <canvas id="live-viewer-canvas" width="640" height="400" class="bg-white"></canvas>
                     </div>
 
-                    <div class="kb-hide mt-3 flex flex-wrap items-center justify-between gap-2">
-                        <div id="g-solved-chips" class="flex flex-wrap items-center gap-1.5">
-                            <!-- 已答中玩家徽章 -->
-                        </div>
-                        <button id="g-host-force-end" onclick="app.finalizeGuessRound()" class="hidden px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-purple-100 transition whitespace-nowrap" data-i18n="btnForceEndRound">
-                            ⏭ 房主立即結算本回合
-                        </button>
+                    <div id="g-solved-chips" class="mt-2.5 flex flex-wrap items-center gap-1.5 empty:hidden">
+                        <!-- 已答中玩家徽章 -->
                     </div>
                 </div>
 
@@ -1572,6 +1545,7 @@
                 this.viewerPendingOps = new Map();
                 this.viewerFlushTimer = null;
                 this.lastSyncReplyAt = 0;
+                this.hasReceivedLiveCanvasOp = false;
                 this.autoFinalizeTimer = null;
                 this.botGuessScheduleMap = {};
                 this.botExpedited = false;
@@ -1738,36 +1712,17 @@
             }
 
             setupMobileKeyboardHandler() {
-                const updateKbState = () => {
-                    const guessInput = document.getElementById('input-guess-answer');
-                    const guessingView = document.getElementById('view-guessing');
-                    const inGuessing = guessingView && !guessingView.classList.contains('hidden');
-                    const isFocused = document.activeElement === guessInput;
-                    const vv = window.visualViewport;
-                    const vvH = vv ? vv.height : window.innerHeight;
-                    document.documentElement.style.setProperty('--vv-h', `${Math.round(vvH)}px`);
-
-                    const shrunk = vv ? (vv.height < window.innerHeight * 0.8) : false;
-                    const isSmallScreen = window.innerWidth < 1024;
-                    if (inGuessing && isSmallScreen && (isFocused || shrunk)) {
-                        document.body.classList.add('kb-open');
-                        setTimeout(() => {
-                            try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
-                        }, 60);
-                    } else {
-                        document.body.classList.remove('kb-open');
-                    }
-                };
-
                 const guessInput = document.getElementById('input-guess-answer');
-                if (guessInput) {
-                    guessInput.addEventListener('focus', () => setTimeout(updateKbState, 80));
-                    guessInput.addEventListener('blur', () => setTimeout(updateKbState, 120));
-                }
-                if (window.visualViewport) {
-                    window.visualViewport.addEventListener('resize', updateKbState);
-                }
-                window.addEventListener('resize', updateKbState);
+                if (!guessInput) return;
+                guessInput.addEventListener('focus', () => {
+                    if (window.innerWidth < 1024) {
+                        setTimeout(() => {
+                            try {
+                                guessInput.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            } catch (e) {}
+                        }, 180);
+                    }
+                });
             }
 
             // ==================== HTML5 畫布引擎（畫筆 / 填色 / 圖形 / 擦膠） ====================
@@ -2131,18 +2086,20 @@
                 vctx.fillRect(0, 0, vc.width, vc.height);
             }
 
-            requestLiveCanvasSync() {
+            requestLiveCanvasSync(silent = false) {
                 if (!this.mqttClient || !this.roomCode || !this.wsState || this.wsState.status !== 'live_round') return;
                 if (this.isCurrentLiveDrawer()) return;
-                sfx.click();
-                const btn = document.getElementById('btn-sync-live-canvas');
-                if (btn) {
-                    btn.disabled = true;
-                    btn.textContent = this.t('btnSyncingCanvas');
-                    setTimeout(() => {
-                        btn.disabled = false;
-                        btn.textContent = this.t('btnSyncCanvas');
-                    }, 1500);
+                if (!silent) {
+                    sfx.click();
+                    const btn = document.getElementById('btn-sync-live-canvas');
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.textContent = this.t('btnSyncingCanvas');
+                        setTimeout(() => {
+                            btn.disabled = false;
+                            btn.textContent = this.t('btnSyncCanvas');
+                        }, 1500);
+                    }
                 }
                 const topic = this.getTopicCanvas(this.roomCode, this.wsState.gameId, this.wsState.currentRoundIndex || 0);
                 this.mqttClient.publish(topic, JSON.stringify({ op: 'sync_req', from: this.userId, at: Date.now() }), { qos: 1, retain: false });
@@ -2201,6 +2158,7 @@
             executeLiveCanvasOp(opObj) {
                 const vc = document.getElementById('live-viewer-canvas');
                 if (!vc || !opObj) return;
+                this.hasReceivedLiveCanvasOp = true;
                 const vctx = vc.getContext('2d', { willReadFrequently: true });
 
                 if (opObj.op === 'clear') {
@@ -2686,7 +2644,6 @@
                     else el.classList.add('hidden');
                 });
                 if (viewId !== 'view-podium') this.stopConfetti();
-                if (viewId !== 'view-guessing') document.body.classList.remove('kb-open');
             }
 
             updateHeaderRoomBadge(code) {
@@ -4710,7 +4667,6 @@
                 this.liveStrokeSeq = 0;
                 this.liveStrokeBuffer = [];
                 this.localPhaseStartAt = Date.now();
-                document.body.classList.remove('kb-open');
                 const jList = document.getElementById('judge-guesses-list');
                 if (jList) jList.innerHTML = '';
                 document.getElementById('judge-new-pill')?.classList.add('hidden');
@@ -4737,6 +4693,25 @@
                 const liveDrawerSlot = document.getElementById('live-drawer-slot');
                 const liveViewerWrap = document.getElementById('live-viewer-wrap');
 
+                this.hasReceivedLiveCanvasOp = false;
+                const showSyncBtn = isLive && !isDrawerMe;
+                const syncBtn = document.getElementById('btn-sync-live-canvas');
+                const forceBtn = document.getElementById('g-host-force-end');
+                const toolbarEl = document.getElementById('g-artwork-toolbar');
+
+                if (syncBtn) {
+                    if (showSyncBtn) { syncBtn.classList.remove('hidden'); syncBtn.classList.add('flex'); }
+                    else { syncBtn.classList.add('hidden'); syncBtn.classList.remove('flex'); }
+                }
+                if (forceBtn) {
+                    if (this.isHost) forceBtn.classList.remove('hidden');
+                    else forceBtn.classList.add('hidden');
+                }
+                if (toolbarEl) {
+                    if (showSyncBtn || this.isHost) toolbarEl.classList.remove('hidden');
+                    else toolbarEl.classList.add('hidden');
+                }
+
                 if (isLive) {
                     artworkWrap.classList.add('hidden');
                     if (isDrawerMe) {
@@ -4751,9 +4726,9 @@
                         liveDrawerSlot.classList.add('hidden');
                         liveViewerWrap.classList.remove('hidden');
                         this.resetLiveViewerCanvas();
-                        // 若畫家是電腦機器人，由房主生成 Emoji/素描畫作並即時廣播至所有觀眾畫布
+                        // 若畫家是電腦機器人，由房主生成 Emoji/素描畫作並強制廣播至所有觀眾畫布
                         if (this.isHost && roundObj.authorIsBot) {
-                            setTimeout(async () => {
+                            const tBotArt = setTimeout(async () => {
                                 if (!this.roomData || this.roomData.status !== 'live_round' || this.roomData.currentRoundIndex !== rIdx) return;
                                 const dataUrl = await this.generateBotArtworkDataUrl(roundObj.word);
                                 const roundKey = `r${rIdx}_${roundObj.authorId}`;
@@ -4763,9 +4738,20 @@
                                     authorAvatar: roundObj.authorAvatar,
                                     dataUrl
                                 };
-                                this.applyLiveCanvasOp({ op: 'img', dataUrl });
-                                this.emitLiveCanvasOp({ op: 'img', dataUrl, fromBot: true });
-                            }, 600);
+                                this.applyLiveCanvasOp({ op: 'img', dataUrl, force: true });
+                                this.emitLiveCanvasOp({ op: 'img', dataUrl, force: true, fromBot: true });
+                            }, 550);
+                            this.botTimers.push(tBotArt);
+                        } else {
+                            // 進入即時猜後若 0.9 秒或 2.4 秒尚未收到畫布指令，自動靜默請求最新畫面，避免空白等待手動按同步
+                            [900, 2400].forEach(ms => {
+                                const tSync = setTimeout(() => {
+                                    if (!this.hasReceivedLiveCanvasOp && this.roomData?.status === 'live_round' && this.roomData.currentRoundIndex === rIdx) {
+                                        this.requestLiveCanvasSync(true);
+                                    }
+                                }, ms);
+                                this.botTimers.push(tSync);
+                            });
                         }
                     }
                 } else {
@@ -4785,11 +4771,6 @@
                 } else {
                     secretBar.classList.add('hidden');
                 }
-
-                // 房主強制結算按鈕
-                const forceBtn = document.getElementById('g-host-force-end');
-                if (this.isHost) forceBtn.classList.remove('hidden');
-                else forceBtn.classList.add('hidden');
 
                 // 切換右側互動面板
                 const pGuesser = document.getElementById('panel-guesser');
@@ -4814,7 +4795,11 @@
                     if (inputEl) {
                         inputEl.value = '';
                         inputEl.disabled = false;
-                        setTimeout(() => inputEl.focus(), 120);
+                        // 僅在桌面電腦（滑鼠環境）自動聚焦輸入欄；手機／平板不自動彈出虛擬鍵盤，確保完整呈現介面
+                        const isDesktop = window.innerWidth >= 1024 && window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+                        if (isDesktop) {
+                            setTimeout(() => inputEl.focus(), 120);
+                        }
                     }
                 }
 
